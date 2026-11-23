@@ -1,0 +1,289 @@
+db-primary-1  | 2026-11-23T11:40:04.548764709Z The files belonging to this database system will be owned by user "postgres".
+db-primary-1  | 2026-11-23T11:40:04.548780542Z This user must also own the server process.
+db-primary-1  | 2026-11-23T11:40:04.548781792Z 
+db-primary-1  | 2026-11-23T11:40:04.548782417Z The database cluster will be initialized with locale "en_US.utf8".
+db-primary-1  | 2026-11-23T11:40:04.548783125Z The default database encoding has accordingly been set to "UTF8".
+db-primary-1  | 2026-11-23T11:40:04.548783792Z The default text search configuration will be set to "english".
+db-primary-1  | 2026-11-23T11:40:04.548784417Z 
+db-primary-1  | 2026-11-23T11:40:04.548784959Z Data page checksums are enabled.
+db-primary-1  | 2026-11-23T11:40:04.548785500Z 
+db-primary-1  | 2026-11-23T11:40:04.548820250Z fixing permissions on existing directory /var/lib/postgresql/18/docker ... ok
+db-primary-1  | 2026-11-23T11:40:04.549205667Z creating subdirectories ... ok
+db-primary-1  | 2026-11-23T11:40:04.549209334Z selecting dynamic shared memory implementation ... posix
+db-primary-1  | 2026-11-23T11:40:04.555345750Z selecting default "max_connections" ... 100
+db-primary-1  | 2026-11-23T11:40:04.563201792Z selecting default "shared_buffers" ... 128MB
+db-primary-1  | 2026-11-23T11:40:04.566935875Z selecting default time zone ... Etc/UTC
+db-primary-1  | 2026-11-23T11:40:04.567171250Z creating configuration files ... ok
+db-primary-1  | 2026-11-23T11:40:04.608025209Z running bootstrap script ... ok
+db-primary-1  | 2026-11-23T11:40:04.730827625Z performing post-bootstrap initialization ... ok
+db-primary-1  | 2026-11-23T11:40:04.763342167Z syncing data to disk ... ok
+db-primary-1  | 2026-11-23T11:40:04.763352917Z 
+db-primary-1  | 2026-11-23T11:40:04.763354042Z 
+db-primary-1  | 2026-11-23T11:40:04.763354834Z Success. You can now start the database server using:
+db-primary-1  | 2026-11-23T11:40:04.763355709Z 
+db-primary-1  | 2026-11-23T11:40:04.763356417Z     pg_ctl -D /var/lib/postgresql/18/docker -l logfile start
+db-primary-1  | 2026-11-23T11:40:04.763357334Z 
+db-primary-1  | 2026-11-23T11:40:04.763363126Z initdb: warning: enabling "trust" authentication for local connections
+db-primary-1  | 2026-11-23T11:40:04.763364126Z initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+db-primary-1  | 2026-11-23T11:40:04.777782167Z waiting for server to start....2026-11-23 11:40:04.777 UTC [69] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+db-primary-1  | 2026-11-23T11:40:04.778211376Z 2026-11-23 11:40:04.778 UTC [69] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-primary-1  | 2026-11-23T11:40:04.779625876Z 2026-11-23 11:40:04.779 UTC [75] LOG:  database system was shut down at 2026-11-23 11:40:04 UTC
+db-primary-1  | 2026-11-23T11:40:04.780935167Z 2026-11-23 11:40:04.780 UTC [69] LOG:  database system is ready to accept connections
+db-primary-1  | 2026-11-23T11:40:04.871024042Z  done
+db-primary-1  | 2026-11-23T11:40:04.871029209Z server started
+db-primary-1  | 2026-11-23T11:40:04.885224167Z 2026-11-23 11:40:04.885 UTC [81] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:04.885510917Z 2026-11-23 11:40:04.885 UTC [81] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:04.885514001Z 2026-11-23 11:40:04.885 UTC [81] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:04.900006584Z 2026-11-23 11:40:04.899 UTC [83] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:04.900261751Z 2026-11-23 11:40:04.900 UTC [83] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:04.900264584Z 2026-11-23 11:40:04.900 UTC [83] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:04.918732584Z CREATE DATABASE
+db-primary-1  | 2026-11-23T11:40:04.918962709Z 
+db-primary-1  | 2026-11-23T11:40:04.918996542Z 
+db-primary-1  | 2026-11-23T11:40:04.919019959Z /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/10-init-primary.sh
+db-primary-1  | 2026-11-23T11:40:04.929703542Z 2026-11-23 11:40:04.929 UTC [86] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:04.929929792Z 2026-11-23 11:40:04.929 UTC [86] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:04.929933417Z 2026-11-23 11:40:04.929 UTC [86] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1  | 2026-11-23T11:40:04.934249209Z CREATE ROLE
+db-primary-1  | 2026-11-23T11:40:04.935891459Z CREATE ROLE
+db-primary-1  | 2026-11-23T11:40:04.937547126Z CREATE ROLE
+db-primary-1  | 2026-11-23T11:40:04.938506542Z CREATE TABLE
+db-primary-1  | 2026-11-23T11:40:04.938637251Z REVOKE
+db-primary-1  | 2026-11-23T11:40:04.938814001Z GRANT
+db-primary-1  | 2026-11-23T11:40:04.940373834Z  pg_create_physical_replication_slot 
+db-primary-1  | 2026-11-23T11:40:04.940377001Z -------------------------------------
+db-primary-1  | 2026-11-23T11:40:04.940377834Z  (dr_slot,)
+db-primary-1  | 2026-11-23T11:40:04.940378417Z (1 row)
+db-primary-1  | 2026-11-23T11:40:04.940379001Z 
+db-primary-1  | 2026-11-23T11:40:04.940617626Z 2026-11-23 11:40:04.940 UTC [93] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:04.940834126Z 2026-11-23 11:40:04.940 UTC [93] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:04.940837167Z 2026-11-23 11:40:04.940 UTC [93] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:04.941154584Z You are now connected to database "postgres" as user "postgres".
+db-primary-1  | 2026-11-23T11:40:04.941525709Z GRANT
+db-primary-1  | 2026-11-23T11:40:04.941956417Z 
+db-primary-1  | 2026-11-23T11:40:04.942263501Z 2026-11-23 11:40:04.942 UTC [69] LOG:  received fast shutdown request
+db-primary-1  | 2026-11-23T11:40:04.942731334Z waiting for server to shut down....2026-11-23 11:40:04.942 UTC [69] LOG:  aborting any active transactions
+db-primary-1  | 2026-11-23T11:40:04.943504292Z 2026-11-23 11:40:04.943 UTC [69] LOG:  background worker "logical replication launcher" (PID 78) exited with exit code 1
+db-primary-1  | 2026-11-23T11:40:04.943541084Z 2026-11-23 11:40:04.943 UTC [73] LOG:  shutting down
+db-primary-1  | 2026-11-23T11:40:04.943907042Z 2026-11-23 11:40:04.943 UTC [73] LOG:  checkpoint starting: shutdown immediate
+db-primary-1  | 2026-11-23T11:40:04.958740542Z 2026-11-23 11:40:04.958 UTC [73] LOG:  checkpoint complete: wrote 973 buffers (5.9%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.010 s, total=0.016 s; sync files=317, longest=0.004 s, average=0.001 s; distance=4495 kB, estimate=4495 kB; lsn=0/1BD7D38, redo lsn=0/1BD7D38
+db-primary-1  | 2026-11-23T11:40:04.962088167Z 2026-11-23 11:40:04.962 UTC [69] LOG:  database system is shut down
+db-primary-1  | 2026-11-23T11:40:05.043915001Z  done
+db-primary-1  | 2026-11-23T11:40:05.043922251Z server stopped
+db-primary-1  | 2026-11-23T11:40:05.044373251Z 
+db-primary-1  | 2026-11-23T11:40:05.044376667Z PostgreSQL init process complete; ready for start up.
+db-primary-1  | 2026-11-23T11:40:05.044377792Z 
+db-primary-1  | 2026-11-23T11:40:05.053914084Z 2026-11-23 11:40:05.053 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+db-primary-1  | 2026-11-23T11:40:05.053958126Z 2026-11-23 11:40:05.053 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-primary-1  | 2026-11-23T11:40:05.053960042Z 2026-11-23 11:40:05.053 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-primary-1  | 2026-11-23T11:40:05.054924542Z 2026-11-23 11:40:05.054 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-primary-1  | 2026-11-23T11:40:05.056559792Z 2026-11-23 11:40:05.056 UTC [101] LOG:  database system was shut down at 2026-11-23 11:40:04 UTC
+db-primary-1  | 2026-11-23T11:40:05.058437376Z 2026-11-23 11:40:05.058 UTC [1] LOG:  database system is ready to accept connections
+db-primary-1  | 2026-11-23T11:40:05.579535126Z 2026-11-23 11:40:05.579 UTC [111] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47798
+db-primary-1  | 2026-11-23T11:40:05.583249293Z 2026-11-23 11:40:05.583 UTC [111] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:05.583794751Z 2026-11-23 11:40:05.583 UTC [112] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47804
+db-primary-1  | 2026-11-23T11:40:05.584094126Z 2026-11-23 11:40:05.583 UTC [112] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:06.311514251Z 2026-11-23 11:40:06.311 UTC [113] [unknown]@[unknown] 10.207.5.20 LOG:  connection received: host=10.207.5.20 port=52812
+db-primary-1  | 2026-11-23T11:40:06.392124668Z 2026-11-23 11:40:06.392 UTC [113] replicator@[unknown] 10.207.5.20 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:5)
+db-primary-1  | 2026-11-23T11:40:06.392140543Z 2026-11-23 11:40:06.392 UTC [113] replicator@[unknown] 10.207.5.20 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1  | 2026-11-23T11:40:06.409033460Z 2026-11-23 11:40:06.408 UTC [113] replicator@[unknown] 10.207.5.20 LOG:  received replication command: SHOW data_directory_mode
+db-primary-1  | 2026-11-23T11:40:06.409049376Z 2026-11-23 11:40:06.408 UTC [113] replicator@[unknown] 10.207.5.20 STATEMENT:  SHOW data_directory_mode
+db-primary-1  | 2026-11-23T11:40:06.428929710Z 2026-11-23 11:40:06.428 UTC [113] replicator@[unknown] 10.207.5.20 LOG:  received replication command: SHOW wal_segment_size
+db-primary-1  | 2026-11-23T11:40:06.428936168Z 2026-11-23 11:40:06.428 UTC [113] replicator@[unknown] 10.207.5.20 STATEMENT:  SHOW wal_segment_size
+db-primary-1  | 2026-11-23T11:40:06.451625085Z 2026-11-23 11:40:06.451 UTC [113] replicator@[unknown] 10.207.5.20 LOG:  received replication command: IDENTIFY_SYSTEM
+db-primary-1  | 2026-11-23T11:40:06.451630710Z 2026-11-23 11:40:06.451 UTC [113] replicator@[unknown] 10.207.5.20 STATEMENT:  IDENTIFY_SYSTEM
+db-primary-1  | 2026-11-23T11:40:06.473351210Z 2026-11-23 11:40:06.473 UTC [113] replicator@[unknown] 10.207.5.20 LOG:  received replication command: BASE_BACKUP ( LABEL 'pg_basebackup base backup',  PROGRESS,  CHECKPOINT 'fast',  WAIT 0,  MANIFEST 'yes',  TARGET 'client')
+db-primary-1  | 2026-11-23T11:40:06.473357835Z 2026-11-23 11:40:06.473 UTC [113] replicator@[unknown] 10.207.5.20 STATEMENT:  BASE_BACKUP ( LABEL 'pg_basebackup base backup',  PROGRESS,  CHECKPOINT 'fast',  WAIT 0,  MANIFEST 'yes',  TARGET 'client')
+db-primary-1  | 2026-11-23T11:40:06.476139251Z 2026-11-23 11:40:06.476 UTC [99] LOG:  checkpoint starting: immediate force wait
+db-primary-1  | 2026-11-23T11:40:06.487314626Z 2026-11-23 11:40:06.487 UTC [99] LOG:  checkpoint complete: wrote 1 buffers (0.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.001 s, sync=0.001 s, total=0.012 s; sync files=3, longest=0.001 s, average=0.001 s; distance=4256 kB, estimate=4256 kB; lsn=0/2000080, redo lsn=0/2000028
+db-primary-1  | 2026-11-23T11:40:06.509840293Z 2026-11-23 11:40:06.509 UTC [114] [unknown]@[unknown] 10.207.5.20 LOG:  connection received: host=10.207.5.20 port=52824
+db-primary-1  | 2026-11-23T11:40:06.592613335Z 2026-11-23 11:40:06.592 UTC [114] replicator@[unknown] 10.207.5.20 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:5)
+db-primary-1  | 2026-11-23T11:40:06.592629543Z 2026-11-23 11:40:06.592 UTC [114] replicator@[unknown] 10.207.5.20 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1  | 2026-11-23T11:40:06.614268876Z 2026-11-23 11:40:06.614 UTC [114] replicator@[unknown] 10.207.5.20 LOG:  received replication command: SHOW data_directory_mode
+db-primary-1  | 2026-11-23T11:40:06.614277543Z 2026-11-23 11:40:06.614 UTC [114] replicator@[unknown] 10.207.5.20 STATEMENT:  SHOW data_directory_mode
+db-primary-1  | 2026-11-23T11:40:06.632604293Z 2026-11-23 11:40:06.632 UTC [121] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47814
+db-primary-1  | 2026-11-23T11:40:06.634777251Z 2026-11-23 11:40:06.634 UTC [114] replicator@[unknown] 10.207.5.20 LOG:  received replication command: IDENTIFY_SYSTEM
+db-primary-1  | 2026-11-23T11:40:06.634783335Z 2026-11-23 11:40:06.634 UTC [114] replicator@[unknown] 10.207.5.20 STATEMENT:  IDENTIFY_SYSTEM
+db-primary-1  | 2026-11-23T11:40:06.635211251Z 2026-11-23 11:40:06.635 UTC [121] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:06.636553251Z 2026-11-23 11:40:06.636 UTC [122] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47826
+db-primary-1  | 2026-11-23T11:40:06.636838043Z 2026-11-23 11:40:06.636 UTC [122] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:06.650057043Z 2026-11-23 11:40:06.649 UTC [114] replicator@[unknown] 10.207.5.20 LOG:  received replication command: START_REPLICATION SLOT "dr_slot" 0/2000000 TIMELINE 1
+db-primary-1  | 2026-11-23T11:40:06.650068960Z 2026-11-23 11:40:06.649 UTC [114] replicator@[unknown] 10.207.5.20 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/2000000 TIMELINE 1
+db-primary-1  | 2026-11-23T11:40:06.650070043Z 2026-11-23 11:40:06.649 UTC [114] replicator@[unknown] 10.207.5.20 LOG:  acquired physical replication slot "dr_slot"
+db-primary-1  | 2026-11-23T11:40:06.650070918Z 2026-11-23 11:40:06.649 UTC [114] replicator@[unknown] 10.207.5.20 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/2000000 TIMELINE 1
+db-primary-1  | 2026-11-23T11:40:06.697035751Z 2026-11-23 11:40:06.696 UTC [114] replicator@[unknown] 10.207.5.20 LOG:  released physical replication slot "dr_slot"
+db-primary-1  | 2026-11-23T11:40:06.697041210Z 2026-11-23 11:40:06.696 UTC [114] replicator@[unknown] 10.207.5.20 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/2000000 TIMELINE 1
+db-primary-1  | 2026-11-23T11:40:06.803241376Z 2026-11-23 11:40:06.803 UTC [123] [unknown]@[unknown] 10.207.5.20 LOG:  connection received: host=10.207.5.20 port=52828
+db-primary-1  | 2026-11-23T11:40:06.878647377Z 2026-11-23 11:40:06.878 UTC [123] replicator@[unknown] 10.207.5.20 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:5)
+db-primary-1  | 2026-11-23T11:40:06.878653127Z 2026-11-23 11:40:06.878 UTC [123] replicator@[unknown] 10.207.5.20 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1  | 2026-11-23T11:40:06.897094418Z 2026-11-23 11:40:06.897 UTC [123] replicator@[unknown] 10.207.5.20 LOG:  received replication command: IDENTIFY_SYSTEM
+db-primary-1  | 2026-11-23T11:40:06.897098168Z 2026-11-23 11:40:06.897 UTC [123] replicator@[unknown] 10.207.5.20 STATEMENT:  IDENTIFY_SYSTEM
+db-primary-1  | 2026-11-23T11:40:06.921130335Z 2026-11-23 11:40:06.921 UTC [123] replicator@[unknown] 10.207.5.20 LOG:  received replication command: START_REPLICATION SLOT "dr_slot" 0/3000000 TIMELINE 1
+db-primary-1  | 2026-11-23T11:40:06.921136002Z 2026-11-23 11:40:06.921 UTC [123] replicator@[unknown] 10.207.5.20 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/3000000 TIMELINE 1
+db-primary-1  | 2026-11-23T11:40:06.921137543Z 2026-11-23 11:40:06.921 UTC [123] replicator@[unknown] 10.207.5.20 LOG:  acquired physical replication slot "dr_slot"
+db-primary-1  | 2026-11-23T11:40:06.921138877Z 2026-11-23 11:40:06.921 UTC [123] replicator@[unknown] 10.207.5.20 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/3000000 TIMELINE 1
+db-primary-1  | 2026-11-23T11:40:07.190366002Z 2026-11-23 11:40:07.190 UTC [124] [unknown]@[unknown] 10.207.5.20 LOG:  connection received: host=10.207.5.20 port=52836
+db-primary-1  | 2026-11-23T11:40:07.287352752Z 2026-11-23 11:40:07.287 UTC [124] replicator@[unknown] 10.207.5.20 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:5)
+db-primary-1  | 2026-11-23T11:40:07.287372752Z 2026-11-23 11:40:07.287 UTC [124] replicator@[unknown] 10.207.5.20 LOG:  replication connection authorized: user=replicator application_name=psql SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1  | 2026-11-23T11:40:07.311305960Z 2026-11-23 11:40:07.311 UTC [124] replicator@[unknown] 10.207.5.20 LOG:  received replication command: IDENTIFY_SYSTEM
+db-primary-1  | 2026-11-23T11:40:07.311328377Z 2026-11-23 11:40:07.311 UTC [124] replicator@[unknown] 10.207.5.20 STATEMENT:  IDENTIFY_SYSTEM
+db-primary-1  | 2026-11-23T11:40:07.402975168Z 2026-11-23 11:40:07.402 UTC [125] [unknown]@[unknown] 10.207.5.20 LOG:  connection received: host=10.207.5.20 port=52852
+db-primary-1  | 2026-11-23T11:40:07.403198668Z 2026-11-23 11:40:07.403 UTC [125] replicator@[unknown] 10.207.5.20 FATAL:  no pg_hba.conf entry for replication connection from host "10.207.5.20", user "replicator", no encryption
+db-primary-1  | 2026-11-23T11:40:07.490978793Z 2026-11-23 11:40:07.490 UTC [126] [unknown]@[unknown] 10.207.5.20 LOG:  connection received: host=10.207.5.20 port=52862
+db-primary-1  | 2026-11-23T11:40:07.605911919Z 2026-11-23 11:40:07.605 UTC [127] [unknown]@[unknown] 10.207.5.20 LOG:  connection received: host=10.207.5.20 port=52876
+db-primary-1  | 2026-11-23T11:40:07.655978919Z 2026-11-23 11:40:07.655 UTC [127] [unknown]@[unknown] 10.207.5.20 LOG:  could not accept SSL connection: tlsv1 alert unknown ca
+db-primary-1  | 2026-11-23T11:40:07.677324127Z 2026-11-23 11:40:07.677 UTC [135] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47864
+db-primary-1  | 2026-11-23T11:40:07.679695669Z 2026-11-23 11:40:07.679 UTC [135] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:07.680165794Z 2026-11-23 11:40:07.680 UTC [136] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47874
+db-primary-1  | 2026-11-23T11:40:07.680333710Z 2026-11-23 11:40:07.680 UTC [136] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:07.853513169Z 2026-11-23 11:40:07.853 UTC [137] [unknown]@[unknown] 10.207.4.40 LOG:  connection received: host=10.207.4.40 port=59194
+db-primary-1  | 2026-11-23T11:40:07.856404752Z 2026-11-23 11:40:07.856 UTC [137] replicator@[unknown] 10.207.4.40 FATAL:  no pg_hba.conf entry for replication connection from host "10.207.4.40", user "replicator", SSL encryption
+db-primary-1  | 2026-11-23T11:40:08.213313794Z 2026-11-23 11:40:08.213 UTC [138] [unknown]@[unknown] 10.207.4.40 LOG:  connection received: host=10.207.4.40 port=59198
+db-primary-1  | 2026-11-23T11:40:08.218799085Z 2026-11-23 11:40:08.218 UTC [138] app_rw@orders 10.207.4.40 LOG:  connection authenticated: identity="app_rw" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:7)
+db-primary-1  | 2026-11-23T11:40:08.218816377Z 2026-11-23 11:40:08.218 UTC [138] app_rw@orders 10.207.4.40 LOG:  connection authorized: user=app_rw database=orders application_name=rpo-probe SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1  | 2026-11-23T11:40:08.309798044Z 2026-11-23 11:40:08.309 UTC [145] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:08.310058752Z 2026-11-23 11:40:08.310 UTC [145] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:08.310063377Z 2026-11-23 11:40:08.310 UTC [145] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:08.742999961Z 2026-11-23 11:40:08.742 UTC [152] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47898
+db-primary-1  | 2026-11-23T11:40:08.745951586Z 2026-11-23 11:40:08.745 UTC [152] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:08.746421044Z 2026-11-23 11:40:08.746 UTC [153] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47906
+db-primary-1  | 2026-11-23T11:40:08.746673086Z 2026-11-23 11:40:08.746 UTC [153] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:09.408320794Z 2026-11-23 11:40:09.408 UTC [160] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:09.408651919Z 2026-11-23 11:40:09.408 UTC [160] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:09.408655419Z 2026-11-23 11:40:09.408 UTC [160] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:09.810692503Z 2026-11-23 11:40:09.810 UTC [167] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47924
+db-primary-1  | 2026-11-23T11:40:09.814280045Z 2026-11-23 11:40:09.814 UTC [167] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:09.814928961Z 2026-11-23 11:40:09.814 UTC [168] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47928
+db-primary-1  | 2026-11-23T11:40:09.815265503Z 2026-11-23 11:40:09.815 UTC [168] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:10.476997087Z 2026-11-23 11:40:10.476 UTC [175] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:10.477349420Z 2026-11-23 11:40:10.477 UTC [175] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:10.477353253Z 2026-11-23 11:40:10.477 UTC [175] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:10.885552545Z 2026-11-23 11:40:10.885 UTC [182] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47952
+db-primary-1  | 2026-11-23T11:40:10.889031170Z 2026-11-23 11:40:10.888 UTC [182] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:10.889581712Z 2026-11-23 11:40:10.889 UTC [183] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47956
+db-primary-1  | 2026-11-23T11:40:10.889942253Z 2026-11-23 11:40:10.889 UTC [183] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:11.560670295Z 2026-11-23 11:40:11.560 UTC [190] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:11.560991962Z 2026-11-23 11:40:11.560 UTC [190] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:11.561003212Z 2026-11-23 11:40:11.560 UTC [190] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:11.968176296Z 2026-11-23 11:40:11.968 UTC [197] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47988
+db-primary-1  | 2026-11-23T11:40:11.971850087Z 2026-11-23 11:40:11.971 UTC [197] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:11.972491254Z 2026-11-23 11:40:11.972 UTC [198] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47998
+db-primary-1  | 2026-11-23T11:40:11.972821004Z 2026-11-23 11:40:11.972 UTC [198] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:12.663236296Z 2026-11-23 11:40:12.663 UTC [205] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:12.663600879Z 2026-11-23 11:40:12.663 UTC [205] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:12.663605338Z 2026-11-23 11:40:12.663 UTC [205] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:13.033081588Z 2026-11-23 11:40:13.032 UTC [212] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=48032
+db-primary-1  | 2026-11-23T11:40:13.036726254Z 2026-11-23 11:40:13.036 UTC [212] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:13.037248546Z 2026-11-23 11:40:13.037 UTC [213] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=48034
+db-primary-1  | 2026-11-23T11:40:13.037554088Z 2026-11-23 11:40:13.037 UTC [213] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:13.749572380Z 2026-11-23 11:40:13.749 UTC [220] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:13.749878546Z 2026-11-23 11:40:13.749 UTC [220] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:13.749882921Z 2026-11-23 11:40:13.749 UTC [220] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:14.110307380Z 2026-11-23 11:40:14.110 UTC [227] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=48064
+db-primary-1  | 2026-11-23T11:40:14.113673505Z 2026-11-23 11:40:14.113 UTC [227] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:14.114133380Z 2026-11-23 11:40:14.114 UTC [228] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=48070
+db-primary-1  | 2026-11-23T11:40:14.114435130Z 2026-11-23 11:40:14.114 UTC [228] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:14.843905964Z 2026-11-23 11:40:14.843 UTC [235] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:14.844231547Z 2026-11-23 11:40:14.844 UTC [235] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:14.844236547Z 2026-11-23 11:40:14.844 UTC [235] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:15.180348464Z 2026-11-23 11:40:15.180 UTC [242] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49824
+db-primary-1  | 2026-11-23T11:40:15.183790505Z 2026-11-23 11:40:15.183 UTC [242] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:15.184307339Z 2026-11-23 11:40:15.184 UTC [243] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49830
+db-primary-1  | 2026-11-23T11:40:15.184635464Z 2026-11-23 11:40:15.184 UTC [243] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:15.932909548Z 2026-11-23 11:40:15.932 UTC [250] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:15.933242548Z 2026-11-23 11:40:15.933 UTC [250] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:15.933246214Z 2026-11-23 11:40:15.933 UTC [250] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:16.253541423Z 2026-11-23 11:40:16.253 UTC [257] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49854
+db-primary-1  | 2026-11-23T11:40:16.257035881Z 2026-11-23 11:40:16.256 UTC [257] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:16.257601298Z 2026-11-23 11:40:16.257 UTC [258] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49858
+db-primary-1  | 2026-11-23T11:40:16.257948006Z 2026-11-23 11:40:16.257 UTC [258] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:17.024950298Z 2026-11-23 11:40:17.024 UTC [265] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:17.025296006Z 2026-11-23 11:40:17.025 UTC [265] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:17.025302631Z 2026-11-23 11:40:17.025 UTC [265] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:17.328820382Z 2026-11-23 11:40:17.328 UTC [272] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49892
+db-primary-1  | 2026-11-23T11:40:17.332511590Z 2026-11-23 11:40:17.332 UTC [272] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:17.333168048Z 2026-11-23 11:40:17.333 UTC [273] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49896
+db-primary-1  | 2026-11-23T11:40:17.333663173Z 2026-11-23 11:40:17.333 UTC [273] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:18.131685882Z 2026-11-23 11:40:18.131 UTC [280] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:18.132064715Z 2026-11-23 11:40:18.132 UTC [280] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:18.132070049Z 2026-11-23 11:40:18.132 UTC [280] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:18.392256840Z 2026-11-23 11:40:18.392 UTC [287] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49912
+db-primary-1  | 2026-11-23T11:40:18.395484007Z 2026-11-23 11:40:18.395 UTC [287] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:18.396012590Z 2026-11-23 11:40:18.395 UTC [288] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49918
+db-primary-1  | 2026-11-23T11:40:18.396326882Z 2026-11-23 11:40:18.396 UTC [288] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:19.244370757Z 2026-11-23 11:40:19.244 UTC [295] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:19.244849091Z 2026-11-23 11:40:19.244 UTC [295] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:19.244855341Z 2026-11-23 11:40:19.244 UTC [295] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:19.458541633Z 2026-11-23 11:40:19.458 UTC [302] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49948
+db-primary-1  | 2026-11-23T11:40:19.462091883Z 2026-11-23 11:40:19.462 UTC [302] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:19.462667841Z 2026-11-23 11:40:19.462 UTC [303] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49962
+db-primary-1  | 2026-11-23T11:40:19.463004258Z 2026-11-23 11:40:19.462 UTC [303] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:20.346627966Z 2026-11-23 11:40:20.346 UTC [310] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:20.346995300Z 2026-11-23 11:40:20.346 UTC [310] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:20.346999800Z 2026-11-23 11:40:20.346 UTC [310] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:20.509271591Z 2026-11-23 11:40:20.509 UTC [317] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50004
+db-primary-1  | 2026-11-23T11:40:20.512101466Z 2026-11-23 11:40:20.512 UTC [317] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:20.512527341Z 2026-11-23 11:40:20.512 UTC [318] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50006
+db-primary-1  | 2026-11-23T11:40:20.512792133Z 2026-11-23 11:40:20.512 UTC [318] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:21.454406592Z 2026-11-23 11:40:21.454 UTC [325] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:21.454863883Z 2026-11-23 11:40:21.454 UTC [325] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:21.454870050Z 2026-11-23 11:40:21.454 UTC [325] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:21.558834800Z 2026-11-23 11:40:21.558 UTC [332] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50038
+db-primary-1  | 2026-11-23T11:40:21.561503342Z 2026-11-23 11:40:21.561 UTC [332] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:21.561946300Z 2026-11-23 11:40:21.561 UTC [333] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50052
+db-primary-1  | 2026-11-23T11:40:21.562143717Z 2026-11-23 11:40:21.562 UTC [333] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:22.554851217Z 2026-11-23 11:40:22.554 UTC [340] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:22.555204009Z 2026-11-23 11:40:22.555 UTC [340] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:22.555207384Z 2026-11-23 11:40:22.555 UTC [340] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:22.605222384Z 2026-11-23 11:40:22.605 UTC [347] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50092
+db-primary-1  | 2026-11-23T11:40:22.607637342Z 2026-11-23 11:40:22.607 UTC [347] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:22.608037676Z 2026-11-23 11:40:22.607 UTC [348] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50102
+db-primary-1  | 2026-11-23T11:40:22.608253634Z 2026-11-23 11:40:22.608 UTC [348] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:23.657475635Z 2026-11-23 11:40:23.657 UTC [361] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:23.657502051Z 2026-11-23 11:40:23.657 UTC [362] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50136
+db-primary-1  | 2026-11-23T11:40:23.657828010Z 2026-11-23 11:40:23.657 UTC [361] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:23.657836718Z 2026-11-23 11:40:23.657 UTC [361] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:23.660946676Z 2026-11-23 11:40:23.660 UTC [362] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:23.661315301Z 2026-11-23 11:40:23.661 UTC [363] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50138
+db-primary-1  | 2026-11-23T11:40:23.661515885Z 2026-11-23 11:40:23.661 UTC [363] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:24.716500135Z 2026-11-23 11:40:24.716 UTC [376] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50162
+db-primary-1  | 2026-11-23T11:40:24.719664427Z 2026-11-23 11:40:24.719 UTC [376] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:24.720196843Z 2026-11-23 11:40:24.720 UTC [377] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50178
+db-primary-1  | 2026-11-23T11:40:24.720521635Z 2026-11-23 11:40:24.720 UTC [377] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:24.731342510Z 2026-11-23 11:40:24.731 UTC [378] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:24.731638510Z 2026-11-23 11:40:24.731 UTC [378] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:24.731641260Z 2026-11-23 11:40:24.731 UTC [378] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:25.796410552Z 2026-11-23 11:40:25.796 UTC [392] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45452
+db-primary-1  | 2026-11-23T11:40:25.799484969Z 2026-11-23 11:40:25.799 UTC [392] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:25.799912844Z 2026-11-23 11:40:25.799 UTC [393] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45456
+db-primary-1  | 2026-11-23T11:40:25.800115552Z 2026-11-23 11:40:25.800 UTC [393] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:25.825156177Z 2026-11-23 11:40:25.825 UTC [394] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:25.825414719Z 2026-11-23 11:40:25.825 UTC [394] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:25.825418136Z 2026-11-23 11:40:25.825 UTC [394] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:26.872264344Z 2026-11-23 11:40:26.872 UTC [401] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45482
+db-primary-1  | 2026-11-23T11:40:26.875970094Z 2026-11-23 11:40:26.875 UTC [401] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:26.876603219Z 2026-11-23 11:40:26.876 UTC [402] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45494
+db-primary-1  | 2026-11-23T11:40:26.876902719Z 2026-11-23 11:40:26.876 UTC [402] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:26.923083178Z 2026-11-23 11:40:26.923 UTC [409] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:26.923420969Z 2026-11-23 11:40:26.923 UTC [409] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:26.923425969Z 2026-11-23 11:40:26.923 UTC [409] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:27.952195470Z 2026-11-23 11:40:27.952 UTC [416] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45534
+db-primary-1  | 2026-11-23T11:40:27.956050637Z 2026-11-23 11:40:27.955 UTC [416] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:27.957657637Z 2026-11-23 11:40:27.956 UTC [417] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45542
+db-primary-1  | 2026-11-23T11:40:27.957671095Z 2026-11-23 11:40:27.957 UTC [417] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:28.004307387Z 2026-11-23 11:40:28.004 UTC [424] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:28.004604470Z 2026-11-23 11:40:28.004 UTC [424] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:28.004608220Z 2026-11-23 11:40:28.004 UTC [424] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:29.020312804Z 2026-11-23 11:40:29.020 UTC [431] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45570
+db-primary-1  | 2026-11-23T11:40:29.024280345Z 2026-11-23 11:40:29.024 UTC [431] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-primary-1  | 2026-11-23T11:40:29.024826262Z 2026-11-23 11:40:29.024 UTC [432] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45584
+db-primary-1  | 2026-11-23T11:40:29.025173429Z 2026-11-23 11:40:29.025 UTC [432] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:40:29.209791637Z 2026-11-23 11:40:29.209 UTC [439] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:29.210091846Z 2026-11-23 11:40:29.210 UTC [439] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:29.210095929Z 2026-11-23 11:40:29.210 UTC [439] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:29.268199971Z 2026-11-23 11:40:29.268 UTC [446] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:29.268480929Z 2026-11-23 11:40:29.268 UTC [446] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:29.268484762Z 2026-11-23 11:40:29.268 UTC [446] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1  | 2026-11-23T11:40:29.392167179Z 2026-11-23 11:40:29.392 UTC [453] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1  | 2026-11-23T11:40:29.392411679Z 2026-11-23 11:40:29.392 UTC [453] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-primary-1  | 2026-11-23T11:40:29.392414387Z 2026-11-23 11:40:29.392 UTC [453] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql

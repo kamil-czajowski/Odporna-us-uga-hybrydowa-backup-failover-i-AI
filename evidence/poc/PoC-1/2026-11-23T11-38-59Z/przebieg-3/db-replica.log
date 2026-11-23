@@ -1,0 +1,152 @@
+db-replica-1  | 2026-11-23T11:40:06.298374251Z [replica-start] klonowanie bazy głównej przez tunel: host=edge-db.vpn port=15432 user=replicator sslmode=verify-full sslrootcert=/run/feniks/ca.crt passfile=/run/feniks/replicator.pgpass application_name=db-replica
+db-replica-1  | 2026-11-23T11:40:06.473280418Z pg_basebackup: initiating base backup, waiting for checkpoint to complete
+db-replica-1  | 2026-11-23T11:40:06.509031085Z pg_basebackup: checkpoint completed
+db-replica-1  | 2026-11-23T11:40:06.509041126Z pg_basebackup: write-ahead log start point: 0/2000028 on timeline 1
+db-replica-1  | 2026-11-23T11:40:06.509042460Z pg_basebackup: starting background WAL receiver
+db-replica-1  | 2026-11-23T11:40:06.696828626Z pg_basebackup: write-ahead log end point: 0/2000120
+db-replica-1  | 2026-11-23T11:40:06.696837168Z pg_basebackup: waiting for background process to finish streaming ...
+db-replica-1  | 2026-11-23T11:40:06.720009793Z pg_basebackup: syncing data to disk ...
+db-replica-1  | 2026-11-23T11:40:06.762645293Z pg_basebackup: renaming backup_manifest.tmp to backup_manifest
+db-replica-1  | 2026-11-23T11:40:06.763339501Z pg_basebackup: base backup completed
+db-replica-1  | 2026-11-23T11:40:06.763878085Z [replica-start] klon gotowy
+db-replica-1  | 2026-11-23T11:40:06.773013543Z 2026-11-23 11:40:06.772 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+db-replica-1  | 2026-11-23T11:40:06.773055293Z 2026-11-23 11:40:06.773 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-replica-1  | 2026-11-23T11:40:06.773058126Z 2026-11-23 11:40:06.773 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-replica-1  | 2026-11-23T11:40:06.774199085Z 2026-11-23 11:40:06.774 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-replica-1  | 2026-11-23T11:40:06.775523460Z 2026-11-23 11:40:06.775 UTC [47] LOG:  database system was interrupted; last known up at 2026-11-23 11:40:06 UTC
+db-replica-1  | 2026-11-23T11:40:06.800045876Z 2026-11-23 11:40:06.800 UTC [47] LOG:  starting backup recovery with redo LSN 0/2000028, checkpoint LSN 0/2000080, on timeline ID 1
+db-replica-1  | 2026-11-23T11:40:06.800048918Z 2026-11-23 11:40:06.800 UTC [47] LOG:  entering standby mode
+db-replica-1  | 2026-11-23T11:40:06.801068335Z 2026-11-23 11:40:06.801 UTC [47] LOG:  redo starts at 0/2000028
+db-replica-1  | 2026-11-23T11:40:06.801434001Z 2026-11-23 11:40:06.801 UTC [47] LOG:  completed backup recovery with redo LSN 0/2000028 and end LSN 0/2000120
+db-replica-1  | 2026-11-23T11:40:06.801436168Z 2026-11-23 11:40:06.801 UTC [47] LOG:  consistent recovery state reached at 0/2000120
+db-replica-1  | 2026-11-23T11:40:06.801456918Z 2026-11-23 11:40:06.801 UTC [1] LOG:  database system is ready to accept read-only connections
+db-replica-1  | 2026-11-23T11:40:06.945559543Z 2026-11-23 11:40:06.945 UTC [48] LOG:  started streaming WAL from primary at 0/3000000 on timeline 1
+db-replica-1  | 2026-11-23T11:40:06.998905293Z 2026-11-23 11:40:06.998 UTC [55] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-replica-1  | 2026-11-23T11:40:06.999290210Z 2026-11-23 11:40:06.999 UTC [55] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-replica-1  | 2026-11-23T11:40:06.999293418Z 2026-11-23 11:40:06.999 UTC [55] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-replica-1  | 2026-11-23T11:40:07.327205627Z 2026-11-23 11:40:07.327 UTC [68] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47842
+db-replica-1  | 2026-11-23T11:40:07.330421002Z 2026-11-23 11:40:07.330 UTC [68] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:07.331040835Z 2026-11-23 11:40:07.330 UTC [69] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47856
+db-replica-1  | 2026-11-23T11:40:07.331210668Z 2026-11-23 11:40:07.331 UTC [69] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:08.380055377Z 2026-11-23 11:40:08.379 UTC [94] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47878
+db-replica-1  | 2026-11-23T11:40:08.382217752Z 2026-11-23 11:40:08.382 UTC [94] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:08.382564211Z 2026-11-23 11:40:08.382 UTC [95] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47894
+db-replica-1  | 2026-11-23T11:40:08.382759336Z 2026-11-23 11:40:08.382 UTC [95] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:09.414018628Z 2026-11-23 11:40:09.413 UTC [102] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47908
+db-replica-1  | 2026-11-23T11:40:09.416841628Z 2026-11-23 11:40:09.416 UTC [102] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:09.417306294Z 2026-11-23 11:40:09.417 UTC [103] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47914
+db-replica-1  | 2026-11-23T11:40:09.417544253Z 2026-11-23 11:40:09.417 UTC [103] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:10.473965628Z 2026-11-23 11:40:10.473 UTC [110] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47940
+db-replica-1  | 2026-11-23T11:40:10.477020087Z 2026-11-23 11:40:10.476 UTC [110] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:10.477587545Z 2026-11-23 11:40:10.477 UTC [111] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47944
+db-replica-1  | 2026-11-23T11:40:10.477862920Z 2026-11-23 11:40:10.477 UTC [111] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:11.550644587Z 2026-11-23 11:40:11.550 UTC [118] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47966
+db-replica-1  | 2026-11-23T11:40:11.553666962Z 2026-11-23 11:40:11.553 UTC [118] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:11.554103379Z 2026-11-23 11:40:11.554 UTC [119] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47976
+db-replica-1  | 2026-11-23T11:40:11.554342920Z 2026-11-23 11:40:11.554 UTC [119] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:12.618205671Z 2026-11-23 11:40:12.618 UTC [126] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=48006
+db-replica-1  | 2026-11-23T11:40:12.621402629Z 2026-11-23 11:40:12.621 UTC [126] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:12.621828546Z 2026-11-23 11:40:12.621 UTC [127] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=48016
+db-replica-1  | 2026-11-23T11:40:12.622073254Z 2026-11-23 11:40:12.622 UTC [127] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:13.681001838Z 2026-11-23 11:40:13.680 UTC [134] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=48050
+db-replica-1  | 2026-11-23T11:40:13.684508088Z 2026-11-23 11:40:13.684 UTC [134] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:13.685011713Z 2026-11-23 11:40:13.684 UTC [135] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=48056
+db-replica-1  | 2026-11-23T11:40:13.685319838Z 2026-11-23 11:40:13.685 UTC [135] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:14.750397172Z 2026-11-23 11:40:14.750 UTC [142] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=48074
+db-replica-1  | 2026-11-23T11:40:14.753751005Z 2026-11-23 11:40:14.753 UTC [142] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:14.754250297Z 2026-11-23 11:40:14.754 UTC [143] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=48080
+db-replica-1  | 2026-11-23T11:40:14.754558964Z 2026-11-23 11:40:14.754 UTC [143] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:15.822922797Z 2026-11-23 11:40:15.822 UTC [150] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49834
+db-replica-1  | 2026-11-23T11:40:15.826380047Z 2026-11-23 11:40:15.826 UTC [150] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:15.826882297Z 2026-11-23 11:40:15.826 UTC [151] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49850
+db-replica-1  | 2026-11-23T11:40:15.827208339Z 2026-11-23 11:40:15.827 UTC [151] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:16.887542131Z 2026-11-23 11:40:16.887 UTC [158] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49868
+db-replica-1  | 2026-11-23T11:40:16.890772548Z 2026-11-23 11:40:16.890 UTC [158] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:16.891305756Z 2026-11-23 11:40:16.891 UTC [159] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49882
+db-replica-1  | 2026-11-23T11:40:16.891609381Z 2026-11-23 11:40:16.891 UTC [159] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:17.957752673Z 2026-11-23 11:40:17.957 UTC [166] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49900
+db-replica-1  | 2026-11-23T11:40:17.961142965Z 2026-11-23 11:40:17.961 UTC [166] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:17.961648298Z 2026-11-23 11:40:17.961 UTC [167] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49910
+db-replica-1  | 2026-11-23T11:40:17.962006215Z 2026-11-23 11:40:17.961 UTC [167] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:19.029894924Z 2026-11-23 11:40:19.029 UTC [174] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49932
+db-replica-1  | 2026-11-23T11:40:19.033324299Z 2026-11-23 11:40:19.033 UTC [174] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:19.033857632Z 2026-11-23 11:40:19.033 UTC [175] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49940
+db-replica-1  | 2026-11-23T11:40:19.034159591Z 2026-11-23 11:40:19.034 UTC [175] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:20.100237758Z 2026-11-23 11:40:20.100 UTC [182] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49978
+db-replica-1  | 2026-11-23T11:40:20.103710091Z 2026-11-23 11:40:20.103 UTC [182] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:20.104227049Z 2026-11-23 11:40:20.104 UTC [183] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49988
+db-replica-1  | 2026-11-23T11:40:20.104537591Z 2026-11-23 11:40:20.104 UTC [183] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:21.176353758Z 2026-11-23 11:40:21.176 UTC [190] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50014
+db-replica-1  | 2026-11-23T11:40:21.179850258Z 2026-11-23 11:40:21.179 UTC [190] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:21.180398758Z 2026-11-23 11:40:21.180 UTC [191] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50022
+db-replica-1  | 2026-11-23T11:40:21.180727800Z 2026-11-23 11:40:21.180 UTC [191] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:22.242912176Z 2026-11-23 11:40:22.242 UTC [198] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50066
+db-replica-1  | 2026-11-23T11:40:22.246170842Z 2026-11-23 11:40:22.246 UTC [198] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:22.246679592Z 2026-11-23 11:40:22.246 UTC [199] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50082
+db-replica-1  | 2026-11-23T11:40:22.246986759Z 2026-11-23 11:40:22.246 UTC [199] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:23.307964384Z 2026-11-23 11:40:23.307 UTC [206] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50104
+db-replica-1  | 2026-11-23T11:40:23.311424718Z 2026-11-23 11:40:23.311 UTC [206] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:23.311933718Z 2026-11-23 11:40:23.311 UTC [207] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50120
+db-replica-1  | 2026-11-23T11:40:23.312242593Z 2026-11-23 11:40:23.312 UTC [207] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:24.370307177Z 2026-11-23 11:40:24.370 UTC [214] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50144
+db-replica-1  | 2026-11-23T11:40:24.373566302Z 2026-11-23 11:40:24.373 UTC [214] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:24.374144968Z 2026-11-23 11:40:24.374 UTC [215] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50154
+db-replica-1  | 2026-11-23T11:40:24.374474802Z 2026-11-23 11:40:24.374 UTC [215] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:25.433971135Z 2026-11-23 11:40:25.433 UTC [222] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45448
+db-replica-1  | 2026-11-23T11:40:25.437364427Z 2026-11-23 11:40:25.437 UTC [222] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:25.437894510Z 2026-11-23 11:40:25.437 UTC [223] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45450
+db-replica-1  | 2026-11-23T11:40:25.438214135Z 2026-11-23 11:40:25.438 UTC [223] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:26.504950386Z 2026-11-23 11:40:26.504 UTC [230] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45462
+db-replica-1  | 2026-11-23T11:40:26.508211219Z 2026-11-23 11:40:26.508 UTC [230] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:26.508702053Z 2026-11-23 11:40:26.508 UTC [231] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45478
+db-replica-1  | 2026-11-23T11:40:26.509009803Z 2026-11-23 11:40:26.508 UTC [231] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:27.577254886Z 2026-11-23 11:40:27.577 UTC [238] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45510
+db-replica-1  | 2026-11-23T11:40:27.580866553Z 2026-11-23 11:40:27.580 UTC [238] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:27.581513345Z 2026-11-23 11:40:27.581 UTC [239] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45524
+db-replica-1  | 2026-11-23T11:40:27.581817053Z 2026-11-23 11:40:27.581 UTC [239] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:28.641644804Z 2026-11-23 11:40:28.641 UTC [246] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45556
+db-replica-1  | 2026-11-23T11:40:28.645075387Z 2026-11-23 11:40:28.645 UTC [246] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:28.645617804Z 2026-11-23 11:40:28.645 UTC [247] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45566
+db-replica-1  | 2026-11-23T11:40:28.645900720Z 2026-11-23 11:40:28.645 UTC [247] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:29.328553721Z 2026-11-23 11:40:29.328 UTC [254] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-replica-1  | 2026-11-23T11:40:29.328768637Z 2026-11-23 11:40:29.328 UTC [254] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-replica-1  | 2026-11-23T11:40:29.328771679Z 2026-11-23 11:40:29.328 UTC [254] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-replica-1  | 2026-11-23T11:40:29.451964762Z 2026-11-23 11:40:29.451 UTC [261] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-replica-1  | 2026-11-23T11:40:29.452202262Z 2026-11-23 11:40:29.452 UTC [261] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-replica-1  | 2026-11-23T11:40:29.452205096Z 2026-11-23 11:40:29.452 UTC [261] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-replica-1  | 2026-11-23T11:40:29.676878262Z 2026-11-23 11:40:29.676 UTC [48] FATAL:  could not receive data from WAL stream: SSL error: unexpected eof while reading
+db-replica-1  | 2026-11-23T11:40:29.677063971Z 2026-11-23 11:40:29.677 UTC [47] LOG:  invalid record length at 0/305A140: expected at least 24, got 0
+db-replica-1  | 2026-11-23T11:40:29.680386304Z 2026-11-23 11:40:29.679 UTC [269] FATAL:  streaming replication receiver "walreceiver" could not connect to the primary server: connection to server at "edge-db.vpn" (10.207.6.20), port 15432 failed: server closed the connection unexpectedly
+db-replica-1  | 2026-11-23T11:40:29.680394471Z 		This probably means the server terminated abnormally
+db-replica-1  | 2026-11-23T11:40:29.680395637Z 		before or while processing the request.
+db-replica-1  | 2026-11-23T11:40:29.680396554Z 2026-11-23 11:40:29.679 UTC [47] LOG:  waiting for WAL to become available at 0/305A158
+db-replica-1  | 2026-11-23T11:40:29.692957846Z 2026-11-23 11:40:29.692 UTC [270] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45588
+db-replica-1  | 2026-11-23T11:40:29.695357971Z 2026-11-23 11:40:29.695 UTC [270] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", SSL encryption
+db-replica-1  | 2026-11-23T11:40:29.695677679Z 2026-11-23 11:40:29.695 UTC [271] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45592
+db-replica-1  | 2026-11-23T11:40:29.695894054Z 2026-11-23 11:40:29.695 UTC [271] root@root 127.0.0.1 FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-replica-1  | 2026-11-23T11:40:29.884229887Z 2026-11-23 11:40:29.884 UTC [279] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-replica-1  | 2026-11-23T11:40:29.884467429Z 2026-11-23 11:40:29.884 UTC [279] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-replica-1  | 2026-11-23T11:40:29.884471554Z 2026-11-23 11:40:29.884 UTC [279] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-replica-1  | 2026-11-23T11:40:29.945312179Z 2026-11-23 11:40:29.945 UTC [280] [unknown]@[unknown] 10.207.8.50 LOG:  connection received: host=10.207.8.50 port=56308
+db-replica-1  | 2026-11-23T11:40:29.949364763Z 2026-11-23 11:40:29.949 UTC [280] dr_operator@postgres 10.207.8.50 LOG:  connection authenticated: identity="dr_operator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:5)
+db-replica-1  | 2026-11-23T11:40:29.949370638Z 2026-11-23 11:40:29.949 UTC [280] dr_operator@postgres 10.207.8.50 LOG:  connection authorized: user=dr_operator database=postgres application_name=psql SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-replica-1  | 2026-11-23T11:40:29.949932013Z 2026-11-23 11:40:29.949 UTC [47] LOG:  received promote request
+db-replica-1  | 2026-11-23T11:40:29.949935221Z 2026-11-23 11:40:29.949 UTC [47] LOG:  redo done at 0/305A118 system usage: CPU: user: 0.00 s, system: 0.01 s, elapsed: 23.14 s
+db-replica-1  | 2026-11-23T11:40:29.949937888Z 2026-11-23 11:40:29.949 UTC [47] LOG:  last completed transaction was at log time 2026-11-23 11:40:29.590911+00
+db-replica-1  | 2026-11-23T11:40:29.950993263Z 2026-11-23 11:40:29.950 UTC [47] LOG:  selected new timeline ID: 2
+db-replica-1  | 2026-11-23T11:40:29.961918304Z 2026-11-23 11:40:29.961 UTC [47] LOG:  archive recovery complete
+db-replica-1  | 2026-11-23T11:40:29.962486138Z 2026-11-23 11:40:29.962 UTC [45] LOG:  checkpoint starting: force
+db-replica-1  | 2026-11-23T11:40:29.963290263Z 2026-11-23 11:40:29.963 UTC [1] LOG:  database system is ready to accept connections
+db-replica-1  | 2026-11-23T11:40:30.132731013Z 2026-11-23 11:40:30.132 UTC [284] [unknown]@[unknown] 10.207.8.50 LOG:  connection received: host=10.207.8.50 port=56310
+db-replica-1  | 2026-11-23T11:40:30.137506346Z 2026-11-23 11:40:30.137 UTC [284] app_rw@orders 10.207.8.50 LOG:  connection authenticated: identity="app_rw" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:7)
+db-replica-1  | 2026-11-23T11:40:30.137516346Z 2026-11-23 11:40:30.137 UTC [284] app_rw@orders 10.207.8.50 LOG:  connection authorized: user=app_rw database=orders application_name=psql SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-replica-1  | 2026-11-23T11:40:30.238084304Z 2026-11-23 11:40:30.238 UTC [291] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-replica-1  | 2026-11-23T11:40:30.238332471Z 2026-11-23 11:40:30.238 UTC [291] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:3)
+db-replica-1  | 2026-11-23T11:40:30.238338429Z 2026-11-23 11:40:30.238 UTC [291] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-replica-1  | 2026-11-23T11:40:30.288179596Z 2026-11-23 11:40:30.288 UTC [292] [unknown]@[unknown] 10.207.8.50 LOG:  connection received: host=10.207.8.50 port=56316
+db-replica-1  | 2026-11-23T11:40:30.290381263Z 2026-11-23 11:40:30.290 UTC [292] dr_operator@orders 10.207.8.50 FATAL:  no pg_hba.conf entry for host "10.207.8.50", user "dr_operator", database "orders", SSL encryption
+db-replica-1  | 2026-11-23T11:40:30.352282721Z 2026-11-23 11:40:30.352 UTC [293] [unknown]@[unknown] 10.207.8.50 LOG:  connection received: host=10.207.8.50 port=56318
+db-replica-1  | 2026-11-23T11:40:30.356330304Z 2026-11-23 11:40:30.356 UTC [293] dr_operator@postgres 10.207.8.50 LOG:  connection authenticated: identity="dr_operator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:5)
+db-replica-1  | 2026-11-23T11:40:30.356339638Z 2026-11-23 11:40:30.356 UTC [293] dr_operator@postgres 10.207.8.50 LOG:  connection authorized: user=dr_operator database=postgres application_name=psql SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-replica-1  | 2026-11-23T11:40:30.357004554Z 2026-11-23 11:40:30.356 UTC [293] dr_operator@postgres 10.207.8.50 ERROR:  permission denied for table pg_authid
+db-replica-1  | 2026-11-23T11:40:30.357009096Z 2026-11-23 11:40:30.356 UTC [293] dr_operator@postgres 10.207.8.50 STATEMENT:  SELECT count(*) FROM pg_authid

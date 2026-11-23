@@ -1,0 +1,144 @@
+# PoC-1 — replikacja strumieniowa przez symulowany tunel WAN (Toxiproxy) z pełną weryfikacją TLS
+# (sslmode=verify-full) i promocja repliki rolą o minimalnych uprawnieniach (dr_operator).
+#
+# Nie uruchamiaj bezpośrednio — skrypt run_poc1.py generuje PKI (.pki/) i sekrety (.secrets/),
+# prowadzi scenariusz awarii i zapisuje dowody do evidence/poc/PoC-1/.
+#
+# Nazwy usług, sieci i aliasów jak w docs/03-architektura.md (C04, C06, C07; N04, N05, N06, N08).
+# Stałe podsieci 10.207.x.0/24 są potrzebne, bo pg_hba ogranicza replikację do adresów tunelu.
+name: feniks-poc1
+
+x-postgres: &postgres
+  image: feniks/postgres-pgbackrest:poc
+  labels:
+    feniks.lab: "true"
+  shm_size: 128mb
+  stop_grace_period: 10s
+  healthcheck:
+    test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-p", "5432"]
+    interval: 1s
+    timeout: 3s
+    retries: 180
+
+services:
+  db-primary:                       # C04 — baza główna w ośrodku Edge
+    <<: *postgres
+    hostname: db-primary
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_PASSWORD_FILE: /run/feniks/postgres_password
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    volumes:
+      - ./config/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./config/pg_hba-primary.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./scripts/10-init-primary.sh:/docker-entrypoint-initdb.d/10-init-primary.sh:ro
+      - edge-pgdata:/var/lib/postgresql
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - { source: db_primary_crt, target: server.crt }
+      - { source: db_primary_key, target: server.key }
+      - postgres_password
+      - replicator_password
+      - dr_operator_password
+      - app_rw_password
+    networks:
+      net-edge-data: { ipv4_address: 10.207.4.10 }
+      net-vpn-edge: { ipv4_address: 10.207.5.10 }
+
+  vpn-link:                         # C06 — symulacja tunelu site-to-site (warstwa TCP)
+    image: ghcr.io/shopify/toxiproxy:2.13.0
+    labels:
+      feniks.lab: "true"
+    command: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
+    volumes:
+      - ./config/toxiproxy.json:/config/toxiproxy.json:ro
+    ports:
+      - "127.0.0.1:8475:8474"       # API wstrzykiwania awarii — tylko z hosta
+    networks:
+      net-vpn-edge: { ipv4_address: 10.207.5.20 }
+      net-vpn-cloud:
+        ipv4_address: 10.207.6.20
+        aliases: [edge-db.vpn]      # nazwa z SAN certyfikatu db-primary
+      net-chaos: {}
+
+  db-replica:                       # C07 — replika hot standby w ośrodku Cloud/DR
+    <<: *postgres
+    hostname: db-replica
+    command: ["replica-start.sh"]
+    environment:
+      PRIMARY_CONNINFO: >-
+        host=edge-db.vpn port=15432 user=replicator sslmode=verify-full
+        sslrootcert=/run/feniks/ca.crt passfile=/run/feniks/replicator.pgpass
+        application_name=db-replica
+    volumes:
+      - ./config/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./config/pg_hba-replica.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./scripts/replica-start.sh:/usr/local/bin/replica-start.sh:ro
+      - dr-pgdata:/var/lib/postgresql
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - { source: db_replica_crt, target: server.crt }
+      - { source: db_replica_key, target: server.key }
+      - replicator_password
+    networks:
+      net-vpn-cloud: { ipv4_address: 10.207.6.30 }
+      net-dr-data: { ipv4_address: 10.207.8.30 }
+
+  rpo-probe:                        # uproszczona C23 — zapis kontrolny co 100 ms do bazy głównej
+    image: feniks/postgres-pgbackrest:poc
+    labels:
+      feniks.lab: "true"
+    profiles: ["probe"]
+    command: ["probe.sh"]
+    environment:
+      TARGET_HOST: db-primary
+      INTERVAL: "0.1"
+    volumes:
+      - ./scripts/probe.sh:/usr/local/bin/probe.sh:ro
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - app_rw_password
+    networks:
+      net-edge-data: { ipv4_address: 10.207.4.40 }
+
+  dr-ops:                           # narzędzia operatora w DR (skrypt failover, test dymny)
+    image: feniks/postgres-pgbackrest:poc
+    labels:
+      feniks.lab: "true"
+    command: ["sleep", "infinity"]
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - dr_operator_password
+      - app_rw_password
+    networks:
+      net-dr-data: { ipv4_address: 10.207.8.50 }
+
+networks:
+  net-edge-data:                    # N04 — warstwa danych Edge
+    internal: true
+    ipam: { config: [{ subnet: 10.207.4.0/24 }] }
+  net-vpn-edge:                     # N05 — wejście tunelu po stronie Edge
+    internal: true
+    ipam: { config: [{ subnet: 10.207.5.0/24 }] }
+  net-vpn-cloud:                    # N06 — wyjście tunelu po stronie chmury
+    internal: true
+    ipam: { config: [{ subnet: 10.207.6.0/24 }] }
+  net-dr-data:                      # N08 — warstwa danych DR
+    internal: true
+    ipam: { config: [{ subnet: 10.207.8.0/24 }] }
+  net-chaos: {}                     # N13 — API Toxiproxy dla skryptów na hoście
+
+volumes:
+  edge-pgdata: {}
+  dr-pgdata: {}
+
+secrets:
+  ca_crt: { file: ./.pki/ca.crt }
+  db_primary_crt: { file: ./.pki/db-primary.crt }
+  db_primary_key: { file: ./.pki/db-primary.key }
+  db_replica_crt: { file: ./.pki/db-replica.crt }
+  db_replica_key: { file: ./.pki/db-replica.key }
+  postgres_password: { file: ./.secrets/postgres_password }
+  replicator_password: { file: ./.secrets/replicator_password }
+  dr_operator_password: { file: ./.secrets/dr_operator_password }
+  app_rw_password: { file: ./.secrets/app_rw_password }

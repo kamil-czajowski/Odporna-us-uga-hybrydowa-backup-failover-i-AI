@@ -1,0 +1,258 @@
+{
+  "przebieg": 2,
+  "start_utc": "2026-11-23T11:39:33.970Z",
+  "srodowisko": {
+    "start_bazy_glownej_s": 1.79,
+    "klon_i_start_repliki_s": 0.97,
+    "toxiproxy": {
+      "edge-pg": {
+        "name": "edge-pg",
+        "listen": "[::]:15432",
+        "upstream": "db-primary:5432",
+        "enabled": true,
+        "Logger": {},
+        "toxics": [
+          {
+            "attributes": {
+              "latency": 20,
+              "jitter": 5
+            },
+            "name": "wan_latency",
+            "type": "latency",
+            "stream": "downstream",
+            "toxicity": 1
+          }
+        ]
+      }
+    }
+  },
+  "testy_bezpieczenstwa": [
+    {
+      "test": "TLS-01",
+      "opis": "replikacja przez tunel z verify-full (kontrola pozytywna)",
+      "oczekiwane": "sukces",
+      "kod_wyjscia": 0,
+      "wynik": "7711330201960828987|1|0/3000000|",
+      "zaliczony": true
+    },
+    {
+      "test": "TLS-02",
+      "opis": "replikacja bez TLS — pg_hba dopuszcza tylko hostssl",
+      "oczekiwane": "odmowa: „no encryption”",
+      "kod_wyjscia": 2,
+      "wynik": "psql: error: connection to server at \"edge-db.vpn\" (10.207.6.20), port 15432 failed: FATAL:  no pg_hba.conf entry for replication connection from host \"10.207.5.20\", user \"replicator\", no encryption",
+      "zaliczony": true
+    },
+    {
+      "test": "TLS-03",
+      "opis": "połączenie po adresie IP — nazwa spoza SAN certyfikatu",
+      "oczekiwane": "odmowa: „does not match host name”",
+      "kod_wyjscia": 2,
+      "wynik": "psql: error: connection to server at \"10.207.6.20\", port 15432 failed: server certificate for \"db-primary\" (and 2 other names) does not match host name \"10.207.6.20\"",
+      "zaliczony": true
+    },
+    {
+      "test": "TLS-04",
+      "opis": "zaufanie do publicznych CA zamiast lokalnego CA projektu",
+      "oczekiwane": "odmowa: „certificate verify failed”",
+      "kod_wyjscia": 2,
+      "wynik": "psql: error: connection to server at \"edge-db.vpn\" (10.207.6.20), port 15432 failed: SSL error: certificate verify failed",
+      "zaliczony": true
+    },
+    {
+      "test": "SEG-01",
+      "opis": "replikacja spoza tunelu (z net-edge-data) — odrzucona przez pg_hba",
+      "oczekiwane": "odmowa: „no pg_hba.conf entry for replication connection”",
+      "kod_wyjscia": 2,
+      "wynik": "Container feniks-poc1-rpo-probe-run-10038d89de80 Creating \n Container feniks-poc1-rpo-probe-run-10038d89de80 Created \npsql: error: connection to server at \"db-primary\" (10.207.4.10), port 5432 failed: FATAL:  no pg_hba.conf entry for replication connection from host \"10.207.4.40\", user \"replicator\", SSL encryption",
+      "zaliczony": true
+    },
+    {
+      "test": "SEG-02",
+      "opis": "z warstwy danych DR nie ma ścieżki do tunelu ani do Edge",
+      "oczekiwane": "odmowa: „could not translate host name”",
+      "kod_wyjscia": 2,
+      "wynik": "psql: error: could not translate host name \"edge-db.vpn\" to address: Temporary failure in name resolution",
+      "zaliczony": true
+    }
+  ],
+  "opoznienie_replikacji_probki": [
+    {
+      "replay_lag_s": 0.027311,
+      "replay_lag_bytes": 184
+    },
+    {
+      "replay_lag_s": 0.016524,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.023727,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.016967,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.02086,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.027341,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.017211,
+      "replay_lag_bytes": 184
+    },
+    {
+      "replay_lag_s": 0.026292,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.025559,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.017201,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.019729,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.021348,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.023169,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.023441,
+      "replay_lag_bytes": 184
+    },
+    {
+      "replay_lag_s": 0.019852,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.021348,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.01777,
+      "replay_lag_bytes": 0
+    },
+    {
+      "replay_lag_s": 0.018999,
+      "replay_lag_bytes": 184
+    },
+    {
+      "replay_lag_s": 0.016338,
+      "replay_lag_bytes": 0
+    }
+  ],
+  "przed_awaria": {
+    "pg_stat_replication_ssl": [
+      {
+        "application_name": "db-replica",
+        "client_addr": "10.207.5.20",
+        "state": "streaming",
+        "sync_state": "async",
+        "write_lag": "00:00:00.017304",
+        "flush_lag": "00:00:00.017487",
+        "replay_lag": "00:00:00.017539",
+        "replay_lag_bytes": 184,
+        "ssl": true,
+        "tls_version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bits": 256
+      }
+    ],
+    "pg_replication_slots": [
+      {
+        "slot_name": "dr_slot",
+        "slot_type": "physical",
+        "active": true,
+        "wal_status": "reserved"
+      }
+    ],
+    "pg_stat_wal_receiver": [
+      {
+        "status": "streaming",
+        "sender_host": "edge-db.vpn",
+        "sender_port": 15432,
+        "slot_name": "dr_slot",
+        "conninfo": "user=replicator passfile=/run/feniks/replicator.pgpass channel_binding=prefer dbname=replication host=edge-db.vpn port=15432 application_name=db-replica fallback_application_name=walreceiver sslmode=verify-full sslnegotiation=postgres sslcompression=0 sslcertmode=allow sslrootcert=/run/feniks/ca.crt sslsni=1 ssl_min_protocol_version=TLSv1.2 gssencmode=prefer krbsrvname=postgres gssdelegation=0 target_session_attrs=any load_balance_hosts=disable"
+      }
+    ],
+    "wiersze_primary": {
+      "n": 204,
+      "max_client_seq": 204
+    },
+    "wiersze_replika": {
+      "n": 205,
+      "max_client_seq": 205
+    }
+  },
+  "przelaczenie": {
+    "czas_awarii_utc": "2026-11-23T11:39:59.680Z",
+    "docker_kill_s": 0.146,
+    "stan_repliki_w_chwili_awarii": {
+      "w_odtwarzaniu": true,
+      "receive_lsn": "0/305A140",
+      "replay_lsn": "0/305A140",
+      "ostatnia_transakcja": "2026-11-23T11:39:59.475295+00:00"
+    },
+    "zapis_stanu_repliki_s": 0.062,
+    "promocja_wynik": "t",
+    "promocja_klient_s": 0.177,
+    "promocja_serwer_s": 0.013,
+    "pierwszy_zapis_po_promocji_s": 0.084,
+    "proby_zapisu": 1,
+    "awaria_do_pierwszego_zapisu_s": 0.322,
+    "po_promocji": {
+      "n": 207,
+      "max_client_seq": 207,
+      "w_odtwarzaniu": false,
+      "timeline": "00000002"
+    },
+    "sonda": {
+      "potwierdzone_zapisy": 207,
+      "ostatni_potwierdzony": 207,
+      "ostatni_na_nowej_bazie": 207,
+      "utracone_potwierdzone_zapisy": 0,
+      "okno_utraty_ms": 0
+    },
+    "najmniejsze_uprawnienia": [
+      {
+        "test": "PRIV-01",
+        "opis": "dr_operator: promocja repliki (pg_promote) — dozwolona",
+        "oczekiwane": "sukces",
+        "kod_wyjscia": 0,
+        "wynik": "t",
+        "zaliczony": true
+      },
+      {
+        "test": "PRIV-02",
+        "opis": "dr_operator: dostęp do bazy danych biznesowych orders — zabroniony",
+        "oczekiwane": "odmowa: „no pg_hba.conf entry”",
+        "kod_wyjscia": 2,
+        "wynik": "psql: error: connection to server at \"db-replica\" (10.207.8.30), port 5432 failed: FATAL:  no pg_hba.conf entry for host \"10.207.8.50\", user \"dr_operator\", database \"orders\", SSL encryption",
+        "zaliczony": true
+      },
+      {
+        "test": "PRIV-03",
+        "opis": "dr_operator: odczyt katalogu haseł pg_authid — zabroniony",
+        "oczekiwane": "odmowa: „permission denied”",
+        "kod_wyjscia": 1,
+        "wynik": "ERROR:  permission denied for table pg_authid",
+        "zaliczony": true
+      }
+    ]
+  },
+  "status": "ukończony",
+  "koniec_utc": "2026-11-23T11:40:00.437Z"
+}
