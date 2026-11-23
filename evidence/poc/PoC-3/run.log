@@ -1,0 +1,52 @@
+2026-11-23 13:18:22  PoC-3 FENIKS — wczesne ostrzeganie na danych syntetycznych: B0 (progi) kontra M1 (HistGradientBoosting)
+2026-11-23 13:18:22  Ziarno 42; przebiegi {'S1': 30, 'S2': 30, 'NORMAL': 40}; H = 10 min; krok 15 s; wyniki -> evidence/poc/PoC-3
+2026-11-23 13:18:22  [1/8] Generacja: 100 przebiegów {'S1': 30, 'S2': 30, 'NORMAL': 40}, 245 zdarzeń S7 (0.2 s)
+2026-11-23 13:18:22  [2/8] Etykiety (T_fail z sond, H = 10 min) i cechy: 13683 okien ocenianych, 2400 z etykietą 1 (17.5%), 95 cech (0.3 s)
+2026-11-23 13:18:22        degradacja do T_fail: S1 4.6–20.3 min, S2 5.3–18.7 min; T_fail z sond vs log wstrzyknięć: +0…+0 s; przebiegi normalne z awarią wg sond: 0
+2026-11-23 13:18:22  [3/8] Podział według przebiegów (przed treningiem): test 30 {'S1': 9, 'S2': 9, 'NORMAL': 12}, dev 70 {'S1': 21, 'S2': 21, 'NORMAL': 28}
+2026-11-23 13:18:22        test: N-05, N-06, N-08, N-17, N-19, N-21, N-22, N-26, N-29, N-33, N-38, N-40, S1-08, S1-09, S1-13, S1-14, S1-16, S1-18, S1-19, S1-22, S1-29, S2-03, S2-05, S2-07, S2-09, S2-10, S2-14, S2-16, S2-23, S2-26
+2026-11-23 13:18:22  [4/8] M1: siatka 16 kombinacji × GroupKFold (k = 5) według przebiegów na zbiorze dev
+2026-11-23 13:18:38    siatka  1/16 {'learning_rate': 0.05, 'max_depth': 3, 'max_leaf_nodes': 15, 'l2_regularization': 0.0} -> PR-AUC (OOF) = 0.8399, iteracje [93, 94, 57, 109, 308]
+2026-11-23 13:18:53    siatka  2/16 {'learning_rate': 0.05, 'max_depth': 3, 'max_leaf_nodes': 15, 'l2_regularization': 1.0} -> PR-AUC (OOF) = 0.8388, iteracje [86, 84, 68, 170, 364]
+2026-11-23 13:19:09    siatka  3/16 {'learning_rate': 0.05, 'max_depth': 3, 'max_leaf_nodes': 31, 'l2_regularization': 0.0} -> PR-AUC (OOF) = 0.8399, iteracje [93, 94, 57, 109, 308]
+2026-11-23 13:19:25    siatka  4/16 {'learning_rate': 0.05, 'max_depth': 3, 'max_leaf_nodes': 31, 'l2_regularization': 1.0} -> PR-AUC (OOF) = 0.8388, iteracje [86, 84, 68, 170, 364]
+2026-11-23 13:19:41    siatka  5/16 {'learning_rate': 0.05, 'max_depth': 6, 'max_leaf_nodes': 15, 'l2_regularization': 0.0} -> PR-AUC (OOF) = 0.8494, iteracje [57, 107, 61, 90, 205]
+2026-11-23 13:19:58    siatka  6/16 {'learning_rate': 0.05, 'max_depth': 6, 'max_leaf_nodes': 15, 'l2_regularization': 1.0} -> PR-AUC (OOF) = 0.8480, iteracje [62, 77, 57, 112, 255]
+2026-11-23 13:20:15    siatka  7/16 {'learning_rate': 0.05, 'max_depth': 6, 'max_leaf_nodes': 31, 'l2_regularization': 0.0} -> PR-AUC (OOF) = 0.8422, iteracje [55, 73, 61, 85, 264]
+2026-11-23 13:20:31    siatka  8/16 {'learning_rate': 0.05, 'max_depth': 6, 'max_leaf_nodes': 31, 'l2_regularization': 1.0} -> PR-AUC (OOF) = 0.8520, iteracje [56, 72, 56, 90, 229]
+2026-11-23 13:20:47    siatka  9/16 {'learning_rate': 0.1, 'max_depth': 3, 'max_leaf_nodes': 15, 'l2_regularization': 0.0} -> PR-AUC (OOF) = 0.8425, iteracje [51, 58, 39, 70, 160]
+2026-11-23 13:21:02    siatka 10/16 {'learning_rate': 0.1, 'max_depth': 3, 'max_leaf_nodes': 15, 'l2_regularization': 1.0} -> PR-AUC (OOF) = 0.8363, iteracje [63, 52, 40, 79, 262]
+2026-11-23 13:21:17    siatka 11/16 {'learning_rate': 0.1, 'max_depth': 3, 'max_leaf_nodes': 31, 'l2_regularization': 0.0} -> PR-AUC (OOF) = 0.8425, iteracje [51, 58, 39, 70, 160]
+2026-11-23 13:21:33    siatka 12/16 {'learning_rate': 0.1, 'max_depth': 3, 'max_leaf_nodes': 31, 'l2_regularization': 1.0} -> PR-AUC (OOF) = 0.8363, iteracje [63, 52, 40, 79, 262]
+2026-11-23 13:21:49    siatka 13/16 {'learning_rate': 0.1, 'max_depth': 6, 'max_leaf_nodes': 15, 'l2_regularization': 0.0} -> PR-AUC (OOF) = 0.8508, iteracje [39, 57, 38, 53, 91]
+2026-11-23 13:22:05    siatka 14/16 {'learning_rate': 0.1, 'max_depth': 6, 'max_leaf_nodes': 15, 'l2_regularization': 1.0} -> PR-AUC (OOF) = 0.8508, iteracje [42, 50, 40, 55, 115]
+2026-11-23 13:22:21    siatka 15/16 {'learning_rate': 0.1, 'max_depth': 6, 'max_leaf_nodes': 31, 'l2_regularization': 0.0} -> PR-AUC (OOF) = 0.8482, iteracje [38, 49, 39, 54, 109]
+2026-11-23 13:22:37    siatka 16/16 {'learning_rate': 0.1, 'max_depth': 6, 'max_leaf_nodes': 31, 'l2_regularization': 1.0} -> PR-AUC (OOF) = 0.8496, iteracje [38, 49, 41, 50, 123]
+2026-11-23 13:22:37        najlepsze: {'learning_rate': 0.05, 'max_depth': 6, 'max_leaf_nodes': 31, 'l2_regularization': 1.0}, PR-AUC (OOF) = 0.8520; po kalibracji izotonicznej 0.8460
+2026-11-23 13:22:37        próg θ = 0.49 (maks. F1 przy ≤ 2 FA/24 h): F1 = 0.824, precyzja = 0.927, czułość = 0.741, FA = 1.49/24 h (2 epiz.), czułość zdarzeniowa = 1,00, mediana wyprzedzenia = 7,0 min (254.7 s)
+2026-11-23 13:22:40  [5/8] Model końcowy: trening na 56 przebiegach dev, early stopping na 14 przebiegach -> 66 iteracji
+2026-11-23 13:22:42  [6/8] Test (30 przebiegów, bootstrap 2000 losowań, 1.3 s):
+2026-11-23 13:22:42        metryka                            B0               M1              
+2026-11-23 13:22:42        czułość zdarzeniowa (S1+S2)        1,00 (18/18)     1,00 (18/18)    
+2026-11-23 13:22:42        mediana wyprzedzenia               1,6 min          7,8 min         
+2026-11-23 13:22:42        25. percentyl wyprzedzenia         1,4 min          6,2 min         
+2026-11-23 13:22:42        mediana obcięta do H (wrażliwość)  1,6 min          7,8 min         
+2026-11-23 13:22:42        wykrycia z wyprzedzeniem > H       0/18             5/18            
+2026-11-23 13:22:42        fałszywe alarmy / 24 h             0,00 (0 epiz.)   0,00 (0 epiz.)  
+2026-11-23 13:22:42        precyzja okien                     1,000            0,905           
+2026-11-23 13:22:42        czułość okien                      0,182            0,833           
+2026-11-23 13:22:42        F1 okien                           0,308            0,868           
+2026-11-23 13:22:42        PR-AUC okien                       n/d              0,922           
+2026-11-23 13:22:42        czułość zdarz. — 95% CI dokładny   0,81–1,00        0,81–1,00       
+2026-11-23 13:22:42        FA/24 h — 95% CI dokładny          0,0–6,0          0,0–6,0         
+2026-11-23 13:22:42        czas bez zbliżającej się awarii: 14.8 h (w tym przebiegi normalne 8.0 h)
+2026-11-23 13:22:42        S1: B0 9/9, mediana 1,6 min | M1 9/9, mediana 8,1 min
+2026-11-23 13:22:42        S2: B0 9/9, mediana 1,7 min | M1 9/9, mediana 7,6 min
+2026-11-23 13:22:43  [7/8] Diagnostyka: źródła FA na teście — B0 brak; M1 brak
+2026-11-23 13:22:43        FA na walidacji (dev, 32.3 h): B0 0 ; M1 (OOF, θ) 2 {'brak zdarzenia S7': 1, 'kopia_pelna+pik_ruchu': 1}
+2026-11-23 13:22:43        B0 — reguła przy pierwszym trafnym alercie: S1 {'wal': 9}; S2 {'mem': 9}
+2026-11-23 13:22:43        ważność grup cech (spadek PR-AUC): mem 0.371, wal_size 0.182, wal_free 0.114, req_rate 0.009, arch_fail 0.007, p95 0.006
+2026-11-23 13:22:43        czas jednej oceny ryzyka: mediana 3.3 ms, p95 5.7 ms; cechy z 15 min historii zgodne: tak
+2026-11-23 13:22:43        wykres: wykres-s1.png (przebieg S1-16)
+2026-11-23 13:22:43  [8/8] Kryterium dok. 13: SPEŁNIONE (M1 większe wyprzedzenie: tak, porównywalne FA: tak); NFR-06 (informacyjnie): 5/5 celów
+2026-11-23 13:22:43        zapisano: metrics.json, wyniki.md, wykres-s1.png, run.log, SHA256SUMS -> evidence/poc/PoC-3; czas całkowity 261.5 s

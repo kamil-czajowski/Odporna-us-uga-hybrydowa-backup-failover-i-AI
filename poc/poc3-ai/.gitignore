@@ -1,0 +1,11 @@
+# PoC-3 — pliki lokalne, nie do repozytorium
+.venv/
+__pycache__/
+*.pyc
+_quick/
+data/
+*.csv
+*.parquet
+*.npz
+*.pkl
+*.joblib
