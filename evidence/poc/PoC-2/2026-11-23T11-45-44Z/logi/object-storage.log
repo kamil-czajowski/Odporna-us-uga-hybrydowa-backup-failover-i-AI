@@ -1,0 +1,138 @@
+object-storage-1  | 2026-11-23T11:45:18.456931424Z I1123 11:45:18.456803 master.go:517 current: 127.0.0.1:9333 peers:
+object-storage-1  | 2026-11-23T11:45:18.457767465Z I1123 11:45:18.457704 file_util.go:29 Folder /data Permission: -rwxr-xr-x
+object-storage-1  | 2026-11-23T11:45:18.457888382Z I1123 11:45:18.457806 master.go:517 current: 127.0.0.1:9333 peers:
+object-storage-1  | 2026-11-23T11:45:18.457896340Z I1123 11:45:18.457834 file_util.go:29 Folder /data Permission: -rwxr-xr-x
+object-storage-1  | 2026-11-23T11:45:18.458120174Z I1123 11:45:18.458067 master_server.go:221 Volume Size Limit is 1024 MB
+object-storage-1  | 2026-11-23T11:45:18.458376174Z I1123 11:45:18.458136 collector.go:84 Reporting anonymous cluster statistics to https://telemetry.seaweedfs.com/api/collect every 24h0m0s once 10 GiB are stored, use -telemetry=false to opt out
+object-storage-1  | 2026-11-23T11:45:18.458389757Z I1123 11:45:18.458351 master.go:242 Start Seaweed Master 30GB 4.54 5ef99c1d8 at 127.0.0.1:9333
+object-storage-1  | 2026-11-23T11:45:18.458433590Z I1123 11:45:18.458386 volume_grpc_client_to_master.go:145 checkWithMaster 127.0.0.1:9333: get master 127.0.0.1:9333 configuration: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial unix /tmp/seaweedfs-master-grpc-19333.sock: connect: no such file or directory"
+object-storage-1  | 2026-11-23T11:45:18.460349215Z I1123 11:45:18.460304 raft_server.go:166 Starting RaftServer with 127.0.0.1:9333
+object-storage-1  | 2026-11-23T11:45:18.461610299Z I1123 11:45:18.461526 raft_server.go:253 current cluster leader: 
+object-storage-1  | 2026-11-23T11:45:18.461614840Z I1123 11:45:18.461543 master_server.go:352 [127.0.0.1:9333.19333]  - is the leader.
+object-storage-1  | 2026-11-23T11:45:18.461713924Z I1123 11:45:18.461659 master.go:324 Start Seaweed Master 30GB 4.54 5ef99c1d8 grpc server at 127.0.0.1:19333
+object-storage-1  | 2026-11-23T11:45:18.461716507Z I1123 11:45:18.461703 grpc_client_server.go:171 gRPC also listening on Unix socket /tmp/seaweedfs-master-grpc-19333.sock
+object-storage-1  | 2026-11-23T11:45:18.461913382Z I1123 11:45:18.461778 master.go:345 bootstrap check in 1.582055822s (peer index 0 of 1)
+object-storage-1  | 2026-11-23T11:45:18.462644382Z I1123 11:45:18.462582 masterclient.go:405 .master masterClient failed to receive from 127.0.0.1:9333: rpc error: code = Unknown desc = raft.Server: Not current leader
+object-storage-1  | 2026-11-23T11:45:19.462658382Z I1123 11:45:19.462393 filer.go:411 Initialized credential manager: filer_etc
+object-storage-1  | 2026-11-23T11:45:19.463014799Z I1123 11:45:19.462910 masterclient.go:791 .master masterClient reconnection attempt #1
+object-storage-1  | 2026-11-23T11:45:19.464507341Z I1123 11:45:19.464367 masterclient.go:405 .master masterClient failed to receive from 127.0.0.1:9333: rpc error: code = Unknown desc = raft.Server: Not current leader
+object-storage-1  | 2026-11-23T11:45:19.465081341Z W1123 11:45:19.464967 filer_server.go:297 skipping default store dir in /data/filerldb2
+object-storage-1  | 2026-11-23T11:45:19.465539341Z I1123 11:45:19.465439 filer_server.go:303 max_file_name_length 255
+object-storage-1  | 2026-11-23T11:45:19.472616299Z I1123 11:45:19.472409 leveldb2_store.go:94 filer store leveldb2 dir: /data/filerldb2
+object-storage-1  | 2026-11-23T11:45:19.472672341Z I1123 11:45:19.472474 file_util.go:29 Folder /data/filerldb2 Permission: -rwxr-xr-x
+object-storage-1  | 2026-11-23T11:45:19.493975924Z I1123 11:45:19.493879 filer.go:435 create filer.store.id to -652448886
+object-storage-1  | 2026-11-23T11:45:19.493998424Z I1123 11:45:19.493954 configuration.go:29 configured filer store to leveldb2
+object-storage-1  | 2026-11-23T11:45:19.494216258Z I1123 11:45:19.494162 filer_server_tus_session.go:637 TUS session cleanup started with interval 1h0m0s
+object-storage-1  | 2026-11-23T11:45:19.494677299Z I1123 11:45:19.494611 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:19.494685758Z I1123 11:45:19.494627 filer_server.go:399 127.0.0.1:8888 bootstrap from peers []
+object-storage-1  | 2026-11-23T11:45:19.494687133Z I1123 11:45:19.494644 filer.go:273 127.0.0.1:8888 aggregate from peers []
+object-storage-1  | 2026-11-23T11:45:19.496990466Z I1123 11:45:19.496915 filer.go:495 Start Seaweed Filer 30GB 4.54 5ef99c1d8 at 127.0.0.1:8888
+object-storage-1  | 2026-11-23T11:45:19.497056258Z I1123 11:45:19.496911 meta_aggregator.go:465 loopSubscribeToOneFiler read 127.0.0.1:8888 start from 2026-11-23 11:44:19.494621091 +0000 UTC 1795434259494621091
+object-storage-1  | 2026-11-23T11:45:19.497147674Z W1123 11:45:19.497089 filer.go:530 IAM gRPC service on filer is UNAUTHENTICATED: anyone who can reach this port can create users and policies, and its OIDC provider and role RPCs are refused; set jwt.filer_signing.key in security.toml to require an admin Bearer token
+object-storage-1  | 2026-11-23T11:45:19.497251674Z I1123 11:45:19.497167 grpc_client_server.go:171 gRPC also listening on Unix socket /tmp/seaweedfs-filer-grpc-18888.sock
+object-storage-1  | 2026-11-23T11:45:19.497572383Z I1123 11:45:19.497501 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:19.497829216Z I1123 11:45:19.497777 meta_aggregator.go:647 subscribing remote 127.0.0.1:8888 meta change: 2026-11-23 11:44:19.494621091 +0000 UTC, clientId:1219204507
+object-storage-1  | 2026-11-23T11:45:19.498157633Z I1123 11:45:19.498107 filer_grpc_server_sub_meta.go:1725 + local listener filer:127.0.0.1:8888.18888@@ clientId -1219204507 clientEpoch 1
+object-storage-1  | 2026-11-23T11:45:19.498161883Z I1123 11:45:19.498119 filer_grpc_server_sub_meta.go:1117  + filer:127.0.0.1:8888.18888@@ local subscribe / from {Time:2026-11-23 11:44:19.494621091 +0000 UTC Offset:-7 IsOffsetBased:false} clientId:-1219204507
+object-storage-1  | 2026-11-23T11:45:20.047688133Z I1123 11:45:20.047470 masterclient.go:824 No existing leader found!
+object-storage-1  | 2026-11-23T11:45:20.047739008Z I1123 11:45:20.047543 raft_server.go:333 Initializing new cluster
+object-storage-1  | 2026-11-23T11:45:20.047743799Z I1123 11:45:20.047616 master_server.go:317 leader change event:  => 127.0.0.1:9333.19333
+object-storage-1  | 2026-11-23T11:45:20.047751758Z I1123 11:45:20.047652 master_server.go:320 [127.0.0.1:9333.19333] 127.0.0.1:9333.19333 becomes leader.
+object-storage-1  | 2026-11-23T11:45:20.052113216Z I1123 11:45:20.051982 cluster_commands.go:54 TopologyId generated and applied on leader: aa21e299-0ac5-4922-965b-a2a6f404227b
+object-storage-1  | 2026-11-23T11:45:20.053210466Z I1123 11:45:20.053127 raft_common.go:66 TopologyId generated: aa21e299-0ac5-4922-965b-a2a6f404227b
+object-storage-1  | 2026-11-23T11:45:20.054355716Z I1123 11:45:20.054276 master_server.go:420 snapshot taken to persist TopologyId aa21e299-0ac5-4922-965b-a2a6f404227b
+object-storage-1  | 2026-11-23T11:45:20.254421091Z I1123 11:45:20.254226 volume_grpc_client_to_master.go:154 Volume server start with seed master nodes: [127.0.0.1:9333]
+object-storage-1  | 2026-11-23T11:45:20.254843966Z I1123 11:45:20.254717 grpc_client_server.go:171 gRPC also listening on Unix socket /tmp/seaweedfs-volume-grpc-18080.sock
+object-storage-1  | 2026-11-23T11:45:20.254868050Z I1123 11:45:20.254750 volume.go:702 Start Seaweed volume server 30GB 4.54 5ef99c1d8 at 127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:20.255078591Z I1123 11:45:20.255008 volume_grpc_client_to_master.go:286 Heartbeat to: 127.0.0.1:9333
+object-storage-1  | 2026-11-23T11:45:20.255633716Z I1123 11:45:20.255546 node.go:539 topo adds child DefaultDataCenter
+object-storage-1  | 2026-11-23T11:45:20.255647925Z I1123 11:45:20.255576 node.go:539 topo:DefaultDataCenter adds child DefaultRack
+object-storage-1  | 2026-11-23T11:45:20.255649341Z I1123 11:45:20.255587 node.go:539 topo:DefaultDataCenter:DefaultRack adds child 127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:20.255650550Z I1123 11:45:20.255600 node.go:539 topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080 adds child 
+object-storage-1  | 2026-11-23T11:45:20.255651883Z I1123 11:45:20.255611 master_grpc_server.go:269 added volume server 0: 127.0.0.1:8080 (id=127.0.0.1:8080, ip=127.0.0.1:8080) [d23dcf16-a598-42db-b1dd-ce115cfc693c]
+object-storage-1  | 2026-11-23T11:45:20.255673633Z I1123 11:45:20.255627 master_grpc_server.go:77 found new uuid:127.0.0.1:8080 [d23dcf16-a598-42db-b1dd-ce115cfc693c] , map[127.0.0.1:8080:[d23dcf16-a598-42db-b1dd-ce115cfc693c]]
+object-storage-1  | 2026-11-23T11:45:20.461873883Z I1123 11:45:20.461636 s3.go:331 S3 read filer buckets dir: /buckets
+object-storage-1  | 2026-11-23T11:45:20.461931050Z I1123 11:45:20.461663 s3.go:332 S3 read filer maxMB: 4
+object-storage-1  | 2026-11-23T11:45:20.461933883Z I1123 11:45:20.461668 s3.go:334 S3 read master addresses for discovery: [127.0.0.1:9333]
+object-storage-1  | 2026-11-23T11:45:20.461935258Z I1123 11:45:20.461680 s3.go:342 connected to filers [127.0.0.1:8888]
+object-storage-1  | 2026-11-23T11:45:20.461936383Z I1123 11:45:20.461696 s3.go:364 Starting S3 API Server with standard IAM
+object-storage-1  | 2026-11-23T11:45:20.464964341Z I1123 11:45:20.464705 filer_client.go:180 FilerClient: started filer discovery for group '' (refresh interval: 5m0s)
+object-storage-1  | 2026-11-23T11:45:20.464999341Z I1123 11:45:20.464720 masterclient.go:791 .master masterClient reconnection attempt #2
+object-storage-1  | 2026-11-23T11:45:20.465763675Z W1123 11:45:20.464915 s3_sse_s3.go:868 SSE-S3 KeyManager: neither s3.sse.kek.passphrase nor WEED_S3_SSE_KEK_PASSPHRASE is set; the KEK will be stored on the filer in plaintext. Set one to enable encrypted-at-rest KEK storage.
+object-storage-1  | 2026-11-23T11:45:20.466188300Z I1123 11:45:20.465539 s3_sse_s3.go:566 SSE-S3 KeyManager: No KEK configured. SSE-S3 encryption is disabled. Set s3.sse.kek or s3.sse.key in security.toml to enable it.
+object-storage-1  | 2026-11-23T11:45:20.466647675Z I1123 11:45:20.466109 master_grpc_server.go:729 + client .s3@127.0.0.1:18333
+object-storage-1  | 2026-11-23T11:45:20.466684466Z E1123 11:45:20.466177 s3api_server.go:422 Failed to load IAM configuration: no signing key found for STS service; please provide 'signingKey' in IAM config, configure 'jwt.filer_signing.key' in security.toml, or ensure SSE-S3 is initialized
+object-storage-1  | 2026-11-23T11:45:20.478056050Z I1123 11:45:20.466868 masterclient.go:465 + s3@127.0.0.1:18333 noticed .s3 127.0.0.1:18333
+object-storage-1  | 2026-11-23T11:45:20.478082883Z I1123 11:45:20.469292 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:20.478093008Z I1123 11:45:20.477979 master_grpc_server.go:729 + client .master@127.0.0.1:9333.19333
+object-storage-1  | 2026-11-23T11:45:20.478273841Z I1123 11:45:20.478168 masterclient.go:465 + s3@127.0.0.1:18333 noticed .master 127.0.0.1:9333.19333
+object-storage-1  | 2026-11-23T11:45:20.478283966Z I1123 11:45:20.478200 masterclient.go:465 + master@127.0.0.1:9333 noticed .master 127.0.0.1:9333.19333
+object-storage-1  | 2026-11-23T11:45:20.480722341Z I1123 11:45:20.480526 grpc_client_server.go:171 gRPC also listening on Unix socket /tmp/seaweedfs-s3-grpc-18333.sock
+object-storage-1  | 2026-11-23T11:45:20.480753050Z I1123 11:45:20.480594 s3.go:545 Start Seaweed S3 API Server 30GB 4.54 5ef99c1d8 at https port 8333
+object-storage-1  | 2026-11-23T11:45:20.480823633Z I1123 11:45:20.480728 filer_grpc_server_sub_meta.go:1725 + local listener s3@@ clientId -949634163 clientEpoch 2
+object-storage-1  | 2026-11-23T11:45:20.480833341Z I1123 11:45:20.480750 filer_grpc_server_sub_meta.go:1117  + s3@@ local subscribe /etc/ from {Time:2026-11-23 11:45:20.461750008 +0000 UTC Offset:-7 IsOffsetBased:false} clientId:-949634163
+object-storage-1  | 2026-11-23T11:45:20.483399841Z I1123 11:45:20.483244 s3api_bucket_owner_index.go:277 bucket owner index ready
+object-storage-1  | 2026-11-23T11:45:20.499475383Z I1123 11:45:20.499279 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:21.500497175Z I1123 11:45:21.500261 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:22.502254092Z I1123 11:45:22.502024 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:23.504930676Z I1123 11:45:23.504693 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:23.505229926Z I1123 11:45:23.505105 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:23.505243634Z I1123 11:45:23.505151 filer_server.go:634 127.0.0.1:8888 embedded master minted a fresh topology id; shortening the empty-scan confirm
+object-storage-1  | 2026-11-23T11:45:24.507732593Z I1123 11:45:24.507485 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:25.509686635Z I1123 11:45:25.509491 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:26.510498136Z I1123 11:45:26.510412 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:26.685059303Z 2026/11/23 11:45:26 http: TLS handshake error from 172.19.0.2:42094: client sent an HTTP request to an HTTPS server
+object-storage-1  | 2026-11-23T11:45:27.513933886Z I1123 11:45:27.513858 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:27.513965970Z I1123 11:45:27.513936 master_client.go:27 the cluster has 0 filers
+object-storage-1  | 2026-11-23T11:45:27.514053678Z I1123 11:45:27.513972 master_grpc_server.go:729 + client .filer@127.0.0.1:8888.18888
+object-storage-1  | 2026-11-23T11:45:27.514109803Z I1123 11:45:27.514046 masterclient.go:465 + filer@127.0.0.1:8888 noticed .filer 127.0.0.1:8888.18888
+object-storage-1  | 2026-11-23T11:45:27.514113553Z I1123 11:45:27.514058 masterclient.go:465 + filer@127.0.0.1:8888 noticed .filer 127.0.0.1:8888.18888
+object-storage-1  | 2026-11-23T11:45:27.514114303Z I1123 11:45:27.514047 masterclient.go:465 + s3@127.0.0.1:18333 noticed .filer 127.0.0.1:8888.18888
+object-storage-1  | 2026-11-23T11:45:27.514114928Z I1123 11:45:27.514063 filer_client.go:526 FilerClient: discovered 1 new filer(s) in group '': [127.0.0.1:8888]
+object-storage-1  | 2026-11-23T11:45:27.514115553Z I1123 11:45:27.514081 masterclient.go:465 + master@127.0.0.1:9333 noticed .filer 127.0.0.1:8888.18888
+object-storage-1  | 2026-11-23T11:45:28.514485887Z I1123 11:45:28.514296 lock_ring_manager.go:158 LockRing: broadcasting ring update for group "" version 1795434328514258345: [127.0.0.1:8888.18888]
+object-storage-1  | 2026-11-23T11:45:28.514560470Z I1123 11:45:28.514483 masterclient.go:480 LockRing: s3@127.0.0.1:18333 received ring update v1795434328514258345: [127.0.0.1:8888.18888]
+object-storage-1  | 2026-11-23T11:45:28.514572720Z I1123 11:45:28.514483 masterclient.go:480 LockRing: filer@127.0.0.1:8888 received ring update v1795434328514258345: [127.0.0.1:8888.18888]
+object-storage-1  | 2026-11-23T11:45:28.514573970Z I1123 11:45:28.514508 filer.go:295 LockRing: applying master ring update v1795434328514258345: [127.0.0.1:8888]
+object-storage-1  | 2026-11-23T11:45:28.726494054Z I1123 11:45:28.726440 master_grpc_server_volume.go:168 volume grow &{Option:{"collection":"feniks-pgbackrest","replication":{},"ttl":{"Count":0,"Unit":0},"version":3} Count:0 Force:false Reason:grpc assign}
+object-storage-1  | 2026-11-23T11:45:28.728350929Z I1123 11:45:28.728313 store.go:431 In dir /data (disk ID 0) adds volume:1 collection:feniks-pgbackrest replicaPlacement:000 ttl:
+object-storage-1  | 2026-11-23T11:45:28.729155595Z I1123 11:45:28.729123 store.go:436 add volume 1 on disk ID 0
+object-storage-1  | 2026-11-23T11:45:28.729169054Z I1123 11:45:28.729154 volume_grpc_client_to_master.go:437 volume server 127.0.0.1:8080 adds volume 1
+object-storage-1  | 2026-11-23T11:45:28.729236637Z I1123 11:45:28.729206 volume_growth.go:395 Created Volume 1 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.729240679Z I1123 11:45:28.729224 volume_growth.go:408 Registered Volume 1 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.731055137Z I1123 11:45:28.731021 store.go:431 In dir /data (disk ID 0) adds volume:2 collection:feniks-pgbackrest replicaPlacement:000 ttl:
+object-storage-1  | 2026-11-23T11:45:28.731638637Z I1123 11:45:28.731610 store.go:436 add volume 2 on disk ID 0
+object-storage-1  | 2026-11-23T11:45:28.731641512Z I1123 11:45:28.731626 volume_grpc_client_to_master.go:437 volume server 127.0.0.1:8080 adds volume 2
+object-storage-1  | 2026-11-23T11:45:28.731689595Z I1123 11:45:28.731664 volume_growth.go:395 Created Volume 2 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.731752637Z I1123 11:45:28.731679 volume_growth.go:408 Registered Volume 2 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.734522929Z I1123 11:45:28.734488 store.go:431 In dir /data (disk ID 0) adds volume:3 collection:feniks-pgbackrest replicaPlacement:000 ttl:
+object-storage-1  | 2026-11-23T11:45:28.735342970Z I1123 11:45:28.735295 store.go:436 add volume 3 on disk ID 0
+object-storage-1  | 2026-11-23T11:45:28.735345720Z I1123 11:45:28.735310 volume_grpc_client_to_master.go:437 volume server 127.0.0.1:8080 adds volume 3
+object-storage-1  | 2026-11-23T11:45:28.735443929Z I1123 11:45:28.735346 volume_growth.go:395 Created Volume 3 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.735446345Z I1123 11:45:28.735354 volume_growth.go:408 Registered Volume 3 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.736683637Z I1123 11:45:28.736645 store.go:431 In dir /data (disk ID 0) adds volume:4 collection:feniks-pgbackrest replicaPlacement:000 ttl:
+object-storage-1  | 2026-11-23T11:45:28.737379095Z I1123 11:45:28.737344 store.go:436 add volume 4 on disk ID 0
+object-storage-1  | 2026-11-23T11:45:28.737382012Z I1123 11:45:28.737361 volume_grpc_client_to_master.go:437 volume server 127.0.0.1:8080 adds volume 4
+object-storage-1  | 2026-11-23T11:45:28.737432095Z I1123 11:45:28.737383 volume_growth.go:395 Created Volume 4 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.737433887Z I1123 11:45:28.737392 volume_growth.go:408 Registered Volume 4 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.739064512Z I1123 11:45:28.739032 store.go:431 In dir /data (disk ID 0) adds volume:5 collection:feniks-pgbackrest replicaPlacement:000 ttl:
+object-storage-1  | 2026-11-23T11:45:28.739670429Z I1123 11:45:28.739642 store.go:436 add volume 5 on disk ID 0
+object-storage-1  | 2026-11-23T11:45:28.739690054Z I1123 11:45:28.739659 volume_grpc_client_to_master.go:437 volume server 127.0.0.1:8080 adds volume 5
+object-storage-1  | 2026-11-23T11:45:28.739787179Z I1123 11:45:28.739698 volume_growth.go:395 Created Volume 5 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.739788929Z I1123 11:45:28.739706 volume_growth.go:408 Registered Volume 5 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.741205887Z I1123 11:45:28.741173 store.go:431 In dir /data (disk ID 0) adds volume:6 collection:feniks-pgbackrest replicaPlacement:000 ttl:
+object-storage-1  | 2026-11-23T11:45:28.741810679Z I1123 11:45:28.741775 store.go:436 add volume 6 on disk ID 0
+object-storage-1  | 2026-11-23T11:45:28.741813220Z I1123 11:45:28.741790 volume_grpc_client_to_master.go:437 volume server 127.0.0.1:8080 adds volume 6
+object-storage-1  | 2026-11-23T11:45:28.741861387Z I1123 11:45:28.741821 volume_growth.go:395 Created Volume 6 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.741863970Z I1123 11:45:28.741831 volume_growth.go:408 Registered Volume 6 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.743250220Z I1123 11:45:28.743218 store.go:431 In dir /data (disk ID 0) adds volume:7 collection:feniks-pgbackrest replicaPlacement:000 ttl:
+object-storage-1  | 2026-11-23T11:45:28.743828679Z I1123 11:45:28.743784 store.go:436 add volume 7 on disk ID 0
+object-storage-1  | 2026-11-23T11:45:28.743831345Z I1123 11:45:28.743797 volume_grpc_client_to_master.go:437 volume server 127.0.0.1:8080 adds volume 7
+object-storage-1  | 2026-11-23T11:45:28.743858012Z I1123 11:45:28.743833 volume_growth.go:395 Created Volume 7 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:28.743860179Z I1123 11:45:28.743840 volume_growth.go:408 Registered Volume 7 on topo:DefaultDataCenter:DefaultRack:127.0.0.1:8080
+object-storage-1  | 2026-11-23T11:45:30.885652513Z I1123 11:45:30.885567 s3api_object_handlers_delete.go:227 DeleteObjectHandler feniks-pgbackrest feniks/backup/feniks/latest
+object-storage-1  | 2026-11-23T11:45:37.862957877Z I1123 11:45:37.862876 s3api_object_handlers_delete.go:227 DeleteObjectHandler feniks-pgbackrest feniks/backup/feniks/20261123-114529F/backup.manifest
+object-storage-1  | 2026-11-23T11:45:38.186341294Z I1123 11:45:38.186270 s3api_object_handlers_delete.go:227 DeleteObjectHandler feniks-pgbackrest feniks/backup/feniks/20261123-114529F/backup.manifest
+object-storage-1  | 2026-11-23T11:45:39.851670211Z I1123 11:45:39.851564 s3api_object_handlers_delete.go:227 DeleteObjectHandler feniks-pgbackrest poc/kanarek.txt
+object-storage-1  | 2026-11-23T11:45:40.840539837Z I1123 11:45:40.840474 s3api_object_handlers_delete.go:227 DeleteObjectHandler feniks-pgbackrest poc/kanarek.txt
+object-storage-1  | 2026-11-23T11:45:41.162117170Z I1123 11:45:41.162062 s3api_object_handlers_delete.go:227 DeleteObjectHandler feniks-pgbackrest poc/kanarek.txt

@@ -1,0 +1,206 @@
+db-primary-1  | 2026-11-23T11:45:18.632196132Z The files belonging to this database system will be owned by user "postgres".
+db-primary-1  | 2026-11-23T11:45:18.632212090Z This user must also own the server process.
+db-primary-1  | 2026-11-23T11:45:18.632213424Z 
+db-primary-1  | 2026-11-23T11:45:18.632214132Z The database cluster will be initialized with locale "en_US.utf8".
+db-primary-1  | 2026-11-23T11:45:18.632214882Z The default database encoding has accordingly been set to "UTF8".
+db-primary-1  | 2026-11-23T11:45:18.632215549Z The default text search configuration will be set to "english".
+db-primary-1  | 2026-11-23T11:45:18.632216174Z 
+db-primary-1  | 2026-11-23T11:45:18.632216674Z Data page checksums are enabled.
+db-primary-1  | 2026-11-23T11:45:18.632217257Z 
+db-primary-1  | 2026-11-23T11:45:18.632219049Z fixing permissions on existing directory /var/lib/postgresql/18/docker ... ok
+db-primary-1  | 2026-11-23T11:45:18.632594340Z creating subdirectories ... ok
+db-primary-1  | 2026-11-23T11:45:18.632600257Z selecting dynamic shared memory implementation ... posix
+db-primary-1  | 2026-11-23T11:45:18.638041340Z selecting default "max_connections" ... 100
+db-primary-1  | 2026-11-23T11:45:18.644454799Z selecting default "shared_buffers" ... 128MB
+db-primary-1  | 2026-11-23T11:45:18.647985340Z selecting default time zone ... Etc/UTC
+db-primary-1  | 2026-11-23T11:45:18.648267924Z creating configuration files ... ok
+db-primary-1  | 2026-11-23T11:45:18.689555465Z running bootstrap script ... ok
+db-primary-1  | 2026-11-23T11:45:18.818001966Z performing post-bootstrap initialization ... ok
+db-primary-1  | 2026-11-23T11:45:18.854169132Z initdb: warning: enabling "trust" authentication for local connections
+db-primary-1  | 2026-11-23T11:45:18.854181007Z initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+db-primary-1  | 2026-11-23T11:45:18.854171007Z syncing data to disk ... ok
+db-primary-1  | 2026-11-23T11:45:18.854185091Z 
+db-primary-1  | 2026-11-23T11:45:18.854185716Z 
+db-primary-1  | 2026-11-23T11:45:18.854186257Z Success. You can now start the database server using:
+db-primary-1  | 2026-11-23T11:45:18.854186841Z 
+db-primary-1  | 2026-11-23T11:45:18.854187424Z     pg_ctl -D /var/lib/postgresql/18/docker -l logfile start
+db-primary-1  | 2026-11-23T11:45:18.854188049Z 
+db-primary-1  | 2026-11-23T11:45:18.870370299Z waiting for server to start....2026-11-23 11:45:18.870 UTC [71] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+db-primary-1  | 2026-11-23T11:45:18.870816924Z 2026-11-23 11:45:18.870 UTC [71] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-primary-1  | 2026-11-23T11:45:18.872274799Z 2026-11-23 11:45:18.872 UTC [77] LOG:  database system was shut down at 2026-11-23 11:45:18 UTC
+db-primary-1  | 2026-11-23T11:45:18.873622716Z 2026-11-23 11:45:18.873 UTC [71] LOG:  database system is ready to accept connections
+db-primary-1  | 2026-11-23T11:45:18.964352049Z  done
+db-primary-1  | 2026-11-23T11:45:18.964362632Z server started
+db-primary-1  | 2026-11-23T11:45:19.013789674Z CREATE DATABASE
+db-primary-1  | 2026-11-23T11:45:19.014011257Z 
+db-primary-1  | 2026-11-23T11:45:19.014062799Z 
+db-primary-1  | 2026-11-23T11:45:19.014129841Z /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+db-primary-1  | 2026-11-23T11:45:19.014132424Z 
+db-primary-1  | 2026-11-23T11:45:19.014671924Z waiting for server to shut down....2026-11-23 11:45:19.014 UTC [71] LOG:  received fast shutdown request
+db-primary-1  | 2026-11-23T11:45:19.015556924Z 2026-11-23 11:45:19.015 UTC [71] LOG:  aborting any active transactions
+db-primary-1  | 2026-11-23T11:45:19.016132174Z 2026-11-23 11:45:19.016 UTC [71] LOG:  background worker "logical replication launcher" (PID 81) exited with exit code 1
+db-primary-1  | 2026-11-23T11:45:19.016344257Z 2026-11-23 11:45:19.016 UTC [75] LOG:  shutting down
+db-primary-1  | 2026-11-23T11:45:19.019652257Z 2026-11-23 11:45:19.019 UTC [75] LOG:  checkpoint starting: shutdown immediate
+db-primary-1  | 2026-11-23T11:45:19.021628549Z 2026-11-23 11:45:19.021 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=89-e99b9bc4 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:19.043419382Z 2026-11-23 11:45:19.043 UTC [75] LOG:  checkpoint complete: wrote 952 buffers (5.8%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.007 s, sync=0.009 s, total=0.025 s; sync files=303, longest=0.004 s, average=0.001 s; distance=8752 kB, estimate=8752 kB; lsn=0/2000028, redo lsn=0/2000028
+db-primary-1  | 2026-11-23T11:45:20.957775758Z .2026-11-23 11:45:20.957 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1  | 2026-11-23T11:45:20.957831717Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1  | 2026-11-23T11:45:20.957835467Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1  | 2026-11-23T11:45:20.957836883Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1  | 2026-11-23T11:45:20.957838133Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1  | 2026-11-23T11:45:20.957839342Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1  | 2026-11-23T11:45:20.957840467Z                                     HINT: has a stanza-create been performed?
+db-primary-1  | 2026-11-23T11:45:20.957841550Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1  | 2026-11-23T11:45:20.957842800Z 2026-11-23 11:45:20.957 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1  | 2026-11-23T11:45:20.960203717Z 2026-11-23 11:45:20.960 UTC [80] LOG:  archive command failed with exit code 103
+db-primary-1  | 2026-11-23T11:45:20.960240175Z 2026-11-23 11:45:20.960 UTC [80] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1  | 2026-11-23T11:45:21.972646467Z .2026-11-23 11:45:21.972 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=110-b1146065 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:21.986023134Z 2026-11-23 11:45:21.985 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1  | 2026-11-23T11:45:21.986051634Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1  | 2026-11-23T11:45:21.986054384Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1  | 2026-11-23T11:45:21.986056050Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1  | 2026-11-23T11:45:21.986057675Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1  | 2026-11-23T11:45:21.986059050Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1  | 2026-11-23T11:45:21.986060425Z                                     HINT: has a stanza-create been performed?
+db-primary-1  | 2026-11-23T11:45:21.986061800Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1  | 2026-11-23T11:45:21.986063300Z 2026-11-23 11:45:21.985 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1  | 2026-11-23T11:45:21.987132467Z 2026-11-23 11:45:21.987 UTC [80] LOG:  archive command failed with exit code 103
+db-primary-1  | 2026-11-23T11:45:21.987139384Z 2026-11-23 11:45:21.987 UTC [80] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1  | 2026-11-23T11:45:23.004010593Z .2026-11-23 11:45:23.003 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=118-659bc679 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:23.017328134Z 2026-11-23 11:45:23.017 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1  | 2026-11-23T11:45:23.017359634Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1  | 2026-11-23T11:45:23.017372843Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1  | 2026-11-23T11:45:23.017374884Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1  | 2026-11-23T11:45:23.017376509Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1  | 2026-11-23T11:45:23.017377926Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1  | 2026-11-23T11:45:23.017379301Z                                     HINT: has a stanza-create been performed?
+db-primary-1  | 2026-11-23T11:45:23.017380676Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1  | 2026-11-23T11:45:23.017382176Z 2026-11-23 11:45:23.017 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1  | 2026-11-23T11:45:23.018578676Z 2026-11-23 11:45:23.018 UTC [80] LOG:  archive command failed with exit code 103
+db-primary-1  | 2026-11-23T11:45:23.018589468Z 2026-11-23 11:45:23.018 UTC [80] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1  | 2026-11-23T11:45:23.018592301Z 2026-11-23 11:45:23.018 UTC [80] WARNING:  archiving write-ahead log file "000000010000000000000001" failed too many times, will try again later
+db-primary-1  | 2026-11-23T11:45:23.024614884Z 2026-11-23 11:45:23.024 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=120-71d036da --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:23.032633301Z 2026-11-23 11:45:23.032 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1  | 2026-11-23T11:45:23.032639718Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1  | 2026-11-23T11:45:23.032641634Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1  | 2026-11-23T11:45:23.032643134Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1  | 2026-11-23T11:45:23.032644509Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1  | 2026-11-23T11:45:23.032645593Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1  | 2026-11-23T11:45:23.032646593Z                                     HINT: has a stanza-create been performed?
+db-primary-1  | 2026-11-23T11:45:23.032657634Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1  | 2026-11-23T11:45:23.032659509Z 2026-11-23 11:45:23.032 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1  | 2026-11-23T11:45:23.033694759Z 2026-11-23 11:45:23.033 UTC [80] LOG:  archive command failed with exit code 103
+db-primary-1  | 2026-11-23T11:45:23.033699676Z 2026-11-23 11:45:23.033 UTC [80] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1  | 2026-11-23T11:45:24.043465968Z .2026-11-23 11:45:24.043 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=128-18bc6197 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:24.055519593Z 2026-11-23 11:45:24.055 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1  | 2026-11-23T11:45:24.055541760Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1  | 2026-11-23T11:45:24.055544135Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1  | 2026-11-23T11:45:24.055546010Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1  | 2026-11-23T11:45:24.055547426Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1  | 2026-11-23T11:45:24.055548635Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1  | 2026-11-23T11:45:24.055549801Z                                     HINT: has a stanza-create been performed?
+db-primary-1  | 2026-11-23T11:45:24.055551010Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1  | 2026-11-23T11:45:24.055552343Z 2026-11-23 11:45:24.055 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1  | 2026-11-23T11:45:24.056551010Z 2026-11-23 11:45:24.056 UTC [80] LOG:  archive command failed with exit code 103
+db-primary-1  | 2026-11-23T11:45:24.056557010Z 2026-11-23 11:45:24.056 UTC [80] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1  | 2026-11-23T11:45:25.068842260Z .2026-11-23 11:45:25.068 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=136-07d927d2 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:25.077306760Z 2026-11-23 11:45:25.077 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1  | 2026-11-23T11:45:25.077318635Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1  | 2026-11-23T11:45:25.077324969Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1  | 2026-11-23T11:45:25.077327552Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1  | 2026-11-23T11:45:25.077329094Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1  | 2026-11-23T11:45:25.077330427Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1  | 2026-11-23T11:45:25.077331469Z                                     HINT: has a stanza-create been performed?
+db-primary-1  | 2026-11-23T11:45:25.077332552Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1  | 2026-11-23T11:45:25.077333760Z 2026-11-23 11:45:25.077 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1  | 2026-11-23T11:45:25.078204510Z 2026-11-23 11:45:25.078 UTC [80] LOG:  archive command failed with exit code 103
+db-primary-1  | 2026-11-23T11:45:25.078207802Z 2026-11-23 11:45:25.078 UTC [80] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1  | 2026-11-23T11:45:25.078209385Z 2026-11-23 11:45:25.078 UTC [80] WARNING:  archiving write-ahead log file "000000010000000000000001" failed too many times, will try again later
+db-primary-1  | 2026-11-23T11:45:25.085112885Z 2026-11-23 11:45:25.085 UTC [71] LOG:  database system is shut down
+db-primary-1  | 2026-11-23T11:45:25.167059969Z  done
+db-primary-1  | 2026-11-23T11:45:25.167091219Z server stopped
+db-primary-1  | 2026-11-23T11:45:25.168405302Z 
+db-primary-1  | 2026-11-23T11:45:25.168427719Z PostgreSQL init process complete; ready for start up.
+db-primary-1  | 2026-11-23T11:45:25.168429802Z 
+db-primary-1  | 2026-11-23T11:45:25.185205219Z 2026-11-23 11:45:25.185 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+db-primary-1  | 2026-11-23T11:45:25.185217344Z 2026-11-23 11:45:25.185 UTC [1] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+db-primary-1  | 2026-11-23T11:45:25.186524177Z 2026-11-23 11:45:25.186 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-primary-1  | 2026-11-23T11:45:25.189103677Z 2026-11-23 11:45:25.189 UTC [143] LOG:  database system was shut down at 2026-11-23 11:45:19 UTC
+db-primary-1  | 2026-11-23T11:45:25.190967177Z 2026-11-23 11:45:25.190 UTC [1] LOG:  database system is ready to accept connections
+db-primary-1  | 2026-11-23T11:45:25.196616010Z 2026-11-23 11:45:25.196 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=149-9337886f --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:25.203588094Z 2026-11-23 11:45:25.203 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1  | 2026-11-23T11:45:25.203594052Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1  | 2026-11-23T11:45:25.203595427Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1  | 2026-11-23T11:45:25.203596302Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1  | 2026-11-23T11:45:25.203597177Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1  | 2026-11-23T11:45:25.203598010Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1  | 2026-11-23T11:45:25.203598802Z                                     HINT: has a stanza-create been performed?
+db-primary-1  | 2026-11-23T11:45:25.203599594Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1  | 2026-11-23T11:45:25.203600510Z 2026-11-23 11:45:25.203 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1  | 2026-11-23T11:45:25.204249469Z 2026-11-23 11:45:25.204 UTC [146] LOG:  archive command failed with exit code 103
+db-primary-1  | 2026-11-23T11:45:25.204251969Z 2026-11-23 11:45:25.204 UTC [146] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1  | 2026-11-23T11:45:26.056637802Z 2026-11-23 11:45:26.056 UTC [156] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:26.208317386Z 2026-11-23 11:45:26.208 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=158-24311d72 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:26.213495511Z 2026-11-23 11:45:26.213 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1  | 2026-11-23T11:45:26.213506802Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1  | 2026-11-23T11:45:26.213515302Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1  | 2026-11-23T11:45:26.213516219Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1  | 2026-11-23T11:45:26.213517219Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1  | 2026-11-23T11:45:26.213518052Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1  | 2026-11-23T11:45:26.213543677Z                                     HINT: has a stanza-create been performed?
+db-primary-1  | 2026-11-23T11:45:26.213549011Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1  | 2026-11-23T11:45:26.213550136Z 2026-11-23 11:45:26.213 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1  | 2026-11-23T11:45:26.214096344Z 2026-11-23 11:45:26.214 UTC [146] LOG:  archive command failed with exit code 103
+db-primary-1  | 2026-11-23T11:45:26.214098636Z 2026-11-23 11:45:26.214 UTC [146] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1  | 2026-11-23T11:45:27.095521386Z 2026-11-23 11:45:27.095 UTC [165] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:27.217317178Z 2026-11-23 11:45:27.217 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=167-34af0782 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:27.222542886Z 2026-11-23 11:45:27.222 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1  | 2026-11-23T11:45:27.222549803Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1  | 2026-11-23T11:45:27.222551053Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1  | 2026-11-23T11:45:27.222551845Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1  | 2026-11-23T11:45:27.222552553Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1  | 2026-11-23T11:45:27.222553178Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1  | 2026-11-23T11:45:27.222553803Z                                     HINT: has a stanza-create been performed?
+db-primary-1  | 2026-11-23T11:45:27.222554386Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1  | 2026-11-23T11:45:27.222562803Z 2026-11-23 11:45:27.222 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1  | 2026-11-23T11:45:27.222969095Z 2026-11-23 11:45:27.222 UTC [146] LOG:  archive command failed with exit code 103
+db-primary-1  | 2026-11-23T11:45:27.222974345Z 2026-11-23 11:45:27.222 UTC [146] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1  | 2026-11-23T11:45:27.222975428Z 2026-11-23 11:45:27.222 UTC [146] WARNING:  archiving write-ahead log file "000000010000000000000001" failed too many times, will try again later
+db-primary-1  | 2026-11-23T11:45:28.141587303Z 2026-11-23 11:45:28.141 UTC [174] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:29.037524304Z 2026-11-23 11:45:29.037 UTC [188] postgres@postgres LOG:  restore point "pgBackRest Archive Check" created at 0/2000450
+db-primary-1  | 2026-11-23T11:45:29.037534512Z 2026-11-23 11:45:29.037 UTC [188] postgres@postgres STATEMENT:  select pg_catalog.pg_create_restore_point('pgBackRest Archive Check')::text
+db-primary-1  | 2026-11-23T11:45:29.049121095Z 2026-11-23 11:45:29.049 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=190-b307418e --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:29.106938970Z 2026-11-23 11:45:29.106 P00   INFO: pushed WAL file '000000010000000000000001' to the archive
+db-primary-1  | 2026-11-23T11:45:29.106947345Z 2026-11-23 11:45:29.106 P00   INFO: archive-push command end: completed successfully (59ms)
+db-primary-1  | 2026-11-23T11:45:29.110539012Z 2026-11-23 11:45:29.110 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000002] --compress-type=zst --exec-id=192-b4c6998b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:29.125021512Z 2026-11-23 11:45:29.124 P00   INFO: pushed WAL file '000000010000000000000002' to the archive
+db-primary-1  | 2026-11-23T11:45:29.125026512Z 2026-11-23 11:45:29.124 P00   INFO: archive-push command end: completed successfully (15ms)
+db-primary-1  | 2026-11-23T11:45:29.180464970Z 2026-11-23 11:45:29.180 UTC [200] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:29.482444221Z 2026-11-23 11:45:29.482 UTC [141] LOG:  checkpoint starting: immediate force wait
+db-primary-1  | 2026-11-23T11:45:29.485280929Z 2026-11-23 11:45:29.485 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000003] --compress-type=zst --exec-id=230-a687718b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:29.500003346Z 2026-11-23 11:45:29.499 UTC [141] LOG:  checkpoint complete: wrote 593 buffers (3.6%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 2 recycled; write=0.005 s, sync=0.004 s, total=0.018 s; sync files=41, longest=0.003 s, average=0.001 s; distance=32768 kB, estimate=32768 kB; lsn=0/4000080, redo lsn=0/4000028
+db-primary-1  | 2026-11-23T11:45:29.540509512Z 2026-11-23 11:45:29.540 P00   INFO: pushed WAL file '000000010000000000000003' to the archive
+db-primary-1  | 2026-11-23T11:45:29.540518971Z 2026-11-23 11:45:29.540 P00   INFO: archive-push command end: completed successfully (56ms)
+db-primary-1  | 2026-11-23T11:45:30.219211263Z 2026-11-23 11:45:30.219 UTC [239] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:30.742720930Z 2026-11-23 11:45:30.742 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000004] --compress-type=zst --exec-id=241-5b8c779c --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:30.766145638Z 2026-11-23 11:45:30.766 P00   INFO: pushed WAL file '000000010000000000000004' to the archive
+db-primary-1  | 2026-11-23T11:45:30.766152763Z 2026-11-23 11:45:30.766 P00   INFO: archive-push command end: completed successfully (26ms)
+db-primary-1  | 2026-11-23T11:45:30.770032638Z 2026-11-23 11:45:30.769 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000004.00000028.backup] --compress-type=zst --exec-id=243-de0c875b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:30.774470805Z 2026-11-23 11:45:30.774 P00   INFO: pushed WAL file '000000010000000000000004.00000028.backup' to the archive
+db-primary-1  | 2026-11-23T11:45:30.774476763Z 2026-11-23 11:45:30.774 P00   INFO: archive-push command end: completed successfully (6ms)
+db-primary-1  | 2026-11-23T11:45:31.280613888Z 2026-11-23 11:45:31.280 UTC [262] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:32.345243014Z 2026-11-23 11:45:32.345 UTC [269] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:33.406790042Z 2026-11-23 11:45:33.406 UTC [283] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:34.428205167Z 2026-11-23 11:45:34.428 UTC [303] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:34.511523542Z 2026-11-23 11:45:34.511 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000005] --compress-type=zst --exec-id=312-4c098ed1 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1  | 2026-11-23T11:45:34.567244084Z 2026-11-23 11:45:34.567 P00   INFO: pushed WAL file '000000010000000000000005' to the archive
+db-primary-1  | 2026-11-23T11:45:34.567252167Z 2026-11-23 11:45:34.567 P00   INFO: archive-push command end: completed successfully (57ms)
+db-primary-1  | 2026-11-23T11:45:35.478237709Z 2026-11-23 11:45:35.478 UTC [344] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:36.525114335Z 2026-11-23 11:45:36.525 UTC [351] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:37.568450668Z 2026-11-23 11:45:37.568 UTC [358] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:38.609375086Z 2026-11-23 11:45:38.609 UTC [365] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:39.633706586Z 2026-11-23 11:45:39.633 UTC [372] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:40.674547253Z 2026-11-23 11:45:40.674 UTC [379] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:41.714150795Z 2026-11-23 11:45:41.714 UTC [386] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:42.762477754Z 2026-11-23 11:45:42.762 UTC [393] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption
+db-primary-1  | 2026-11-23T11:45:43.806940463Z 2026-11-23 11:45:43.806 UTC [400] root@root FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "root", database "root", no encryption

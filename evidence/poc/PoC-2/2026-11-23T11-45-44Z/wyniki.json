@@ -1,0 +1,414 @@
+{
+  "meta": {
+    "srodowisko": {
+      "data_utc": "2026-11-23T11:45:13.526Z",
+      "host_os": "Darwin 27.0.0 (arm64)",
+      "python": "3.13.12",
+      "docker_server": "29.7.2",
+      "docker_compose": "5.3.1",
+      "docker_cpus_mem": "10 CPU, 8321515520 B RAM"
+    },
+    "obrazy": {
+      "feniks/postgres-pgbackrest:poc": "sha256:e2c11753b747a995bb80c8432e5e9b8308dd0803464edc9627330f936e879b39",
+      "chrislusf/seaweedfs:4.54": "sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15",
+      "ghcr.io/shopify/toxiproxy:2.13.0": "sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa",
+      "amazon/aws-cli:2.42.1": "sha256:b0102d2269f87d8531d931c1a59e248101ace586886e6c077058d94c1c37b846"
+    },
+    "pgbackrest": "pgBackRest 2.60.1"
+  },
+  "podsumowanie": {
+    "kryteria": {
+      "kopia i odtworzenie działają z SeaweedFS": true,
+      "PITR przywraca stan sprzed incydentu (suma kontrolna = stan przed, ≠ stan po incydencie)": true,
+      "bucket z wersjonowaniem i Object Lock (GOVERNANCE)": true,
+      "zablokowanej wersji nie da się trwale usunąć kluczem zapisu": true,
+      "dane w magazynie są zaszyfrowane": true,
+      "rozdział uprawnień kluczy (zapis / odczyt / break-glass)": true,
+      "pgbackrest verify bez błędów": true,
+      "pg_amcheck bez błędów na odtworzonej bazie": true
+    },
+    "wynik": "SUKCES",
+    "testy_zaliczone": "17/17",
+    "czasy": {
+      "stanza_create_s": 0.3,
+      "check_s": 0.2,
+      "kopia_pelna_s": 1.48,
+      "restore_pgbackrest_s": 0.85,
+      "odtwarzanie_wal_i_promocja_s": 0.27,
+      "pitr_razem_s": 1.12
+    }
+  },
+  "wyniki": {
+    "start_utc": "2026-11-23T11:45:14.369Z",
+    "czasy": {
+      "stanza_create_s": 0.3,
+      "check_s": 0.2,
+      "kopia_pelna_s": 1.48,
+      "restore_pgbackrest_s": 0.85,
+      "odtwarzanie_wal_i_promocja_s": 0.27,
+      "pitr_razem_s": 1.12
+    },
+    "dane": {
+      "po_zaladowaniu": {
+        "wiersze": 50000,
+        "md5": "b67326ab9e84035d934b714d59eb47cf"
+      },
+      "rozmiar_bazy": "12 MB",
+      "przed_incydentem": {
+        "wiersze": 51000,
+        "md5": "20c478f1fc86d748914c4f9c7f3ede5a"
+      },
+      "po_incydencie": {
+        "wiersze": 40800,
+        "md5": "e0c70cdab471943cef2cf39f90a8d27d"
+      },
+      "po_odtworzeniu": {
+        "wiersze": 51000,
+        "md5": "20c478f1fc86d748914c4f9c7f3ede5a"
+      }
+    },
+    "testy": [
+      {
+        "test": "S3-TLS-01",
+        "opis": "brama S3 nie obsługuje zwykłego HTTP (tylko HTTPS)",
+        "oczekiwane": "odmowa",
+        "kod_wyjscia": 0,
+        "wynik": "Client sent an HTTP request to an HTTPS server.\n [kod curl: 0]",
+        "zaliczony": true
+      },
+      {
+        "test": "S3-SEG-01",
+        "opis": "wewnętrzne API SeaweedFS (filer, master, volume, gRPC) niedostępne z sieci — tylko brama S3",
+        "oczekiwane": "odmowa połączenia (kod curl 7)",
+        "kod_wyjscia": 0,
+        "wynik": "port 8888: kod curl 7\nport 9333: kod curl 7\nport 8080: kod curl 7\nport 18888: kod curl 7\nport 19333: kod curl 7",
+        "zaliczony": true
+      },
+      {
+        "test": "IAM-01",
+        "opis": "klucz zapisu nie zakłada bucketów",
+        "oczekiwane": "odmowa",
+        "kod_wyjscia": 254,
+        "wynik": "aws: [ERROR]: An error occurred (AccessDenied) when calling the CreateBucket operation (reached max retries: 0): Access Denied.",
+        "zaliczony": true
+      },
+      {
+        "test": "IAM-02",
+        "opis": "klucz zapisu nie zmienia konfiguracji Object Lock",
+        "oczekiwane": "odmowa",
+        "kod_wyjscia": 254,
+        "wynik": "aws: [ERROR]: An error occurred (AccessDenied) when calling the PutObjectLockConfiguration operation (reached max retries: 0): Access Denied.",
+        "zaliczony": true
+      },
+      {
+        "test": "IMM-01",
+        "opis": "klucz zapisu: trwałe usunięcie zablokowanej wersji pliku kopii",
+        "oczekiwane": "odmowa",
+        "kod_wyjscia": 254,
+        "wynik": "aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteObject operation (reached max retries: 0): Access Denied.",
+        "zaliczony": true
+      },
+      {
+        "test": "IMM-02",
+        "opis": "klucz zapisu: usunięcie wersji z obejściem GOVERNANCE (bypass)",
+        "oczekiwane": "odmowa",
+        "kod_wyjscia": 254,
+        "wynik": "aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteObject operation (reached max retries: 0): Access Denied.",
+        "zaliczony": true
+      },
+      {
+        "test": "IMM-03",
+        "opis": "klucz zapisu: skrócenie retencji zablokowanej wersji",
+        "oczekiwane": "odmowa",
+        "kod_wyjscia": 254,
+        "wynik": "aws: [ERROR]: An error occurred (AccessDenied) when calling the PutObjectRetention operation (reached max retries: 0): Access Denied.",
+        "zaliczony": true
+      },
+      {
+        "test": "IMM-04",
+        "opis": "klucz zapisu: nadpisanie obiektu tworzy nową wersję (dozwolone)",
+        "oczekiwane": "sukces",
+        "kod_wyjscia": 0,
+        "wynik": "{\n    \"ETag\": \"\\\"1fed50a62034b5e1afd4d0220b997d07\\\"\",\n    \"ChecksumCRC64NVME\": \"WREyRM5GNA0=\",\n    \"VersionId\": \"671555fb177ca0de4ddccf1f6a097249\"\n}",
+        "zaliczony": true
+      },
+      {
+        "test": "IMM-05",
+        "opis": "klucz zapisu: usunięcie bez wersji tworzy tylko znacznik usunięcia (dozwolone)",
+        "oczekiwane": "sukces",
+        "kod_wyjscia": 0,
+        "wynik": "{\n    \"DeleteMarker\": true,\n    \"VersionId\": \"671555fb0398350981bfd4fa2072c97c\"\n}",
+        "zaliczony": true
+      },
+      {
+        "test": "IMM-06",
+        "opis": "po nadpisaniu i usunięciu pierwotna wersja nadal jest do odczytu",
+        "oczekiwane": "treść „kanarek-v1”",
+        "kod_wyjscia": 0,
+        "wynik": "kanarek-v1",
+        "zaliczony": true
+      },
+      {
+        "test": "IMM-07",
+        "opis": "break-glass bez nagłówka bypass: usunięcie zablokowanej wersji",
+        "oczekiwane": "odmowa",
+        "kod_wyjscia": 254,
+        "wynik": "aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteObject operation (reached max retries: 0): Access Denied.",
+        "zaliczony": true
+      },
+      {
+        "test": "IMM-08",
+        "opis": "break-glass z obejściem GOVERNANCE: usunięcie wersji (ścieżka awaryjna)",
+        "oczekiwane": "sukces",
+        "kod_wyjscia": 0,
+        "wynik": "{\n    \"VersionId\": \"671555fb3eadbb7b14ee686ba4aad2e9\"\n}",
+        "zaliczony": true
+      },
+      {
+        "test": "IAM-03",
+        "opis": "klucz odczytu: zapis obiektu",
+        "oczekiwane": "odmowa",
+        "kod_wyjscia": 254,
+        "wynik": "aws: [ERROR]: An error occurred (AccessDenied) when calling the PutObject operation (reached max retries: 0): Access Denied.",
+        "zaliczony": true
+      },
+      {
+        "test": "IAM-04",
+        "opis": "klucz odczytu: usunięcie obiektu kopii",
+        "oczekiwane": "odmowa",
+        "kod_wyjscia": 254,
+        "wynik": "aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteObject operation (reached max retries: 0): Access Denied.",
+        "zaliczony": true
+      },
+      {
+        "test": "IAM-05",
+        "opis": "klucz odczytu: odczyt manifestu kopii (dozwolone)",
+        "oczekiwane": "sukces",
+        "kod_wyjscia": 0,
+        "wynik": "{\n    \"AcceptRanges\": \"bytes\",\n    \"LastModified\": \"2026-11-23T11:45:30+00:00\",\n    \"ContentLength\": 267472,\n    \"ETag\": \"\\\"f14b682717ca2a3a1c4c490b7fe29b64\\\"\",\n    \"VersionId\": \"671555fd1ab75f1ee2f7d511ccf390cc\",\n    \"ContentType\": \"application/octet-stream\",\n    \"Metadata\": {},\n    \"ObjectLockMode\": \"GOVERNANCE\",\n    \"ObjectLockRetainUntilDate\": \"2026-11-24T11:45:30+00:00\",\n    \"ObjectLockLegalHoldStatus\": \"OFF\"\n}",
+        "zaliczony": true
+      },
+      {
+        "test": "ENC-01",
+        "opis": "obiekty w magazynie zaczynają się kopertą szyfru (Salted__), manifest nie zawiera jawnego tekstu",
+        "oczekiwane": "Salted__ we wszystkich",
+        "kod_wyjscia": 0,
+        "wynik": "{\"manifest kopii\": \"Salted__\", \"największy plik danych\": \"Salted__\", \"segment WAL\": \"Salted__\", \"backup.info\": \"Salted__\", \"archive.info\": \"Salted__\"}",
+        "zaliczony": true
+      },
+      {
+        "test": "VER-01",
+        "opis": "pgbackrest verify kluczem odczytu po wszystkich próbach usunięcia",
+        "oczekiwane": "sukces",
+        "kod_wyjscia": 0,
+        "wynik": "--exec-id=96-43de7d67 --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks\n2026-11-23 11:45:44.393 P00   INFO: verify command end: completed successfully (488ms)",
+        "zaliczony": true
+      }
+    ],
+    "bucket": {
+      "create_bucket": {
+        "Location": "/feniks-pgbackrest"
+      },
+      "put_object_lock_configuration_kod": 0,
+      "put_object_lock_configuration_blad": "",
+      "versioning": {
+        "Status": "Enabled"
+      },
+      "object_lock": {
+        "ObjectLockConfiguration": {
+          "ObjectLockEnabled": "Enabled",
+          "Rule": {
+            "DefaultRetention": {
+              "Mode": "GOVERNANCE",
+              "Days": 1
+            }
+          }
+        }
+      }
+    },
+    "t_target": "2026-11-23 11:45:32.674621+00",
+    "segment_wal_z_incydentem": "000000010000000000000005",
+    "archiwizacja": {
+      "archived_count": 6,
+      "last_archived_wal": "000000010000000000000005",
+      "failed_count": 9,
+      "last_failed_wal": "000000010000000000000001"
+    },
+    "pgbackrest_info": [
+      {
+        "archive": [
+          {
+            "database": {
+              "id": 1,
+              "repo-key": 1
+            },
+            "id": "18-1",
+            "max": "000000010000000000000005",
+            "min": "000000010000000000000001"
+          }
+        ],
+        "backup": [
+          {
+            "archive": {
+              "start": "000000010000000000000004",
+              "stop": "000000010000000000000004"
+            },
+            "backrest": {
+              "format": 5,
+              "version": "2.60.1"
+            },
+            "database": {
+              "id": 1,
+              "repo-key": 1
+            },
+            "error": false,
+            "info": {
+              "delta": 36260912,
+              "repository": {
+                "delta": 4899888,
+                "size": 4899888
+              },
+              "size": 36260912
+            },
+            "label": "20261123-114529F",
+            "lsn": {
+              "start": "0/4000028",
+              "stop": "0/4000120"
+            },
+            "prior": null,
+            "reference": null,
+            "timestamp": {
+              "start": 1795434329,
+              "stop": 1795434330
+            },
+            "type": "full"
+          }
+        ],
+        "cipher": "aes-256-cbc",
+        "db": [
+          {
+            "id": 1,
+            "repo-key": 1,
+            "system-id": 7711331680612859965,
+            "version": "18"
+          }
+        ],
+        "name": "feniks",
+        "repo": [
+          {
+            "cipher": "aes-256-cbc",
+            "key": 1,
+            "status": {
+              "code": 0,
+              "message": "ok"
+            }
+          }
+        ],
+        "status": {
+          "code": 0,
+          "lock": {
+            "backup": {
+              "held": false
+            },
+            "restore": {
+              "held": false
+            }
+          },
+          "message": "ok"
+        }
+      }
+    ],
+    "pg_amcheck": {
+      "kod_wyjscia": 0,
+      "wynik": ""
+    },
+    "obiekty_w_repozytorium": {
+      "liczba": 1287,
+      "bajty": 12262736
+    },
+    "blokada_kopii": {
+      "klucz": "feniks/backup/feniks/20261123-114529F/backup.manifest",
+      "wersja": "671555fd1ab75f1ee2f7d511ccf390cc",
+      "retencja": {
+        "Retention": {
+          "Mode": "GOVERNANCE",
+          "RetainUntilDate": "2026-11-24T11:45:30+00:00"
+        }
+      }
+    },
+    "kanarek_retencja": {},
+    "kanarek_wersje": {
+      "Versions": [
+        {
+          "ETag": "\"1fed50a62034b5e1afd4d0220b997d07\"",
+          "Size": 20,
+          "StorageClass": "STANDARD",
+          "Key": "poc/kanarek.txt",
+          "VersionId": "671555fb177ca0de4ddccf1f6a097249",
+          "IsLatest": false,
+          "LastModified": "2026-11-23T11:45:39+00:00",
+          "Owner": {
+            "DisplayName": "breakglass",
+            "ID": "breakglass"
+          }
+        },
+        {
+          "ETag": "\"eadbce74c605f46fac5ca8e304105b8c\"",
+          "Size": 10,
+          "StorageClass": "STANDARD",
+          "Key": "poc/kanarek.txt",
+          "VersionId": "671555fb3eadbb7b14ee686ba4aad2e9",
+          "IsLatest": false,
+          "LastModified": "2026-11-23T11:45:38+00:00",
+          "Owner": {
+            "DisplayName": "breakglass",
+            "ID": "breakglass"
+          }
+        }
+      ],
+      "DeleteMarkers": [
+        {
+          "Owner": {
+            "DisplayName": "anonymous",
+            "ID": "anonymous"
+          },
+          "Key": "poc/kanarek.txt",
+          "VersionId": "671555fb0398350981bfd4fa2072c97c",
+          "IsLatest": true,
+          "LastModified": "2026-11-23T11:45:39+00:00"
+        }
+      ],
+      "RequestCharged": null,
+      "Prefix": "poc/kanarek.txt"
+    },
+    "szyfrowanie": {
+      "manifest kopii": {
+        "klucz": "feniks/backup/feniks/20261123-114529F/backup.manifest",
+        "pierwsze_bajty": "Salted__",
+        "jawny_naglowek_[backup]": "0"
+      },
+      "największy plik danych": {
+        "klucz": "feniks/backup/feniks/20261123-114529F/pg_data/base/16384/16386.zst",
+        "pierwsze_bajty": "Salted__",
+        "jawny_naglowek_[backup]": "0"
+      },
+      "segment WAL": {
+        "klucz": "feniks/archive/feniks/18-1/0000000100000000/000000010000000000000001-457b66b1c436b9085cd247644056efd0dba89471.zst",
+        "pierwsze_bajty": "Salted__",
+        "jawny_naglowek_[backup]": "0"
+      },
+      "backup.info": {
+        "klucz": "feniks/backup/feniks/backup.info",
+        "pierwsze_bajty": "Salted__",
+        "jawny_naglowek_[backup]": "0"
+      },
+      "archive.info": {
+        "klucz": "feniks/archive/feniks/archive.info",
+        "pierwsze_bajty": "Salted__",
+        "jawny_naglowek_[backup]": "0"
+      }
+    },
+    "status": "ukończony",
+    "koniec_utc": "2026-11-23T11:45:44.413Z"
+  }
+}

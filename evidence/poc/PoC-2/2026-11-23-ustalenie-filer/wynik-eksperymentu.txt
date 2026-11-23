@@ -1,0 +1,29 @@
+# Eksperyment: API filera SeaweedFS a Object Lock — 2026-11-23T11:47:40Z
+# obraz: chrislusf/seaweedfs:4.54, tryb: weed server -s3 (domyślne wiązanie adresów)
+
+== 1) S3: bucket z Object Lock (GOVERNANCE, 1 dzień) i obiekt
+/kopie
+wersja obiektu: 671555dc6092d0aa6fbc87f85864e9a8
+{
+    "Retention": {
+        "Mode": "GOVERNANCE",
+        "RetainUntilDate": "2026-11-24T11:47:45+00:00"
+    }
+}
+
+== 2) S3: usunięcie zablokowanej wersji (oczekiwana odmowa)
+aws: [ERROR]: An error occurred (AccessDenied) when calling the DeleteObject operation (reached max retries: 0): Access Denied.
+
+== 3) filer HTTP :8888, BEZ uwierzytelnienia: listing wersji obiektu
+{"Version":"30GB 4.54 5ef99c1d8","Path":"/buckets/kopie/kopia.txt.versions","Entries":[{"FullPath":"/buckets/kopie/kopia.txt.versions/v_671555dc6092d0aa6fbc87f85864e9a8","Mtime":"2026-11-23T11:47:48Z","Crtime":"2026-11-23T11:47:48Z","Ctime":"2026-11-23T11:47:48Z","Atime":"2026-11-23T11:47:48Z","Mode …
+
+== 4) filer HTTP :8888, BEZ uwierzytelnienia: DELETE
+DELETE /buckets/kopie/kopia.txt.versions -> HTTP 204
+DELETE /buckets/kopie/kopia.txt -> HTTP 204
+
+== 5) S3 po ataku przez filer: lista wersji i odczyt zablokowanej wersji
+{
+    "RequestCharged": null,
+    "Prefix": null
+}
+aws: [ERROR]: An error occurred (NoSuchVersion) when calling the GetObject operation (reached max retries: 0): The specified version does not exist.

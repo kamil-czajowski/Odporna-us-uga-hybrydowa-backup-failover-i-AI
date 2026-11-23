@@ -1,0 +1,8 @@
+[
+  {
+    "name": "dr-s3",
+    "listen": "0.0.0.0:18333",
+    "upstream": "object-storage:8333",
+    "enabled": true
+  }
+]

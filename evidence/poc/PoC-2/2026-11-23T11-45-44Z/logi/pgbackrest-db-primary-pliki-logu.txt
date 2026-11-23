@@ -1,0 +1,408 @@
+==> /var/log/pgbackrest/feniks-backup.log <==
+2026-11-23 11:45:30.392 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/6238 (8KB, 96.44%) checksum 1d4155d43adf6440852dfbdc4e3110923ff51b15
+2026-11-23 11:45:30.392 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/6239 (8KB, 96.47%) checksum cf98743febad323ee9eb358251fbde85853b73c3
+2026-11-23 11:45:30.393 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/6352 (8KB, 96.49%) checksum 6076059387c1b64ac737f1822a1b7b363c958791
+2026-11-23 11:45:30.393 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/827 (8KB, 96.51%) checksum 85e0f3654670245ea58d78dc170b169eb5d2e61d
+2026-11-23 11:45:30.393 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/828 (8KB, 96.54%) checksum 2a83b302b378d1a6911b817cd566d97d9225bd28
+2026-11-23 11:45:30.394 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/112 (8KB, 96.56%) checksum 1b868b4166714786d2ef7bbc62bd83fc39bb59c2
+2026-11-23 11:45:30.394 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/113 (8KB, 96.58%) checksum 3bf29429e2a0aee1f15da75532ca70606ce1a51b
+2026-11-23 11:45:30.394 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/1247_vm (8KB, 96.60%) checksum 022163554ae0a43195b0a88e81056c9784d83e9c
+2026-11-23 11:45:30.395 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/1249_vm (8KB, 96.63%) checksum 7863979dc8e3996d61cba625c4bef60a6a7d3b80
+2026-11-23 11:45:30.395 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/1255_vm (8KB, 96.65%) checksum bf58aa15d34f661b219ce2bab1774310079ccb35
+2026-11-23 11:45:30.395 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/1259_vm (8KB, 96.67%) checksum 49eaae460c180ffe832a24d7e4cc0bb237ff26db
+2026-11-23 11:45:30.396 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13476_vm (8KB, 96.69%) checksum 256b1b042ebda5f96469049ee446a5568d19f865
+2026-11-23 11:45:30.396 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13480 (8KB, 96.72%) checksum 47a9edb5f9758ffbca8bcb78eb09ee871da9b4ad
+2026-11-23 11:45:30.396 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13481 (8KB, 96.74%) checksum 03bdcb7090713aa8e836706b2602594c650e804b
+2026-11-23 11:45:30.397 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13481_vm (8KB, 96.76%) checksum eec64f9b5ff54750364eb51c2de121e0670cf929
+2026-11-23 11:45:30.397 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13485 (8KB, 96.78%) checksum 22e0c75b00e400f2f684e88f08100a3132028911
+2026-11-23 11:45:30.397 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13486 (8KB, 96.81%) checksum 8fcec6507fc9c6d8441f189bf9dfbed4e1a0788b
+2026-11-23 11:45:30.397 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13486_vm (8KB, 96.83%) checksum 6cd8163ec55d2854e1001e134b3e586a42b215af
+2026-11-23 11:45:30.398 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13490 (8KB, 96.85%) checksum 232ce796d5dcfd4a14bb4a5d5f60d12be6404ac0
+2026-11-23 11:45:30.398 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13491 (8KB, 96.87%) checksum 40b9db06a1b0b876deec0abb9ff556bc680d8ce2
+2026-11-23 11:45:30.398 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13491_vm (8KB, 96.90%) checksum 6b44cb6ebf6c3a5e0b7e05f39d29eda23873d01f
+2026-11-23 11:45:30.399 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13495 (8KB, 96.92%) checksum b3fb0f1ba83a9d812e37357e868d7f4f2c5379f6
+2026-11-23 11:45:30.399 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/174 (8KB, 96.94%) checksum d5b411f38425b3ea4b685d35c8abfaa657ac54c4
+2026-11-23 11:45:30.399 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/175 (8KB, 96.96%) checksum 3bd8942bcdaaf77fcfc580b880df2f8f8941d64e
+2026-11-23 11:45:30.400 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2187 (8KB, 96.99%) checksum b26c34ad10e7cb0b5a0cab48dc08eb71084b1fa7
+2026-11-23 11:45:30.400 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2337 (8KB, 97.01%) checksum 513daaa4a672b94179559ad31bfa423e7001a1ae
+2026-11-23 11:45:30.400 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2600_vm (8KB, 97.03%) checksum d66c6afd16f4b15f4448591b46bf51f6cc4f3854
+2026-11-23 11:45:30.400 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2601 (8KB, 97.05%) checksum 7835e4ddf0e70ab2c6965255149fe0957cf66e9d
+2026-11-23 11:45:30.401 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2601_vm (8KB, 97.08%) checksum d6c2e455025d7e038db8153351b9dbf54cf21a6d
+2026-11-23 11:45:30.401 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2602_vm (8KB, 97.10%) checksum 3ed8100817a166f8be8baf6e3fcaa9447ab52f31
+2026-11-23 11:45:30.401 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2603_vm (8KB, 97.12%) checksum 73d129d5427be5afa562c9952ef2c5907a659767
+2026-11-23 11:45:30.401 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2605_vm (8KB, 97.15%) checksum 43857a56a9c605e35483b3869a5bdc8853178480
+2026-11-23 11:45:30.402 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2606_vm (8KB, 97.17%) checksum 567a1d382c544b3975edcb7d74b0b3abb72c9b0a
+2026-11-23 11:45:30.402 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2607_vm (8KB, 97.19%) checksum 08f8a1aac726aa489ea2c4224bcae81fc71a71e5
+2026-11-23 11:45:30.402 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2608_vm (8KB, 97.21%) checksum 5e7e58e535fbdcffe283635f5629d98701b8a9d7
+2026-11-23 11:45:30.403 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2609_vm (8KB, 97.24%) checksum 0bb39d7800fc2a17547ee236fd450acaa80219d2
+2026-11-23 11:45:30.403 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2610_vm (8KB, 97.26%) checksum 7e128cd7daa1584232b9d636244d1685c0a6c017
+2026-11-23 11:45:30.403 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2612 (8KB, 97.28%) checksum 2136e4f5af4c8233494581ecf5a04dff72f8324d
+2026-11-23 11:45:30.404 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2612_vm (8KB, 97.30%) checksum 24eb42f7e26712a9dae5fd7da40d36377f359ac1
+2026-11-23 11:45:30.404 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2615 (8KB, 97.33%) checksum 694c8e64b95adc227385ac39e6a6f91390b266d7
+2026-11-23 11:45:30.404 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2615_vm (8KB, 97.35%) checksum 5e59912490fd0c2bf88367d281b2b3ec68a3fabf
+2026-11-23 11:45:30.404 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2616_vm (8KB, 97.37%) checksum 8f678e132031e8109bc9b9e0088b2f34ab4c6635
+2026-11-23 11:45:30.405 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2617_vm (8KB, 97.39%) checksum a713d1d4329a328cbb7e0c42ccc36fd4a0b353aa
+2026-11-23 11:45:30.405 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2618_vm (8KB, 97.42%) checksum d205139acdac09f0839ba08a0231769d41316798
+2026-11-23 11:45:30.405 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2619_vm (8KB, 97.44%) checksum 29e0c31dca06f618ddac7b4b1ba2faf2f7fd5867
+2026-11-23 11:45:30.406 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2656 (8KB, 97.46%) checksum aee1d62b4b7a1cfa6a5b6d3502fc8c3f57ecbe51
+2026-11-23 11:45:30.406 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2657 (8KB, 97.48%) checksum 7605db38da30d23baf281004271185b1748c5ee1
+2026-11-23 11:45:30.406 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2680 (8KB, 97.51%) checksum 8b3fcb7644973cca3482c7d6fcb5f1c0ac03680a
+2026-11-23 11:45:30.406 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2683 (8KB, 97.53%) checksum e5c7e7b37fd1dbbdeb63925ab0f165a9202dd081
+2026-11-23 11:45:30.407 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2699 (8KB, 97.55%) checksum 0a06ebc443444392b434e44c16ec09384c48568b
+2026-11-23 11:45:30.407 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2701 (8KB, 97.57%) checksum c3780a2fa85f1f90c59d8a26943c7807bf0f87be
+2026-11-23 11:45:30.407 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2702 (8KB, 97.60%) checksum 2fd66254783bf7cdfc5e1f79fcde0fc21e94b229
+2026-11-23 11:45:30.408 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2753_vm (8KB, 97.62%) checksum a026869d7ba3e10f03a5728f911fb9bf3ed44864
+2026-11-23 11:45:30.408 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2831 (8KB, 97.64%) checksum 6c8cfff1fd215625dbc387c995f35cd42501dcb4
+2026-11-23 11:45:30.408 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2833 (8KB, 97.66%) checksum 471641afcba1c957cc8db50f0beaee47b02c3deb
+2026-11-23 11:45:30.409 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2835 (8KB, 97.69%) checksum 0f75d82e5bcf742f0dce623e7b40a9a93b80d57d
+2026-11-23 11:45:30.409 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2836 (8KB, 97.71%) checksum c51830d56461f49baa1a22b8b4f152caf43afae8
+2026-11-23 11:45:30.409 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2836_vm (8KB, 97.73%) checksum 54cd56c6013ef09e29d3dff24f26a12c17f125cb
+2026-11-23 11:45:30.410 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2838_vm (8KB, 97.76%) checksum 0dc19cdff069961dd3c82ce0638957bd25e4e738
+2026-11-23 11:45:30.410 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2840_vm (8KB, 97.78%) checksum 5af983b108be836cb480ce6c0f343145d4402277
+2026-11-23 11:45:30.410 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2996 (8KB, 97.80%) checksum 5bd302f9fe84d604bb2047119861637628d88980
+2026-11-23 11:45:30.410 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3079 (8KB, 97.82%) checksum 28784bd50d7a424a4f75e86c75b61f926eb4c803
+2026-11-23 11:45:30.411 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3119 (8KB, 97.85%) checksum fd7137c39597773078a886c36ebcb58d186418d0
+2026-11-23 11:45:30.411 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3079_vm (8KB, 97.87%) checksum a80b2ef7e3cce53b00dc1f112f4575eb2ce58076
+2026-11-23 11:45:30.411 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3257 (8KB, 97.89%) checksum 5244185def9280ea3d57b80bd9628311c44b481b
+2026-11-23 11:45:30.411 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3258 (8KB, 97.91%) checksum 489c87d4e77cfa82df45c8f0a6cbfaa98de62cfa
+2026-11-23 11:45:30.412 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3351 (8KB, 97.94%) checksum d103621802592e04f102716371ded133f5d02c6c
+2026-11-23 11:45:30.412 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3379 (8KB, 97.96%) checksum 8dd64096a8633ecb0e2bbd069f40af53a05f3b86
+2026-11-23 11:45:30.412 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3380 (8KB, 97.98%) checksum efd5d4afd39b01310fe72f0d3b1cb1aa77422fd9
+2026-11-23 11:45:30.413 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3394_vm (8KB, 98.00%) checksum 0df70a2f750186e525284ae1738d43d4f1852826
+2026-11-23 11:45:30.413 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3431 (8KB, 98.03%) checksum 06b6c6029b0a988d8b8345f9fdf4c058827d8edb
+2026-11-23 11:45:30.413 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3433 (8KB, 98.05%) checksum 33db08f8cfbea7778f80fa2d58d21a49d965fe2e
+2026-11-23 11:45:30.414 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3440 (8KB, 98.07%) checksum fc253ef048e3e9b4969f1fcecf951b5d4353d925
+2026-11-23 11:45:30.414 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3456_vm (8KB, 98.09%) checksum a9c1d0565c12aa706ae67be4adf7743733c00481
+2026-11-23 11:45:30.414 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3467 (8KB, 98.12%) checksum 75a6ac52a1e6b28a013d42813e44094670ed4663
+2026-11-23 11:45:30.414 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3468 (8KB, 98.14%) checksum e884e5caaf8eb15e96ecb493798d2aa4f52352c4
+2026-11-23 11:45:30.415 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3502 (8KB, 98.16%) checksum d0eb1f1af9c565ed653d398aedd9c233ecddb5ec
+2026-11-23 11:45:30.415 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3503 (8KB, 98.18%) checksum d616b3e9fd72993c3948a145b1e18a123cc5dc60
+2026-11-23 11:45:30.415 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3534 (8KB, 98.21%) checksum f3d91486509736126ba801a03ab6955b5b787a6a
+2026-11-23 11:45:30.416 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3541 (8KB, 98.23%) checksum d1e62613ffad505a8f4fb733fe99990766a0f324
+2026-11-23 11:45:30.416 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3541_vm (8KB, 98.25%) checksum 2be80124558992a4db58cffda20c7478b5f980ee
+2026-11-23 11:45:30.416 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3574 (8KB, 98.27%) checksum f0716df7c6e493738cc74c9dbae3b5e7c78169ac
+2026-11-23 11:45:30.417 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3575 (8KB, 98.30%) checksum 9b53127b31b8f35da2c77e9e86ab7b26f9a82c6e
+2026-11-23 11:45:30.417 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3597 (8KB, 98.32%) checksum 2f74cfd13b9318c266af053f1084e4fc89cb4014
+2026-11-23 11:45:30.417 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3599 (8KB, 98.34%) checksum b2d971822bba5d2280929ca8ca6c739caf8bf449
+2026-11-23 11:45:30.418 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3600 (8KB, 98.37%) checksum 5c4f31c9c1001e0ed15051d44a915a146c2aea8a
+2026-11-23 11:45:30.418 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3600_vm (8KB, 98.39%) checksum 9d8b82b8741296e79a5669f72ce129c8bb62cea9
+2026-11-23 11:45:30.418 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3601 (8KB, 98.41%) checksum 54ad4641cd7498658e2accad619392ec90e6b90b
+2026-11-23 11:45:30.419 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3601_vm (8KB, 98.43%) checksum 32c68592e087fe34e38a34b7f9ffa6bbcc62c349
+2026-11-23 11:45:30.419 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3602 (8KB, 98.46%) checksum 280791c2086c875622140abc2f0ac45968caba9b
+2026-11-23 11:45:30.419 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3602_vm (8KB, 98.48%) checksum faa45ae696029fc363521a45090d2cc0b14013eb
+2026-11-23 11:45:30.420 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3603_vm (8KB, 98.50%) checksum 87af15bf235c9b76ce5ef4b00855e6f67e480b2d
+2026-11-23 11:45:30.420 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3764 (8KB, 98.52%) checksum 919013bda55ed9c2765d686a5a002f6dcc5343a3
+2026-11-23 11:45:30.420 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3764_vm (8KB, 98.55%) checksum 87eb50150284beecf0570cbfac7071632f0d0f3c
+2026-11-23 11:45:30.420 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3997 (8KB, 98.57%) checksum 16b3ebf7b45455c40b61ddb8121beca5092172d5
+2026-11-23 11:45:30.421 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4144 (8KB, 98.59%) checksum 96cdbedba9cdcd45ca4c3917eabe95ca5d084be3
+2026-11-23 11:45:30.421 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4146 (8KB, 98.61%) checksum 28d56f9890437fdf893da75eda867c989a2aba0f
+2026-11-23 11:45:30.421 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4148 (8KB, 98.64%) checksum 0dce9ec04a2c842bc9e48ad2624ff88d6edb4eb1
+2026-11-23 11:45:30.422 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4150 (8KB, 98.66%) checksum 54f93c20f6b2285e6d179b3838842099b10a0da6
+2026-11-23 11:45:30.422 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4152 (8KB, 98.68%) checksum e16854edb05afc0a9787b4d53f3355f155198e7f
+2026-11-23 11:45:30.422 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4154 (8KB, 98.70%) checksum e07c7f9d710a6cb3f16357bbf10b5ef6d62a564c
+2026-11-23 11:45:30.423 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4156 (8KB, 98.73%) checksum e55f50b8e24537a3370f4f53864009a6c6eb10f8
+2026-11-23 11:45:30.423 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4158 (8KB, 98.75%) checksum e335cb3a5b1c931fb1b8ab5c92bcd637e297cc83
+2026-11-23 11:45:30.423 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4160 (8KB, 98.77%) checksum b59bff78b359cf508ae7a5943fa08a55c2ef010e
+2026-11-23 11:45:30.423 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4164 (8KB, 98.79%) checksum d46369c5b6cc90870f5122df06cd0952433d790b
+2026-11-23 11:45:30.424 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4166 (8KB, 98.82%) checksum 0fd8f6bdd3966c5eef7b8e0dc3f6c9f3d81094b8
+2026-11-23 11:45:30.424 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4168 (8KB, 98.84%) checksum a688951b23101daa401e06e01d2cf6bbbc7bc965
+2026-11-23 11:45:30.424 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4170 (8KB, 98.86%) checksum 20ef482824233577686741684643093788501957
+2026-11-23 11:45:30.425 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4172 (8KB, 98.88%) checksum 60198ed975020a2e49a3098adb587afea0b490cd
+2026-11-23 11:45:30.425 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4174 (8KB, 98.91%) checksum 93ba4ea77e373bf559d7bb46726cfcbd862e81e9
+2026-11-23 11:45:30.425 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/5002 (8KB, 98.93%) checksum 352a0a5027c122978a09c17ee84a89630adc7a59
+2026-11-23 11:45:30.426 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/548 (8KB, 98.95%) checksum d02ad964087ed00cac94d9dcc16309d8b3769ed8
+2026-11-23 11:45:30.426 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/549 (8KB, 98.98%) checksum c919ded758c65cb4c71ddd964c606e7080110efc
+2026-11-23 11:45:30.426 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6110 (8KB, 99.00%) checksum 072b289b74c095dd9b5545467f6826e73ce58ba3
+2026-11-23 11:45:30.427 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6111 (8KB, 99.02%) checksum 8b95a1529616a538b8a2820ec8f2c54d2fe3ae9d
+2026-11-23 11:45:30.427 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6112 (8KB, 99.04%) checksum c0e21051611315e334bd44b595865930005de8b6
+2026-11-23 11:45:30.427 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6113 (8KB, 99.07%) checksum 3cae2d582d12f92ea8e6e83d0242fe61a30d54ba
+2026-11-23 11:45:30.428 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6116 (8KB, 99.09%) checksum 30cc1d5bb98ee699a35fd66e19a6b338a60d4359
+2026-11-23 11:45:30.428 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6117 (8KB, 99.11%) checksum 8d35ff1d1e0d927452e465970f10538004eecbac
+2026-11-23 11:45:30.428 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6176 (8KB, 99.13%) checksum c9682964d201be34ae16dbe5132d8fb57355ef22
+2026-11-23 11:45:30.428 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6229 (8KB, 99.16%) checksum b2a3914ca320e83bb2f2c775ab22a78d1ed8855f
+2026-11-23 11:45:30.429 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6238 (8KB, 99.18%) checksum 1d4155d43adf6440852dfbdc4e3110923ff51b15
+2026-11-23 11:45:30.429 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6239 (8KB, 99.20%) checksum cf98743febad323ee9eb358251fbde85853b73c3
+2026-11-23 11:45:30.429 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6352 (8KB, 99.22%) checksum 6076059387c1b64ac737f1822a1b7b363c958791
+2026-11-23 11:45:30.430 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/827 (8KB, 99.25%) checksum 85e0f3654670245ea58d78dc170b169eb5d2e61d
+2026-11-23 11:45:30.430 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/828 (8KB, 99.27%) checksum 2a83b302b378d1a6911b817cd566d97d9225bd28
+2026-11-23 11:45:30.430 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/1213 (8KB, 99.29%) checksum 6591e16f9bb4252f879f7424e7bb0c83a73e29c8
+2026-11-23 11:45:30.431 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/1213_vm (8KB, 99.31%) checksum b1e193e8720d5a9c91158b25c9b1b752c8ee9171
+2026-11-23 11:45:30.431 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/1232 (8KB, 99.34%) checksum f776e537ff16b3497132b8c9b168f1ba851c50a2
+2026-11-23 11:45:30.431 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/1233 (8KB, 99.36%) checksum 8095a938d644bf8428e2740d2218278115eddd2f
+2026-11-23 11:45:30.431 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/1260 (8KB, 99.38%) checksum 463a935713df3c267499098a2c23bbbe3d040979
+2026-11-23 11:45:30.432 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/1260_vm (8KB, 99.40%) checksum 8d6e19920b694ab61e22fd9225e8beb76c05dc55
+2026-11-23 11:45:30.432 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/1261 (8KB, 99.43%) checksum c523b9ee5fba71482e340e1ef5b9097a288de28b
+2026-11-23 11:45:30.432 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/1261_vm (8KB, 99.45%) checksum 9535bf6203fd56319921020d49e7e84f2cf6da0c
+2026-11-23 11:45:30.433 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/1262 (8KB, 99.47%) checksum 5fe2cb2a316aac356badd973a23bfc580fc09070
+2026-11-23 11:45:30.433 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/1262_vm (8KB, 99.49%) checksum 551f892c4835a36a78b8718cf946cdc80694b962
+2026-11-23 11:45:30.433 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/2396 (8KB, 99.52%) checksum 72ec735bcdc74b892eb896d055584a0f60799f66
+2026-11-23 11:45:30.434 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/2396_vm (8KB, 99.54%) checksum c6bb82a645278c47fc128c37bb035d6f6a4bcfc5
+2026-11-23 11:45:30.434 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/2847 (8KB, 99.56%) checksum ea54187b3eebacdfcaa67e3ac9b884dce5461f67
+2026-11-23 11:45:30.434 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/2965 (8KB, 99.59%) checksum 6a6b74bb749d0b63fbd9d5cf0bd31c821cfea824
+2026-11-23 11:45:30.434 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/2967 (8KB, 99.61%) checksum 72b7fbf146ecdce9f8631390e4501617e3f2b1bd
+2026-11-23 11:45:30.435 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/3593 (8KB, 99.63%) checksum 6cbcb0a332f0154a3e22da9200999ac9a779ecd8
+2026-11-23 11:45:30.435 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/4061 (8KB, 99.65%) checksum a6ce02db71cc0a306c420eb1565fca4b5d23169b
+2026-11-23 11:45:30.435 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/4178 (8KB, 99.68%) checksum acf0823bd4b48991fea59d809c14a9b3b2f9cd45
+2026-11-23 11:45:30.436 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/4184 (8KB, 99.70%) checksum 0583400183f2db87ca745d485429229ab4a301a2
+2026-11-23 11:45:30.436 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/4186 (8KB, 99.72%) checksum 68fb758b6fbcfdbe8957d0ed1fa9a44a035a00e4
+2026-11-23 11:45:30.436 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/6001 (8KB, 99.74%) checksum 57d13c4fdb8aa6f858c2f48626cfae72bd728251
+2026-11-23 11:45:30.436 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/6002 (8KB, 99.77%) checksum d17176a7c1cd58378909e6666bde6af804c707d4
+2026-11-23 11:45:30.437 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/6114 (8KB, 99.79%) checksum bef42d10378dbee34339f31e1dbacd52b4cc38f3
+2026-11-23 11:45:30.437 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/6115 (8KB, 99.81%) checksum fc22bab7ec9bcb1b2006676f1d6e31d58832e651
+2026-11-23 11:45:30.438 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/6245 (8KB, 99.83%) checksum 27dd6c8d7ab614b8b1de0c6e471d92d8f068782b
+2026-11-23 11:45:30.438 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/6246 (8KB, 99.86%) checksum efadeeb753810dffce4211007cf6584e6815f8f4
+2026-11-23 11:45:30.438 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/6247 (8KB, 99.88%) checksum 5f017037be1023abfaa751c42ee7394f87dc8f2c
+2026-11-23 11:45:30.438 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/pg_control (8KB, 99.90%) checksum 43f6cfb118ad5b664e52326df889b5838fd70b4d
+2026-11-23 11:45:30.439 P02 DETAIL: backup file /var/lib/postgresql/18/docker/pg_multixact/members/0000 (8KB, 99.92%) checksum 0631457264ff7f8d5fb1edc2c0211992a67c73e6
+2026-11-23 11:45:30.439 P01 DETAIL: backup file /var/lib/postgresql/18/docker/pg_multixact/offsets/0000 (8KB, 99.95%) checksum 0631457264ff7f8d5fb1edc2c0211992a67c73e6
+2026-11-23 11:45:30.439 P02 DETAIL: backup file /var/lib/postgresql/18/docker/pg_xact/0000 (8KB, 99.97%) checksum ed915ae350f33c0360d520f2aab4a023bb71e1e8
+2026-11-23 11:45:30.440 P01 DETAIL: backup file /var/lib/postgresql/18/docker/pg_hba.conf (5.6KB, 99.99%) checksum 24e8ff76ebe91595c01c7c069ba0324b51ceda15
+2026-11-23 11:45:30.440 P02 DETAIL: backup file /var/lib/postgresql/18/docker/pg_ident.conf (2.6KB, 99.99%) checksum 11b4f7466ca4ac4a20573f4d590dacdbde758c89
+2026-11-23 11:45:30.440 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/pg_filenode.map (524B, 99.99%) checksum bbceb133f7ed635fbff25a30c6d029f9c1b5f9f4
+2026-11-23 11:45:30.441 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/pg_filenode.map (524B, 100.00%) checksum bbceb133f7ed635fbff25a30c6d029f9c1b5f9f4
+2026-11-23 11:45:30.441 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/pg_filenode.map (524B, 100.00%) checksum bbceb133f7ed635fbff25a30c6d029f9c1b5f9f4
+2026-11-23 11:45:30.441 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/pg_filenode.map (524B, 100.00%) checksum bbceb133f7ed635fbff25a30c6d029f9c1b5f9f4
+2026-11-23 11:45:30.442 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/pg_filenode.map (524B, 100.00%) checksum e20e9843b82c9f9b6d6ab1e0f9bb60ba56196609
+2026-11-23 11:45:30.442 P02 DETAIL: backup file /var/lib/postgresql/18/docker/postgresql.auto.conf (88B, 100.00%) checksum c6b93d1c2880daea891c8879c86d167c6678facf
+2026-11-23 11:45:30.442 P01 DETAIL: backup file /var/lib/postgresql/18/docker/pg_logical/replorigin_checkpoint (8B, 100.00%) checksum 347fc8f2df71bd4436e38bd1516ccd7ea0d46532
+2026-11-23 11:45:30.442 P02 DETAIL: backup file /var/lib/postgresql/18/docker/PG_VERSION (3B, 100.00%) checksum 24b9c1f3fddff79893e5304f998f2f95ebebd149
+2026-11-23 11:45:30.443 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/PG_VERSION (3B, 100.00%) checksum 24b9c1f3fddff79893e5304f998f2f95ebebd149
+2026-11-23 11:45:30.443 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/PG_VERSION (3B, 100.00%) checksum 24b9c1f3fddff79893e5304f998f2f95ebebd149
+2026-11-23 11:45:30.443 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/PG_VERSION (3B, 100.00%) checksum 24b9c1f3fddff79893e5304f998f2f95ebebd149
+2026-11-23 11:45:30.444 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/PG_VERSION (3B, 100.00%) checksum 24b9c1f3fddff79893e5304f998f2f95ebebd149
+2026-11-23 11:45:30.444 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/13479 (0B, 100.00%)
+2026-11-23 11:45:30.444 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/13484 (0B, 100.00%)
+2026-11-23 11:45:30.445 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/13489 (0B, 100.00%)
+2026-11-23 11:45:30.445 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/13494 (0B, 100.00%)
+2026-11-23 11:45:30.445 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/1417 (0B, 100.00%)
+2026-11-23 11:45:30.446 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/1418 (0B, 100.00%)
+2026-11-23 11:45:30.446 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/2224 (0B, 100.00%)
+2026-11-23 11:45:30.446 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/2328 (0B, 100.00%)
+2026-11-23 11:45:30.446 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/2336 (0B, 100.00%)
+2026-11-23 11:45:30.447 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/2604 (0B, 100.00%)
+2026-11-23 11:45:30.447 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/2611 (0B, 100.00%)
+2026-11-23 11:45:30.447 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/2613 (0B, 100.00%)
+2026-11-23 11:45:30.448 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/2620 (0B, 100.00%)
+2026-11-23 11:45:30.448 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/2830 (0B, 100.00%)
+2026-11-23 11:45:30.448 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/2832 (0B, 100.00%)
+2026-11-23 11:45:30.448 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/2834 (0B, 100.00%)
+2026-11-23 11:45:30.449 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/2995 (0B, 100.00%)
+2026-11-23 11:45:30.449 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/3118 (0B, 100.00%)
+2026-11-23 11:45:30.449 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/3256 (0B, 100.00%)
+2026-11-23 11:45:30.450 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/3350 (0B, 100.00%)
+2026-11-23 11:45:30.450 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/3381 (0B, 100.00%)
+2026-11-23 11:45:30.450 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/3429 (0B, 100.00%)
+2026-11-23 11:45:30.451 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/3430 (0B, 100.00%)
+2026-11-23 11:45:30.451 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/3439 (0B, 100.00%)
+2026-11-23 11:45:30.451 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/3466 (0B, 100.00%)
+2026-11-23 11:45:30.451 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/3501 (0B, 100.00%)
+2026-11-23 11:45:30.452 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/3576 (0B, 100.00%)
+2026-11-23 11:45:30.452 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/3596 (0B, 100.00%)
+2026-11-23 11:45:30.452 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/3598 (0B, 100.00%)
+2026-11-23 11:45:30.453 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4143 (0B, 100.00%)
+2026-11-23 11:45:30.453 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4145 (0B, 100.00%)
+2026-11-23 11:45:30.453 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4147 (0B, 100.00%)
+2026-11-23 11:45:30.454 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4149 (0B, 100.00%)
+2026-11-23 11:45:30.454 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4151 (0B, 100.00%)
+2026-11-23 11:45:30.454 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4153 (0B, 100.00%)
+2026-11-23 11:45:30.454 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4155 (0B, 100.00%)
+2026-11-23 11:45:30.455 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4157 (0B, 100.00%)
+2026-11-23 11:45:30.455 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4159 (0B, 100.00%)
+2026-11-23 11:45:30.455 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4163 (0B, 100.00%)
+2026-11-23 11:45:30.455 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4165 (0B, 100.00%)
+2026-11-23 11:45:30.456 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4167 (0B, 100.00%)
+2026-11-23 11:45:30.456 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4169 (0B, 100.00%)
+2026-11-23 11:45:30.456 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4171 (0B, 100.00%)
+2026-11-23 11:45:30.457 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/4173 (0B, 100.00%)
+2026-11-23 11:45:30.457 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/6102 (0B, 100.00%)
+2026-11-23 11:45:30.457 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/6104 (0B, 100.00%)
+2026-11-23 11:45:30.458 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/6106 (0B, 100.00%)
+2026-11-23 11:45:30.458 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/6175 (0B, 100.00%)
+2026-11-23 11:45:30.458 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/6228 (0B, 100.00%)
+2026-11-23 11:45:30.459 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/6237 (0B, 100.00%)
+2026-11-23 11:45:30.459 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/6351 (0B, 100.00%)
+2026-11-23 11:45:30.459 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/1/826 (0B, 100.00%)
+2026-11-23 11:45:30.460 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/13479 (0B, 100.00%)
+2026-11-23 11:45:30.460 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/13484 (0B, 100.00%)
+2026-11-23 11:45:30.460 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/13489 (0B, 100.00%)
+2026-11-23 11:45:30.461 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/13494 (0B, 100.00%)
+2026-11-23 11:45:30.461 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/1417 (0B, 100.00%)
+2026-11-23 11:45:30.461 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/1418 (0B, 100.00%)
+2026-11-23 11:45:30.461 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/16394 (0B, 100.00%)
+2026-11-23 11:45:30.462 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/2328 (0B, 100.00%)
+2026-11-23 11:45:30.462 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/2336 (0B, 100.00%)
+2026-11-23 11:45:30.462 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/2604 (0B, 100.00%)
+2026-11-23 11:45:30.462 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/2611 (0B, 100.00%)
+2026-11-23 11:45:30.463 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/2613 (0B, 100.00%)
+2026-11-23 11:45:30.463 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/2620 (0B, 100.00%)
+2026-11-23 11:45:30.463 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/2830 (0B, 100.00%)
+2026-11-23 11:45:30.464 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/2832 (0B, 100.00%)
+2026-11-23 11:45:30.464 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/2834 (0B, 100.00%)
+2026-11-23 11:45:30.464 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/2995 (0B, 100.00%)
+2026-11-23 11:45:30.465 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/3118 (0B, 100.00%)
+2026-11-23 11:45:30.465 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/3256 (0B, 100.00%)
+2026-11-23 11:45:30.465 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/3350 (0B, 100.00%)
+2026-11-23 11:45:30.466 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/3381 (0B, 100.00%)
+2026-11-23 11:45:30.466 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/3429 (0B, 100.00%)
+2026-11-23 11:45:30.466 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/3430 (0B, 100.00%)
+2026-11-23 11:45:30.466 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/3439 (0B, 100.00%)
+2026-11-23 11:45:30.467 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/3466 (0B, 100.00%)
+2026-11-23 11:45:30.467 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/3501 (0B, 100.00%)
+2026-11-23 11:45:30.467 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/3576 (0B, 100.00%)
+2026-11-23 11:45:30.468 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/3596 (0B, 100.00%)
+2026-11-23 11:45:30.468 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/3598 (0B, 100.00%)
+2026-11-23 11:45:30.468 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4143 (0B, 100.00%)
+2026-11-23 11:45:30.469 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4145 (0B, 100.00%)
+2026-11-23 11:45:30.469 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4147 (0B, 100.00%)
+2026-11-23 11:45:30.469 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4149 (0B, 100.00%)
+2026-11-23 11:45:30.470 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4151 (0B, 100.00%)
+2026-11-23 11:45:30.470 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4153 (0B, 100.00%)
+2026-11-23 11:45:30.470 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4155 (0B, 100.00%)
+2026-11-23 11:45:30.471 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4157 (0B, 100.00%)
+2026-11-23 11:45:30.471 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4159 (0B, 100.00%)
+2026-11-23 11:45:30.471 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4163 (0B, 100.00%)
+2026-11-23 11:45:30.471 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4165 (0B, 100.00%)
+2026-11-23 11:45:30.472 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4167 (0B, 100.00%)
+2026-11-23 11:45:30.472 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4169 (0B, 100.00%)
+2026-11-23 11:45:30.472 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4171 (0B, 100.00%)
+2026-11-23 11:45:30.473 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/4173 (0B, 100.00%)
+2026-11-23 11:45:30.473 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/6102 (0B, 100.00%)
+2026-11-23 11:45:30.473 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/6104 (0B, 100.00%)
+2026-11-23 11:45:30.473 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/6106 (0B, 100.00%)
+2026-11-23 11:45:30.474 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/6175 (0B, 100.00%)
+2026-11-23 11:45:30.474 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/6228 (0B, 100.00%)
+2026-11-23 11:45:30.474 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/6237 (0B, 100.00%)
+2026-11-23 11:45:30.475 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/6351 (0B, 100.00%)
+2026-11-23 11:45:30.475 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/16384/826 (0B, 100.00%)
+2026-11-23 11:45:30.476 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/13479 (0B, 100.00%)
+2026-11-23 11:45:30.476 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/13484 (0B, 100.00%)
+2026-11-23 11:45:30.476 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/13489 (0B, 100.00%)
+2026-11-23 11:45:30.476 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/13494 (0B, 100.00%)
+2026-11-23 11:45:30.477 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/1417 (0B, 100.00%)
+2026-11-23 11:45:30.477 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/1418 (0B, 100.00%)
+2026-11-23 11:45:30.477 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/2224 (0B, 100.00%)
+2026-11-23 11:45:30.477 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/2328 (0B, 100.00%)
+2026-11-23 11:45:30.478 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/2336 (0B, 100.00%)
+2026-11-23 11:45:30.478 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/2604 (0B, 100.00%)
+2026-11-23 11:45:30.478 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/2611 (0B, 100.00%)
+2026-11-23 11:45:30.479 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/2613 (0B, 100.00%)
+2026-11-23 11:45:30.479 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/2620 (0B, 100.00%)
+2026-11-23 11:45:30.479 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/2830 (0B, 100.00%)
+2026-11-23 11:45:30.479 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/2832 (0B, 100.00%)
+2026-11-23 11:45:30.480 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/2834 (0B, 100.00%)
+2026-11-23 11:45:30.480 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/2995 (0B, 100.00%)
+2026-11-23 11:45:30.480 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/3118 (0B, 100.00%)
+2026-11-23 11:45:30.481 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/3256 (0B, 100.00%)
+2026-11-23 11:45:30.481 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/3350 (0B, 100.00%)
+2026-11-23 11:45:30.481 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/3381 (0B, 100.00%)
+2026-11-23 11:45:30.482 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/3429 (0B, 100.00%)
+2026-11-23 11:45:30.482 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/3430 (0B, 100.00%)
+2026-11-23 11:45:30.482 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/3439 (0B, 100.00%)
+2026-11-23 11:45:30.482 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/3466 (0B, 100.00%)
+2026-11-23 11:45:30.483 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/3576 (0B, 100.00%)
+2026-11-23 11:45:30.483 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/3501 (0B, 100.00%)
+2026-11-23 11:45:30.483 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/3598 (0B, 100.00%)
+2026-11-23 11:45:30.484 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/3596 (0B, 100.00%)
+2026-11-23 11:45:30.484 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4143 (0B, 100.00%)
+2026-11-23 11:45:30.484 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4145 (0B, 100.00%)
+2026-11-23 11:45:30.485 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4147 (0B, 100.00%)
+2026-11-23 11:45:30.485 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4149 (0B, 100.00%)
+2026-11-23 11:45:30.485 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4151 (0B, 100.00%)
+2026-11-23 11:45:30.485 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4153 (0B, 100.00%)
+2026-11-23 11:45:30.486 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4155 (0B, 100.00%)
+2026-11-23 11:45:30.486 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4157 (0B, 100.00%)
+2026-11-23 11:45:30.487 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4159 (0B, 100.00%)
+2026-11-23 11:45:30.487 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4163 (0B, 100.00%)
+2026-11-23 11:45:30.487 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4165 (0B, 100.00%)
+2026-11-23 11:45:30.487 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4167 (0B, 100.00%)
+2026-11-23 11:45:30.488 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4169 (0B, 100.00%)
+2026-11-23 11:45:30.488 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4171 (0B, 100.00%)
+2026-11-23 11:45:30.488 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/4173 (0B, 100.00%)
+2026-11-23 11:45:30.489 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/6102 (0B, 100.00%)
+2026-11-23 11:45:30.489 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/6104 (0B, 100.00%)
+2026-11-23 11:45:30.489 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/6106 (0B, 100.00%)
+2026-11-23 11:45:30.490 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/6175 (0B, 100.00%)
+2026-11-23 11:45:30.490 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/6228 (0B, 100.00%)
+2026-11-23 11:45:30.490 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/6237 (0B, 100.00%)
+2026-11-23 11:45:30.491 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/6351 (0B, 100.00%)
+2026-11-23 11:45:30.491 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/4/826 (0B, 100.00%)
+2026-11-23 11:45:30.491 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13479 (0B, 100.00%)
+2026-11-23 11:45:30.492 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13484 (0B, 100.00%)
+2026-11-23 11:45:30.492 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13489 (0B, 100.00%)
+2026-11-23 11:45:30.492 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/13494 (0B, 100.00%)
+2026-11-23 11:45:30.492 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/1417 (0B, 100.00%)
+2026-11-23 11:45:30.493 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/1418 (0B, 100.00%)
+2026-11-23 11:45:30.493 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2224 (0B, 100.00%)
+2026-11-23 11:45:30.493 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2328 (0B, 100.00%)
+2026-11-23 11:45:30.493 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2336 (0B, 100.00%)
+2026-11-23 11:45:30.494 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2604 (0B, 100.00%)
+2026-11-23 11:45:30.494 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2611 (0B, 100.00%)
+2026-11-23 11:45:30.494 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2613 (0B, 100.00%)
+2026-11-23 11:45:30.495 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2620 (0B, 100.00%)
+2026-11-23 11:45:30.495 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2830 (0B, 100.00%)
+2026-11-23 11:45:30.495 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2832 (0B, 100.00%)
+2026-11-23 11:45:30.495 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2834 (0B, 100.00%)
+2026-11-23 11:45:30.496 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/2995 (0B, 100.00%)
+2026-11-23 11:45:30.496 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3118 (0B, 100.00%)
+2026-11-23 11:45:30.497 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3256 (0B, 100.00%)
+2026-11-23 11:45:30.497 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3350 (0B, 100.00%)
+2026-11-23 11:45:30.497 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3381 (0B, 100.00%)
+2026-11-23 11:45:30.497 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3429 (0B, 100.00%)
+2026-11-23 11:45:30.498 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3430 (0B, 100.00%)
+2026-11-23 11:45:30.498 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3439 (0B, 100.00%)
+2026-11-23 11:45:30.498 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3466 (0B, 100.00%)
+2026-11-23 11:45:30.499 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3501 (0B, 100.00%)
+2026-11-23 11:45:30.499 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3576 (0B, 100.00%)
+2026-11-23 11:45:30.499 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3596 (0B, 100.00%)
+2026-11-23 11:45:30.500 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/3598 (0B, 100.00%)
+2026-11-23 11:45:30.500 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4143 (0B, 100.00%)
+2026-11-23 11:45:30.500 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4145 (0B, 100.00%)
+2026-11-23 11:45:30.501 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4147 (0B, 100.00%)
+2026-11-23 11:45:30.501 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4149 (0B, 100.00%)
+2026-11-23 11:45:30.501 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4151 (0B, 100.00%)
+2026-11-23 11:45:30.501 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4153 (0B, 100.00%)
+2026-11-23 11:45:30.502 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4155 (0B, 100.00%)
+2026-11-23 11:45:30.502 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4157 (0B, 100.00%)
+2026-11-23 11:45:30.502 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4159 (0B, 100.00%)
+2026-11-23 11:45:30.502 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4163 (0B, 100.00%)
+2026-11-23 11:45:30.503 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4165 (0B, 100.00%)
+2026-11-23 11:45:30.503 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4167 (0B, 100.00%)
+2026-11-23 11:45:30.503 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4169 (0B, 100.00%)
+2026-11-23 11:45:30.504 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4171 (0B, 100.00%)
+2026-11-23 11:45:30.504 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/4173 (0B, 100.00%)
+2026-11-23 11:45:30.504 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6102 (0B, 100.00%)
+2026-11-23 11:45:30.505 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6104 (0B, 100.00%)
+2026-11-23 11:45:30.505 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6106 (0B, 100.00%)
+2026-11-23 11:45:30.505 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6175 (0B, 100.00%)
+2026-11-23 11:45:30.505 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6228 (0B, 100.00%)
+2026-11-23 11:45:30.506 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6237 (0B, 100.00%)
+2026-11-23 11:45:30.506 P01 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/6351 (0B, 100.00%)
+2026-11-23 11:45:30.506 P02 DETAIL: backup file /var/lib/postgresql/18/docker/base/5/826 (0B, 100.00%)
+2026-11-23 11:45:30.507 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/1214 (0B, 100.00%)
+2026-11-23 11:45:30.507 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/2964 (0B, 100.00%)
+2026-11-23 11:45:30.507 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/2846 (0B, 100.00%)
+2026-11-23 11:45:30.508 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/2966 (0B, 100.00%)
+2026-11-23 11:45:30.508 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/3592 (0B, 100.00%)
+2026-11-23 11:45:30.508 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/4060 (0B, 100.00%)
+2026-11-23 11:45:30.508 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/4177 (0B, 100.00%)
+2026-11-23 11:45:30.509 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/4185 (0B, 100.00%)
+2026-11-23 11:45:30.509 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/4183 (0B, 100.00%)
+2026-11-23 11:45:30.509 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/6000 (0B, 100.00%)
+2026-11-23 11:45:30.509 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/6100 (0B, 100.00%)
+2026-11-23 11:45:30.614 P01 DETAIL: backup file /var/lib/postgresql/18/docker/global/6244 (0B, 100.00%)
+2026-11-23 11:45:30.716 P02 DETAIL: backup file /var/lib/postgresql/18/docker/global/6243 (0B, 100.00%)
+2026-11-23 11:45:30.716 P00   INFO: execute backup stop and wait for all WAL segments to archive
+2026-11-23 11:45:30.737 P00   INFO: backup stop archive = 000000010000000000000004, lsn = 0/4000120
+2026-11-23 11:45:30.740 P00 DETAIL: wrote 'backup_label' file returned from backup stop function
+2026-11-23 11:45:30.740 P00   INFO: check archive for segment(s) 000000010000000000000004:000000010000000000000004
+2026-11-23 11:45:30.857 P00   INFO: new backup label = 20261123-114529F
+2026-11-23 11:45:30.889 P00   INFO: full backup size = 34.6MB, file total = 1274
+2026-11-23 11:45:30.889 P00 DETAIL: statistics: {"http.client":{"total":2},"http.request":{"total":24},"http.session":{"total":2},"socket.client":{"total":2},"socket.session":{"total":2},"tls.client":{"total":2},"tls.session":{"total":2}}
+2026-11-23 11:45:30.889 P00   INFO: backup command end: completed successfully (1420ms)
+
+==> /var/log/pgbackrest/feniks-stanza-create.log <==
+-------------------PROCESS START-------------------
+2026-11-23 11:45:28.714 P00   INFO: stanza-create command begin 2.60.1: --exec-id=175-ac894a7a --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --pg1-socket-path=/var/run/postgresql --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-11-23 11:45:28.719 P00   INFO: stanza-create for stanza 'feniks' on repo1
+2026-11-23 11:45:28.943 P00 DETAIL: statistics: {"http.client":{"total":2},"http.request":{"total":10},"http.session":{"total":2},"socket.client":{"total":2},"socket.session":{"total":2},"tls.client":{"total":2},"tls.session":{"total":2}}
+2026-11-23 11:45:28.943 P00   INFO: stanza-create command end: completed successfully (233ms)
