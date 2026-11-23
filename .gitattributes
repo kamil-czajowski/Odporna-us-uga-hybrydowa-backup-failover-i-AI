@@ -1,0 +1,6 @@
+# Skrypty i konfiguracje montowane do kontenerów Linuksa muszą mieć końce linii LF,
+# także po sklonowaniu na Windowsie (inaczej: "bad interpreter" i błędy parsowania konfiguracji).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
