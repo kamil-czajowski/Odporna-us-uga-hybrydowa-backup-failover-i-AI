@@ -1,0 +1,141 @@
+# 12. Środowisko, zależności i powtarzalność
+
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** Cloud/DevOps · **Status:** do przeglądu M2 (instrukcja zweryfikowana testem INT-02 przed M6)
+
+## 1. Wymagania sprzętowe i systemowe
+
+| Zasób | Minimum | Uwagi |
+|---|---|---|
+| CPU | 4 vCPU | x86_64 lub arm64 (Apple Silicon); obrazy wieloarchitekturowe sprawdzamy w M3 na obu platformach |
+| RAM | 16 GB, z czego ≥ 6 GB dla Dockera | ok. 4 GB zajmuje pełne środowisko (dokument 03, rozdział 11) |
+| Dysk | 25 GB wolnego miejsca | obrazy, wolumeny, dane do trenowania AI |
+| System | macOS 14+, Linux (np. Ubuntu 22.04+), Windows 11 z WSL2 | |
+
+## 2. Oprogramowanie na hoście
+
+| Narzędzie | Zastosowanie |
+|---|---|
+| Docker Desktop 4.x lub Docker Engine z Compose v2 | uruchamianie środowiska |
+| Git | repozytorium |
+| GNU Make | polecenia projektu |
+| Python 3.12+ (z `uv` lub `pip`) | skrypty, trening i ewaluacja modelu |
+| `jq`, `curl`, `openssl` | skrypty pomocnicze, PKI |
+| `pre-commit` | hook gitleaks przed commitem |
+| `nmap` (opcjonalnie) | test SEC-08 |
+
+## 3. Lista zależności
+
+Zasada: w M3 każdy obraz zostaje przypięty w Compose do konkretnej wersji **i digestu** (`obraz:wersja@sha256:…`), a zależności Pythona — do pliku blokady z sumami kontrolnymi. Aktualizacje wyłącznie przez pull request z zielonym CI. Kolumna „linia wersji” to propozycja na dziś; dokładne wersje uzupełniamy przy przypinaniu.
+
+| Komponent | Źródło | Linia wersji | Licencja | Uwagi |
+|---|---|---|---|---|
+| PostgreSQL | oficjalny obraz `postgres` + obraz własny z pgBackRest | 18.x | PostgreSQL License | sumy kontrolne stron włączone przy inicjalizacji |
+| pgBackRest | pakiet z repozytorium PGDG | ≥ 2.60 | MIT | 2.59.3 poprawiło generowanie podkluczy i soli szyfrowania; 2.60.0 z 18.10.2026 |
+| SeaweedFS | oficjalny obraz `chrislusf/seaweedfs` | aktualna stabilna | Apache 2.0 | brama S3, wersjonowanie, Object Lock (weryfikacja w PoC-2) |
+| HAProxy | oficjalny obraz `haproxy` | 3.2 LTS | GPL v2 | |
+| Toxiproxy | `ghcr.io/shopify/toxiproxy` | 2.x | MIT | |
+| Python (obraz bazowy) | `python:3.12-slim` | 3.12 | PSF | aplikacja, `ai-predictor`, `rpo-probe` |
+| FastAPI, Uvicorn | PyPI | aktualne stabilne | MIT, BSD | |
+| psycopg 3 | PyPI | aktualna stabilna | LGPL v3 | |
+| prometheus-client | PyPI | aktualna stabilna | Apache 2.0 | |
+| pandas, scikit-learn, joblib | PyPI | aktualne stabilne | BSD | |
+| Faker | PyPI | aktualna stabilna | MIT | generator danych |
+| Locust | `locustio/locust` | 2.x | MIT | ruch syntetyczny |
+| Prometheus | `prom/prometheus` | 3.x | Apache 2.0 | z odbiorem remote-write |
+| Alertmanager | `prom/alertmanager` | aktualna stabilna | Apache 2.0 | |
+| Grafana | `grafana/grafana` | aktualna stabilna | AGPL v3 | dashboardy jako kod |
+| Loki | `grafana/loki` | 3.x | AGPL v3 | |
+| Grafana Alloy | `grafana/alloy` | 1.x | Apache 2.0 | zastępuje Promtail (koniec wsparcia 02.03.2026) |
+| postgres_exporter | `quay.io/prometheuscommunity/postgres-exporter` | aktualna stabilna | Apache 2.0 | |
+| node_exporter | `prom/node-exporter` | 1.x | Apache 2.0 | z textfile collector dla metryk kopii |
+| blackbox_exporter | `prom/blackbox-exporter` | aktualna stabilna | Apache 2.0 | |
+| docker-socket-proxy | np. `tecnativa/docker-socket-proxy` | aktualna stabilna | Apache 2.0 | tylko zapytania odczytu |
+| Mailpit | `axllent/mailpit` | 1.x | MIT | odbiornik alertów |
+| supercronic | binarium w obrazach | aktualna stabilna | MIT | harmonogramy w kontenerach |
+| gitleaks | pre-commit, CI | 8.x | MIT | skan sekretów |
+| Trivy lub Grype | CI | aktualna stabilna | Apache 2.0 | skan obrazów |
+| ruff, pytest, pip-audit | PyPI | aktualne stabilne | MIT, Apache 2.0 | lint, testy, audyt zależności |
+
+## 4. Konfiguracja jako kod
+
+Nic nie konfigurujemy ręcznie w interfejsach — każda zmiana trafia do repozytorium:
+
+- `docker-compose.yml` — usługi, sieci N01–N13, profile, limity, etykiety, sekrety;
+- `gateway/haproxy.cfg` — frontend, backendy, health-checki, ACL ścieżek, limity żądań;
+- `db/` — `postgresql.conf`, `pg_hba.conf`, `pgbackrest.conf`, skrypty ról i inicjalizacji;
+- `storage/` — konfiguracja bramy S3 SeaweedFS, tożsamości, skrypt tworzenia bucketu z Object Lock;
+- `monitoring/` — `prometheus.yml`, reguły alertów, `alertmanager.yml`, provisioning Grafany (źródła danych i dashboardy JSON), konfiguracje Loki i Alloy, moduły blackbox;
+- `chaos/`, `scripts/` — scenariusze awarii i procedury (failover, restore, failback, PKI, sekrety, pomiary);
+- `ai/` — kod zbierania danych, generator, cechy, trening, ewaluacja, karta modelu.
+
+## 5. Planowana instrukcja uruchomienia
+
+| Polecenie | Działanie |
+|---|---|
+| `make init` | generuje sekrety (`secrets/`) oraz lokalne CA i certyfikaty usług |
+| `make up` / `make down` | uruchamia / zatrzymuje profile `core`, `monitoring` i `ai` |
+| `make seed` | ładuje dane syntetyczne (ziarno 42) i zapisuje złotą sumę kontrolną |
+| `make status` | stan ośrodków, replikacji, ostatnich kopii i testu odtworzenia |
+| `make backup TYPE=full` | kopia na żądanie (`full` lub `diff`) |
+| `make verify` | RB-05: `pgbackrest verify` i test odtworzenia |
+| `make failover REASON="…"` | RB-01 — przełączenie awaryjne |
+| `make switchover` | RB-01P — przełączenie planowe |
+| `make restore TARGET="…"` | RB-02 (PITR); bez `TARGET` — RB-03 |
+| `make failback` | RB-04 — planowy powrót do Edge |
+| `make chaos S=S1` | scenariusz awarii S1–S7 |
+| `make test` | testy pytest (FUN i automatyczne SEC) |
+| `make test-dr T=DR-01 N=5` | seria testów DR z raportami w `evidence/` |
+| `make ai-collect RUNS=24`, `make ai-train`, `make ai-eval` | zbieranie danych, trening i ewaluacja modelu |
+| `make reset` | powrót do stanu startowego (nowe wolumeny i dane) |
+| `make rotate-secrets` | rotacja haseł i kluczy |
+| `make clean` | usunięcie kontenerów, wolumenów i danych tymczasowych (sekrety zostają) |
+
+Pierwsze uruchomienie na czystej maszynie:
+
+```bash
+git clone https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI feniks
+```
+
+```bash
+cd feniks && make init && make up && make seed
+```
+
+Po uruchomieniu: Grafana pod `http://127.0.0.1:3000`, Mailpit pod `http://127.0.0.1:8025`, brama pod `https://127.0.0.1:8443` (certyfikat lokalnego CA).
+
+## 6. CI/CD
+
+| Etap | Zawartość | Blokuje scalenie |
+|---|---|---|
+| Lint | ruff, hadolint (Dockerfile), yamllint, shellcheck | tak |
+| Testy | pytest: FUN i automatyczne SEC | tak |
+| Bezpieczeństwo | gitleaks, pip-audit, Trivy lub Grype dla obrazów (blokada podatności krytycznych) | tak |
+| Budowa | walidacja `docker compose config`, budowa obrazów | tak |
+| Smoke (Should) | uruchomienie profilu `core` i test INT-01 | tak, gdy dostępny |
+| Artefakty | raporty JUnit; SBOM (Could) | nie |
+
+Zasady: akcje przypięte do pełnego SHA commita, token z `permissions: contents: read`, brak sekretów w CI (generowane w zadaniu), gałąź `main` chroniona i wymagająca zielonego CI.
+
+## 7. Zasady powtarzalności
+
+1. **Przypięte wersje** obrazów (digesty) i zależności (plik blokady).
+2. **Ustalone ziarna** generatorów danych biznesowych i telemetrycznych.
+3. **Brak ręcznych kroków** — wszystko przez Makefile i pliki w repozytorium.
+4. **Stan startowy na żądanie** — `make reset` odtwarza środowisko od zera.
+5. **Dowody z sumami kontrolnymi** — wyniki testów w `evidence/` z plikami `SHA256SUMS`.
+6. **Weryfikacja** — test INT-02 (odtworzenie na czystej maszynie w ≤ 15 min) przed M6, na najsłabszym laptopie zespołu.
+
+## 8. Ograniczenia rozwiązania
+
+| ID | Ograniczenie | Wpływ | Odpowiednik produkcyjny |
+|---|---|---|---|
+| L-01 | Jeden host Docker — ośrodki są logiczne, nie fizyczne | awaria hosta to awaria obu ośrodków | osobne lokalizacje (biuro i region chmury) |
+| L-02 | Brama jest pojedynczym punktem awarii | awaria bramy zatrzymuje ruch mimo zdrowych ośrodków | redundantny load balancer lub DNS failover |
+| L-03 | Replikacja asynchroniczna | przy nagłej awarii możliwa utrata ostatnich transakcji (RPO > 0) | replikacja synchroniczna przy niskim opóźnieniu WAN lub akceptacja ryzyka |
+| L-04 | Przełączenie półautomatyczne | RTO całkowite zależy od reakcji operatora | automatyzacja z kworum i potwierdzeniem |
+| L-05 | Symulacja WAN na poziomie TCP (Toxiproxy) | brak utraty pojedynczych pakietów IP, asymetrii tras, efektów MTU i NAT | testy na rzeczywistym łączu |
+| L-06 | Dane i awarie syntetyczne | wyniki AI nie przenoszą się wprost na produkcję; awarie nagłe są nieprzewidywalne | trening na danych z eksploatacji |
+| L-07 | Odgrodzenie realizuje operator z dostępem do Dockera | szerokie uprawnienia operatora (T-20) | fencing przez API chmury lub IPMI z wąskimi uprawnieniami |
+| L-08 | Wspólny zegar hosta | upraszcza pomiary RTO/RPO | NTP w każdym ośrodku i korekta przesunięć |
+| L-09 | Magazyn S3 na jednym węźle | brak redundancji samego magazynu kopii | usługa obiektowa z replikacją między strefami |
+| L-10 | Mała baza (setki MB) | czasy odtworzenia rosną z rozmiarem danych; wyników nie ekstrapolujemy | testy na danych o docelowym rozmiarze |
+| L-11 | Laptop jako platforma | ograniczone zasoby; uśpienie może zaburzyć zegar i pomiary | dedykowane serwery; w projekcie wyznaczona maszyna demonstracyjna |

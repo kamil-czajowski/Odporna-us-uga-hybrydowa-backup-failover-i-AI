@@ -1,0 +1,194 @@
+# 01. Karta projektu
+
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** Lider/architekt · **Status:** do przeglądu M2
+
+| Pole | Wartość |
+|---|---|
+| Przedmiot | Projekt Zespołowy: Bezpieczna Infrastruktura Hybrydowa z AI (PZBI), WSTI w Katowicach, semestr 5, 2026/2027 |
+| Numer i tytuł tematu | **07 — Odporna usługa hybrydowa: backup, failover i AI** |
+| Nazwa robocza | FENIKS — odporna usługa zamówień |
+| Nazwa zespołu | {{NAZWA_ZESPOLU}} |
+| Repozytorium | [kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI) |
+| Tablica backlogu | GitHub Projects w repozytorium (kolumny: Backlog → Sprint → W toku → Przegląd → Gotowe) |
+
+## 1. Skład zespołu i role
+
+| Rola | Osoba | Odpowiedzialność w projekcie | Zastępca |
+|---|---|---|---|
+| Lider / architekt | Bartek Wadas | backlog i harmonogram, architektura i diagramy, integracja, usługa zamówień, brama HAProxy, dokumentacja, prezentacja | Cloud / DevOps |
+| Cloud / DevOps | Kamil Czajowski | Docker Compose i sieci, symulacja WAN, replikacja PostgreSQL, pgBackRest, failover/failback, CI, scenariusze awarii | Lider / architekt |
+| Security Engineer | Krzysztof Sypniewski | model zagrożeń, PKI/TLS, role i uprawnienia, sekrety, magazyn kopii, test integralności, odtwarzanie PITR, testy bezpieczeństwa, reguły alertów | AI / Monitoring |
+| AI / Monitoring | Mateusz Niejadlik | Prometheus, Loki, Grafana, dashboardy, dane i model AI, alert predykcyjny, pomiary i analiza RTO/RPO | Security Engineer |
+
+Każda osoba odpowiada za swój obszar i jednocześnie zastępuje inną rolę — to ta sama zasada ciągłości działania, którą projekt demonstruje technicznie. Wkład każdej osoby jest widoczny w historii commitów, w przypisaniach zadań na tablicy oraz w deklaracji wkładu ([szablon](szablony/deklaracja-wkladu.md)).
+
+## 2. Problem biznesowy
+
+**ACME Hurtownia sp. z o.o.** (firma fikcyjna) sprzedaje artykuły biurowe i przemysłowe klientom B2B. Zatrudnia 25 osób i realizuje ok. 300 zamówień dziennie (w szczycie ok. 40 na godzinę, średnia wartość zamówienia ok. 1200 zł). System zamówień — aplikacja webowa z bazą PostgreSQL — działa na jednym serwerze w biurze. Klienci B2B składają zamówienia przez API, handlowcy przez aplikację wewnętrzną.
+
+Stan obecny:
+
+- jeden serwer to pojedynczy punkt awarii: zasilanie, dysk, płyta główna, łącze internetowe biura;
+- kopia zapasowa to nocny zrzut bazy na dysk USB, który leży obok serwera i nigdy nie był testowany;
+- brak monitoringu — o awarii firma dowiaduje się od klientów;
+- nikt nie wie, ile trwałoby odtworzenie (RTO) ani ile zamówień zostałoby utraconych (RPO);
+- rośnie zagrożenie ransomware w sektorze MŚP, a obecna kopia jest dostępna z tego samego serwera.
+
+**Uproszczona analiza wpływu na biznes (BIA).** Godzina niedostępności w szczycie to ok. 40 zamówień, czyli ok. 48 tys. zł obrotu zagrożonego utratą (część klientów zamówi u konkurencji), do tego kary z umów SLA z kluczowymi klientami i koszt ręcznego odtwarzania zamówień z e-maili. Odtworzenie z nocnej kopii oznacza utratę nawet całego dnia pracy (ok. 300 zamówień).
+
+**Oczekiwanie właściciela:** po awarii serwera sprzedaż wraca w ciągu kilku minut, utrata danych liczona jest w sekundach, firma jest odporna na ransomware i błąd człowieka, a wszystko to potwierdzają pomiary — bez kupowania drugiego serwera do biura.
+
+## 3. Cel projektu
+
+Zaprojektować, zbudować i udokumentować hybrydowe rozwiązanie ciągłości działania usługi zamówień: ośrodek lokalny (Edge) plus środowisko zapasowe w chmurze (Cloud/DR, w laboratorium symulowane), z replikacją, niezmiennymi kopiami, procedurami przełączenia i odtworzenia, monitoringiem oraz modułem AI wczesnego ostrzegania — i zmierzyć osiągane RTO/RPO.
+
+Cele mierzalne:
+
+1. **Awaria ośrodka Edge:** przywrócenie usługi w środowisku zapasowym w ≤ 5 min (RTO; część techniczna procedury ≤ 60 s) przy utracie danych ≤ 30 s (RPO).
+2. **Uszkodzenie logiczne danych** (ransomware w bazie, błędne `UPDATE`/`DELETE`): odtworzenie do punktu w czasie w ≤ 30 min, utrata danych sprzed incydentu ≤ 5 min.
+3. **Dowody:** co najmniej 5 powtórzeń każdego z dwóch testów odbiorczych (DR-01 przełączenie, DR-02 odtworzenie) z automatycznie zmierzonymi czasami.
+4. **Wczesne ostrzeganie AI:** alert predykcyjny z medianą wyprzedzenia ≥ 5 min dla awarii narastających, o co najmniej 2 min wcześniej niż metoda progowa, przy ≤ 2 fałszywych alarmach na dobę.
+5. **Bezpieczeństwo kopii:** kopie szyfrowane, niezmienne (wersjonowanie + Object Lock), z oddzielnymi poświadczeniami i codziennie weryfikowanym odtworzeniem.
+
+## 4. Odbiorcy
+
+- **Główny:** właściciel lub administrator IT małej firmy z serwerem lokalnym, który potrzebuje ciągłości działania bez budowy drugiej serwerowni.
+- **Pośredni:** firma usługowa IT (MSP) obsługująca wielu takich klientów — rozwiązanie jest powtarzalne i opisane jako kod.
+- **W projekcie:** prowadzący w roli Product Ownera — odbiory M2–M7.
+
+## 5. Zakres MVP
+
+### W zakresie MVP (Must)
+
+1. Usługa zamówień (REST API + PostgreSQL) w ośrodku Edge, na danych syntetycznych.
+2. Ośrodek zapasowy Cloud/DR: replika bazy (hot standby) i instancja usługi w trybie warm standby.
+3. Kopie zapasowe: pełne, różnicowe i ciągła archiwizacja WAL do magazynu S3 w Cloud/DR — szyfrowane, niezmienne, z oddzielnymi poświadczeniami.
+4. Odtworzenie z kopii (w tym do punktu w czasie) oraz przełączenie ruchu na środowisko zapasowe — skrypty i runbooki.
+5. Monitoring obu ośrodków: metryki, logi, dashboard statusu ciągłości, alerty.
+6. Alert predykcyjny AI na podstawie pogarszających się metryk dostępności, porównany z metodą progową.
+7. Dokumentacja RTO/RPO na podstawie pomiarów.
+
+### Poza zakresem
+
+- Prawdziwa chmura publiczna i płatne usługi (możliwe jako rozszerzenie US-50).
+- Wysoka dostępność samej bramy i magazynu S3 (opisane jako ograniczenia L-02 i L-09).
+- Logowanie użytkowników przez SSO/OIDC (to obszar tematu 03); w projekcie stosujemy klucze API z uprawnieniami.
+- Dane osobowe i dane produkcyjne.
+
+### Rozszerzenia (dopiero po zaliczeniu MVP)
+
+- Automatyczne wyzwalanie przełączenia z alertu (US-28).
+- Dashboard jakości detekcji AI (US-43).
+- Raport porównawczy wariantów architektury: RPO replikacji asynchronicznej w zależności od opóźnienia łącza WAN.
+- IaC dla wariantu z prawdziwą chmurą (US-50), tunel WireGuard zamiast symulacji łącza.
+
+## 6. Technologie i sposób zapewnienia hybrydowości
+
+| Obszar | Technologia | Rola w projekcie |
+|---|---|---|
+| Konteneryzacja | Docker, Docker Compose | strefy, izolowane sieci, profile uruchomieniowe |
+| Usługa | Python 3.12, FastAPI | REST API zamówień, endpointy zdrowia i metryk |
+| Baza danych | PostgreSQL 18 | dane zamówień, replikacja strumieniowa, odtwarzanie do punktu w czasie |
+| Kopie zapasowe | pgBackRest ≥ 2.60 | kopie pełne/różnicowe, archiwizacja WAL, szyfrowanie AES-256, weryfikacja |
+| Magazyn „chmurowy” | SeaweedFS (API S3) | repozytorium kopii z wersjonowaniem i Object Lock |
+| Brama i przełączanie | HAProxy (LTS) | TLS, health-check, serwer zapasowy, runtime API |
+| Symulacja WAN | Toxiproxy | łącza Internet→Edge i tunel site-to-site, wstrzykiwanie opóźnień i przerw |
+| Monitoring | Prometheus, Alertmanager, Grafana, Loki, Grafana Alloy, exportery, blackbox, Mailpit | metryki, logi, dashboardy, alerty i ich dostarczanie |
+| AI/ML | Python, pandas, scikit-learn | przewidywanie awarii (HistGradientBoosting), wariant nienadzorowany (IsolationForest) |
+| Ruch i testy | Locust, pytest, skrypty chaos | ruch syntetyczny, testy automatyczne, kontrolowane awarie |
+| Repozytorium i CI | GitHub (Issues, Projects), GitHub Actions | backlog, przeglądy kodu, lint, testy, skan sekretów i obrazów |
+
+**Sposób zapewnienia hybrydowości.** System składa się z dwóch logicznie oddzielonych ośrodków: lokalnego **Edge** (biuro ACME) i zapasowego **Cloud/DR**. Każdy działa w osobnych sieciach Dockera bez bezpośredniej łączności z drugim. Ruch między nimi przechodzi wyłącznie przez symulowane łącza WAN: tunel site-to-site (`vpn-link`) dla replikacji i kopii oraz łącze internetowe (`inet-link`) dla ruchu użytkowników do Edge. Strefa Cloud/DR używa magazynu obiektowego z API S3 — tego samego interfejsu co AWS S3 i jego odpowiedniki — więc przeniesienie do prawdziwej chmury wymaga zmiany adresów i poświadczeń, a nie architektury. Monitoring i AI działają w strefie chmurowej, niezależnej od Edge, więc widzą awarię ośrodka lokalnego.
+
+## 7. Plan źródeł danych
+
+| Źródło | Ośrodek | Dane | Sposób zbierania | Wykorzystanie |
+|---|---|---|---|---|
+| Usługa zamówień (`app-primary`, `app-standby`) | Edge, DR | liczba, czas i statusy żądań, pamięć procesu, logi JSON | `/metrics`, stdout → Alloy → Loki | monitoring, cechy AI |
+| PostgreSQL (`db-primary`, `db-replica`) | Edge, DR | połączenia, opóźnienie replikacji, archiwizacja WAL, rozmiar WAL, logi połączeń i zmian | postgres_exporter, logi | alerty RPO, cechy AI, audyt |
+| Wolumeny danych | Edge, DR | zajętość i tempo zapełniania | node_exporter | cechy AI (scenariusz S1), alerty |
+| pgBackRest, `backup-verifier` | Edge, DR | wynik, czas i wiek kopii, wynik testu odtworzenia | pliki metryk (textfile collector) | alerty, dashboard |
+| Brama HAProxy | globalna | stan serwerów, kody odpowiedzi, aktywny ośrodek | natywny endpoint Prometheus, logi | status, pomiar RTO |
+| Sondy blackbox | monitoring | dostępność i czas odpowiedzi przez bramę i bezpośrednio do ośrodków | blackbox_exporter | SLI, etykiety awarii dla AI |
+| `rpo-probe` | klient | zapisy kontrolne z numerem sekwencji | log JSONL, `/metrics` | pomiar RTO/RPO |
+| Magazyn S3 (SeaweedFS) | DR | operacje, odmowy dostępu, zajętość | endpoint metryk, logi | monitoring kopii, audyt |
+| Skrypty awarii (chaos) | host operatora | czas i parametry wstrzyknięcia awarii | log JSONL | etykietowanie danych AI, raporty testów |
+| Generator syntetyczny | offline | szeregi czasowe metryk z narastającymi awariami | skrypt Python z ustalonym ziarnem | rozszerzenie zbioru uczącego |
+
+Dane biznesowe w bazie są w całości syntetyczne: ok. 2000 fikcyjnych klientów firmowych, 500 produktów i 200 tys. zamówień z 12 miesięcy, generowanych biblioteką Faker (pl_PL) z ziarnem 42.
+
+## 8. Schemat przepływu danych (wstępny)
+
+```mermaid
+flowchart TB
+    U["Klienci B2B i handlowcy"] -->|"zamówienia HTTPS"| GW["Brama"]
+    GW -->|"ruch aktywny"| APP1["Usługa zamówień<br/>Edge"]
+    GW -.->|"po przełączeniu"| APP2["Usługa zamówień<br/>Cloud/DR"]
+    APP1 --> DB1[("Baza główna<br/>Edge")]
+    APP2 --> DB2[("Replika<br/>Cloud/DR")]
+    DB1 -->|"replikacja strumieniowa"| DB2
+    DB1 -->|"kopie i archiwum WAL"| S3[("Magazyn S3<br/>Cloud/DR")]
+    DB1 & DB2 & S3 -.->|"metryki i logi"| MON["Monitoring"]
+    MON -->|"metryki dostępności"| AI["Model AI"]
+    AI -->|"ryzyko awarii"| MON
+    MON -->|alerty| OP["Operator"]
+```
+
+Szczegółowy diagram z numeracją przepływów (F01–F17) i granicami zaufania (TB1–TB7): [03. Architektura](03-architektura.md).
+
+## 9. Trzy najważniejsze ryzyka i plan ich ograniczania
+
+| # | Ryzyko | Skutek | Plan ograniczenia | Właściciel |
+|---|---|---|---|---|
+| 1 | Kopie nieodtwarzalne lub zniszczone: ciche błędy, uszkodzenie, ransomware usuwający kopie (T-03, T-13) | brak możliwości odtworzenia, czyli trwała utrata danych | magazyn z wersjonowaniem i Object Lock, oddzielne klucze (zapis bez prawa usuwania wersji), szyfrowanie po stronie klienta, codzienny automatyczny test odtworzenia z walidacją danych, alerty wieku i wyniku kopii | Security Engineer |
+| 2 | Split-brain lub utrata danych przy przełączeniu (T-11, replikacja asynchroniczna) | rozjazd danych między ośrodkami, zdublowane lub zgubione zamówienia | odgrodzenie Edge przed promocją repliki, utrwalony stan MAINT w bramie, powrót wyłącznie przez odbudowę repliki, pomiar RPO w każdym teście | Cloud / DevOps |
+| 3 | Kompresja harmonogramu (M3/M4 i M5/M6 dzień po dniu) i złożoność replikacji oraz kopii (P-01, P-02) | niedziałające MVP na odbiorze | dowód wykonalności przed M2, tor AI/monitoring równolegle od Sprintu 0, zamrożenie funkcji 10.01.2027, plan B z prostszymi narzędziami, priorytety MoSCoW | Lider / architekt |
+
+Pełny rejestr zagrożeń i ryzyk projektowych: [04. Model zagrożeń](04-model-zagrozen.md).
+
+## 10. Mierniki sukcesu (KPI)
+
+| Miernik | Cel | Źródło pomiaru |
+|---|---|---|
+| RTO awarii ośrodka (całkowite / techniczne) | ≤ 5 min / ≤ 60 s | DR-01 × 5 |
+| RPO awarii ośrodka | ≤ 30 s | DR-01 × 5 |
+| RTO odtworzenia PITR | ≤ 30 min | DR-02 × 5 |
+| RPO odtworzenia PITR (dane sprzed incydentu) | ≤ 5 min | DR-02 × 5 |
+| Czas wykrycia niedostępności | ≤ 60 s | MON-01 |
+| Czułość zdarzeniowa AI (awarie narastające) | ≥ 0,8 | AI-01 |
+| Mediana wyprzedzenia alertu AI | ≥ 5 min | AI-01, AI-02 |
+| Fałszywe alarmy AI | ≤ 2 na 24 h | AI-03 |
+| Testy bezpieczeństwa zaliczone | 100% testów SEC z dowodami | SEC-01…SEC-11 |
+| Odtworzenie środowiska na czystej maszynie | ≤ 15 min | INT-02 |
+
+## 11. Plan sprintu i kamienie milowe
+
+**Bieżący sprint — Sprint 0 (16.10–27.11.2026), cel: zatwierdzona koncepcja na M2.** Zadania: karta projektu, architektura i przepływy, model zagrożeń, backlog, dowód wykonalności (replikacja z promocją, kopia do S3 z odtworzeniem, AI na danych syntetycznych), raport postępu. Termin udostępnienia artefaktów: **25.11.2026, 18:30** (48 h przed spotkaniem).
+
+| Odbiór | Data | Zakres | Artefakty udostępnione do |
+|---|---|---|---|
+| M2 | 27.11.2026 | architektura, przepływy, model zagrożeń, backlog, PoC | 25.11.2026, 18:30 |
+| M3 | 11.12.2026 | działające środowisko i pierwszy przepływ end-to-end | 09.12.2026, 17:45 |
+| M4 | 12.12.2026 | działająca analityka, alert, metryki jakości | 10.12.2026, 11:15 |
+| M5 | 15.01.2027 | plan i dowody testów, lista poprawek | 13.01.2027, 17:45 |
+| M6 | 16.01.2027 | odbiór prototypu, przegląd konfiguracji (PN 4p) | 14.01.2027, 08:00 |
+| M7 | 31.01.2027 | finalne repozytorium, dokumentacja, prezentacja | 29.01.2027, 08:00 |
+
+Szczegóły sprintów, backlog i RACI: [10. Backlog i harmonogram](10-backlog-i-harmonogram.md). Link do repozytorium: https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI.
+
+## 12. Zgodność z kryteriami tematu 07
+
+| Wymaganie z katalogu | Realizacja |
+|---|---|
+| Backup i odtworzenie | pgBackRest → S3, runbooki RB-02 i RB-03, testy DR-02 i DR-03 |
+| Test przełączenia lub alternatywnej instancji | runbook RB-01, test DR-01 |
+| Monitoring | Prometheus, Loki, Grafana, alerty AL-01…AL-16 |
+| Dokumentacja RTO/RPO na podstawie pomiarów | `rpo-probe`, metodyka i tabela wyników w dokumencie 06 |
+| Zasada najmniejszych uprawnień | SR-03, SR-09 |
+| Oddzielone poświadczenia backupu | SR-04 |
+| Test integralności kopii | SR-07, testy DR-06 i SEC-05 |
+| Scenariusz awarii kontrolowanej | scenariusze S1–S7, testy DR-01…DR-05 |
+| Wczesne ostrzeganie AI | moduł `ai-predictor`, alert AL-11, testy AI-01…AI-03 |
+| Kryteria odbioru: dwa testy, zmierzone czasy, ograniczenia, alert predykcyjny | DR-01 i DR-02 (po 5 powtórzeń), tabela RTO/RPO, ograniczenia L-01…L-11, AL-11 |
+
+Pełna macierz zgodności i śledzenia wymagań: [02. Wymagania i zgodność](02-wymagania.md).
