@@ -155,6 +155,8 @@ flowchart TB
 
 Tabela zostanie uzupełniona po ewaluacji (wersja wstępna — M4, końcowa — M5).
 
+**Wyniki wstępne z dowodu wykonalności (PoC-3, 23.11.2026) — tylko dane syntetyczne, tylko B0 i M1, nie wpisujemy ich do tabeli:** mediana wyprzedzenia M1 7,8 min wobec 1,6 min dla B0, czułość zdarzeniowa obu metod 18/18, 0 fałszywych alarmów w 14,8 h ruchu testowego. Szczegóły, ograniczenia i 14 odstępstw od tego dokumentu: [dokument 13, rozdział 5](13-dowod-wykonalnosci.md) i [`evidence/poc/PoC-3/wyniki.md`](../evidence/poc/PoC-3/wyniki.md).
+
 | Metoda | PR-AUC | Precyzja | Czułość (okna) | Czułość zdarzeniowa | Mediana wyprzedzenia | Fałszywe alarmy / 24 h |
 |---|---|---|---|---|---|---|
 | B0 — progi | n/d | — | — | — | — | — |

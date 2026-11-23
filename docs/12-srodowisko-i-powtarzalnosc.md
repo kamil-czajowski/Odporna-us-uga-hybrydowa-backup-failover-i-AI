@@ -29,11 +29,11 @@ Zasada: w M3 każdy obraz zostaje przypięty w Compose do konkretnej wersji **i 
 
 | Komponent | Źródło | Linia wersji | Licencja | Uwagi |
 |---|---|---|---|---|
-| PostgreSQL | oficjalny obraz `postgres` + obraz własny z pgBackRest | 18.x | PostgreSQL License | sumy kontrolne stron włączone przy inicjalizacji |
-| pgBackRest | pakiet z repozytorium PGDG | ≥ 2.60 | MIT | 2.59.3 poprawiło generowanie podkluczy i soli szyfrowania; 2.60.0 z 18.10.2026 |
-| SeaweedFS | oficjalny obraz `chrislusf/seaweedfs` | aktualna stabilna | Apache 2.0 | brama S3, wersjonowanie, Object Lock (weryfikacja w PoC-2) |
+| PostgreSQL | oficjalny obraz `postgres` + obraz własny z pgBackRest | 18.x (PoC: 18.7) | PostgreSQL License | sumy kontrolne stron włączone przy inicjalizacji; obraz PoC: `poc/images/postgres-pgbackrest/` |
+| pgBackRest | pakiet z repozytorium PGDG | ≥ 2.60 (PoC: 2.60.1) | MIT | 2.59.3 poprawiło generowanie podkluczy i soli szyfrowania; 2.60.0 z 18.10.2026 |
+| SeaweedFS | oficjalny obraz `chrislusf/seaweedfs` | 4.x (PoC: 4.54) | Apache 2.0 | brama S3, wersjonowanie, Object Lock — potwierdzone w PoC-2; API wewnętrzne tylko na loopback (ADR-011) |
 | HAProxy | oficjalny obraz `haproxy` | 3.2 LTS | GPL v2 | |
-| Toxiproxy | `ghcr.io/shopify/toxiproxy` | 2.x | MIT | |
+| Toxiproxy | `ghcr.io/shopify/toxiproxy` | 2.x (PoC: 2.13.0) | MIT | |
 | Python (obraz bazowy) | `python:3.12-slim` | 3.12 | PSF | aplikacja, `ai-predictor`, `rpo-probe` |
 | FastAPI, Uvicorn | PyPI | aktualne stabilne | MIT, BSD | |
 | psycopg 3 | PyPI | aktualna stabilna | LGPL v3 | |

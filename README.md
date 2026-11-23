@@ -1,0 +1,177 @@
+# Odporna usługa hybrydowa: backup, failover i AI
+
+**Projekt Zespołowy: Bezpieczna Infrastruktura Hybrydowa z AI (PZBI)** · WSTI w Katowicach · Informatyka, specjalność Cyberbezpieczeństwo i AI · semestr 5 · rok akademicki 2026/2027
+
+| | |
+|---|---|
+| **Temat** | 07 — Odporna usługa hybrydowa: backup, failover i AI |
+| **Nazwa robocza systemu** | FENIKS — odporna usługa zamówień dla małej firmy |
+| **Zespół** | {{NAZWA_ZESPOLU}} |
+| **Repozytorium** | [github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI) |
+| **Etap** | Sprint 0 — artefakty przeglądu **M2 (27.11.2026)**: diagram, model zagrożeń, backlog, dowód wykonalności, raport postępu |
+
+> **Status (23.11.2026):** repozytorium zawiera dokumentację projektową i **działający dowód wykonalności** trzech newralgicznych elementów (`poc/`, wyniki w `evidence/poc/`). Docelowe środowisko i kod usługi powstają od Sprintu 1 (odbiór M3 — 11.12.2026). Polecenia i katalogi oznaczone jako *planowane* opisują stan docelowy.
+
+## Przegląd M2 — gdzie co jest
+
+Plan przedmiotu (pkt 4 i 7): przed spotkaniem 2 oczekiwane są diagram, przepływ danych, model zagrożeń, backlog i dowód wykonalności newralgicznego elementu, a po przerwie październik–listopad — raport postępu.
+
+| Artefakt | Gdzie |
+|---|---|
+| Diagram logiczny i wykaz komponentów | [03. Architektura](docs/03-architektura.md) — rozdziały 2–4 |
+| Przepływ danych i granice zaufania | [03. Architektura](docs/03-architektura.md) — rozdziały 5–6 (przepływy F01–F17, granice TB1–TB7) |
+| Model zagrożeń i analiza ryzyka | [04. Model zagrożeń](docs/04-model-zagrozen.md) — STRIDE, rejestr T-01…T-22, macierz ryzyka, weryfikacja w PoC |
+| Backlog z odpowiedzialnościami i harmonogramem | [10. Backlog i harmonogram](docs/10-backlog-i-harmonogram.md) oraz [GitHub Issues](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/issues) z [kamieniami milowymi M2–M7](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/milestones) |
+| Dowód wykonalności newralgicznego elementu | [13. Dowód wykonalności](docs/13-dowod-wykonalnosci.md), kod w [`poc/`](poc/), dowody w [`evidence/poc/`](evidence/poc/) |
+| Raport postępu (przerwa październik–listopad) | [14. Raport postępu](docs/14-raport-postepu.md) |
+
+## Dowód wykonalności — wyniki z 23.11.2026
+
+| PoC | Element | Wynik |
+|---|---|---|
+| PoC-1 | replikacja PostgreSQL przez tunel WAN z TLS `verify-full`, awaria bazy głównej i promocja repliki | **zaliczony** (3/3 przebiegi): promocja 0,17 s, pierwszy zapis 0,32 s po awarii, 0 utraconych potwierdzonych zapisów, 9/9 testów TLS i segmentacji |
+| PoC-2 | pgBackRest → SeaweedFS: szyfrowanie, Object Lock, rozdział kluczy, odtworzenie PITR po ataku | **zaliczony** (17/17 testów): PITR do chwili sprzed incydentu w 1,1 s z identyczną sumą kontrolną; klucz zapisu nie usuwa zablokowanych kopii |
+| PoC-3 | wczesne ostrzeganie AI na danych syntetycznych | **zaliczony** (dane syntetyczne): mediana wyprzedzenia ostrzeżenia — model M1 7,8 min, metoda progowa B0 1,6 min; obie wykryły 18/18 awarii testowych bez fałszywych alarmów; to dowód wykonalności, nie jakości |
+
+PoC-2 ujawnił nowe zagrożenie **T-22**: przy domyślnej konfiguracji SeaweedFS jego nieuwierzytelnione API wewnętrzne pozwala usunąć kopię chronioną Object Lock z pominięciem S3. Poprawka jest w PoC, decyzja w ADR-011. Powtórzenie PoC: [`poc/README.md`](poc/README.md).
+
+## O projekcie
+
+Fikcyjna firma **ACME Hurtownia** prowadzi system zamówień na jednym serwerze w biurze. Awaria tego serwera, łącza internetowego albo błąd człowieka zatrzymuje sprzedaż, a jedyna kopia zapasowa (nocny zrzut na dysk USB) nigdy nie była testowana.
+
+FENIKS pokazuje, jak taka usługa może działać dalej:
+
+- baza w ośrodku lokalnym (**Edge**) jest na bieżąco replikowana do środowiska zapasowego w „chmurze” (**Cloud/DR**);
+- kopie zapasowe i archiwum WAL trafiają do **szyfrowanego, niezmiennego magazynu S3** z oddzielnymi poświadczeniami;
+- ruch można **przełączyć na środowisko zapasowe** w kilkadziesiąt sekund, a dane **odtworzyć do punktu w czasie** po ataku ransomware lub błędzie operatora;
+- **model AI ostrzega o narastającej awarii**, zanim usługa przestanie odpowiadać;
+- czasy odtworzenia (**RTO**) i utratę danych (**RPO**) **mierzymy**, a nie deklarujemy.
+
+Całość działa lokalnie w Docker Compose. „Chmura” jest laboratoryjną symulacją dopuszczoną przez wspólny standard techniczny przedmiotu, więc projekt nie wymaga płatnych usług ani sprzętu. Wszystkie dane są syntetyczne.
+
+## Architektura w skrócie
+
+```mermaid
+flowchart TB
+    K["Klienci (ruch syntetyczny)"] -->|HTTPS| GW["Brama HAProxy"]
+    subgraph EDGE["Ośrodek lokalny Edge"]
+        A1["Usługa zamówień"] --> D1[("PostgreSQL<br/>główna")]
+    end
+    subgraph DR["Ośrodek zapasowy Cloud/DR"]
+        A2["Usługa zamówień<br/>(zapas)"] --> D2[("PostgreSQL<br/>replika")]
+        S3[("Magazyn S3<br/>kopie niezmienne")]
+    end
+    subgraph MON["Monitoring i AI"]
+        P["Prometheus, Loki, Grafana"]
+        AI["Predykcja awarii"]
+    end
+    GW -->|aktywny| A1
+    GW -.->|po przełączeniu| A2
+    D1 -->|"replikacja TLS (tunel WAN)"| D2
+    D1 -->|"WAL i kopie (szyfrowane)"| S3
+    D1 -.->|telemetria| P
+    D2 -.->|telemetria| P
+    P <--> AI
+```
+
+Pełny opis komponentów, sieci, przepływów i granic zaufania: [03. Architektura](docs/03-architektura.md).
+
+## Zespół
+
+| Rola | Osoba | Główne obszary |
+|---|---|---|
+| Lider / architekt | Bartek Wadas | backlog, architektura, integracja, usługa zamówień, brama, dokumentacja, prezentacja |
+| Cloud / DevOps | Kamil Czajowski | Docker Compose, sieci, symulacja WAN, replikacja, kopie, failover/failback, CI, scenariusze awarii |
+| Security Engineer | Krzysztof Sypniewski | model zagrożeń, TLS/PKI, IAM, sekrety, magazyn kopii, integralność i odtwarzanie, testy bezpieczeństwa, reguły alertów |
+| AI / Monitoring | Mateusz Niejadlik | telemetria, dashboardy, dane i model AI, alert predykcyjny, pomiary RTO/RPO |
+
+## Dokumentacja
+
+| Dokument | Zawartość | Pakiet dokumentacji (pkt 9 planu przedmiotu) |
+|---|---|---|
+| [01. Karta projektu](docs/01-karta-projektu.md) | problem, cel, odbiorca, MVP, technologie, ryzyka, skład, przepływ danych | karta projektu |
+| [02. Wymagania i zgodność](docs/02-wymagania.md) | wymagania FR/SR/NFR, macierz śledzenia, zgodność z tematem 07, standardem i kryteriami oceny | uzupełnienie karty |
+| [03. Architektura](docs/03-architektura.md) | diagram logiczny, komponenty, sieci, przepływy, granice zaufania, sekwencje przełączenia | diagram logiczny, przepływ danych, granice zaufania, wykaz komponentów |
+| [04. Model zagrożeń](docs/04-model-zagrozen.md) | STRIDE, macierz ryzyka, działania redukujące, ryzyka projektowe | model zagrożeń / analiza ryzyka |
+| [05. Bezpieczeństwo](docs/05-bezpieczenstwo.md) | tożsamości i uprawnienia, sekrety, TLS, ochrona kopii, segmentacja, hardening, logowanie | mechanizmy bezpieczeństwa, zarządzanie tożsamością, logowanie |
+| [06. Kopie i odtwarzanie (DR)](docs/06-backup-i-dr.md) | strategia kopii, replikacja, runbooki, cele i metodyka pomiaru RTO/RPO | dokumentacja RTO/RPO (MVP tematu 07) |
+| [07. Monitoring](docs/07-monitoring.md) | źródła telemetrii, metryki, dashboardy, alerty | telemetria (standard techniczny) |
+| [08. AI/ML](docs/08-ai-ml.md) | dane, etykiety, cechy, algorytm, metryki, ograniczenia, karta modelu | opis danych, algorytmu AI/ML, metryk i ograniczeń |
+| [09. Plan testów](docs/09-plan-testow.md) | katalog testów, zasady dowodów, lista usterek | plan i wyniki testów, dowody, usterki i działania korygujące |
+| [10. Backlog i harmonogram](docs/10-backlog-i-harmonogram.md) | role, RACI, sprinty, kamienie milowe, backlog, DoD | backlog z odpowiedzialnościami i harmonogramem |
+| [11. Dziennik decyzji (ADR)](docs/11-dziennik-decyzji.md) | decyzje architektoniczne z uzasadnieniem i alternatywami | dziennik decyzji (pkt 6 planu) |
+| [12. Środowisko i powtarzalność](docs/12-srodowisko-i-powtarzalnosc.md) | wymagania, zależności, struktura repo, CI, ograniczenia | instrukcja odtworzenia, lista zależności, opis ograniczeń |
+| [13. Dowód wykonalności (PoC)](docs/13-dowod-wykonalnosci.md) | PoC-1…3: zakres, wyniki, testy, ustalenia, ograniczenia | wymóg przed spotkaniem 2 (pkt 7 planu) |
+| [14. Raport postępu](docs/14-raport-postepu.md) | asynchroniczny raport po przerwie październik–listopad | raport postępu (pkt 6 planu) |
+| [Szablony](docs/szablony/) | raport testu DR, deklaracja wkładu | deklaracja indywidualnego wkładu |
+
+## Mierniki sukcesu
+
+| Miernik | Cel | Jak mierzymy |
+|---|---|---|
+| RTO — awaria ośrodka Edge (failover) | ≤ 5 min całkowite, ≤ 60 s technicznie | test DR-01, 5 powtórzeń |
+| RPO — awaria ośrodka Edge | ≤ 30 s | zapisy kontrolne `rpo-probe` |
+| RTO — uszkodzenie logiczne danych (PITR) | ≤ 30 min | test DR-02, 5 powtórzeń |
+| RPO — uszkodzenie logiczne danych | ≤ 5 min (dane sprzed incydentu) | test DR-02 |
+| Wyprzedzenie alertu predykcyjnego | mediana ≥ 5 min, o ≥ 2 min lepiej niż metoda progowa | testy AI-01, AI-02 |
+| Fałszywe alarmy AI | ≤ 2 na 24 h ruchu normalnego | test AI-03 |
+| Integralność kopii | 100% codziennych testów odtworzenia zakończonych sukcesem | test DR-06 |
+
+## Planowane uruchomienie (od M3)
+
+```bash
+make init
+```
+
+```bash
+make up
+```
+
+```bash
+make seed
+```
+
+```bash
+make status
+```
+
+`make init` generuje sekrety i lokalne CA (nic nie trafia do Git), `make up` uruchamia Edge, Cloud/DR i monitoring, `make seed` ładuje dane syntetyczne (ziarno 42). Pełna lista poleceń: [12. Środowisko i powtarzalność](docs/12-srodowisko-i-powtarzalnosc.md).
+
+## Planowana struktura repozytorium
+
+```text
+.
+├── README.md
+├── Makefile               # init, up, seed, backup, verify, failover, restore, chaos, test
+├── docker-compose.yml     # strefy, sieci, profile (core, monitoring, ai, backup-ops, test)
+├── app/                   # usługa zamówień (FastAPI) + generator danych
+├── db/                    # obraz PostgreSQL + pgBackRest, konfiguracja, role SQL
+├── gateway/               # konfiguracja HAProxy
+├── storage/               # SeaweedFS: konfiguracja S3, tożsamości, bucket z Object Lock
+├── monitoring/            # Prometheus, reguły, Alertmanager, Grafana (dashboardy jako kod), Loki, Alloy
+├── ai/                    # zbieranie danych, trening, ewaluacja, ai-predictor, karta modelu
+├── chaos/                 # scenariusze awarii S1–S7
+├── scripts/               # failover, failback, restore, PKI, sekrety, pomiary RTO/RPO
+├── tests/                 # pytest: FUN, INT, SEC; scenariusze DR
+├── poc/                   # dowód wykonalności PoC-1…3 (istnieje od Sprintu 0)
+├── evidence/              # dowody z testów (raporty JSON, zrzuty, logi, sumy SHA-256); evidence/poc/ — dowody PoC
+├── secrets/               # lokalne sekrety — w .gitignore, nigdy w Git
+├── .github/workflows/     # CI: lint, testy, gitleaks, skan obrazów
+└── docs/                  # ta dokumentacja
+```
+
+## Zasady bezpiecznych testów
+
+- Testy wyłącznie na własnej, izolowanej infrastrukturze laboratoryjnej (Docker na komputerach zespołu).
+- Żadnych ataków na systemy publiczne, żadnych danych osobowych, żadnych sekretów w repozytorium.
+- Dane wyłącznie syntetyczne, z generatora o ustalonym ziarnie.
+- Skrypty awarii działają tylko na kontenerach projektu oznaczonych etykietą `feniks.lab=true`.
+
+## Do uzupełnienia przez zespół
+
+Miejsca do uzupełnienia mają postać `{{…}}` — wystarczy wyszukać `{{` w repozytorium.
+
+- `{{NAZWA_ZESPOLU}}` — nazwa zespołu (README, karta projektu, raport postępu, deklaracja wkładu);
+- potwierdzenie przez każdą osobę jej wiersza w rozdziale 6 [raportu postępu](docs/14-raport-postepu.md) przed wysłaniem (25.11.2026, 18:30);
+- dostęp do repozytorium (jest prywatne): zaproszenie pozostałych osób i prowadzącego, przypisanie zadań w Issues;
+- wyniki pomiarów RTO/RPO (M5) w dokumencie 06 oraz wyniki ewaluacji AI (M4/M5) w dokumencie 08.

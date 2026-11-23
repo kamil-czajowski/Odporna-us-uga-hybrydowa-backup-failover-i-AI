@@ -95,7 +95,7 @@ Testy SEC-02, SEC-04, SEC-10 i SEC-12 mają już wersje wstępne wykonane w dowo
 | MON-02 | Watchdog i niezależność monitoringu | T-15 | półauto | awaria Edge; obserwacja Watchdog i alertów | alerty dostarczane, Watchdog nieprzerwanie | AI/Monitoring | M4 |
 | AI-01 | Ewaluacja offline | FR-10, NFR-06 | auto | B0, B1, M1, M2 na odłożonych przebiegach; metryki z przedziałami ufności | raport wygenerowany, porównanie z celami NFR-06 | AI/Monitoring | M4 (wstępnie), M5 |
 | AI-02 | Alert predykcyjny na żywo | FR-10 | półauto, ≥ 3 | scenariusz S1 lub S2 na maszynie demonstracyjnej, równolegle reguły B0 | AL-11 przed awarią; wyprzedzenie zmierzone i porównane z B0 | AI/Monitoring | M4 |
-| AI-03 | Fałszywe alarmy | NFR-06 | auto | 2 h ruchu normalnego ze zdarzeniami S7 | 0 epizodów AL-11 (zgodnie z celem ≤ 2 na 24 h) | AI/Monitoring | M5 |
+| AI-03 | Fałszywe alarmy | NFR-06 | auto | 2 h ruchu normalnego ze zdarzeniami S7 | 0 epizodów AL-11 (zgodnie z celem ≤ 2 na 24 h). **Uwaga z PoC-3:** 0 epizodów w 2 h nie potwierdza celu statystycznie (95% CI do ok. 44 na 24 h) — do decyzji AI/Monitoring: ok. 44 h ruchu (np. przebiegi nocne) albo raport z przedziałem ufności | AI/Monitoring | M5 |
 
 ## 7. Harmonogram testów
 
