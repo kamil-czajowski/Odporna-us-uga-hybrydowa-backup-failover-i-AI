@@ -6,7 +6,7 @@
 |---|---|
 | Imię i nazwisko | |
 | Rola w zespole | [Lider/architekt · Cloud/DevOps · Security Engineer · AI/Monitoring] |
-| Zespół / temat | {{NAZWA_ZESPOLU}} / 07 — Odporna usługa hybrydowa: backup, failover i AI |
+| Zespół / temat | temat_7 5CiAIN / 07 — Odporna usługa hybrydowa: backup, failover i AI |
 | Rola zastępowana | |
 
 ## 1. Zakres odpowiedzialności

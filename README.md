@@ -6,7 +6,7 @@
 |---|---|
 | **Temat** | 07 — Odporna usługa hybrydowa: backup, failover i AI |
 | **Nazwa robocza systemu** | FENIKS — odporna usługa zamówień dla małej firmy |
-| **Zespół** | {{NAZWA_ZESPOLU}} |
+| **Zespół** | temat_7 5CiAIN |
 | **Repozytorium** | [github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI) |
 | **Etap** | Sprint 0 — artefakty przeglądu **M2 (27.11.2026)**: diagram, model zagrożeń, backlog, dowód wykonalności, raport postępu |
 
@@ -21,7 +21,7 @@ Plan przedmiotu (pkt 4 i 7): przed spotkaniem 2 oczekiwane są diagram, przepły
 | Diagram logiczny i wykaz komponentów | [03. Architektura](docs/03-architektura.md) — rozdziały 2–4 |
 | Przepływ danych i granice zaufania | [03. Architektura](docs/03-architektura.md) — rozdziały 5–6 (przepływy F01–F17, granice TB1–TB7) |
 | Model zagrożeń i analiza ryzyka | [04. Model zagrożeń](docs/04-model-zagrozen.md) — STRIDE, rejestr T-01…T-22, macierz ryzyka, weryfikacja w PoC |
-| Backlog z odpowiedzialnościami i harmonogramem | [10. Backlog i harmonogram](docs/10-backlog-i-harmonogram.md) oraz [GitHub Issues](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/issues) z [kamieniami milowymi M2–M7](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/milestones) |
+| Backlog z odpowiedzialnościami i harmonogramem | [10. Backlog i harmonogram](docs/10-backlog-i-harmonogram.md) oraz [GitHub Issues](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/issues) z [kamieniami milowymi M2–M7](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/milestones) i [tablicą GitHub Projects](https://github.com/users/kamil-czajowski/projects/1) |
 | Dowód wykonalności newralgicznego elementu | [13. Dowód wykonalności](docs/13-dowod-wykonalnosci.md), kod w [`poc/`](poc/), dowody w [`evidence/poc/`](evidence/poc/) |
 | Raport postępu (przerwa październik–listopad) | [14. Raport postępu](docs/14-raport-postepu.md) |
 
@@ -169,9 +169,6 @@ make status
 
 ## Do uzupełnienia przez zespół
 
-Miejsca do uzupełnienia mają postać `{{…}}` — wystarczy wyszukać `{{` w repozytorium.
-
-- `{{NAZWA_ZESPOLU}}` — nazwa zespołu (README, karta projektu, raport postępu, deklaracja wkładu);
 - potwierdzenie przez każdą osobę jej wiersza w rozdziale 6 [raportu postępu](docs/14-raport-postepu.md) przed wysłaniem (25.11.2026, 18:30);
-- dostęp do repozytorium (jest prywatne): zaproszenie pozostałych osób i prowadzącego, przypisanie zadań w Issues;
+- dostęp do repozytorium (jest prywatne) dla prowadzącego; przypisanie zadań w Issues;
 - wyniki pomiarów RTO/RPO (M5) w dokumencie 06 oraz wyniki ewaluacji AI (M4/M5) w dokumencie 08.
