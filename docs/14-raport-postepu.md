@@ -17,7 +17,7 @@ Komplet artefaktów M2 jest w repozytorium. Trzy newralgiczne elementy architekt
 
 ## 2. Co zostało zrobione
 
-- **Organizacja:** wybór tematu 07, podział ról, repozytorium GitHub, backlog w GitHub Issues (55 zadań w 10 epikach, kamienie milowe M2–M7 z terminami spotkań, etykiety ról i priorytetów MoSCoW).
+- **Organizacja:** wybór tematu 07, podział ról, repozytorium GitHub, backlog w GitHub Issues (55 zadań w 10 epikach, kamienie milowe M2–M7 z terminami spotkań, etykiety ról i priorytetów MoSCoW) i [tablica GitHub Projects](https://github.com/users/kamil-czajowski/projects/1) z kolumnami Backlog → Sprint → W toku → Przegląd → Gotowe.
 - **Dokumentacja projektowa** (`docs/01–14`): karta projektu, wymagania z macierzą zgodności, architektura (diagram logiczny, 24 komponenty, 13 sieci, przepływy F01–F17, granice zaufania TB1–TB7), model zagrożeń STRIDE (22 zagrożenia, macierz ryzyka), mechanizmy bezpieczeństwa, strategia kopii i runbooki DR z metodyką pomiaru RTO/RPO, monitoring, część AI, plan testów, backlog z RACI i harmonogramem, dziennik decyzji (ADR-001…011), środowisko i powtarzalność.
 - **Artefakty M2:** diagram i przepływ danych — [dokument 03](03-architektura.md); model zagrożeń — [dokument 04](04-model-zagrozen.md); backlog — [dokument 10](10-backlog-i-harmonogram.md) i [Issues](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/issues); dowód wykonalności — [dokument 13](13-dowod-wykonalnosci.md), kod `poc/`, dowody `evidence/poc/`.
 - **Dowód wykonalności (23.11.2026):**
@@ -33,11 +33,11 @@ Komplet artefaktów M2 jest w repozytorium. Trzy newralgiczne elementy architekt
 
 ## 3. Co pozostało przed M2 (27.11.2026)
 
-Zrobione od 23.11.2026: nazwa zespołu uzupełniona, cały zespół ma dostęp do repozytorium.
+Zrobione od 23.11.2026: nazwa zespołu uzupełniona, cały zespół ma dostęp do repozytorium, [tablica GitHub Projects](https://github.com/users/kamil-czajowski/projects/1) z całym backlogiem (US-01).
 
 - Przegląd dokumentacji przez właścicieli obszarów i decyzja zespołu o ADR ze statusem „Proponowana”.
 - Potwierdzenie przez każdą osobę jej wiersza w rozdziale 6.
-- Dostęp do prywatnego repozytorium dla prowadzącego; przypisanie zadań w Issues; tablica GitHub Projects (US-01).
+- Dostęp do prywatnego repozytorium dla prowadzącego; przypisanie zadań w Issues.
 - Powtórzenie PoC-1 i PoC-2 na drugim komputerze zespołu (sprawdzenie powtarzalności, ryzyko P-03).
 - Udostępnienie artefaktów do 25.11.2026, 18:30; 5-minutowa prezentacja według [dokumentu 13, rozdział 7](13-dowod-wykonalnosci.md).
 

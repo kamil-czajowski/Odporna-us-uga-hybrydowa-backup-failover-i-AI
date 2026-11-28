@@ -9,7 +9,7 @@
 | Nazwa robocza | FENIKS — odporna usługa zamówień |
 | Nazwa zespołu | temat_7 5CiAIN |
 | Repozytorium | [kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI) |
-| Tablica backlogu | GitHub Projects w repozytorium (kolumny: Backlog → Sprint → W toku → Przegląd → Gotowe) |
+| Tablica backlogu | [GitHub Projects: FENIKS — backlog](https://github.com/users/kamil-czajowski/projects/1) (kolumny: Backlog → Sprint → W toku → Przegląd → Gotowe) |
 
 ## 1. Skład zespołu i role
 

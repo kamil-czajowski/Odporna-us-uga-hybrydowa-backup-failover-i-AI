@@ -2,7 +2,7 @@
 
 > **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 23.11.2026 · **Właściciel:** Lider/architekt (Bartek Wadas) · **Status:** do przeglądu M2
 
-Backlog prowadzimy na bieżąco w **GitHub Issues** (zadanie = issue z etykietami epiku, roli i priorytetu; kamienie milowe GitHub = odbiory M2–M7): [lista zadań](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/issues) · [kamienie milowe](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/milestones). Ten dokument to stan początkowy na odbiór M2; od teraz źródłem prawdy są Issues. Tablicę GitHub Projects (widok kanban) zespół zakłada w interfejsie GitHub i dołącza do niej wszystkie zadania (US-01).
+Backlog prowadzimy na bieżąco w **GitHub Issues** (zadanie = issue z etykietami epiku, roli i priorytetu; kamienie milowe GitHub = odbiory M2–M7): [lista zadań](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/issues) · [kamienie milowe](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/milestones). Ten dokument to stan początkowy na odbiór M2; od teraz źródłem prawdy są Issues. Wszystkie zadania są na [tablicy GitHub Projects](https://github.com/users/kamil-czajowski/projects/1): widok „Tablica” (kanban: Backlog → Sprint → W toku → Przegląd → Gotowe) i widok „Lista” z kamieniami milowymi. Na planowaniu sprintu przenosimy wybrane zadania do kolumny „Sprint”.
 
 ## 1. Role i macierz RACI
 
