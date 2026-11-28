@@ -6,7 +6,7 @@
 |---|---|
 | **Temat** | 07 — Odporna usługa hybrydowa: backup, failover i AI |
 | **Nazwa robocza systemu** | FENIKS — odporna usługa zamówień dla małej firmy |
-| **Zespół** | {{NAZWA_ZESPOLU}} |
+| **Zespół** | temat_7 5CiAIN |
 | **Repozytorium** | [github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI) |
 | **Etap** | Sprint 0 — artefakty przeglądu **M2 (27.11.2026)**: diagram, model zagrożeń, backlog, dowód wykonalności, raport postępu |
 
@@ -169,9 +169,6 @@ make status
 
 ## Do uzupełnienia przez zespół
 
-Miejsca do uzupełnienia mają postać `{{…}}` — wystarczy wyszukać `{{` w repozytorium.
-
-- `{{NAZWA_ZESPOLU}}` — nazwa zespołu (README, karta projektu, raport postępu, deklaracja wkładu);
 - potwierdzenie przez każdą osobę jej wiersza w rozdziale 6 [raportu postępu](docs/14-raport-postepu.md) przed wysłaniem (25.11.2026, 18:30);
-- dostęp do repozytorium (jest prywatne): zaproszenie pozostałych osób i prowadzącego, przypisanie zadań w Issues;
+- dostęp do repozytorium (jest prywatne) dla prowadzącego; przypisanie zadań w Issues;
 - wyniki pomiarów RTO/RPO (M5) w dokumencie 06 oraz wyniki ewaluacji AI (M4/M5) w dokumencie 08.

@@ -4,11 +4,11 @@
 
 | Pole | Wartość |
 |---|---|
-| Zespół | {{NAZWA_ZESPOLU}} |
+| Zespół | temat_7 5CiAIN |
 | Skład | Bartek Wadas — Lider/architekt · Kamil Czajowski — Cloud/DevOps · Krzysztof Sypniewski — Security Engineer · Mateusz Niejadlik — AI/Monitoring |
 | Temat | 07 — Odporna usługa hybrydowa: backup, failover i AI (system FENIKS) |
 | Okres | 16.10–25.11.2026 (Sprint 0) |
-| Data raportu | 23.11.2026 |
+| Data raportu | 23.11.2026 (aktualizacja 28.11.2026) |
 | Repozytorium | [kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI) (prywatne) |
 
 ## 1. Stan w skrócie
@@ -33,9 +33,11 @@ Komplet artefaktów M2 jest w repozytorium. Trzy newralgiczne elementy architekt
 
 ## 3. Co pozostało przed M2 (27.11.2026)
 
+Zrobione od 23.11.2026: nazwa zespołu uzupełniona, cały zespół ma dostęp do repozytorium.
+
 - Przegląd dokumentacji przez właścicieli obszarów i decyzja zespołu o ADR ze statusem „Proponowana”.
-- Uzupełnienie nazwy zespołu; potwierdzenie przez każdą osobę jej wiersza w rozdziale 6.
-- Dostęp do prywatnego repozytorium dla pozostałych osób i prowadzącego; przypisanie zadań w Issues; tablica GitHub Projects (US-01).
+- Potwierdzenie przez każdą osobę jej wiersza w rozdziale 6.
+- Dostęp do prywatnego repozytorium dla prowadzącego; przypisanie zadań w Issues; tablica GitHub Projects (US-01).
 - Powtórzenie PoC-1 i PoC-2 na drugim komputerze zespołu (sprawdzenie powtarzalności, ryzyko P-03).
 - Udostępnienie artefaktów do 25.11.2026, 18:30; 5-minutowa prezentacja według [dokumentu 13, rozdział 7](13-dowod-wykonalnosci.md).
 
