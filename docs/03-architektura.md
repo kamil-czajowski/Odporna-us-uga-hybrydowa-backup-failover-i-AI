@@ -2,6 +2,8 @@
 
 > **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** Lider/architekt · **Status:** do przeglądu M2
 
+> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (do akceptacji zespołu). Elementy Won't nie będą realizowane — tutaj: `inet-link` i sieć `net-inet`, `backup-maint`, drugi agent Alloy (`alloy-dr`), mTLS między bramą a ośrodkami, TLS dla telemetrii, przełączenie planowe RB-01P. Elementy Should powstaną dopiero po Must — tutaj: Loki z `socket-proxy`, Alertmanager, Mailpit, `backup-verifier` jako usługa, powrót do Edge RB-04. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
+
 ## 1. Kontekst i zasady projektowe
 
 Architektura realizuje wzorzec referencyjny tematu 07: **usługa lokalna ↔ replikacja/backup → środowisko zapasowe → monitoring i predykcja awarii**. Zasady, którymi kierujemy się przy decyzjach:
@@ -371,18 +373,23 @@ Wszystkie usługi mają limity pamięci i CPU w Compose, etykietę `feniks.lab=t
 
 ## 12. MVP a rozszerzenia
 
+Poziomy po M2 według [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2):
+
 | Element architektury | Poziom |
 |---|---|
 | Strefy Edge, DR i monitoring w osobnych sieciach; ruch Edge↔DR tylko przez `vpn-link` | Must |
-| Replikacja strumieniowa, pgBackRest do S3 z Object Lock, `backup-verifier` | Must |
+| Replikacja strumieniowa, pgBackRest do S3 z Object Lock, test integralności kopii na żądanie (RB-05) | Must |
 | Brama z serwerem zapasowym, odgrodzenie i utrwalony stan MAINT | Must |
-| Monitoring (Prometheus, Loki, Grafana, Alertmanager) i `ai-predictor` | Must |
-| `inet-link` (degradacja ścieżki użytkowników do Edge) | Should |
-| mTLS między bramą a ośrodkami | Should |
-| Osobne agenty Alloy dla każdego ośrodka (minimum: jeden agent) | Should |
-| `backup-maint` (retencja wykonywana ze strefy DR) | Should |
-| TLS dla telemetrii (remote-write, Loki) | Could |
-| Automatyczne przełączenie z alertu | Could |
+| Monitoring (Prometheus, Grafana, jeden agent Alloy, exportery, blackbox) i `ai-predictor` | Must |
+| Loki i `socket-proxy` (centralne logi) | Should |
+| Alertmanager i Mailpit (powiadomienia) | Should |
+| `backup-verifier` jako usługa z codziennym testem odtworzenia | Should |
+| `inet-link` (degradacja ścieżki użytkowników do Edge) | Won't |
+| mTLS między bramą a ośrodkami | Won't |
+| Osobny agent Alloy dla DR | Won't |
+| `backup-maint` (retencję ustawia pgBackRest) | Won't |
+| TLS dla telemetrii (remote-write, Loki) | Won't |
+| Automatyczne przełączenie z alertu | Won't |
 
 ## 13. Laboratorium a wdrożenie produkcyjne
 
