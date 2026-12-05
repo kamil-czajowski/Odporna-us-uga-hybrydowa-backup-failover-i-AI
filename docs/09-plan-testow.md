@@ -1,6 +1,6 @@
 # 09. Plan testów i materiały dowodowe
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** Security Engineer (testy DR: Cloud/DevOps) · **Status:** do przeglądu M2 (wyniki: M5)
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 05.12.2026 · **Właściciel:** Security Engineer (testy DR: Cloud/DevOps) · **Status:** priorytety testów według ADR-012 do akceptacji zespołu (wyniki: M5)
 
 ## 1. Cel i zakres
 
@@ -12,10 +12,10 @@ Plan potwierdza, że FENIKS spełnia wymagania FR, SR i NFR z [dokumentu 02](02-
 |---|---|---|---|
 | Funkcjonalne (FUN) | pytest | pełna | laptop, CI |
 | Integracyjne (INT) | pytest + skrypty, Docker Compose | pełna (INT-01), ręczna (INT-02) | laptop, CI (smoke) |
-| Wydajnościowe (PERF) | Locust, `docker stats` | półautomatyczna | maszyna demonstracyjna |
+| Wydajnościowe (PERF) | `docker stats` | ręczna | maszyna demonstracyjna |
 | Odporność (DR) | skrypty chaos, runbooki, `rpo-probe` | półautomatyczna — awaria i pomiar automatyczne, decyzja operatora ręczna | maszyna demonstracyjna |
 | Bezpieczeństwo (SEC) | pytest, gitleaks, Trivy/Grype, nmap, tcpdump | w większości pełna | laptop, CI |
-| Monitoring (MON) | wywołanie warunków alertów, Mailpit | półautomatyczna | maszyna demonstracyjna |
+| Monitoring (MON) | wywołanie warunków alertów, Grafana (Mailpit: Should) | półautomatyczna | maszyna demonstracyjna |
 | AI | skrypty ewaluacji, scenariusze chaos | pełna (AI-01, AI-03), półautomatyczna (AI-02) | laptop, maszyna demonstracyjna |
 
 Testy wykonujemy wyłącznie w izolowanym laboratorium, na danych syntetycznych (zasady w [dokumencie 05](05-bezpieczenstwo.md), rozdział 11).
@@ -31,7 +31,7 @@ Testy wykonujemy wyłącznie w izolowanym laboratorium, na danych syntetycznych 
 ## 4. Dane testowe
 
 - Baza: dane syntetyczne z generatora (ziarno 42) — ok. 2000 klientów, 500 produktów, 200 tys. zamówień; złota suma kontrolna danych historycznych zapisana po wygenerowaniu.
-- Ruch: profil Locust z testu PERF-01 (handlowcy i klienci B2B, proporcja odczytów do zapisów ok. 4:1).
+- Ruch: prosty generator `loadgen` (handlowcy i klienci B2B, proporcja odczytów do zapisów ok. 4:1).
 - Zapisy kontrolne: `rpo-probe`, 1 zapis/s.
 - Klucze API, hasła i certyfikaty: generowane przez `make init`, wyłącznie lokalnie.
 
@@ -42,6 +42,12 @@ Testy wykonujemy wyłącznie w izolowanym laboratorium, na danych syntetycznych 
 **Wyjście (odbiór M5):** wszystkie testy Must wykonane; brak otwartych usterek krytycznych; usterki wysokie mają plan korekty z terminem; dowody każdego przebiegu w `evidence/`; tabela wyników RTO/RPO w [dokumencie 06](06-backup-i-dr.md) uzupełniona.
 
 ## 6. Katalog testów
+
+Priorytety według [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2):
+
+- **Must:** FUN-01…FUN-05, INT-01, INT-02, PERF-02, DR-01 i DR-02 (co najmniej po 3 przebiegi), SEC-01, SEC-02, SEC-04, SEC-06, SEC-09, SEC-10, SEC-12, MON-01 (dla reguł Must), AI-01, AI-02.
+- **Should:** DR-01 i DR-02 po 5 przebiegów, DR-03 (jeden przebieg), DR-04, DR-05, DR-06, SEC-03, SEC-05, SEC-07, SEC-08, SEC-11, MON-02, AI-03.
+- **Won't:** PERF-01.
 
 ### Funkcjonalne, integracyjne i wydajnościowe
 
@@ -54,16 +60,16 @@ Testy wykonujemy wyłącznie w izolowanym laboratorium, na danych syntetycznych 
 | FUN-05 | Powtarzalność generatora | FR-02 | auto | dwa uruchomienia z ziarnem 42 | identyczna złota suma kontrolna | Lider | M3 |
 | INT-01 | Przepływ end-to-end | FR-03, FR-04 | auto | zamówienie przez bramę → widoczne w replice → segment WAL w S3 → `pgbackrest info` pokazuje kopię | replika ≤ 5 s, WAL w S3 ≤ 2 min, kopia obecna | DevOps | M3 |
 | INT-02 | Odtworzenie środowiska na czystej maszynie | NFR-07 | ręczny | klon repozytorium, `make init`, `make up`, `make seed`, INT-01 | ≤ 15 min, INT-01 zaliczony | Lider | M6 |
-| PERF-01 | Wydajność bazowa i profil ruchu | NFR-10 | półauto | 20 żądań/s przez 10 min (Locust) | p95 ≤ 300 ms, błędy < 0,1% | Lider | M4 |
+| PERF-01 | Wydajność bazowa i profil ruchu — **Won't (ADR-012)** | NFR-10 | — | 20 żądań/s przez 10 min | p95 ≤ 300 ms, błędy < 0,1% | — | — |
 | PERF-02 | Zużycie zasobów | NFR-08 | ręczny | `docker stats` dla profili core, monitoring, ai i test | łącznie ≤ 6 GB RAM | DevOps | M3 |
 
 ### Odporność (DR)
 
 | ID | Test | Wymaganie | Powtórzenia | Kroki (skrót) | Kryterium zaliczenia | Właściciel | Odbiór |
 |---|---|---|---|---|---|---|---|
-| DR-01 | **Przełączenie po awarii ośrodka (S5)** — test odbiorczy nr 1 | FR-06, NFR-01, NFR-02 | ≥ 5 | ruch i zapisy kontrolne → `make chaos S=S5` → alert → `make failover` → raport | 5/5: usługa przywrócona; RTO całkowite ≤ 5 min, techniczne ≤ 60 s; RPO ≤ 30 s | DevOps | M5 |
-| DR-02 | **Odtworzenie PITR po uszkodzeniu logicznym (S6)** — test odbiorczy nr 2 | FR-05, NFR-03, NFR-04 | ≥ 5 | `make chaos S=S6` → RB-02 → walidacja danych → raport | 5/5: dane sprzed incydentu odtworzone, złota suma zgodna, RTO ≤ 30 min, RPO ≤ 5 min | DevOps (procedurę przygotowuje Security — test wykonuje inna osoba niż autor) | M5 |
-| DR-03 | Odtworzenie wyłącznie z repozytorium | FR-05, SR-06 | ≥ 3 | usunięcie obu baz → RB-03 z hasłem szyfrowania z depozytu | 3/3, RTO ≤ 60 min, RPO ≤ 5 min | AI/Monitoring | M5 |
+| DR-01 | **Przełączenie po awarii ośrodka (S5)** — test odbiorczy nr 1 | FR-06, NFR-01, NFR-02 | ≥ 3 (docelowo 5) | ruch i zapisy kontrolne → `make chaos S=S5` → alert → `make failover` → raport | każdy przebieg: usługa przywrócona; RTO całkowite ≤ 5 min, techniczne ≤ 60 s; RPO ≤ 30 s | DevOps | M5 |
+| DR-02 | **Odtworzenie PITR po uszkodzeniu logicznym (S6)** — test odbiorczy nr 2 | FR-05, NFR-03, NFR-04 | ≥ 3 (docelowo 5) | `make chaos S=S6` → RB-02 → walidacja danych → raport | każdy przebieg: dane sprzed incydentu odtworzone, złota suma zgodna, RTO ≤ 30 min, RPO ≤ 5 min | DevOps (procedurę przygotowuje Security — test wykonuje inna osoba niż autor) | M5 |
+| DR-03 | Odtworzenie wyłącznie z repozytorium | FR-05, SR-06 | 1 | usunięcie obu baz → RB-03 z hasłem szyfrowania z depozytu | przebieg zaliczony, RTO ≤ 60 min, RPO ≤ 5 min | AI/Monitoring | M5 |
 | DR-04 | Przerwa łącza WAN | FR-03 | ≥ 2 | odcięcie `vpn-link` na 10 min → obserwacja alertów → przywrócenie łącza | AL-04…AL-07 odpalają w czasie; replika nadrabia bez przebudowy; brak utraty danych | AI/Monitoring | M5 |
 | DR-05 | Planowy powrót do Edge | FR-07 | ≥ 2 | po DR-01: RB-04 | RPO = 0, niedostępność ≤ 60 s | AI/Monitoring | M5 |
 | DR-06 | Codzienny test odtworzenia | SR-07 | codziennie | `backup-verifier` według harmonogramu | 100% sukcesów od M4; wynik widoczny na D1 | Security | M4–M5 |
@@ -91,19 +97,19 @@ Testy SEC-02, SEC-04, SEC-10 i SEC-12 mają już wersje wstępne wykonane w dowo
 
 | ID | Test | Wymaganie | Typ | Kroki (skrót) | Kryterium zaliczenia | Właściciel | Odbiór |
 |---|---|---|---|---|---|---|---|
-| MON-01 | Czas wykrycia i dostarczenia alertów | FR-09, NFR-05 | półauto | wywołanie warunku każdego alertu krytycznego (AL-01…AL-03, AL-05, AL-07…AL-09) | AL-01/AL-02 w Mailpit ≤ 60 s od awarii; pozostałe w czasie wynikającym z reguły | AI/Monitoring | M4 |
+| MON-01 | Czas wykrycia i dostarczenia alertów | FR-09, NFR-05 | półauto | wywołanie warunku reguł Must (AL-01, AL-02, AL-04, AL-07); w zakresie Should także AL-03, AL-05, AL-08, AL-09 | AL-01/AL-02 aktywne ≤ 60 s od awarii (w Mailpit, jeśli zrealizujemy Should); pozostałe w czasie wynikającym z reguły | AI/Monitoring | M4 |
 | MON-02 | Watchdog i niezależność monitoringu | T-15 | półauto | awaria Edge; obserwacja Watchdog i alertów | alerty dostarczane, Watchdog nieprzerwanie | AI/Monitoring | M4 |
-| AI-01 | Ewaluacja offline | FR-10, NFR-06 | auto | B0, B1, M1, M2 na odłożonych przebiegach; metryki z przedziałami ufności | raport wygenerowany, porównanie z celami NFR-06 | AI/Monitoring | M4 (wstępnie), M5 |
-| AI-02 | Alert predykcyjny na żywo | FR-10 | półauto, ≥ 3 | scenariusz S1 lub S2 na maszynie demonstracyjnej, równolegle reguły B0 | AL-11 przed awarią; wyprzedzenie zmierzone i porównane z B0 | AI/Monitoring | M4 |
+| AI-01 | Ewaluacja offline | FR-10, NFR-06 | auto | B0 i M1 na odłożonych przebiegach; metryki z przedziałami ufności | raport wygenerowany, porównanie z celami NFR-06 | AI/Monitoring | M4 (wstępnie), M5 |
+| AI-02 | Alert predykcyjny na żywo | FR-10 | półauto, ≥ 3 | scenariusz S1 na maszynie demonstracyjnej, równolegle reguły B0 | AL-11 przed awarią; wyprzedzenie zmierzone i porównane z B0 | AI/Monitoring | M4 |
 | AI-03 | Fałszywe alarmy | NFR-06 | auto | 2 h ruchu normalnego ze zdarzeniami S7 | 0 epizodów AL-11 (zgodnie z celem ≤ 2 na 24 h). **Uwaga z PoC-3:** 0 epizodów w 2 h nie potwierdza celu statystycznie (95% CI do ok. 44 na 24 h) — do decyzji AI/Monitoring: ok. 44 h ruchu (np. przebiegi nocne) albo raport z przedziałem ufności | AI/Monitoring | M5 |
 
 ## 7. Harmonogram testów
 
 | Odbiór | Testy |
 |---|---|
-| M3 (11.12.2026) | FUN-01…FUN-05, INT-01, PERF-02, SEC-01…SEC-04, SEC-06, SEC-10 |
-| M4 (12.12.2026) | PERF-01, MON-01, MON-02, AI-01 (wstępnie), AI-02, start DR-06 |
-| M5 (15.01.2027) | DR-01…DR-05, SEC-05, SEC-07, SEC-08, SEC-09, SEC-11, AI-01 (końcowo), AI-03 |
+| M3 (11.12.2026) | FUN-01…FUN-05, INT-01, PERF-02, SEC-01, SEC-02, SEC-04, SEC-06, SEC-10, SEC-12 (Should: SEC-03) |
+| M4 (12.12.2026) | MON-01, AI-01 (wstępnie), AI-02 (Should: MON-02, start DR-06) |
+| M5 (15.01.2027) | DR-01, DR-02, SEC-09, AI-01 (końcowo) (Should: DR-03…DR-05, SEC-05, SEC-07, SEC-08, SEC-11, AI-03) |
 | M6 (16.01.2027) | INT-02 oraz regresja kluczowych testów (INT-01, DR-01, SEC-01, SEC-02) na maszynie demonstracyjnej |
 | M7 (31.01.2027) | demonstracja na żywo: fragment AI-02, DR-01, SEC-02 |
 
@@ -120,9 +126,9 @@ evidence/
         ├── report.json     # T_fail, T_detect, T_decision, T_restored, RTO, RPO, utracone zapisy, wynik
         ├── timeline.jsonl  # kroki skryptu: kto, kiedy, co, wynik
         ├── probe.jsonl     # zapisy kontrolne rpo-probe
-        ├── alerts.json     # eksport z Alertmanagera
+        ├── alerts.json     # eksport alertów (Prometheus; Alertmanager — Should)
         ├── dashboard.png   # zrzut dashboardu D1
-        ├── logs.txt        # eksport z Loki dla okna testu
+        ├── logs.txt        # logi z okna testu (docker logs; Loki — Should)
         └── SHA256SUMS      # sumy kontrolne powyższych plików
 ```
 

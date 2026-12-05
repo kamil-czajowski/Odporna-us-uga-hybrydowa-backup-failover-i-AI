@@ -8,9 +8,9 @@
 | **Nazwa robocza systemu** | FENIKS — odporna usługa zamówień dla małej firmy |
 | **Zespół** | temat_7 5CiAIN |
 | **Repozytorium** | [github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI) |
-| **Etap** | Sprint 0 — artefakty przeglądu **M2 (27.11.2026)**: diagram, model zagrożeń, backlog, dowód wykonalności, raport postępu |
+| **Etap** | Sprint 1 — przygotowanie odbioru **M3 (11.12.2026)**: działające środowisko i pierwszy przepływ end-to-end |
 
-> **Status (23.11.2026):** repozytorium zawiera dokumentację projektową i **działający dowód wykonalności** trzech newralgicznych elementów (`poc/`, wyniki w `evidence/poc/`). Docelowe środowisko i kod usługi powstają od Sprintu 1 (odbiór M3 — 11.12.2026). Polecenia i katalogi oznaczone jako *planowane* opisują stan docelowy.
+> **Status (05.12.2026):** repozytorium zawiera dokumentację projektową i **działający dowód wykonalności** trzech newralgicznych elementów (`poc/`, wyniki w `evidence/poc/`). Docelowe środowisko i kod usługi powstają w Sprincie 1 (odbiór M3 — 11.12.2026). Zakres prac po M2 dzieli się na Must, Should i Won't według [ADR-012](docs/11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (do akceptacji zespołu). Polecenia i katalogi oznaczone jako *planowane* opisują stan docelowy.
 
 ## Przegląd M2 — gdzie co jest
 
@@ -109,13 +109,13 @@ Pełny opis komponentów, sieci, przepływów i granic zaufania: [03. Architektu
 
 | Miernik | Cel | Jak mierzymy |
 |---|---|---|
-| RTO — awaria ośrodka Edge (failover) | ≤ 5 min całkowite, ≤ 60 s technicznie | test DR-01, 5 powtórzeń |
+| RTO — awaria ośrodka Edge (failover) | ≤ 5 min całkowite, ≤ 60 s technicznie | test DR-01, co najmniej 3 powtórzenia (docelowo 5) |
 | RPO — awaria ośrodka Edge | ≤ 30 s | zapisy kontrolne `rpo-probe` |
-| RTO — uszkodzenie logiczne danych (PITR) | ≤ 30 min | test DR-02, 5 powtórzeń |
+| RTO — uszkodzenie logiczne danych (PITR) | ≤ 30 min | test DR-02, co najmniej 3 powtórzenia (docelowo 5) |
 | RPO — uszkodzenie logiczne danych | ≤ 5 min (dane sprzed incydentu) | test DR-02 |
 | Wyprzedzenie alertu predykcyjnego | mediana ≥ 5 min, o ≥ 2 min lepiej niż metoda progowa | testy AI-01, AI-02 |
-| Fałszywe alarmy AI | ≤ 2 na 24 h ruchu normalnego | test AI-03 |
-| Integralność kopii | 100% codziennych testów odtworzenia zakończonych sukcesem | test DR-06 |
+| Fałszywe alarmy AI | ≤ 2 na 24 h ruchu normalnego | test AI-03 (Should) |
+| Integralność kopii | 100% testów odtworzenia zakończonych sukcesem | runbook RB-05 na żądanie; codziennie — test DR-06 (Should) |
 
 ## Planowane uruchomienie (od M3)
 
@@ -150,7 +150,7 @@ make status
 ├── storage/               # SeaweedFS: konfiguracja S3, tożsamości, bucket z Object Lock
 ├── monitoring/            # Prometheus, reguły, Alertmanager, Grafana (dashboardy jako kod), Loki, Alloy
 ├── ai/                    # zbieranie danych, trening, ewaluacja, ai-predictor, karta modelu
-├── chaos/                 # scenariusze awarii S1–S7
+├── chaos/                 # scenariusze awarii S1, S5, S6, S7
 ├── scripts/               # failover, failback, restore, PKI, sekrety, pomiary RTO/RPO
 ├── tests/                 # pytest: FUN, INT, SEC; scenariusze DR
 ├── poc/                   # dowód wykonalności PoC-1…3 (istnieje od Sprintu 0)
@@ -169,6 +169,7 @@ make status
 
 ## Do uzupełnienia przez zespół
 
+- akceptacja zmiany zakresu ([ADR-012](docs/11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2)), a po niej zmiana etykiet i podział zadań w Issues według [dokumentu 10](docs/10-backlog-i-harmonogram.md), rozdział 4;
 - potwierdzenie przez każdą osobę jej wiersza w rozdziale 6 [raportu postępu](docs/14-raport-postepu.md) przed wysłaniem (25.11.2026, 18:30);
 - dostęp do repozytorium (jest prywatne) dla prowadzącego; przypisanie zadań w Issues;
 - wyniki pomiarów RTO/RPO (M5) w dokumencie 06 oraz wyniki ewaluacji AI (M4/M5) w dokumencie 08.
