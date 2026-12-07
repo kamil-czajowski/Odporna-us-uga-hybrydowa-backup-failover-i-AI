@@ -1,6 +1,6 @@
 # 01. Karta projektu
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** Lider/architekt · **Status:** do przeglądu M2
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 05.12.2026 · **Właściciel:** Lider/architekt · **Status:** zakres po M2 zaakceptowany przez zespół 07.12.2026 ([ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2))
 
 | Pole | Wartość |
 |---|---|
@@ -46,9 +46,9 @@ Cele mierzalne:
 
 1. **Awaria ośrodka Edge:** przywrócenie usługi w środowisku zapasowym w ≤ 5 min (RTO; część techniczna procedury ≤ 60 s) przy utracie danych ≤ 30 s (RPO).
 2. **Uszkodzenie logiczne danych** (ransomware w bazie, błędne `UPDATE`/`DELETE`): odtworzenie do punktu w czasie w ≤ 30 min, utrata danych sprzed incydentu ≤ 5 min.
-3. **Dowody:** co najmniej 5 powtórzeń każdego z dwóch testów odbiorczych (DR-01 przełączenie, DR-02 odtworzenie) z automatycznie zmierzonymi czasami.
+3. **Dowody:** co najmniej 3 powtórzenia (docelowo 5) każdego z dwóch testów odbiorczych (DR-01 przełączenie, DR-02 odtworzenie) z automatycznie zmierzonymi czasami.
 4. **Wczesne ostrzeganie AI:** alert predykcyjny z medianą wyprzedzenia ≥ 5 min dla awarii narastających, o co najmniej 2 min wcześniej niż metoda progowa, przy ≤ 2 fałszywych alarmach na dobę.
-5. **Bezpieczeństwo kopii:** kopie szyfrowane, niezmienne (wersjonowanie + Object Lock), z oddzielnymi poświadczeniami i codziennie weryfikowanym odtworzeniem.
+5. **Bezpieczeństwo kopii:** kopie szyfrowane, niezmienne (wersjonowanie + Object Lock), z oddzielnymi poświadczeniami i sprawdzonym testem odtworzenia (docelowo codziennym).
 
 ## 4. Odbiorcy
 
@@ -58,29 +58,41 @@ Cele mierzalne:
 
 ## 5. Zakres MVP
 
+Po M2 zakres podzieliliśmy na trzy poziomy: Must, Should i Won't. Pełny podział z numerami zadań jest w [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2).
+
 ### W zakresie MVP (Must)
 
-1. Usługa zamówień (REST API + PostgreSQL) w ośrodku Edge, na danych syntetycznych.
-2. Ośrodek zapasowy Cloud/DR: replika bazy (hot standby) i instancja usługi w trybie warm standby.
+1. Usługa zamówień (REST API + PostgreSQL) w ośrodku Edge, na danych syntetycznych, z uwierzytelnianiem kluczem API.
+2. Ośrodek zapasowy Cloud/DR: replika bazy (hot standby) i instancja usługi w trybie warm standby; ruch Edge↔DR wyłącznie przez tunel `vpn-link`.
 3. Kopie zapasowe: pełne, różnicowe i ciągła archiwizacja WAL do magazynu S3 w Cloud/DR — szyfrowane, niezmienne, z oddzielnymi poświadczeniami.
-4. Odtworzenie z kopii (w tym do punktu w czasie) oraz przełączenie ruchu na środowisko zapasowe — skrypty i runbooki.
-5. Monitoring obu ośrodków: metryki, logi, dashboard statusu ciągłości, alerty.
-6. Alert predykcyjny AI na podstawie pogarszających się metryk dostępności, porównany z metodą progową.
-7. Dokumentacja RTO/RPO na podstawie pomiarów.
+4. Odtworzenie z kopii do punktu w czasie (RB-02), test integralności kopii na żądanie (RB-05) oraz przełączenie ruchu na środowisko zapasowe z ochroną przed split-brain (RB-01) — skrypty i runbooki.
+5. Monitoring obu ośrodków: metryki, dashboard „Ciągłość działania”, alerty reaktywne.
+6. Alert predykcyjny AI na podstawie pogarszających się metryk dostępności, porównany z metodą progową B0.
+7. Dokumentacja RTO/RPO na podstawie pomiarów: DR-01 i DR-02, co najmniej po 3 przebiegi.
+
+### Dodatki podnoszące ocenę (Should)
+
+Realizujemy je dopiero po Must. Przy opóźnieniu zdejmujemy je jako pierwsze, a MVP nadal pozostaje kompletne.
+
+- Pełna kampania testów: DR-01 i DR-02 po 5 przebiegów, DR-03…DR-05, testy SEC-03, SEC-05, SEC-07, SEC-08, SEC-11 i AI-03.
+- Codzienny automatyczny test odtworzenia (`backup-verifier`) oraz planowy powrót do Edge (RB-04).
+- Centralne logi (Loki), powiadomienia (Alertmanager, Mailpit), dashboardy D2–D4.
+- Zakresy uprawnień kluczy API, hardening kontenerów, skan obrazów w CI.
+- Rozszerzenie z katalogu tematów: raport porównawczy RPO replikacji asynchronicznej przy różnych opóźnieniach łącza WAN.
 
 ### Poza zakresem
 
-- Prawdziwa chmura publiczna i płatne usługi (możliwe jako rozszerzenie US-50).
+- Prawdziwa chmura publiczna i płatne usługi, IaC (US-50), tunel WireGuard zamiast symulacji łącza.
 - Wysoka dostępność samej bramy i magazynu S3 (opisane jako ograniczenia L-02 i L-09).
-- Logowanie użytkowników przez SSO/OIDC (to obszar tematu 03); w projekcie stosujemy klucze API z uprawnieniami.
+- Logowanie użytkowników przez SSO/OIDC (to obszar tematu 03); w projekcie stosujemy klucze API.
 - Dane osobowe i dane produkcyjne.
-
-### Rozszerzenia (dopiero po zaliczeniu MVP)
-
-- Automatyczne wyzwalanie przełączenia z alertu (US-28).
-- Dashboard jakości detekcji AI (US-43).
-- Raport porównawczy wariantów architektury: RPO replikacji asynchronicznej w zależności od opóźnienia łącza WAN.
-- IaC dla wariantu z prawdziwą chmurą (US-50), tunel WireGuard zamiast symulacji łącza.
+- Elementy usunięte po M2 ([ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2)):
+  - łącze `inet-link` i scenariusze awarii S2–S4;
+  - przełączenie planowe RB-01P i automatyczne przełączenie z alertu (US-28);
+  - metody AI B1 i M2 oraz dashboard jakości detekcji (US-43);
+  - Locust i test wydajności PERF-01 (US-53), test end-to-end w CI (US-49);
+  - `backup-maint` (US-25) i przywracanie wersji obiektów kontem break-glass (US-55);
+  - mTLS między bramą a ośrodkami, drugi agent Alloy, TLS dla telemetrii.
 
 ## 6. Technologie i sposób zapewnienia hybrydowości
 
@@ -92,13 +104,13 @@ Cele mierzalne:
 | Kopie zapasowe | pgBackRest ≥ 2.60 | kopie pełne/różnicowe, archiwizacja WAL, szyfrowanie AES-256, weryfikacja |
 | Magazyn „chmurowy” | SeaweedFS (API S3) | repozytorium kopii z wersjonowaniem i Object Lock |
 | Brama i przełączanie | HAProxy (LTS) | TLS, health-check, serwer zapasowy, runtime API |
-| Symulacja WAN | Toxiproxy | łącza Internet→Edge i tunel site-to-site, wstrzykiwanie opóźnień i przerw |
-| Monitoring | Prometheus, Alertmanager, Grafana, Loki, Grafana Alloy, exportery, blackbox, Mailpit | metryki, logi, dashboardy, alerty i ich dostarczanie |
-| AI/ML | Python, pandas, scikit-learn | przewidywanie awarii (HistGradientBoosting), wariant nienadzorowany (IsolationForest) |
-| Ruch i testy | Locust, pytest, skrypty chaos | ruch syntetyczny, testy automatyczne, kontrolowane awarie |
+| Symulacja WAN | Toxiproxy | tunel site-to-site, wstrzykiwanie opóźnień i przerw |
+| Monitoring | Prometheus, Grafana, Grafana Alloy, exportery, blackbox; Loki, Alertmanager i Mailpit (Should) | metryki, dashboardy, alerty; logi i dostarczanie powiadomień (Should) |
+| AI/ML | Python, pandas, scikit-learn | przewidywanie awarii (HistGradientBoosting) porównane z metodą progową |
+| Ruch i testy | pytest, skrypty chaos, prosty generator ruchu (`loadgen`) | ruch syntetyczny, testy automatyczne, kontrolowane awarie |
 | Repozytorium i CI | GitHub (Issues, Projects), GitHub Actions | backlog, przeglądy kodu, lint, testy, skan sekretów i obrazów |
 
-**Sposób zapewnienia hybrydowości.** System składa się z dwóch logicznie oddzielonych ośrodków: lokalnego **Edge** (biuro ACME) i zapasowego **Cloud/DR**. Każdy działa w osobnych sieciach Dockera bez bezpośredniej łączności z drugim. Ruch między nimi przechodzi wyłącznie przez symulowane łącza WAN: tunel site-to-site (`vpn-link`) dla replikacji i kopii oraz łącze internetowe (`inet-link`) dla ruchu użytkowników do Edge. Strefa Cloud/DR używa magazynu obiektowego z API S3 — tego samego interfejsu co AWS S3 i jego odpowiedniki — więc przeniesienie do prawdziwej chmury wymaga zmiany adresów i poświadczeń, a nie architektury. Monitoring i AI działają w strefie chmurowej, niezależnej od Edge, więc widzą awarię ośrodka lokalnego.
+**Sposób zapewnienia hybrydowości.** System składa się z dwóch logicznie oddzielonych ośrodków: lokalnego **Edge** (biuro ACME) i zapasowego **Cloud/DR**. Każdy działa w osobnych sieciach Dockera bez bezpośredniej łączności z drugim. Ruch między nimi przechodzi wyłącznie przez symulowane łącze WAN: tunel site-to-site (`vpn-link`) dla replikacji i kopii. Ruch użytkowników trafia do ośrodków przez bramę. Strefa Cloud/DR używa magazynu obiektowego z API S3 — tego samego interfejsu co AWS S3 i jego odpowiedniki — więc przeniesienie do prawdziwej chmury wymaga zmiany adresów i poświadczeń, a nie architektury. Monitoring i AI działają w strefie chmurowej, niezależnej od Edge, więc widzą awarię ośrodka lokalnego.
 
 ## 7. Plan źródeł danych
 
@@ -142,7 +154,7 @@ Szczegółowy diagram z numeracją przepływów (F01–F17) i granicami zaufania
 |---|---|---|---|---|
 | 1 | Kopie nieodtwarzalne lub zniszczone: ciche błędy, uszkodzenie, ransomware usuwający kopie (T-03, T-13) | brak możliwości odtworzenia, czyli trwała utrata danych | magazyn z wersjonowaniem i Object Lock, oddzielne klucze (zapis bez prawa usuwania wersji), szyfrowanie po stronie klienta, codzienny automatyczny test odtworzenia z walidacją danych, alerty wieku i wyniku kopii | Security Engineer |
 | 2 | Split-brain lub utrata danych przy przełączeniu (T-11, replikacja asynchroniczna) | rozjazd danych między ośrodkami, zdublowane lub zgubione zamówienia | odgrodzenie Edge przed promocją repliki, utrwalony stan MAINT w bramie, powrót wyłącznie przez odbudowę repliki, pomiar RPO w każdym teście | Cloud / DevOps |
-| 3 | Kompresja harmonogramu (M3/M4 i M5/M6 dzień po dniu) i złożoność replikacji oraz kopii (P-01, P-02) | niedziałające MVP na odbiorze | dowód wykonalności przed M2, tor AI/monitoring równolegle od Sprintu 0, zamrożenie funkcji 10.01.2027, plan B z prostszymi narzędziami, priorytety MoSCoW | Lider / architekt |
+| 3 | Kompresja harmonogramu (M3/M4 i M5/M6 dzień po dniu) i złożoność replikacji oraz kopii (P-01, P-02) | niedziałające MVP na odbiorze | dowód wykonalności przed M2, tor AI/monitoring równolegle od Sprintu 0, zamrożenie funkcji 10.01.2027, plan B z prostszymi narzędziami, priorytety MoSCoW i ograniczenie zakresu po M2 ([ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2)) | Lider / architekt |
 
 Pełny rejestr zagrożeń i ryzyk projektowych: [04. Model zagrożeń](04-model-zagrozen.md).
 
@@ -150,20 +162,20 @@ Pełny rejestr zagrożeń i ryzyk projektowych: [04. Model zagrożeń](04-model-
 
 | Miernik | Cel | Źródło pomiaru |
 |---|---|---|
-| RTO awarii ośrodka (całkowite / techniczne) | ≤ 5 min / ≤ 60 s | DR-01 × 5 |
-| RPO awarii ośrodka | ≤ 30 s | DR-01 × 5 |
-| RTO odtworzenia PITR | ≤ 30 min | DR-02 × 5 |
-| RPO odtworzenia PITR (dane sprzed incydentu) | ≤ 5 min | DR-02 × 5 |
+| RTO awarii ośrodka (całkowite / techniczne) | ≤ 5 min / ≤ 60 s | DR-01 × 3 (docelowo × 5) |
+| RPO awarii ośrodka | ≤ 30 s | DR-01 × 3 (docelowo × 5) |
+| RTO odtworzenia PITR | ≤ 30 min | DR-02 × 3 (docelowo × 5) |
+| RPO odtworzenia PITR (dane sprzed incydentu) | ≤ 5 min | DR-02 × 3 (docelowo × 5) |
 | Czas wykrycia niedostępności | ≤ 60 s | MON-01 |
 | Czułość zdarzeniowa AI (awarie narastające) | ≥ 0,8 | AI-01 |
 | Mediana wyprzedzenia alertu AI | ≥ 5 min | AI-01, AI-02 |
-| Fałszywe alarmy AI | ≤ 2 na 24 h | AI-03 |
-| Testy bezpieczeństwa zaliczone | 100% testów SEC z dowodami | SEC-01…SEC-11 |
+| Fałszywe alarmy AI | ≤ 2 na 24 h | AI-03 (Should) |
+| Testy bezpieczeństwa zaliczone | 100% testów SEC z zakresu Must z dowodami | SEC-01, SEC-02, SEC-04, SEC-06, SEC-09, SEC-10, SEC-12 |
 | Odtworzenie środowiska na czystej maszynie | ≤ 15 min | INT-02 |
 
 ## 11. Plan sprintu i kamienie milowe
 
-**Bieżący sprint — Sprint 0 (16.10–27.11.2026), cel: zatwierdzona koncepcja na M2.** Zadania: karta projektu, architektura i przepływy, model zagrożeń, backlog, dowód wykonalności (replikacja z promocją, kopia do S3 z odtworzeniem, AI na danych syntetycznych), raport postępu. Termin udostępnienia artefaktów: **25.11.2026, 18:30** (48 h przed spotkaniem).
+**Bieżący sprint — Sprint 1 (27.11–11.12.2026), cel: działające środowisko hybrydowe i pierwszy przepływ end-to-end na M3.** Zadania: zadania Must z kamienia milowego M3 według [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2), w większości przeniesienie konfiguracji z PoC-1 i PoC-2. Termin udostępnienia artefaktów: **09.12.2026, 17:45** (48 h przed spotkaniem). Sprint 0 (koncepcja na M2) zakończył się dowodem wykonalności opisanym w [dokumencie 13](13-dowod-wykonalnosci.md).
 
 | Odbiór | Data | Zakres | Artefakty udostępnione do |
 |---|---|---|---|
@@ -180,15 +192,15 @@ Szczegóły sprintów, backlog i RACI: [10. Backlog i harmonogram](10-backlog-i-
 
 | Wymaganie z katalogu | Realizacja |
 |---|---|
-| Backup i odtworzenie | pgBackRest → S3, runbooki RB-02 i RB-03, testy DR-02 i DR-03 |
+| Backup i odtworzenie | pgBackRest → S3, runbook RB-02, test DR-02 (RB-03 i DR-03: Should) |
 | Test przełączenia lub alternatywnej instancji | runbook RB-01, test DR-01 |
-| Monitoring | Prometheus, Loki, Grafana, alerty AL-01…AL-16 |
+| Monitoring | Prometheus, Grafana, dashboard D1, alerty AL-01, AL-02, AL-04, AL-07, AL-11…AL-13 (Loki, Alertmanager i pozostałe reguły: Should) |
 | Dokumentacja RTO/RPO na podstawie pomiarów | `rpo-probe`, metodyka i tabela wyników w dokumencie 06 |
 | Zasada najmniejszych uprawnień | SR-03, SR-09 |
 | Oddzielone poświadczenia backupu | SR-04 |
-| Test integralności kopii | SR-07, testy DR-06 i SEC-05 |
-| Scenariusz awarii kontrolowanej | scenariusze S1–S7, testy DR-01…DR-05 |
-| Wczesne ostrzeganie AI | moduł `ai-predictor`, alert AL-11, testy AI-01…AI-03 |
-| Kryteria odbioru: dwa testy, zmierzone czasy, ograniczenia, alert predykcyjny | DR-01 i DR-02 (po 5 powtórzeń), tabela RTO/RPO, ograniczenia L-01…L-11, AL-11 |
+| Test integralności kopii | SR-07, runbook RB-05: `pgbackrest verify` i test odtworzenia z walidacją danych (codzienny test DR-06 i SEC-05: Should) |
+| Scenariusz awarii kontrolowanej | scenariusze S1, S5, S6, S7, testy DR-01 i DR-02 |
+| Wczesne ostrzeganie AI | moduł `ai-predictor`, alert AL-11, testy AI-01 i AI-02 (AI-03: Should) |
+| Kryteria odbioru: dwa testy, zmierzone czasy, ograniczenia, alert predykcyjny | DR-01 i DR-02 (co najmniej po 3, docelowo po 5 powtórzeń), tabela RTO/RPO, ograniczenia L-01…L-11, AL-11 |
 
 Pełna macierz zgodności i śledzenia wymagań: [02. Wymagania i zgodność](02-wymagania.md).

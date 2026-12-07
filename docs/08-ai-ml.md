@@ -2,6 +2,8 @@
 
 > **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** AI/Monitoring · **Status:** do przeglądu M2 (wyniki: M4/M5)
 
+> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: metody B1 i M2, scenariusze S2–S4. Elementy Should powstaną dopiero po Must — tutaj: test fałszywych alarmów AI-03. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
+
 ## 1. Problem i uzasadnienie
 
 Alerty progowe reagują, gdy jest już źle: p95 przekroczył 0,8 s albo usługa przestała odpowiadać. Wiele awarii narasta jednak minutami — zapełnia się dysk, rośnie pamięć procesu, pogarsza się łącze. Katalog tematu 07 wymaga **wczesnego ostrzegania o pogarszających się metrykach dostępności**. Kilka minut wyprzedzenia pozwala:
@@ -33,9 +35,9 @@ Wszystkie dane są syntetyczne lub pochodzą z laboratorium — nie zawierają d
 | ID | Scenariusz | Sposób wywołania | Typ | Prekursory w metrykach | Wykorzystanie |
 |---|---|---|---|---|---|
 | S1 | Przerwa tunelu WAN → narastanie WAL w Edge → zapełnienie wolumenu WAL → awaria bazy | Toxiproxy odcina proxy `dr-s3` i `edge-pg`; archiwizacja zawodzi | narastająca | błędy i wiek archiwizacji, rozmiar WAL, spadek wolnego miejsca, opóźnienie replikacji | AI (przykłady pozytywne), DR-04 |
-| S2 | Wyciek pamięci w aplikacji Edge → spowolnienie → zabicie procesu przez limit pamięci | laboratoryjny endpoint aplikacji alokuje pamięć w losowym tempie | narastająca | wzrost pamięci procesu, p95, błędy 5xx | AI |
-| S3 | Degradacja łącza Internet → Edge | Toxiproxy `edge-api`: rosnące opóźnienie i zrywanie połączeń | narastająca | czas sond, p95, przekroczenia czasu | AI |
-| S4 | Przeciążenie bazy Edge | `loadgen` zwiększa ruch, równoległe długie transakcje blokujące | narastająca | liczba połączeń, p95, błędy | AI |
+| S2 (Won't) | Wyciek pamięci w aplikacji Edge → spowolnienie → zabicie procesu przez limit pamięci | laboratoryjny endpoint aplikacji alokuje pamięć w losowym tempie | narastająca | wzrost pamięci procesu, p95, błędy 5xx | AI |
+| S3 (Won't) | Degradacja łącza Internet → Edge | Toxiproxy `edge-api`: rosnące opóźnienie i zrywanie połączeń | narastająca | czas sond, p95, przekroczenia czasu | AI |
+| S4 (Won't) | Przeciążenie bazy Edge | `loadgen` zwiększa ruch, równoległe długie transakcje blokujące | narastająca | liczba połączeń, p95, błędy | AI |
 | S5 | Nagła awaria ośrodka („zanik zasilania”) | `docker kill` na `app-primary` i `db-primary` | nagła | brak — z definicji nieprzewidywalna | DR-01; kontrola: model nie powinien jej „przewidywać” |
 | S6 | Uszkodzenie logiczne danych (symulacja ransomware lub błędu operatora) | skrypt z kontem administracyjnym nadpisuje i usuwa część zamówień | nagła, logiczna | brak w metrykach dostępności | DR-02 |
 | S7 | Zdarzenia niegroźne | krótkie piki ruchu, kopia pełna (I/O), chwilowe drgania łącza, które same ustępują | brak awarii | podobne do prekursorów, ale bez awarii | AI (przykłady negatywne — odporność na fałszywe alarmy) |
@@ -82,9 +84,9 @@ Rozdzielczość 15 s; okna 1, 5 i 15 min; wyłącznie ośrodek Edge.
 | ID | Metoda | Opis | Rola |
 |---|---|---|---|
 | B0 | Reguły progowe | alarm, gdy p95 > 0,8 s (2 min) **lub** 5xx > 5% (2 min) **lub** wolne miejsce WAL < 10% **lub** pamięć > 90% limitu — odpowiada typowym alertom AL-12/AL-13 | prosta metoda bazowa wymagana przez standard |
-| B1 | Ekstrapolacja trendu | `predict_linear` na wolnym miejscu i pamięci (osiągnięcie limitu w ciągu 30 min) + opóźnienie replikacji rosnące nieprzerwanie przez 5 min — odpowiada AL-10 | „mądra” metoda bez ML |
+| B1 (Won't) | Ekstrapolacja trendu | `predict_linear` na wolnym miejscu i pamięci (osiągnięcie limitu w ciągu 30 min) + opóźnienie replikacji rosnące nieprzerwanie przez 5 min — odpowiada AL-10 | „mądra” metoda bez ML |
 | M1 | **HistGradientBoostingClassifier** (scikit-learn) | wagi klas zrównoważone, early stopping, kalibracja prawdopodobieństw (izotoniczna, na walidacji); przeszukiwanie learning_rate, max_depth, max_leaf_nodes, l2_regularization | **model główny** |
-| M2 | IsolationForest | uczony wyłącznie na oknach normalnych, bez etykiet; wynik anomalii z progiem | pokazuje, ile daje nadzór względem samej detekcji anomalii |
+| M2 (Won't) | IsolationForest | uczony wyłącznie na oknach normalnych, bez etykiet; wynik anomalii z progiem | pokazuje, ile daje nadzór względem samej detekcji anomalii |
 
 **Dlaczego M1:**
 
@@ -160,9 +162,7 @@ Tabela zostanie uzupełniona po ewaluacji (wersja wstępna — M4, końcowa — 
 | Metoda | PR-AUC | Precyzja | Czułość (okna) | Czułość zdarzeniowa | Mediana wyprzedzenia | Fałszywe alarmy / 24 h |
 |---|---|---|---|---|---|---|
 | B0 — progi | n/d | — | — | — | — | — |
-| B1 — ekstrapolacja trendu | n/d | — | — | — | — | — |
 | M1 — HistGradientBoosting | — | — | — | — | — | — |
-| M2 — IsolationForest | — | — | — | — | — | — |
 
 ## 11. Karta modelu (szablon)
 

@@ -2,6 +2,8 @@
 
 > **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** Security Engineer · **Status:** do przeglądu M2
 
+> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: mTLS między bramą a ośrodkami, `backup-maint` i jego klucz, przywracanie wersji obiektów kontem break-glass (US-55). Elementy Should powstaną dopiero po Must — tutaj: zakresy uprawnień kluczy API, hardening kontenerów, skan obrazów, centralne logi w Loki. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
+
 ## 1. Zasady
 
 1. **Obrona warstwowa** — każda warstwa (sieć, transport, tożsamość, dane, kopie) zakłada, że poprzednia może zawieść.

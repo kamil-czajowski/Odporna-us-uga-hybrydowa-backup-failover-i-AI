@@ -2,6 +2,8 @@
 
 > **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** Cloud/DevOps (współautorzy: Security, AI/Monitoring) · **Status:** do przeglądu M2
 
+> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: przełączenie planowe RB-01P, `backup-maint`, przywracanie wersji obiektów kontem break-glass (US-55). Elementy Should powstaną dopiero po Must — tutaj: odtworzenie katastroficzne RB-03, powrót do Edge RB-04, codzienny test DR-06, testy DR-03…DR-05. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
+
 ## 1. Cel i zakres
 
 Dokument opisuje, jak FENIKS chroni dane i dostępność usługi zamówień: strategię kopii, replikację, procedury (runbooki) przełączenia, odtworzenia i powrotu, a także **metodykę pomiaru RTO/RPO**, której wyniki są wymaganym elementem MVP tematu 07.
@@ -94,7 +96,7 @@ Każdy runbook ma odpowiednik w Makefile i loguje kroki z czasem, operatorem i w
 - **Wycofanie:** jeśli promocja się nie powiedzie — RB-03 (odtworzenie z repozytorium do nowej instancji w DR).
 - **Cel części technicznej (kroki 1–6):** ≤ 60 s.
 
-### RB-01P Przełączenie planowe (switchover)
+### RB-01P Przełączenie planowe (switchover) — Won't (ADR-012)
 
 Stosowane przy pracach serwisowych lub po alercie predykcyjnym AL-11, zanim usługa ulegnie awarii.
 
@@ -180,12 +182,12 @@ flowchart LR
 
 | Test | Scenariusz | Powtórzenia | Termin |
 |---|---|---|---|
-| DR-01 | A1 — awaria ośrodka (S5), failover | ≥ 5 | 14–20.12.2026, uzupełnienie 02–08.01.2027 |
-| DR-02 | A2 — uszkodzenie logiczne (S6), PITR | ≥ 5 | 14–20.12.2026, uzupełnienie 02–08.01.2027 |
-| DR-03 | A3 — odtworzenie wyłącznie z repozytorium | ≥ 3 | 02–08.01.2027 |
-| DR-04 | A4 — przerwa łącza WAN i nadrabianie | ≥ 2 | 14–20.12.2026 |
-| DR-05 | A5 — planowy powrót do Edge | ≥ 2 | 02–08.01.2027 |
-| DR-06 | test odtworzenia przez `backup-verifier` | codziennie | od M4 |
+| DR-01 | A1 — awaria ośrodka (S5), failover | ≥ 3 (docelowo 5) | 14–20.12.2026, uzupełnienie 02–08.01.2027 |
+| DR-02 | A2 — uszkodzenie logiczne (S6), PITR | ≥ 3 (docelowo 5) | 14–20.12.2026, uzupełnienie 02–08.01.2027 |
+| DR-03 | A3 — odtworzenie wyłącznie z repozytorium (Should) | 1 | 02–08.01.2027 |
+| DR-04 | A4 — przerwa łącza WAN i nadrabianie (Should) | ≥ 2 | 14–20.12.2026 |
+| DR-05 | A5 — planowy powrót do Edge (Should) | ≥ 2 | 02–08.01.2027 |
+| DR-06 | test odtworzenia przez `backup-verifier` (Should; w zakresie Must — RB-05 na żądanie) | codziennie | od M4 |
 
 Szczegółowe kroki i kryteria zaliczenia: [09. Plan testów](09-plan-testow.md).
 
@@ -195,9 +197,9 @@ Tabela zostanie uzupełniona po kampanii testów (odbiór M5).
 
 | Test | Przebiegi | RTO całkowite (mediana / maks.) | RTO techniczne (mediana / maks.) | RPO (mediana / maks.) | Utracone zapisy (maks.) | Cel | Wynik |
 |---|---|---|---|---|---|---|---|
-| DR-01 | 0/5 | — | — | — | — | ≤ 5 min / ≤ 60 s / ≤ 30 s | do wykonania |
-| DR-02 | 0/5 | — | — | — | — | ≤ 30 min / ≤ 5 min | do wykonania |
-| DR-03 | 0/3 | — | — | — | — | ≤ 60 min / ≤ 5 min | do wykonania |
+| DR-01 | 0/3 (docelowo 5) | — | — | — | — | ≤ 5 min / ≤ 60 s / ≤ 30 s | do wykonania |
+| DR-02 | 0/3 (docelowo 5) | — | — | — | — | ≤ 30 min / ≤ 5 min | do wykonania |
+| DR-03 | 0/1 | — | — | — | — | ≤ 60 min / ≤ 5 min | do wykonania |
 | DR-05 | 0/2 | — | — | — | — | RPO = 0 | do wykonania |
 
 **Pomiary wstępne z dowodu wykonalności (23.11.2026) — nie zastępują testów DR.** Na uproszczonym środowisku (bez bramy i aplikacji, mała baza) PoC-1 zmierzył promocję repliki 0,17 s i pierwszy zapis 0,32 s po awarii, bez utraconych potwierdzonych zapisów (3 przebiegi, zapis co 100 ms, opóźnienie WAN 20 ms). PoC-2 odtworzył bazę 12 MB do chwili sprzed incydentu S6 w 1,1 s z identyczną sumą kontrolną. Czasy nie obejmują wykrycia awarii ani decyzji operatora. Szczegóły: [dokument 13](13-dowod-wykonalnosci.md).
