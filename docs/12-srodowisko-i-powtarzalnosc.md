@@ -2,7 +2,7 @@
 
 > **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** Cloud/DevOps · **Status:** do przeglądu M2 (instrukcja zweryfikowana testem INT-02 przed M6)
 
-> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (do akceptacji zespołu). Elementy Won't nie będą realizowane — tutaj: Locust, `inet-link`, cel `make switchover`, test end-to-end w CI. Elementy Should powstaną dopiero po Must — tutaj: skan obrazów, cele `make verify`, `failback`, `test-dr`, `reset`, `rotate-secrets`. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
+> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: Locust, `inet-link`, cel `make switchover`, test end-to-end w CI. Elementy Should powstaną dopiero po Must — tutaj: skan obrazów, cele `make verify`, `failback`, `test-dr`, `reset`, `rotate-secrets`. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
 ## 1. Wymagania sprzętowe i systemowe
 

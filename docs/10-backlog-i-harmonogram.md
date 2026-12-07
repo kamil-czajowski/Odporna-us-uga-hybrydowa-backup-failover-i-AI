@@ -1,6 +1,6 @@
 # 10. Backlog, odpowiedzialności i harmonogram
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.3 · **Data:** 05.12.2026 · **Właściciel:** Lider/architekt (Bartek Wadas) · **Status:** zmiana zakresu po M2 do akceptacji zespołu ([ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2))
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.3 · **Data:** 05.12.2026 · **Właściciel:** Lider/architekt (Bartek Wadas) · **Status:** zakres po M2 zaakceptowany przez zespół 07.12.2026 ([ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2))
 
 Backlog prowadzimy na bieżąco w **GitHub Issues** (zadanie = issue z etykietami epiku, roli i priorytetu; kamienie milowe GitHub = odbiory M2–M7): [lista zadań](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/issues) · [kamienie milowe](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/milestones). Ten dokument to stan początkowy na odbiór M2; od teraz źródłem prawdy są Issues. Wszystkie zadania są na [tablicy GitHub Projects](https://github.com/users/kamil-czajowski/projects/1): widok „Tablica” (kanban: Backlog → Sprint → W toku → Przegląd → Gotowe) i widok „Lista” z kamieniami milowymi. Na planowaniu sprintu przenosimy wybrane zadania do kolumny „Sprint”.
 
@@ -87,9 +87,9 @@ gantt
 
 ## 4. Backlog
 
-Priorytety MoSCoW: **M** — Must, **S** — Should, **C** — Could, **W** — Won't (tym razem). **M/S** oznacza zadanie dzielone: część Must zostaje w zadaniu, część Should przechodzi do osobnego zadania. Szacunek w story points (SP, skala Fibonacciego).
+Priorytety MoSCoW: **M** — Must, **S** — Should, **C** — Could, **W** — Won't (tym razem). **M/S** oznacza zadanie dzielone: część Must zostaje w zadaniu, część Should przeszła do osobnego zadania (numer w nawiasie). Szacunek w story points (SP, skala Fibonacciego).
 
-Priorytety zaktualizowaliśmy po M2 według [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2). Zmiany, które trzeba po akceptacji przenieść do GitHub Issues, są na końcu tego rozdziału.
+Priorytety zaktualizowaliśmy po M2 według [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2). Zmiany przeniesione do GitHub Issues 07.12.2026 opisuje koniec tego rozdziału.
 
 ### E0 — Organizacja i dokumentacja
 
@@ -111,7 +111,7 @@ Priorytety zaktualizowaliśmy po M2 według [ADR-012](11-dziennik-decyzji.md#adr
 |---|---|---|---|---|---|
 | US-10 | API zamówień (bez usuwania, statusy, walidacja, OpenAPI) | M | 5 | LA | M3 |
 | US-11 | `/health/live`, `/health/ready` (kontrola zapisywalności bazy), `/metrics` | M | 2 | LA | M3 |
-| US-12 | Klucze API: uwierzytelnianie (M); zakresy uprawnień i odmowy w logach (S) | M/S | 3 | SE | M3 |
+| US-12 | Klucze API: uwierzytelnianie (M); zakresy uprawnień i odmowy w logach (S → US-60) | M/S | 3 | SE | M3 |
 | US-13 | Generator danych syntetycznych i złota suma kontrolna | M | 3 | LA | M3 |
 | US-14 | Laboratoryjne tryby awarii w aplikacji (wyciek pamięci, opóźnienia), aktywne tylko z flagą | W | 2 | LA | — |
 | US-53 | Profil ruchu syntetycznego (Locust) i test PERF-01 — ruch generuje prosty skrypt `loadgen` | W | 3 | LA | — |
@@ -124,7 +124,7 @@ Priorytety zaktualizowaliśmy po M2 według [ADR-012](11-dziennik-decyzji.md#adr
 | US-16 | Lokalne CA i certyfikaty z aliasami WAN (skrypt) | M | 3 | SE | M3 |
 | US-17 | Brama HAProxy: TLS, health-check, serwer zapasowy, runtime API, plik stanu, metryki | M | 5 | LA | M3 |
 | US-18 | Łącze WAN `vpn-link` (Toxiproxy); `inet-link` — W | M | 2 | DO | M3 |
-| US-19 | Makefile: init, up, down, seed, status, backup, failover, restore, chaos, test (M); verify, failback, test-dr, reset, rotate-secrets (S) | M/S | 2 | LA | M3 |
+| US-19 | Makefile: init, up, down, seed, status, backup, failover, restore, chaos, test (M); verify, failback, test-dr, reset, rotate-secrets (S → US-61) | M/S | 2 | LA | M3 |
 
 ### E3 — Replikacja i kopie zapasowe
 
@@ -133,8 +133,8 @@ Priorytety zaktualizowaliśmy po M2 według [ADR-012](11-dziennik-decyzji.md#adr
 | US-20 | Replikacja strumieniowa Edge → DR (TLS, slot, hot standby, archive-get) | M | 5 | DO | M3 |
 | US-21 | SeaweedFS: TLS, bucket z wersjonowaniem i Object Lock, tożsamości i klucze | M | 3 | SE | M3 |
 | US-22 | pgBackRest: archiwizacja WAL, kopie pełne i różnicowe, szyfrowanie, harmonogram, retencja w konfiguracji pgBackRest | M | 5 | DO | M3 |
-| US-23 | Skrypt i runbook odtworzenia PITR RB-02 (M); odtworzenie katastroficzne RB-03 (S) | M/S | 5 | SE | M5 |
-| US-24 | Test integralności na żądanie RB-05: verify, test odtworzenia, walidacja danych (M); `backup-verifier` jako usługa z codziennym testem i metrykami (S) | M/S | 5 | SE | M5 |
+| US-23 | Skrypt i runbook odtworzenia PITR RB-02 (M); odtworzenie katastroficzne RB-03 (S → US-62) | M/S | 5 | SE | M5 |
+| US-24 | Test integralności na żądanie RB-05: verify, test odtworzenia, walidacja danych (M); `backup-verifier` jako usługa z codziennym testem i metrykami (S → US-63) | M/S | 5 | SE | M5 |
 | US-25 | Retencja: `backup-maint` i reguły cyklu życia — retencję ustawia pgBackRest (US-22) | W | 2 | DO | — |
 
 ### E4 — Przełączanie i powrót
@@ -152,7 +152,7 @@ Priorytety zaktualizowaliśmy po M2 według [ADR-012](11-dziennik-decyzji.md#adr
 | US-29 | Role PostgreSQL i `pg_hba` tylko `hostssl` | M | 3 | SE | M3 |
 | US-30 | Sekrety: Docker secrets, generator, `.gitignore`, gitleaks w pre-commit | M | 2 | SE | M3 |
 | US-31 | Hardening kontenerów (bez roota, read-only, cap_drop, no-new-privileges) | S | 3 | SE | M5 |
-| US-32 | Testy SEC-01, SEC-02, SEC-04, SEC-06, SEC-09, SEC-10, SEC-12 z dowodami (M); SEC-03, SEC-05, SEC-07, SEC-08, SEC-11 (S) | M/S | 5 | SE | M5 |
+| US-32 | Testy SEC-01, SEC-02, SEC-04, SEC-06, SEC-09, SEC-10, SEC-12 z dowodami (M); SEC-03, SEC-05, SEC-07, SEC-08, SEC-11 (S → US-64) | M/S | 5 | SE | M5 |
 | US-54 | Izolacja API wewnętrznych SeaweedFS (loopback) i test regresji SEC-12 — ustalenie T-22 z PoC-2, ADR-011 | M | 2 | SE | M3 |
 | US-55 | RB-03: przywracanie poprzednich wersji obiektów repozytorium kontem break-glass po nadpisaniu kluczem zapisu | W | 2 | SE | — |
 | US-33 | Checklista przeglądu konfiguracji przed audytem | M | 2 | SE | M6 |
@@ -162,9 +162,9 @@ Priorytety zaktualizowaliśmy po M2 według [ADR-012](11-dziennik-decyzji.md#adr
 | ID | Zadanie | Prio | SP | Rola | Odbiór |
 |---|---|---|---|---|---|
 | US-34 | Prometheus, exportery, sondy blackbox, odbiór remote-write | M | 5 | AM | M4 |
-| US-35 | Jeden agent Alloy dla metryk (M); Loki i logi kontenerów przez `socket-proxy` (S); osobny agent dla DR — W | M/S | 3 | AM | M4 |
-| US-36 | Dashboard D1 „Ciągłość działania” jako kod (M); dashboardy D2–D4 (S) | M/S | 3 | AM | M4 |
-| US-37 | Reguły AL-01, AL-02, AL-04, AL-07, AL-11…AL-13 widoczne w Grafanie (M); Alertmanager, Mailpit, Watchdog, wyciszanie zależne, pozostałe reguły (S) | M/S | 3 | SE | M4 |
+| US-35 | Jeden agent Alloy dla metryk (M); Loki i logi kontenerów przez `socket-proxy` (S → US-65); osobny agent dla DR — W | M/S | 3 | AM | M4 |
+| US-36 | Dashboard D1 „Ciągłość działania” jako kod (M); dashboardy D2–D4 (S → US-66) | M/S | 3 | AM | M4 |
+| US-37 | Reguły AL-01, AL-02, AL-04, AL-07, AL-11…AL-13 widoczne w Grafanie (M); Alertmanager, Mailpit, Watchdog, wyciszanie zależne, pozostałe reguły (S → US-67) | M/S | 3 | SE | M4 |
 
 ### E7 — AI
 
@@ -176,24 +176,24 @@ Priorytety zaktualizowaliśmy po M2 według [ADR-012](11-dziennik-decyzji.md#adr
 | US-41 | Model M1, ewaluacja, karta modelu; M2 (IsolationForest) — W | M | 5 | AM | M4 |
 | US-42 | Usługa `ai-predictor` i alert predykcyjny AL-11 | M | 3 | AM | M4 |
 | US-43 | Dashboard jakości detekcji | W | 3 | AM | — |
-| US-52 | Raport ewaluacji AI: AI-01, AI-02 i ograniczenia (M); AI-03 (S) | M/S | 3 | AM | M5 |
+| US-52 | Raport ewaluacji AI: AI-01, AI-02 i ograniczenia (M); AI-03 (S → US-70) | M/S | 3 | AM | M5 |
 
 ### E8 — Testy odporności i pomiary
 
 | ID | Zadanie | Prio | SP | Rola | Odbiór |
 |---|---|---|---|---|---|
 | US-44 | `rpo-probe`: zapisy kontrolne, sonda, raport RTO/RPO | M | 3 | AM | M5 |
-| US-45 | DR-01 i DR-02 po co najmniej 3 przebiegi z dowodami (M); po 5 przebiegów (S) | M/S | 5 | DO | M5 |
+| US-45 | DR-01 i DR-02 po co najmniej 3 przebiegi z dowodami (M); po 5 przebiegów (S → US-68) | M/S | 5 | DO | M5 |
 | US-46 | DR-03 (jeden przebieg), DR-04, DR-05 z dowodami | S | 5 | AM | M5 |
 | US-47 | Lista usterek i działania korygujące | M | 2 | LA | M5 |
 | US-51 | Analiza pomiarów RTO/RPO: statystyki, wykresy, tabela w dokumencie 06 | M | 3 | AM | M5 |
-| nowe | Raport porównawczy: RPO replikacji asynchronicznej przy różnych opóźnieniach łącza WAN (rozszerzenie z katalogu) | S | 2 | DO | M5 |
+| US-71 | Raport porównawczy: RPO replikacji asynchronicznej przy różnych opóźnieniach łącza WAN (rozszerzenie z katalogu) | S | 2 | DO | M5 |
 
 ### E9 — CI/CD i powtarzalność
 
 | ID | Zadanie | Prio | SP | Rola | Odbiór |
 |---|---|---|---|---|---|
-| US-48 | CI: ruff, pytest, walidacja Compose, gitleaks (M); skan obrazów, akcje przypięte do SHA (S) | M/S | 3 | DO | M5 |
+| US-48 | CI: ruff, pytest, walidacja Compose, gitleaks (M); skan obrazów, akcje przypięte do SHA (S → US-69) | M/S | 3 | DO | M5 |
 | US-49 | Test end-to-end w CI (Compose + smoke INT-01) | W | 3 | LA | — |
 | US-50 | Wariant z prawdziwą chmurą (IaC) | W | 8 | DO | — |
 
@@ -202,22 +202,22 @@ Priorytety zaktualizowaliśmy po M2 według [ADR-012](11-dziennik-decyzji.md#adr
 | Rola | Story points | Uwagi |
 |---|---|---|
 | Lider / architekt | 38 (było 46) | w tym dokumentacja i prezentacja; bez US-14, US-49, US-53 |
-| Cloud / DevOps | 45 (było 45) | bez US-25; nowe zadanie z raportem porównawczym (Should) |
+| Cloud / DevOps | 45 (było 45) | bez US-25; z US-71 (raport porównawczy, Should) |
 | Security Engineer | 44 (było 46) | w tym US-54 z ustaleń PoC; bez US-55 |
 | AI / Monitoring | 40 (było 40) | szczyt pracy przed M4 |
 | **Razem** | **167 (było 177)** | |
 
-Suma obejmuje całe zadania dzielone (M/S). Część Must jest wyraźnie mniejsza; dokładny podział punktów ustalimy przy wydzielaniu zadań Should.
+Suma obejmuje całe zadania dzielone (M/S). Część Must jest wyraźnie mniejsza; punkty zadań US-60…US-70 szacują ich właściciele przy planowaniu sprintu.
 
 ### Zmiany w GitHub Issues po akceptacji ADR-012
 
-Do wykonania dopiero po akceptacji decyzji przez zespół:
+Wykonane 07.12.2026, po akceptacji decyzji przez zespół:
 
 1. **Won't** — etykieta `prio:wont`, usunięcie kamienia milowego, komentarz z odnośnikiem do ADR-012: US-14, US-25, US-28, US-43, US-49, US-53, US-55 (US-50 ma już `prio:wont`).
 2. **Must → Should** — zmiana etykiety na `prio:should`: US-27.
-3. **Zadania dzielone (M/S)** — w zadaniu zostaje część Must (zmiana tytułu według tabeli powyżej); część Should trafia do nowego zadania z `prio:should`, tą samą rolą i kamieniem milowym: US-12, US-19, US-23, US-24, US-32, US-35, US-36, US-37, US-45, US-48, US-52.
+3. **Zadania dzielone (M/S)** — w zadaniu zostaje część Must (zmiana tytułu według tabeli powyżej); część Should trafiła do nowego zadania z `prio:should`, tą samą rolą, osobą i kamieniem milowym: US-12 → US-60, US-19 → US-61, US-23 → US-62, US-24 → US-63, US-32 → US-64, US-35 → US-65, US-36 → US-66, US-37 → US-67, US-45 → US-68, US-48 → US-69, US-52 → US-70. Nowe zadania są na tablicy w kolumnie Backlog.
 4. **Zmieniony tytuł bez wydzielania** (usunięta część Won't; w US-22 dopisana retencja, w US-46 jeden przebieg DR-03): US-15, US-18, US-22, US-26, US-38, US-40, US-41, US-46.
-5. **Nowe zadanie (Should):** raport porównawczy RPO a opóźnienie łącza WAN, kamień milowy M5, rola DevOps.
+5. **Nowe zadanie (Should):** US-71 — raport porównawczy RPO a opóźnienie łącza WAN, kamień milowy M5, rola DevOps.
 
 ## 5. Definition of Ready i Definition of Done
 

@@ -1,6 +1,6 @@
 # 09. Plan testów i materiały dowodowe
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 05.12.2026 · **Właściciel:** Security Engineer (testy DR: Cloud/DevOps) · **Status:** priorytety testów według ADR-012 do akceptacji zespołu (wyniki: M5)
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 05.12.2026 · **Właściciel:** Security Engineer (testy DR: Cloud/DevOps) · **Status:** priorytety testów według ADR-012, zaakceptowane 07.12.2026 (wyniki: M5)
 
 ## 1. Cel i zakres
 

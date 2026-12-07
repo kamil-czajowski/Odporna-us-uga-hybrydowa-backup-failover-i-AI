@@ -1,6 +1,6 @@
 # 11. Dziennik decyzji architektonicznych (ADR)
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 05.12.2026 · **Właściciel:** Lider/architekt · **Status:** ADR-012 do akceptacji zespołu
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 05.12.2026 · **Właściciel:** Lider/architekt · **Status:** ADR-012 zaakceptowana 07.12.2026
 
 Dziennik prowadzimy zgodnie z pkt 6 planu przedmiotu („zespoły aktualizują backlog i dziennik decyzji”). Status **Zaakceptowana** oznacza decyzję podjętą przez zespół; **Proponowana** — decyzję do potwierdzenia na przeglądzie M2 lub po dowodzie wykonalności. Nowe decyzje dopisujemy w tym samym pull requeście, który je wprowadza (szablon na końcu dokumentu).
 
@@ -17,7 +17,7 @@ Dziennik prowadzimy zgodnie z pkt 6 planu przedmiotu („zespoły aktualizują b
 | ADR-009 | Dokumentacja w Markdown w repozytorium | Zaakceptowana | 23.11.2026 |
 | ADR-010 | Toxiproxy jako symulator łączy WAN i jedyna ścieżka Edge↔DR | Proponowana — PoC-1 i PoC-2 zaliczone | 23.11.2026 |
 | ADR-011 | SeaweedFS: API wewnętrzne tylko na loopback, na zewnątrz wyłącznie S3 przez HTTPS | Proponowana — wynik PoC-2 | 23.11.2026 |
-| ADR-012 | Zakres prac po M2: MVP tematu 07 jako Must, dodatki na wyższą ocenę jako Should | Proponowana — do akceptacji zespołu | 05.12.2026 |
+| ADR-012 | Zakres prac po M2: MVP tematu 07 jako Must, dodatki na wyższą ocenę jako Should | Zaakceptowana (07.12.2026) | 05.12.2026 |
 
 ---
 
@@ -113,7 +113,7 @@ Dziennik prowadzimy zgodnie z pkt 6 planu przedmiotu („zespoły aktualizują b
 
 ## ADR-012: Zakres prac po M2
 
-- **Status:** Proponowana (05.12.2026) — do akceptacji przez zespół w pull requeście, który ją wprowadza
+- **Status:** Zaakceptowana przez zespół (07.12.2026); zaproponowana 05.12.2026
 - **Kontekst:** Plan z M2 obejmuje 55 zadań (177 SP w Must i Should), ok. 23 kontenery, 7 scenariuszy awarii, 4 metody AI, 32 testy i 16 reguł alertów. To znacznie więcej, niż wymagają temat 07 i wspólny standard techniczny ([karta](01-karta-projektu.md), rozdział 12; [dokument 02](02-wymagania.md), rozdziały 6–7). Ocena końcowa (pkt 8 planu przedmiotu) nagradza działający prototyp, testy z dowodami, ewaluację AI, dokumentację i obronę, a nie liczbę komponentów. Najwyższym ryzykiem projektu pozostaje harmonogram (P-01): M3 i M4 dzień po dniu, a 05.12.2026 wszystkie 15 zadań M3 było otwartych przy terminie artefaktów 09.12.2026. Każdy element opisany w dokumentacji, ale niezbudowany, oznacza rozbieżność na przeglądzie konfiguracji (M6).
 - **Decyzja:** Pozostały zakres dzielimy na trzy poziomy według tabeli poniżej. Cele RTO/RPO i jakości AI (NFR-01…NFR-06) się nie zmieniają.
   - **Must** — minimum spełniające MVP i kryteria odbioru tematu 07 oraz wspólny standard. Ma zapewnić zaliczenie z zapasem także bez pozycji Should. W większości to przeniesienie kodu z PoC-1…3 do docelowego środowiska.
@@ -133,10 +133,10 @@ Dziennik prowadzimy zgodnie z pkt 6 planu przedmiotu („zespoły aktualizują b
 | AI | scenariusze awarii S1, S5, S6, S7 z logiem wstrzyknięć (US-38); zbiór danych (US-39); metoda bazowa B0 (US-40); model M1, ewaluacja i karta modelu (US-41); `ai-predictor` i AL-11 (US-42); raport AI-01 i AI-02 z ograniczeniami (US-52) | test fałszywych alarmów AI-03 (część US-52) | metoda B1 (ekstrapolacja trendu); wariant nienadzorowany M2 (IsolationForest); scenariusze S2, S3, S4; dashboard jakości detekcji (US-43) |
 | Testy i pomiary | testy FUN-01…FUN-05, INT-01, INT-02, PERF-02, MON-01 (dla reguł Must); `rpo-probe` (US-44); DR-01 i DR-02 po co najmniej 3 przebiegi z dowodami (US-45); analiza RTO/RPO (US-51); lista usterek (US-47) | DR-01 i DR-02 po 5 przebiegów; DR-04 (przerwa łącza WAN) i DR-05 (US-46); MON-02 | PERF-01 |
 | CI | ruff, pytest, walidacja Compose, gitleaks (część US-48) | skan obrazów i akcje przypięte do SHA (reszta US-48) | test end-to-end w CI (US-49); wariant z prawdziwą chmurą (US-50) |
-| Rozszerzenie z katalogu | — | raport porównawczy: RPO replikacji asynchronicznej przy różnych opóźnieniach łącza WAN (PoC-1 ma już opcję `--latency`) — nowe zadanie | IaC, automatyzacja reakcji, dashboard jakości detekcji |
+| Rozszerzenie z katalogu | — | raport porównawczy: RPO replikacji asynchronicznej przy różnych opóźnieniach łącza WAN (PoC-1 ma już opcję `--latency`) — US-71 | IaC, automatyzacja reakcji, dashboard jakości detekcji |
 | Organizacja i dokumentacja | raport postępu, ADR, dokumentacja końcowa z deklaracjami wkładu, prezentacja z nagraniem zapasowym (US-06…US-09) | — | — |
 
-Zmiany w GitHub Issues po akceptacji tej decyzji opisuje [dokument 10](10-backlog-i-harmonogram.md), rozdział 4.
+Zmiany wprowadzone na tej podstawie w GitHub Issues opisuje [dokument 10](10-backlog-i-harmonogram.md), rozdział 4.
 
 ---
 

@@ -2,7 +2,7 @@
 
 > **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** AI/Monitoring (reguły alertów: Security) · **Status:** do przeglądu M2
 
-> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (do akceptacji zespołu). Elementy Won't nie będą realizowane — tutaj: reguła AL-10 (metoda B1), drugi agent Alloy, TLS dla telemetrii. Elementy Should powstaną dopiero po Must — tutaj: Loki, Alertmanager, Mailpit, Watchdog, dashboardy D2–D4 i reguły spoza zakresu Must (Must: AL-01, AL-02, AL-04, AL-07, AL-11…AL-13). Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
+> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: reguła AL-10 (metoda B1), drugi agent Alloy, TLS dla telemetrii. Elementy Should powstaną dopiero po Must — tutaj: Loki, Alertmanager, Mailpit, Watchdog, dashboardy D2–D4 i reguły spoza zakresu Must (Must: AL-01, AL-02, AL-04, AL-07, AL-11…AL-13). Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
 ## 1. Cele
 

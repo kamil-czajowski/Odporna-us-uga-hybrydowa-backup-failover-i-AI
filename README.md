@@ -10,7 +10,7 @@
 | **Repozytorium** | [github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI) |
 | **Etap** | Sprint 1 — przygotowanie odbioru **M3 (11.12.2026)**: działające środowisko i pierwszy przepływ end-to-end |
 
-> **Status (05.12.2026):** repozytorium zawiera dokumentację projektową i **działający dowód wykonalności** trzech newralgicznych elementów (`poc/`, wyniki w `evidence/poc/`). Docelowe środowisko i kod usługi powstają w Sprincie 1 (odbiór M3 — 11.12.2026). Zakres prac po M2 dzieli się na Must, Should i Won't według [ADR-012](docs/11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (do akceptacji zespołu). Polecenia i katalogi oznaczone jako *planowane* opisują stan docelowy.
+> **Status (05.12.2026):** repozytorium zawiera dokumentację projektową i **działający dowód wykonalności** trzech newralgicznych elementów (`poc/`, wyniki w `evidence/poc/`). Docelowe środowisko i kod usługi powstają w Sprincie 1 (odbiór M3 — 11.12.2026). Zakres prac po M2 dzieli się na Must, Should i Won't według [ADR-012](docs/11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Polecenia i katalogi oznaczone jako *planowane* opisują stan docelowy.
 
 ## Przegląd M2 — gdzie co jest
 
@@ -169,7 +169,6 @@ make status
 
 ## Do uzupełnienia przez zespół
 
-- akceptacja zmiany zakresu ([ADR-012](docs/11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2)), a po niej zmiana etykiet i podział zadań w Issues według [dokumentu 10](docs/10-backlog-i-harmonogram.md), rozdział 4;
 - potwierdzenie przez każdą osobę jej wiersza w rozdziale 6 [raportu postępu](docs/14-raport-postepu.md) przed wysłaniem (25.11.2026, 18:30);
 - dostęp do repozytorium (jest prywatne) dla prowadzącego; przypisanie zadań w Issues;
 - wyniki pomiarów RTO/RPO (M5) w dokumencie 06 oraz wyniki ewaluacji AI (M4/M5) w dokumencie 08.

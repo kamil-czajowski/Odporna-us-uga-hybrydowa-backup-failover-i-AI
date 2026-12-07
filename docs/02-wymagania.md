@@ -1,6 +1,6 @@
 # 02. Wymagania i macierz zgodności
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 05.12.2026 · **Właściciel:** Lider/architekt · **Status:** priorytety po M2 do akceptacji zespołu ([ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2))
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 05.12.2026 · **Właściciel:** Lider/architekt · **Status:** priorytety po M2 zaakceptowane przez zespół 07.12.2026 ([ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2))
 
 ## 1. Źródła wymagań
 

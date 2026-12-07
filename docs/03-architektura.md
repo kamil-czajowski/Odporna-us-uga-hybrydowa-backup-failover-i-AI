@@ -2,7 +2,7 @@
 
 > **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** Lider/architekt · **Status:** do przeglądu M2
 
-> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (do akceptacji zespołu). Elementy Won't nie będą realizowane — tutaj: `inet-link` i sieć `net-inet`, `backup-maint`, drugi agent Alloy (`alloy-dr`), mTLS między bramą a ośrodkami, TLS dla telemetrii, przełączenie planowe RB-01P. Elementy Should powstaną dopiero po Must — tutaj: Loki z `socket-proxy`, Alertmanager, Mailpit, `backup-verifier` jako usługa, powrót do Edge RB-04. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
+> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: `inet-link` i sieć `net-inet`, `backup-maint`, drugi agent Alloy (`alloy-dr`), mTLS między bramą a ośrodkami, TLS dla telemetrii, przełączenie planowe RB-01P. Elementy Should powstaną dopiero po Must — tutaj: Loki z `socket-proxy`, Alertmanager, Mailpit, `backup-verifier` jako usługa, powrót do Edge RB-04. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
 ## 1. Kontekst i zasady projektowe
 

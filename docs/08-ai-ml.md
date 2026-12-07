@@ -2,7 +2,7 @@
 
 > **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** AI/Monitoring · **Status:** do przeglądu M2 (wyniki: M4/M5)
 
-> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (do akceptacji zespołu). Elementy Won't nie będą realizowane — tutaj: metody B1 i M2, scenariusze S2–S4. Elementy Should powstaną dopiero po Must — tutaj: test fałszywych alarmów AI-03. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
+> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: metody B1 i M2, scenariusze S2–S4. Elementy Should powstaną dopiero po Must — tutaj: test fałszywych alarmów AI-03. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
 ## 1. Problem i uzasadnienie
 

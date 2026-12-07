@@ -1,6 +1,6 @@
 # 01. Karta projektu
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 05.12.2026 · **Właściciel:** Lider/architekt · **Status:** zmiana zakresu po M2 do akceptacji zespołu ([ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2))
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 05.12.2026 · **Właściciel:** Lider/architekt · **Status:** zakres po M2 zaakceptowany przez zespół 07.12.2026 ([ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2))
 
 | Pole | Wartość |
 |---|---|
