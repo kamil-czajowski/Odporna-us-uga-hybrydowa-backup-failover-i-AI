@@ -1,6 +1,6 @@
 # 12. Środowisko, zależności i powtarzalność
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** Cloud/DevOps · **Status:** do przeglądu M2 (instrukcja zweryfikowana testem INT-02 przed M6)
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 07.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
 
 > **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: Locust, `inet-link`, cel `make switchover`, test end-to-end w CI. Elementy Should powstaną dopiero po Must — tutaj: skan obrazów, cele `make verify`, `failback`, `test-dr`, `reset`, `rotate-secrets`. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
@@ -8,8 +8,8 @@
 
 | Zasób | Minimum | Uwagi |
 |---|---|---|
-| CPU | 4 vCPU | x86_64 lub arm64 (Apple Silicon); obrazy wieloarchitekturowe sprawdzamy w M3 na obu platformach |
-| RAM | 16 GB, z czego ≥ 6 GB dla Dockera | ok. 4 GB zajmuje pełne środowisko (dokument 03, rozdział 11) |
+| CPU | 4 vCPU | x86_64 lub arm64 (Apple Silicon); przypięte obrazy mają warianty amd64 i arm64 — środowisko uruchomione na arm64, x86_64 do sprawdzenia w M3 |
+| RAM | 16 GB, z czego ≥ 6 GB dla Dockera | limity pamięci: 3,6 GiB dla profili `core` i `monitoring`, ok. 4,7 GB z pozostałymi (dokument 03, rozdział 11) |
 | Dysk | 25 GB wolnego miejsca | obrazy, wolumeny, dane do trenowania AI |
 | System | macOS 14+, Linux (np. Ubuntu 22.04+), Windows 11 z WSL2 | |
 
@@ -27,15 +27,15 @@
 
 ## 3. Lista zależności
 
-Zasada: w M3 każdy obraz zostaje przypięty w Compose do konkretnej wersji **i digestu** (`obraz:wersja@sha256:…`), a zależności Pythona — do pliku blokady z sumami kontrolnymi. Aktualizacje wyłącznie przez pull request z zielonym CI. Kolumna „linia wersji” to propozycja na dziś; dokładne wersje uzupełniamy przy przypinaniu.
+Zasada: każdy obraz jest przypięty w Compose do konkretnej wersji **i digestu** (`obraz:wersja@sha256:…`), także obraz bazowy w `FROM` plików Dockerfile — sprawdza to [`tests/infra/test_compose.py`](../tests/infra/test_compose.py); zależności Pythona przypinamy w pliku blokady z sumami kontrolnymi. Aktualizacje wyłącznie przez pull request z zielonym CI. W kolumnie „Wersja” komponenty już obecne w Compose (US-15, 07.12.2026) mają wersję dokładną, pozostałe — linię, którą przypniemy razem z komponentem.
 
-| Komponent | Źródło | Linia wersji | Licencja | Uwagi |
+| Komponent | Źródło | Wersja | Licencja | Uwagi |
 |---|---|---|---|---|
-| PostgreSQL | oficjalny obraz `postgres` + obraz własny z pgBackRest | 18.x (PoC: 18.7) | PostgreSQL License | sumy kontrolne stron włączone przy inicjalizacji; obraz PoC: `poc/images/postgres-pgbackrest/` |
+| PostgreSQL | oficjalny obraz `postgres` + obraz własny z pgBackRest | 18.7 | PostgreSQL License | sumy kontrolne stron włączone przy inicjalizacji; obraz własny: `db/image/` (przeniesiony z PoC) |
 | pgBackRest | pakiet z repozytorium PGDG | ≥ 2.60 (PoC: 2.60.1) | MIT | 2.59.3 poprawiło generowanie podkluczy i soli szyfrowania; 2.60.0 z 18.10.2026 |
-| SeaweedFS | oficjalny obraz `chrislusf/seaweedfs` | 4.x (PoC: 4.54) | Apache 2.0 | brama S3, wersjonowanie, Object Lock — potwierdzone w PoC-2; API wewnętrzne tylko na loopback (ADR-011) |
-| HAProxy | oficjalny obraz `haproxy` | 3.2 LTS | GPL v2 | |
-| Toxiproxy | `ghcr.io/shopify/toxiproxy` | 2.x (PoC: 2.13.0) | MIT | |
+| SeaweedFS | oficjalny obraz `chrislusf/seaweedfs` | 4.54 | Apache 2.0 | brama S3, wersjonowanie, Object Lock — potwierdzone w PoC-2; API wewnętrzne tylko na loopback (ADR-011) |
+| HAProxy | oficjalny obraz `haproxy` | 3.2.28 (LTS) | GPL v2 | |
+| Toxiproxy | `ghcr.io/shopify/toxiproxy` | 2.13.0 | MIT | łącze `vpn-link`; konfiguracja proxy w `wan/vpn-link.json` |
 | Python (obraz bazowy) | `python:3.12-slim` | 3.12 | PSF | aplikacja, `ai-predictor`, `rpo-probe` |
 | FastAPI, Uvicorn | PyPI | aktualne stabilne | MIT, BSD | |
 | psycopg 3 | PyPI | aktualna stabilna | LGPL v3 | |
@@ -43,14 +43,14 @@ Zasada: w M3 każdy obraz zostaje przypięty w Compose do konkretnej wersji **i 
 | pandas, scikit-learn, joblib | PyPI | aktualne stabilne | BSD | |
 | Faker | PyPI | aktualna stabilna | MIT | generator danych |
 | Locust | `locustio/locust` | 2.x | MIT | ruch syntetyczny |
-| Prometheus | `prom/prometheus` | 3.x | Apache 2.0 | z odbiorem remote-write |
+| Prometheus | `prom/prometheus` | 3.16.0 | Apache 2.0 | z odbiorem remote-write |
 | Alertmanager | `prom/alertmanager` | aktualna stabilna | Apache 2.0 | |
-| Grafana | `grafana/grafana` | aktualna stabilna | AGPL v3 | dashboardy jako kod |
+| Grafana | `grafana/grafana` | 13.3.2 | AGPL v3 | dashboardy jako kod |
 | Loki | `grafana/loki` | 3.x | AGPL v3 | |
-| Grafana Alloy | `grafana/alloy` | 1.x | Apache 2.0 | zastępuje Promtail (koniec wsparcia 02.03.2026) |
-| postgres_exporter | `quay.io/prometheuscommunity/postgres-exporter` | aktualna stabilna | Apache 2.0 | |
-| node_exporter | `prom/node-exporter` | 1.x | Apache 2.0 | z textfile collector dla metryk kopii |
-| blackbox_exporter | `prom/blackbox-exporter` | aktualna stabilna | Apache 2.0 | |
+| Grafana Alloy | `grafana/alloy` | 1.22.0 | Apache 2.0 | zastępuje Promtail (koniec wsparcia 02.03.2026) |
+| postgres_exporter | `quay.io/prometheuscommunity/postgres-exporter` | 0.21.1 | Apache 2.0 | |
+| node_exporter | `prom/node-exporter` | 1.13.1 | Apache 2.0 | z textfile collector dla metryk kopii |
+| blackbox_exporter | `prom/blackbox-exporter` | 0.30.0 | Apache 2.0 | |
 | docker-socket-proxy | np. `tecnativa/docker-socket-proxy` | aktualna stabilna | Apache 2.0 | tylko zapytania odczytu |
 | Mailpit | `axllent/mailpit` | 1.x | MIT | odbiornik alertów |
 | supercronic | binarium w obrazach | aktualna stabilna | MIT | harmonogramy w kontenerach |
@@ -62,9 +62,10 @@ Zasada: w M3 każdy obraz zostaje przypięty w Compose do konkretnej wersji **i 
 
 Nic nie konfigurujemy ręcznie w interfejsach — każda zmiana trafia do repozytorium:
 
-- `docker-compose.yml` — usługi, sieci N01–N13, profile, limity, etykiety, sekrety;
+- `docker-compose.yml` — usługi, sieci (N01, N03–N10, N12, N13; N02 — Won't, N11 — Should), profile, limity, etykiety, sekrety; zgodność z dokumentem 03 sprawdza `tests/infra/test_compose.py`;
 - `gateway/haproxy.cfg` — frontend, backendy, health-checki, ACL ścieżek, limity żądań;
-- `db/` — `postgresql.conf`, `pg_hba.conf`, `pgbackrest.conf`, skrypty ról i inicjalizacji;
+- `db/` — obraz PostgreSQL z pgBackRest (`image/`), `postgresql.conf` i `pg_hba` obu ośrodków (`config/`), skrypty inicjalizacji i ról (`init/`), start repliki (`scripts/`); `pgbackrest.conf` — z US-22;
+- `wan/vpn-link.json` — proxy łącza `vpn-link` (replikacja 15432, kopie 18333), wczytywane przy starcie Toxiproxy;
 - `storage/` — konfiguracja bramy S3 SeaweedFS, tożsamości, skrypt tworzenia bucketu z Object Lock;
 - `monitoring/` — `prometheus.yml`, reguły alertów, `alertmanager.yml`, provisioning Grafany (źródła danych i dashboardy JSON), konfiguracje Loki i Alloy, moduły blackbox;
 - `chaos/`, `scripts/` — scenariusze awarii i procedury (failover, restore, failback, PKI, sekrety, pomiary);
@@ -102,7 +103,14 @@ git clone https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-fai
 cd feniks && make init && make up && make seed
 ```
 
-Po uruchomieniu: Grafana pod `http://127.0.0.1:3000`, Mailpit pod `http://127.0.0.1:8025`, brama pod `https://127.0.0.1:8443` (certyfikat lokalnego CA).
+Po uruchomieniu: Grafana pod `http://127.0.0.1:3000`, Mailpit pod `http://127.0.0.1:8025`, brama pod `https://127.0.0.1:8443` (certyfikat lokalnego CA), API Toxiproxy łącza `vpn-link` pod `http://127.0.0.1:8475`.
+
+**Stan po US-15.** Plik Compose i testy statyczne są gotowe; `make up` zadziała po dołączeniu aplikacji (US-10, US-11) i konfiguracji bramy (US-17), sekretów i certyfikatów (US-16, US-30) oraz Makefile (US-19). Do tego czasu:
+
+- walidacja pliku: `docker compose --profile '*' config --quiet`;
+- testy statyczne: `python -m pytest tests/infra`;
+- katalog sekretów wskazuje zmienna `FENIKS_SECRETS_DIR` (domyślnie `./secrets`); oczekiwane pliki wymienia sekcja `secrets:` w `docker-compose.yml`;
+- gdy brakujące elementy będą na miejscu, a Makefile jeszcze nie, środowisko uruchamia `COMPOSE_PROFILES=core,monitoring docker compose up -d`.
 
 ## 6. CI/CD
 

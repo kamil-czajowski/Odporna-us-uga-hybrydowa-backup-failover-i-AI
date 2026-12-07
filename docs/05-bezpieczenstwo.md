@@ -39,7 +39,6 @@ Wymagania SR-01…SR-12 i ich weryfikację opisuje [dokument 02](02-wymagania.md
 | `pgbr-reader` (S3) | `db-replica` (archive-get), `backup-verifier`, skrypt restore | odczyt, lista | zapis, usuwanie |
 | `pgbr-maint` (S3) | `backup-maint` | odczyt, lista, znaczniki usunięcia (retencja) | usunięcie zablokowanych wersji, obejście blokady |
 | klucze API klientów | `loadgen`, `rpo-probe` | zakresy opisane w rozdziale 3 | wywołania spoza zakresu |
-| certyfikat klienta bramy | `gateway` | połączenie z ośrodkami (mTLS — Should) | — |
 
 ## 3. Uwierzytelnianie i autoryzacja w usłudze zamówień
 
@@ -143,7 +142,7 @@ Lokalne CA generuje skrypt `scripts/pki/` (OpenSSL lub step CLI). Certyfikaty us
 | Usługa | Certyfikat (SAN) | Ustawienia serwera | Weryfikacja po stronie klienta |
 |---|---|---|---|
 | `gateway` (frontend) | `localhost`, `feniks.test` | TLS ≥ 1.2, preferowany 1.3, HSTS | klienci ufają lokalnemu CA |
-| `app-primary` | `app-primary`, `edge-app.inet` | TLS w Uvicorn; mTLS — wymagany certyfikat klienta bramy (Should) | brama: `verify required` z plikiem CA |
+| `app-primary` | `app-primary` | TLS w Uvicorn (bez mTLS — Won't, ADR-012) | brama: `verify required` z plikiem CA |
 | `app-standby` | `app-standby` | jak wyżej | jak wyżej |
 | `db-primary` | `db-primary`, `edge-db.vpn` | `ssl = on`, TLS ≥ 1.2, w `pg_hba` tylko `hostssl` | `sslmode=verify-full` (aplikacja, replika, exporter) |
 | `db-replica` | `db-replica` | jak wyżej | `sslmode=verify-full` |
@@ -155,7 +154,7 @@ Lokalne CA generuje skrypt `scripts/pki/` (OpenSSL lub step CLI). Certyfikaty us
 Sieci N01–N13, przepływy F01–F17 i granice TB1–TB7 opisuje [dokument 03](03-architektura.md). Reguły wynikające z segmentacji:
 
 - aplikacje nie mają ścieżki do magazynu kopii ani do tunelu WAN (SEC-03);
-- Edge i DR łączą się wyłącznie przez proxy `vpn-link` (replikacja i kopie) i `inet-link` (ruch użytkowników);
+- Edge i DR łączą się wyłącznie przez proxy `vpn-link` (replikacja i kopie); brama łączy się z każdym ośrodkiem bezpośrednio (`inet-link` — Won't, ADR-012);
 - z sieci klienta dostępny jest wyłącznie port 443 bramy (SEC-08);
 - wszystkie sieci poza N01, N12 i N13 są `internal: true` — kontenery nie mają dostępu do Internetu.
 
@@ -163,14 +162,14 @@ Sieci N01–N13, przepływy F01–F17 i granice TB1–TB7 opisuje [dokument 03](
 
 | Poziom | Kontrola |
 |---|---|
-| Must | porty publikowane wyłącznie na 127.0.0.1 (brama 8443, Grafana 3000, Mailpit 8025, Locust 8089, API Toxiproxy 8474/8475) |
+| Must | porty publikowane wyłącznie na 127.0.0.1 (brama 8443, Grafana 3000, Mailpit 8025, Locust 8089, API Toxiproxy `vpn-link` 8475) |
 | Must | żaden kontener nie ma `privileged: true` ani zamontowanego `docker.sock`; agenty logów korzystają z `socket-proxy` tylko do odczytu |
 | Must | wszystkie hasła domyślne zmienione, brak dostępu anonimowego (Grafana, magazyn S3) |
 | Should | kontenery jako użytkownik nieuprzywilejowany, `read_only: true` z `tmpfs` na katalogi robocze, `cap_drop: [ALL]` (wyjątki uzasadnione w ADR), `no-new-privileges:true` |
 | Should | limity pamięci i CPU dla każdej usługi |
 | Should | obrazy przypięte do digestu, minimalne obrazy bazowe, skan Trivy lub Grype w CI z blokadą podatności krytycznych |
 | Should | akcje GitHub przypięte do pełnego SHA commita, `permissions: contents: read`, brak sekretów w CI |
-| Could | mTLS między bramą a ośrodkami, TLS dla telemetrii |
+| Could | TLS dla telemetrii (mTLS między bramą a ośrodkami — Won't, ADR-012) |
 
 ## 10. Logowanie i audyt
 

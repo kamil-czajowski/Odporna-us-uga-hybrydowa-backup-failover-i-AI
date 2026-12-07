@@ -1,0 +1,14 @@
+[
+  {
+    "name": "edge-pg",
+    "listen": "10.207.6.10:15432",
+    "upstream": "db-primary:5432",
+    "enabled": true
+  },
+  {
+    "name": "dr-s3",
+    "listen": "10.207.5.10:18333",
+    "upstream": "object-storage:8333",
+    "enabled": true
+  }
+]

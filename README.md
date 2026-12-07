@@ -145,14 +145,15 @@ make status
 ├── Makefile               # init, up, seed, backup, verify, failover, restore, chaos, test
 ├── docker-compose.yml     # strefy, sieci, profile (core, monitoring, ai, backup-ops, test)
 ├── app/                   # usługa zamówień (FastAPI) + generator danych
-├── db/                    # obraz PostgreSQL + pgBackRest, konfiguracja, role SQL
+├── db/                    # obraz PostgreSQL + pgBackRest, konfiguracja obu ośrodków, inicjalizacja
 ├── gateway/               # konfiguracja HAProxy
+├── wan/                   # Toxiproxy: proxy łącza vpn-link (replikacja, kopie)
 ├── storage/               # SeaweedFS: konfiguracja S3, tożsamości, bucket z Object Lock
 ├── monitoring/            # Prometheus, reguły, Alertmanager, Grafana (dashboardy jako kod), Loki, Alloy
 ├── ai/                    # zbieranie danych, trening, ewaluacja, ai-predictor, karta modelu
 ├── chaos/                 # scenariusze awarii S1, S5, S6, S7
 ├── scripts/               # failover, failback, restore, PKI, sekrety, pomiary RTO/RPO
-├── tests/                 # pytest: FUN, INT, SEC; scenariusze DR
+├── tests/                 # pytest: FUN, INT, SEC, scenariusze DR; tests/infra — walidacja Compose
 ├── poc/                   # dowód wykonalności PoC-1…3 (istnieje od Sprintu 0)
 ├── evidence/              # dowody z testów (raporty JSON, zrzuty, logi, sumy SHA-256); evidence/poc/ — dowody PoC
 ├── secrets/               # lokalne sekrety — w .gitignore, nigdy w Git
