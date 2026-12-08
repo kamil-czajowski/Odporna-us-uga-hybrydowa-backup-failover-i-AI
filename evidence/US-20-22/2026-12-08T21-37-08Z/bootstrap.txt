@@ -1,0 +1,19 @@
+# 2026-12-08T21:37:18Z tests/infra/lab/bootstrap.sh
+[bootstrap] role w feniks-db-primary-1 (istniejące zostają bez zmian)
+[bootstrap] utworzono rolę app_rw
+[bootstrap] utworzono rolę replicator
+[bootstrap] utworzono rolę monitoring
+[bootstrap] utworzono rolę dr_operator
+[bootstrap] slot dr_slot (db/init/30-replication.sql): physical, rezerwacja WAL od 0/1773EA0
+[bootstrap] utworzono bucket feniks-pgbackrest (wersjonowanie, Object Lock GOVERNANCE 7 dni)
+[bootstrap] Object Lock: Enabled	GOVERNANCE	7
+[bootstrap] czekam, aż backup-scheduler utworzy stanzę i pierwszą kopię pełną
+[bootstrap] backup-scheduler: stanza feniks gotowa
+[bootstrap] czekam, aż replika sklonuje bazę główną przez tunel i zacznie streaming
+[bootstrap] replikacja: streaming
+[bootstrap] gotowe
+
+real	0m12.723s
+user	0m0.323s
+sys	0m0.250s
+kod wyjścia: 0

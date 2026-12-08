@@ -2,11 +2,12 @@
 # Zastępstwo testowe (tylko laboratorium) elementów z zadań innych ról, bez których nie da się
 # przetestować na żywym środowisku replikacji, kopii i scenariuszy awarii. Wersje docelowe:
 #   - role app_rw, replicator, monitoring, dr_operator  → db/init/10-roles.* (US-29, Security)
-#   - slot replikacji dr_slot                            → db/init/30-replication.sql (US-20)
 #   - bucket feniks-pgbackrest: wersjonowanie, Object Lock GOVERNANCE 7 dni (docs/06) → US-21
+# Slot dr_slot tworzy już inicjalizacja bazy głównej (db/init/30-replication.sql, US-20), a stanzę
+# pgBackRest — backup-scheduler (US-22); skrypt tylko sprawdza slot i czeka na gotowość stanzy.
 #
-# Skrypt jest idempotentny i niczego nie nadpisuje: rola, slot albo bucket, które już istnieją
-# (np. z wersji docelowej), zostają bez zmian. Po scaleniu US-29 i US-21 skrypt można usunąć.
+# Skrypt jest idempotentny i niczego nie nadpisuje: rola albo bucket, które już istnieją (np. z wersji
+# docelowej), zostają bez zmian. Po scaleniu US-29 i US-21 skrypt można usunąć.
 #
 # Użycie (po `docker compose up`, z katalogu głównego repozytorium; katalog sekretów jak dla
 # Compose — z plikami breakglass_key i breakglass_secret z tests/infra/make-test-secrets.sh):
@@ -17,6 +18,7 @@ SECRETS=$(cd "${FENIKS_SECRETS_DIR:-./secrets}" && pwd)   # bezwzględna ścież
 PROJECT=${COMPOSE_PROJECT_NAME:-feniks}
 PRIMARY=$PROJECT-db-primary-1
 REPLICA=$PROJECT-db-replica-1
+SCHEDULER=$PROJECT-backup-scheduler-1
 BUCKET=feniks-pgbackrest
 AWS_IMAGE=amazon/aws-cli:2.42.1@sha256:b0102d2269f87d8531d931c1a59e248101ace586886e6c077058d94c1c37b846
 
@@ -33,9 +35,9 @@ wait_healthy() { # $1 kontener, $2 limit [s]
     die "$c nie jest healthy po ${t} s (stan: $s)"
 }
 
-# ------------------------------------------------------------------ PostgreSQL: role i slot
+# ------------------------------------------------------------------ PostgreSQL: role (i kontrola slotu)
 wait_healthy "$PRIMARY"
-log "role i slot w $PRIMARY (istniejące zostają bez zmian)"
+log "role w $PRIMARY (istniejące zostają bez zmian)"
 # Hasła czyta psql w kontenerze (\set z poleceniem w odwrotnych apostrofach) — nie trafiają
 # do argumentów procesów ani na hosta. Uprawnienia jak w docs/05, rozdział 4.
 docker exec -i -u postgres "$PRIMARY" psql -X -q -v ON_ERROR_STOP=1 -d orders <<'SQL'
@@ -73,14 +75,12 @@ CREATE ROLE dr_operator LOGIN PASSWORD :'dr_operator_password';
 GRANT EXECUTE ON FUNCTION pg_promote(boolean, integer) TO dr_operator;
 \echo [bootstrap] utworzono rolę dr_operator
 \endif
-
--- slot rezerwuje WAL od razu, żeby nic nie przepadło przed pierwszym połączeniem repliki
-SELECT NOT EXISTS (SELECT 1 FROM pg_replication_slots WHERE slot_name = 'dr_slot') AS nowy_slot \gset
-\if :nowy_slot
-SELECT pg_create_physical_replication_slot('dr_slot', true) \g /dev/null
-\echo [bootstrap] utworzono slot dr_slot
-\endif
 SQL
+slot=$(docker exec -u postgres "$PRIMARY" psql -X -At -d postgres -c \
+    "SELECT slot_type || ', rezerwacja WAL od ' || coalesce(restart_lsn::text, 'brak')
+     FROM pg_replication_slots WHERE slot_name = 'dr_slot'")
+[ -n "$slot" ] || die "brak slotu dr_slot — wolumen sprzed db/init/30-replication.sql? (docker compose down -v)"
+log "slot dr_slot (db/init/30-replication.sql): $slot"
 
 # ------------------------------------------------------------------ S3: bucket z Object Lock
 [ -s "$SECRETS/breakglass_key" ] && [ -s "$SECRETS/breakglass_secret" ] \
@@ -120,6 +120,15 @@ fi
 aws_ s3api get-object-lock-configuration --bucket "$BUCKET" --output text \
     --query 'ObjectLockConfiguration.[ObjectLockEnabled,Rule.DefaultRetention.Mode,Rule.DefaultRetention.Days]' \
     | sed 's/^/[bootstrap] Object Lock: /'
+
+# ------------------------------------------------------------------ pgBackRest: stanza (US-22)
+# backup-scheduler ponawia stanza-create, dopóki bucketu nie ma; potem robi pierwszą kopię pełną
+# i dopiero wtedy jest healthy
+if docker inspect "$SCHEDULER" >/dev/null 2>&1; then
+    log "czekam, aż backup-scheduler utworzy stanzę i pierwszą kopię pełną"
+    wait_healthy "$SCHEDULER" 300
+    log "backup-scheduler: stanza feniks gotowa"
+fi
 
 # ------------------------------------------------------------------ replika
 if docker inspect "$REPLICA" >/dev/null 2>&1; then

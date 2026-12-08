@@ -1,0 +1,22 @@
+# 2026-12-08T20:54:00Z pamięć (cgroup memory.peak od startu kontenera, memory.current) i limity
+backup-scheduler   peak=36999168 current=12783616 limit=134217728
+db-primary         peak=232660992 current=223412224 limit=536870912
+db-replica         peak=389353472 current=388042752 limit=536870912
+object-storage     peak=402874368 current=402124800 limit=402653184
+vpn-link           peak=OCI runtime exec failed: exec failed: unable to start container process: exec: "cat": executable file not found in $PATH current=OCI runtime exec failed: exec failed: unable to start container process: exec: "cat": executable file not found in $PATH limit=134217728
+
+# docker compose ps
+NAME                          STATUS
+feniks-alloy-1                Up 2 minutes
+feniks-backup-scheduler-1     Up 2 minutes (healthy)
+feniks-blackbox-1             Up 2 minutes
+feniks-db-primary-1           Up 2 minutes (healthy)
+feniks-db-replica-1           Up 2 minutes (healthy)
+feniks-grafana-1              Up 2 minutes
+feniks-node-exporter-dr-1     Up 2 minutes
+feniks-node-exporter-edge-1   Up 2 minutes
+feniks-object-storage-1       Up 2 minutes
+feniks-pg-exporter-dr-1       Up 2 minutes
+feniks-pg-exporter-edge-1     Up 2 minutes
+feniks-prometheus-1           Up 2 minutes
+feniks-vpn-link-1             Up 2 minutes (healthy)

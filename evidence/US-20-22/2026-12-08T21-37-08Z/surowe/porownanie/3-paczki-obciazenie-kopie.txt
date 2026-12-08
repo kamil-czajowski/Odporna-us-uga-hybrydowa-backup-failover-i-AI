@@ -1,0 +1,41 @@
+# 2026-12-08T21:05:04Z object-storage po przebiegu kontroli: anon 234766336, max=0
+2026-12-08T21:05:05Z [backup] koniec: kopia full — OK (1 s)
+2026-12-08T21:05:06Z [backup] koniec: kopia diff — OK (1 s)
+2026-12-08T21:05:07Z [backup] koniec: kopia full — OK (1 s)
+2026-12-08T21:05:08Z [backup] koniec: kopia diff — OK (1 s)
+2026-12-08T21:05:09Z [backup] koniec: kopia full — OK (1 s)
+2026-12-08T21:05:10Z [backup] koniec: kopia diff — OK (1 s)
+2026-12-08T21:05:11Z [backup] koniec: kopia full — OK (1 s)
+2026-12-08T21:05:12Z [backup] koniec: kopia diff — OK (1 s)
+2026-12-08T21:05:13Z [backup] koniec: kopia full — OK (1 s)
+2026-12-08T21:05:14Z [backup] koniec: kopia diff — OK (1 s)
+2026-12-08T21:05:15Z [backup] koniec: kopia full — OK (1 s)
+2026-12-08T21:05:16Z [backup] koniec: kopia diff — OK (1 s)
+# 2026-12-08T21:05:16Z object-storage po 6 kopiach pełnych i 6 różnicowych: anon 325980160, peak=400990208, max=0, oom_kill=0
+NAME                        CPU %     MEM USAGE / LIMIT
+feniks-object-storage-1     0.31%     317.7MiB / 384MiB
+feniks-backup-scheduler-1   0.00%     14.43MiB / 128MiB
+        wal archive min/max (18): 000000010000000000000021/00000001000000000000002C
+        full backup: 20261208-210510F
+        diff backup: 20261208-210510F_20261208-210511D
+        full backup: 20261208-210512F
+        diff backup: 20261208-210512F_20261208-210513D
+        full backup: 20261208-210514F
+        diff backup: 20261208-210514F_20261208-210515D
+
+# 2026-12-08T21:06:19Z próba: object-storage odtworzony z GOMEMLIMIT=300MiB (plik nadpisujący spoza repozytorium): anon 131256320
+backup command end: completed successfully (9743ms) expire command end: completed successfully (22ms) 2026-12-08T21:06:29Z [backup] koniec: kopia full — OK (10 s)
+backup command end: completed successfully (865ms) expire command end: completed successfully (13ms) 2026-12-08T21:06:30Z [backup] koniec: kopia diff — OK (1 s)
+backup command end: completed successfully (987ms) expire command end: completed successfully (23ms) 2026-12-08T21:06:31Z [backup] koniec: kopia full — OK (1 s)
+backup command end: completed successfully (849ms) expire command end: completed successfully (14ms) 2026-12-08T21:06:32Z [backup] koniec: kopia diff — OK (1 s)
+backup command end: completed successfully (948ms) expire command end: completed successfully (22ms) 2026-12-08T21:06:33Z [backup] koniec: kopia full — OK (1 s)
+backup command end: completed successfully (872ms) expire command end: completed successfully (15ms) 2026-12-08T21:06:34Z [backup] koniec: kopia diff — OK (1 s)
+backup command end: completed successfully (965ms) expire command end: completed successfully (25ms) 2026-12-08T21:06:35Z [backup] koniec: kopia full — OK (1 s)
+backup command end: completed successfully (876ms) expire command end: completed successfully (15ms) 2026-12-08T21:06:36Z [backup] koniec: kopia diff — OK (1 s)
+backup command end: completed successfully (949ms) expire command end: completed successfully (26ms) 2026-12-08T21:06:37Z [backup] koniec: kopia full — OK (1 s)
+backup command end: completed successfully (885ms) expire command end: completed successfully (17ms) 2026-12-08T21:06:38Z [backup] koniec: kopia diff — OK (1 s)
+backup command end: completed successfully (948ms) expire command end: completed successfully (27ms) 2026-12-08T21:06:39Z [backup] koniec: kopia full — OK (1 s)
+backup command end: completed successfully (884ms) expire command end: completed successfully (17ms) 2026-12-08T21:06:40Z [backup] koniec: kopia diff — OK (1 s)
+# 2026-12-08T21:06:40Z po 6 kopiach pełnych i 6 różnicowych: anon 169562112, peak=236355584, max=0, oom_kill=0
+NAME                      CPU %     MEM USAGE / LIMIT
+feniks-object-storage-1   0.35%     184.9MiB / 384MiB

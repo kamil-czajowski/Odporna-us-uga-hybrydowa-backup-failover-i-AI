@@ -1,0 +1,48 @@
+# 2026-12-08T21:39:51Z python -m pytest -v tests/infra/test_compose.py (pytest 9.2.0, Python 3.13.12)
+============================= test session starts ==============================
+platform darwin -- Python 3.13.12, pytest-9.2.0, pluggy-1.7.0 -- …/venv/bin/python
+rootdir: …/wt-a
+collecting ... collected 27 items
+
+tests/infra/test_compose.py::test_kazda_usluga_ma_profil PASSED          [  3%]
+tests/infra/test_compose.py::test_kazda_usluga_ma_etykiety_feniks PASSED [  7%]
+tests/infra/test_compose.py::test_kazda_usluga_ma_limity_cpu_i_pamieci PASSED [ 11%]
+tests/infra/test_compose.py::test_suma_limitow_pamieci_miesci_sie_w_budzecie PASSED [ 14%]
+tests/infra/test_compose.py::test_gomemlimit_seaweedfs_ponizej_limitu_pamieci PASSED [ 18%]
+tests/infra/test_compose.py::test_bez_automatycznego_restartu PASSED     [ 22%]
+tests/infra/test_compose.py::test_obrazy_przypiete_do_wersji_i_digestu PASSED [ 25%]
+tests/infra/test_compose.py::test_dockerfile_bazy_przypiete PASSED       [ 29%]
+tests/infra/test_compose.py::test_sekrety_nie_trafiaja_do_zmiennych_srodowiskowych PASSED [ 33%]
+tests/infra/test_compose.py::test_porty_tylko_na_localhost PASSED        [ 37%]
+tests/infra/test_compose.py::test_sieci_wewnetrzne PASSED                [ 40%]
+tests/infra/test_compose.py::test_brak_sieci_i_lacza_won_t PASSED        [ 44%]
+tests/infra/test_compose.py::test_czlonkowie_sieci_zgodni_z_dokumentem_03 PASSED [ 48%]
+tests/infra/test_compose.py::test_edge_i_dr_nie_maja_wspolnej_sieci PASSED [ 51%]
+tests/infra/test_compose.py::test_tunel_to_jedyna_droga_danych_miedzy_osrodkami PASSED [ 55%]
+tests/infra/test_compose.py::test_aplikacje_bez_dostepu_do_tunelu_i_magazynu_kopii PASSED [ 59%]
+tests/infra/test_compose.py::test_api_vpn_link_tylko_z_hosta PASSED      [ 62%]
+tests/infra/test_compose.py::test_proxy_vpn_link_zgodne_z_przeplywami_f07_f08 PASSED [ 66%]
+tests/infra/test_compose.py::test_archiwizacja_wal_i_zapasowe_zrodlo_wal_repliki PASSED [ 70%]
+tests/infra/test_compose.py::test_slot_dr_slot_tworzy_inicjalizacja_bazy_glownej PASSED [ 74%]
+tests/infra/test_compose.py::test_pgbackrest_edge_przez_tunel_kluczem_zapisu PASSED [ 77%]
+tests/infra/test_compose.py::test_pgbackrest_dr_bezposrednio_kluczem_odczytu PASSED [ 81%]
+tests/infra/test_compose.py::test_repozytorium_wspolne_dla_edge_i_dr PASSED [ 85%]
+tests/infra/test_compose.py::test_konfiguracja_pgbackrest_bez_sekretow PASSED [ 88%]
+tests/infra/test_compose.py::test_backup_scheduler_w_edge_tylko_z_tunelem_i_gniazdem PASSED [ 92%]
+tests/infra/test_compose.py::test_harmonogram_kopii_pelnej_i_roznicowej PASSED [ 96%]
+tests/infra/test_compose.py::test_supercronic_przypiety_do_wersji_i_sum_sha256 PASSED [100%]
+
+============================== 27 passed in 0.10s ==============================
+
+# ruff check tests/ (ruff 0.17.6)
+All checks passed!
+
+# bash -n (składnia skryptów)
+ok  db/scripts/backup-scheduler.sh
+ok  db/scripts/backup.sh
+ok  db/scripts/replica-start.sh
+ok  tests/infra/check-backup.sh
+ok  tests/infra/check-env.sh
+ok  tests/infra/make-test-secrets.sh
+ok  tests/infra/lab/bootstrap.sh
+ok  db/image/feniks-entrypoint.sh

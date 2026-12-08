@@ -1,6 +1,6 @@
 # 12. Środowisko, zależności i powtarzalność
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.3 · **Data:** 08.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15), rozdział 6 — z `.github/workflows/ci.yml` (US-48); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.4 · **Data:** 08.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15, US-20, US-22), rozdział 6 — z `.github/workflows/ci.yml` (US-48); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
 
 > **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: Locust, `inet-link`, cel `make switchover`, test end-to-end w CI. Elementy Should powstaną dopiero po Must — tutaj: skan obrazów, cele `make verify`, `failback`, `test-dr`, `reset`, `rotate-secrets`. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
@@ -9,7 +9,7 @@
 | Zasób | Minimum | Uwagi |
 |---|---|---|
 | CPU | 4 vCPU | x86_64 lub arm64 (Apple Silicon); przypięte obrazy mają warianty amd64 i arm64 — środowisko uruchomione na arm64, x86_64 do sprawdzenia w M3 |
-| RAM | 16 GB, z czego ≥ 6 GB dla Dockera | limity pamięci: 3,7 GiB dla profili `core` i `monitoring`, ok. 4,8 GB z pozostałymi (dokument 03, rozdział 11) |
+| RAM | 16 GB, z czego ≥ 6 GB dla Dockera | limity pamięci: 3,8 GiB dla profili `core` i `monitoring`, ok. 4,9 GB z pozostałymi (dokument 03, rozdział 11) |
 | Dysk | 25 GB wolnego miejsca | obrazy, wolumeny, dane do trenowania AI |
 | System | macOS 14+, Linux (np. Ubuntu 22.04+), Windows 11 z WSL2 | |
 
@@ -32,7 +32,7 @@ Zasada: każdy obraz jest przypięty w Compose do konkretnej wersji **i digestu*
 | Komponent | Źródło | Wersja | Licencja | Uwagi |
 |---|---|---|---|---|
 | PostgreSQL | oficjalny obraz `postgres` + obraz własny z pgBackRest | 18.7 | PostgreSQL License | sumy kontrolne stron włączone przy inicjalizacji; obraz własny: `db/image/` (przeniesiony z PoC) |
-| pgBackRest | pakiet z repozytorium PGDG | ≥ 2.60 (PoC: 2.60.1) | MIT | 2.59.3 poprawiło generowanie podkluczy i soli szyfrowania; 2.60.0 z 18.10.2026 |
+| pgBackRest | pakiet z repozytorium PGDG | 2.60.1 (wymagane ≥ 2.60) | MIT | 2.59.3 poprawiło generowanie podkluczy i soli szyfrowania; 2.60.0 z 18.10.2026; minimalną wersję sprawdza budowanie obrazu `db/image/` |
 | SeaweedFS | oficjalny obraz `chrislusf/seaweedfs` | 4.54 | Apache 2.0 | brama S3, wersjonowanie, Object Lock — potwierdzone w PoC-2; API wewnętrzne tylko na loopback (ADR-011) |
 | HAProxy | oficjalny obraz `haproxy` | 3.2.28 (LTS) | GPL v2 | |
 | Toxiproxy | `ghcr.io/shopify/toxiproxy` | 2.13.0 | MIT | łącze `vpn-link`; konfiguracja proxy w `wan/vpn-link.json` |
@@ -53,7 +53,7 @@ Zasada: każdy obraz jest przypięty w Compose do konkretnej wersji **i digestu*
 | blackbox_exporter | `prom/blackbox-exporter` | 0.30.0 | Apache 2.0 | |
 | docker-socket-proxy | np. `tecnativa/docker-socket-proxy` | aktualna stabilna | Apache 2.0 | tylko zapytania odczytu |
 | Mailpit | `axllent/mailpit` | 1.x | MIT | odbiornik alertów |
-| supercronic | binarium w obrazach | aktualna stabilna | MIT | harmonogramy w kontenerach |
+| supercronic | binarium z GitHub Releases (`aptible/supercronic`) w obrazie `db/image/` | v0.2.52 | MIT | harmonogram kopii w `backup-scheduler` (US-22); suma SHA-256 binarium amd64 i arm64 sprawdzana przy budowaniu |
 | gitleaks | oficjalne wydanie (CI), pre-commit (US-30) | 8.30.1 | MIT | skan sekretów; w CI binarium z kontrolą SHA-256 |
 | Trivy lub Grype | CI | aktualna stabilna | Apache 2.0 | skan obrazów — Should (US-69) |
 | ruff, pytest | PyPI | 0.17.6, 9.2.0 | MIT | lint i testy w CI; wersje i sumy SHA-256 w `ci/requirements.txt` |
@@ -67,7 +67,7 @@ Nic nie konfigurujemy ręcznie w interfejsach — każda zmiana trafia do repozy
 
 - `docker-compose.yml` — usługi, sieci (N01, N03–N10, N12, N13; N02 — Won't, N11 — Should), profile, limity, etykiety, sekrety; zgodność z dokumentem 03 sprawdza `tests/infra/test_compose.py`;
 - `gateway/haproxy.cfg` — frontend, backendy, health-checki, ACL ścieżek, limity żądań;
-- `db/` — obraz PostgreSQL z pgBackRest (`image/`), `postgresql.conf` i `pg_hba` obu ośrodków (`config/`), skrypty inicjalizacji i ról (`init/`), start repliki (`scripts/`); `pgbackrest.conf` — z US-22;
+- `db/` — obraz PostgreSQL z pgBackRest i supercronic (`image/`); `postgresql.conf`, `pg_hba` obu ośrodków, konfiguracje pgBackRest Edge i DR (`pgbackrest-edge.conf`, `pgbackrest-dr.conf`) i harmonogram kopii (`backup.crontab`) w `config/`; skrypty inicjalizacji, ról i slotu `dr_slot` (`init/`); start repliki, start `backup-scheduler` i pojedyncza kopia (`scripts/`);
 - `wan/vpn-link.json` — proxy łącza `vpn-link` (replikacja 15432, kopie 18333), wczytywane przy starcie Toxiproxy;
 - `storage/` — konfiguracja bramy S3 SeaweedFS, tożsamości, skrypt tworzenia bucketu z Object Lock;
 - `monitoring/` — `prometheus.yml`, reguły alertów, `alertmanager.yml`, provisioning Grafany (źródła danych i dashboardy JSON), konfiguracje Loki i Alloy, moduły blackbox;
@@ -115,18 +115,24 @@ Po uruchomieniu: Grafana pod `http://127.0.0.1:3000`, Mailpit pod `http://127.0.
 - katalog sekretów wskazuje zmienna `FENIKS_SECRETS_DIR` (domyślnie `./secrets`); oczekiwane pliki wymienia sekcja `secrets:` w `docker-compose.yml`;
 - gdy brakujące elementy będą na miejscu, a Makefile jeszcze nie, środowisko uruchamia `COMPOSE_PROFILES=core,monitoring docker compose up -d`.
 
-**Testy na działającym środowisku (przed `make init`).** Do czasu US-16 i US-30 sekrety i certyfikaty testowe tworzy `tests/infra/make-test-secrets.sh` (katalog ignorowany przez Git albo poza repozytorium; cudzego katalogu nie nadpisze). Elementy z zadań innych ról, bez których nie działają replikacja i kopie — role PostgreSQL (US-29), slot `dr_slot` (US-20) i bucket z Object Lock (US-21) — tworzy zastępczo `tests/infra/lab/bootstrap.sh`; skrypt jest idempotentny i nie zmienia elementów, które już istnieją. `tests/infra/check-env.sh` sprawdza na uruchomionych kontenerach etykiety, limity, porty, brak sekretów w `docker inspect`, izolację stref i API `vpn-link`, TLS w przepływach F07 i F08, replikację przez tunel (gdy są role i slot) oraz sterowanie łączem. Wynik z 08.12.2026: 66 PASS, 0 FAIL, 3 SKIP (brama i aplikacje czekają na US-17 oraz US-10 i US-11). Bez bramy i aplikacji uruchamiamy pozostałe 12 usług:
+**Testy na działającym środowisku (przed `make init`).** Do czasu US-16 i US-30 sekrety i certyfikaty testowe tworzy `tests/infra/make-test-secrets.sh` (katalog ignorowany przez Git albo poza repozytorium; cudzego katalogu nie nadpisze). Elementy z zadań innych ról, bez których nie działają replikacja i kopie — role PostgreSQL (US-29) i bucket z Object Lock (US-21) — tworzy zastępczo `tests/infra/lab/bootstrap.sh`; skrypt jest idempotentny i nie zmienia elementów, które już istnieją. Slot `dr_slot` tworzy już inicjalizacja bazy głównej (US-20), a stanzę pgBackRest i pierwszą kopię pełną — `backup-scheduler` (US-22); bootstrap sprawdza slot i czeka na gotowość stanzy. `tests/infra/check-env.sh` sprawdza na uruchomionych kontenerach etykiety, limity, porty, brak sekretów w `docker inspect`, izolację stref i API `vpn-link`, TLS w przepływach F07 i F08, replikację przez tunel (gdy są role i slot) oraz sterowanie łączem. `tests/infra/check-backup.sh` sprawdza kopie pgBackRest (US-22) i nadrabianie repliki z archiwum (US-20) — opis w [dokumencie 06](06-backup-i-dr.md), rozdział 5; skrypt robi kilka kopii pełnych i na ok. minutę wyłącza proxy `edge-pg`, więc nie uruchamiamy go w trakcie testów DR. Wyniki z 08.12.2026: `check-env.sh` 75 PASS, 0 FAIL, 3 SKIP (brama i aplikacje czekają na US-17 oraz US-10 i US-11), `check-backup.sh` 37 PASS, 0 FAIL, 0 SKIP — [`evidence/US-20-22/`](../evidence/US-20-22/). Bez bramy i aplikacji uruchamiamy pozostałe 13 usług:
 
 ```bash
 tests/infra/make-test-secrets.sh secrets
 ```
 
 ```bash
-docker compose up -d --build db-primary db-replica vpn-link object-storage prometheus grafana alloy pg-exporter-edge pg-exporter-dr node-exporter-edge node-exporter-dr blackbox
+docker compose up -d --build db-primary db-replica vpn-link object-storage backup-scheduler prometheus grafana alloy pg-exporter-edge pg-exporter-dr node-exporter-edge node-exporter-dr blackbox
 ```
 
 ```bash
-tests/infra/lab/bootstrap.sh && tests/infra/check-env.sh
+tests/infra/lab/bootstrap.sh && tests/infra/check-env.sh && tests/infra/check-backup.sh
+```
+
+Opcja `--build` jest potrzebna po każdej zmianie `db/image/` — obraz `feniks/postgres-pgbackrest:18.7` ma stałą nazwę, więc bez niej Compose użyje obrazu zbudowanego wcześniej, np. z innej gałęzi (bez supercronic `backup-scheduler` zgłosi błąd i się zatrzyma). Kopia na żądanie, do czasu `make backup` (US-19):
+
+```bash
+docker compose exec backup-scheduler backup.sh full
 ```
 
 Sprzątanie (usuwa kontenery i wolumeny, sekrety zostają):

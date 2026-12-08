@@ -1,0 +1,172 @@
+# 2026-12-08T21:37:08Z docker compose --profile '*' down -v
+# 2026-12-08T21:37:08Z docker compose up -d --build db-primary db-replica vpn-link object-storage backup-scheduler prometheus grafana alloy pg-exporter-edge pg-exporter-dr node-exporter-edge node-exporter-dr blackbox
+ Image feniks/postgres-pgbackrest:18.7 Building 
+ Image feniks/postgres-pgbackrest:18.7 Building 
+ Image feniks/postgres-pgbackrest:18.7 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.66kB done
+#1 DONE 0.0s
+
+#2 [backup-scheduler internal] load build definition from Dockerfile
+#2 DONE 0.0s
+
+#2 [db-primary internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.47kB done
+#2 DONE 0.0s
+
+#3 [db-primary internal] load metadata for docker.io/library/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+#3 DONE 0.0s
+
+#4 [backup-scheduler internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [backup-scheduler 1/4] FROM docker.io/library/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+#5 resolve docker.io/library/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328 done
+#5 DONE 0.0s
+
+#6 [db-replica internal] load build context
+#6 transferring context: 1.54kB done
+#6 DONE 0.0s
+
+#7 [backup-scheduler 2/4] RUN set -eux;     apt-get update;     apt-get install -y --no-install-recommends pgbackrest ca-certificates curl;     v="$(pgbackrest version | awk '{print $2}')";     dpkg --compare-versions "$v" ge 2.60 || { echo "pgBackRest $v < 2.60"; exit 1; };     arch="arm64";     case "$arch" in         amd64) sha="e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f" ;;         arm64) sha="24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d" ;;         *) echo "supercronic: nieobsługiwana architektura $arch"; exit 1 ;;     esac;     curl -fsSL -o /usr/local/bin/supercronic         "https://github.com/aptible/supercronic/releases/download/v0.2.52/supercronic-linux-${arch}";     echo "${sha}  /usr/local/bin/supercronic" | sha256sum -c -;     chmod 0755 /usr/local/bin/supercronic;     apt-get purge -y --auto-remove curl;     rm -rf /var/lib/apt/lists/*;     install -d -m 0750 -o postgres -g postgres         /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest/conf.d
+#7 CACHED
+
+#8 [backup-scheduler 3/4] COPY feniks-entrypoint.sh /usr/local/bin/feniks-entrypoint.sh
+#8 CACHED
+
+#9 [backup-scheduler 4/4] RUN chmod 0755 /usr/local/bin/feniks-entrypoint.sh
+#9 CACHED
+
+#10 [backup-scheduler] exporting to image
+#10 exporting layers done
+#10 exporting manifest sha256:b27bd800fb6b083af01785bd451f2dbeab38ac68416d8f7eabb5bc6ce08a0f50 done
+#10 exporting config sha256:3cf2203d6d56d00f201eafc8a7a551f9c2948155e6fb9bf6f60afc7c2fdc2240 done
+#10 exporting attestation manifest sha256:393d3fc7fc089ff5ae849c8456adf6d437b4dafe7fda2c941fda4667bcbc8897 done
+#10 exporting manifest list sha256:ffcd1896b1e0c64e65b89185a9766dd2f40a335d4a346e25daa4239f6a294791 done
+#10 naming to docker.io/feniks/postgres-pgbackrest:18.7 done
+#10 unpacking to docker.io/feniks/postgres-pgbackrest:18.7 0.1s done
+#10 DONE 0.1s
+
+#11 [db-primary] exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:883706a622dfaf9b2def9976f1f80b6ea3ae43e4e59ac7c3ce0ee034da7b7f5f done
+#11 exporting config sha256:a4a8d3f3c22229e59009116b92efc35503773cf237309e698b3ccf623147599e done
+#11 exporting attestation manifest sha256:408b7bc27e85f404a08de43911091bbf10c0b6232a45e4b24d948f6ac14e4cc0 done
+#11 exporting manifest list sha256:3d612b23cce9d6cc101e940cd05d6120645a1e15029cbb364273d0f2dc6d72ce done
+#11 naming to docker.io/feniks/postgres-pgbackrest:18.7 done
+#11 unpacking to docker.io/feniks/postgres-pgbackrest:18.7 0.1s done
+#11 DONE 0.1s
+
+#12 [db-replica] exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:cf356640fa31468dc9335c8a41bdf79584543ddd807af6bd4cfc4b6ac5c96b47 done
+#12 exporting config sha256:3970d6809c2e0913e03fcde4e96d139332de1ada561f48ca8ebde4da2cc20acd done
+#12 exporting attestation manifest sha256:7e4fcfe509f570795ab02ef4d0ff4155e2e8f0207db54dfcf8cad03f1be9f749 done
+#12 exporting manifest list sha256:08dcd849feee5dc4f3b60749427f2690c128872539d223976f09aa23838f79e8 done
+#12 naming to docker.io/feniks/postgres-pgbackrest:18.7 done
+#12 unpacking to docker.io/feniks/postgres-pgbackrest:18.7 0.1s done
+#12 DONE 0.2s
+
+#13 [backup-scheduler] resolving provenance for metadata file
+#13 DONE 0.0s
+
+#14 [db-primary] resolving provenance for metadata file
+#14 DONE 0.0s
+
+#15 [db-replica] resolving provenance for metadata file
+#15 DONE 0.0s
+ Image feniks/postgres-pgbackrest:18.7 Built 
+ Image feniks/postgres-pgbackrest:18.7 Built 
+ Image feniks/postgres-pgbackrest:18.7 Built 
+ Network feniks_net-ops Creating 
+ Network feniks_net-ops Created 
+ Network feniks_net-client Creating 
+ Network feniks_net-client Created 
+ Network feniks_net-chaos Creating 
+ Network feniks_net-chaos Created 
+ Network feniks_net-vpn-cloud Creating 
+ Network feniks_net-vpn-cloud Created 
+ Network feniks_net-mgmt Creating 
+ Network feniks_net-mgmt Created 
+ Network feniks_net-dr-vault Creating 
+ Network feniks_net-dr-vault Created 
+ Network feniks_net-vpn-edge Creating 
+ Network feniks_net-vpn-edge Created 
+ Network feniks_net-dr-front Creating 
+ Network feniks_net-dr-front Created 
+ Network feniks_net-edge-dmz Creating 
+ Network feniks_net-edge-dmz Created 
+ Network feniks_net-dr-data Creating 
+ Network feniks_net-dr-data Created 
+ Network feniks_net-edge-data Creating 
+ Network feniks_net-edge-data Created 
+ Volume feniks_edge-pgsocket Creating 
+ Volume feniks_edge-pgsocket Created 
+ Volume feniks_s3-data Creating 
+ Volume feniks_s3-data Created 
+ Volume feniks_grafana-data Creating 
+ Volume feniks_grafana-data Created 
+ Volume feniks_prometheus-data Creating 
+ Volume feniks_prometheus-data Created 
+ Volume feniks_dr-pgdata Creating 
+ Volume feniks_dr-pgdata Created 
+ Volume feniks_edge-pgdata Creating 
+ Volume feniks_edge-pgdata Created 
+ Container feniks-alloy-1 Creating 
+ Container feniks-node-exporter-dr-1 Creating 
+ Container feniks-grafana-1 Creating 
+ Container feniks-db-primary-1 Creating 
+ Container feniks-node-exporter-edge-1 Creating 
+ Container feniks-vpn-link-1 Creating 
+ Container feniks-object-storage-1 Creating 
+ Container feniks-pg-exporter-dr-1 Creating 
+ Container feniks-pg-exporter-edge-1 Creating 
+ Container feniks-prometheus-1 Creating 
+ Container feniks-blackbox-1 Creating 
+ Container feniks-vpn-link-1 Created 
+ Container feniks-db-replica-1 Creating 
+ Container feniks-pg-exporter-edge-1 Created 
+ Container feniks-grafana-1 Created 
+ Container feniks-node-exporter-edge-1 Created 
+ Container feniks-db-primary-1 Created 
+ Container feniks-backup-scheduler-1 Creating 
+ Container feniks-node-exporter-dr-1 Created 
+ Container feniks-prometheus-1 Created 
+ Container feniks-blackbox-1 Created 
+ Container feniks-alloy-1 Created 
+ Container feniks-pg-exporter-dr-1 Created 
+ Container feniks-object-storage-1 Created 
+ Container feniks-db-replica-1 Created 
+ Container feniks-backup-scheduler-1 Created 
+ Container feniks-node-exporter-edge-1 Starting 
+ Container feniks-object-storage-1 Starting 
+ Container feniks-alloy-1 Starting 
+ Container feniks-node-exporter-dr-1 Starting 
+ Container feniks-blackbox-1 Starting 
+ Container feniks-grafana-1 Starting 
+ Container feniks-pg-exporter-dr-1 Starting 
+ Container feniks-prometheus-1 Starting 
+ Container feniks-vpn-link-1 Starting 
+ Container feniks-db-primary-1 Starting 
+ Container feniks-pg-exporter-edge-1 Starting 
+ Container feniks-node-exporter-edge-1 Started 
+ Container feniks-prometheus-1 Started 
+ Container feniks-node-exporter-dr-1 Started 
+ Container feniks-pg-exporter-dr-1 Started 
+ Container feniks-pg-exporter-edge-1 Started 
+ Container feniks-vpn-link-1 Started 
+ Container feniks-db-replica-1 Starting 
+ Container feniks-object-storage-1 Started 
+ Container feniks-grafana-1 Started 
+ Container feniks-alloy-1 Started 
+ Container feniks-db-primary-1 Started 
+ Container feniks-db-primary-1 Waiting 
+ Container feniks-vpn-link-1 Waiting 
+ Container feniks-blackbox-1 Started 
+ Container feniks-db-replica-1 Started 
+ Container feniks-vpn-link-1 Healthy 
+ Container feniks-db-primary-1 Healthy 
+ Container feniks-backup-scheduler-1 Starting 
+ Container feniks-backup-scheduler-1 Started 
+# 2026-12-08T21:37:18Z koniec uruchamiania

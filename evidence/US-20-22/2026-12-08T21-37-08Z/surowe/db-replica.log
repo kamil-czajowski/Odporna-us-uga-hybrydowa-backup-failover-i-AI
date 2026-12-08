@@ -1,0 +1,197 @@
+[replica-start] klonowanie bazy głównej przez tunel: host=edge-db.vpn port=15432 user=replicator sslmode=verify-full sslrootcert=/run/feniks/ca.crt passfile=/run/feniks/replicator.pgpass application_name=db-replica
+pg_basebackup: error: connection to server at "edge-db.vpn" (10.207.6.10), port 15432 failed: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+[replica-start] pg_basebackup nieudany — ponowienie za 2 s
+pg_basebackup: error: connection to server at "edge-db.vpn" (10.207.6.10), port 15432 failed: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+[replica-start] pg_basebackup nieudany — ponowienie za 2 s
+pg_basebackup: error: connection to server at "edge-db.vpn" (10.207.6.10), port 15432 failed: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+[replica-start] pg_basebackup nieudany — ponowienie za 2 s
+pg_basebackup: error: connection to server at "edge-db.vpn" (10.207.6.10), port 15432 failed: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+[replica-start] pg_basebackup nieudany — ponowienie za 2 s
+pg_basebackup: error: connection to server at "edge-db.vpn" (10.207.6.10), port 15432 failed: FATAL:  password authentication failed for user "replicator"
+password retrieved from file "/run/feniks/replicator.pgpass"
+[replica-start] pg_basebackup nieudany — ponowienie za 2 s
+pg_basebackup: initiating base backup, waiting for checkpoint to complete
+pg_basebackup: checkpoint completed
+pg_basebackup: write-ahead log start point: 0/3000028 on timeline 1
+pg_basebackup: starting background WAL receiver
+pg_basebackup: write-ahead log end point: 0/3000120
+pg_basebackup: waiting for background process to finish streaming ...
+pg_basebackup: syncing data to disk ...
+pg_basebackup: renaming backup_manifest.tmp to backup_manifest
+pg_basebackup: base backup completed
+[replica-start] klon gotowy
+2026-12-08 21:37:20.314 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-08 21:37:20.314 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-08 21:37:20.314 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-08 21:37:20.315 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-08 21:37:20.317 UTC [123] LOG:  database system was interrupted; last known up at 2026-12-08 21:37:20 UTC
+2026-12-08 21:37:20.372 P00   INFO: archive-get command begin 2.60.1: [00000002.history, pg_wal/RECOVERYHISTORY] --exec-id=125-87fe5e4c --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:20.377 P00   WARN: repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:20.377 P00  ERROR: [103]: unable to find a valid repository
+2026-12-08 21:37:20.377 P00   INFO: archive-get command end: aborted with exception [103]
+2026-12-08 21:37:20.377 UTC [123] LOG:  starting backup recovery with redo LSN 0/3000028, checkpoint LSN 0/3000080, on timeline ID 1
+2026-12-08 21:37:20.380 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000003, pg_wal/RECOVERYXLOG] --exec-id=127-1ffcd616 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:20.385 P00   WARN: repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:20.385 P00  ERROR: [103]: unable to find a valid repository
+2026-12-08 21:37:20.385 P00   INFO: archive-get command end: aborted with exception [103]
+2026-12-08 21:37:20.386 UTC [123] LOG:  entering standby mode
+2026-12-08 21:37:20.387 UTC [123] LOG:  redo starts at 0/3000028
+2026-12-08 21:37:20.389 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000004, pg_wal/RECOVERYXLOG] --exec-id=129-085c06c6 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:20.394 P00   WARN: repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:20.394 P00  ERROR: [103]: unable to find a valid repository
+2026-12-08 21:37:20.394 P00   INFO: archive-get command end: aborted with exception [103]
+2026-12-08 21:37:20.395 UTC [123] LOG:  completed backup recovery with redo LSN 0/3000028 and end LSN 0/3000120
+2026-12-08 21:37:20.395 UTC [123] LOG:  consistent recovery state reached at 0/3000120
+2026-12-08 21:37:20.395 UTC [1] LOG:  database system is ready to accept read-only connections
+2026-12-08 21:37:20.398 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000004, pg_wal/RECOVERYXLOG] --exec-id=131-ceb00b98 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:20.403 P00   WARN: repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:20.403 P00  ERROR: [103]: unable to find a valid repository
+2026-12-08 21:37:20.403 P00   INFO: archive-get command end: aborted with exception [103]
+2026-12-08 21:37:20.409 UTC [132] LOG:  started streaming WAL from primary at 0/4000000 on timeline 1
+2026-12-08 21:37:22.228 UTC [139] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=53734
+2026-12-08 21:37:35.371 UTC [291] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:35.371 UTC [291] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:35.371 UTC [291] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:35.498 UTC [298] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:35.498 UTC [298] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:35.498 UTC [298] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:35.568 UTC [305] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:35.568 UTC [305] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:35.568 UTC [305] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:38.065 UTC [132] FATAL:  could not receive data from WAL stream: SSL error: unexpected eof while reading
+2026-12-08 21:37:38.069 P00   INFO: archive-get command begin 2.60.1: [00000002.history, pg_wal/RECOVERYHISTORY] --exec-id=407-7323ee4d --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:38.072 P00   INFO: unable to find 00000002.history in the archive
+2026-12-08 21:37:38.072 P00   INFO: archive-get command end: completed successfully (5ms)
+2026-12-08 21:37:38.076 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000006, pg_wal/RECOVERYXLOG] --exec-id=409-b0fb4651 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:38.080 P00   INFO: unable to find 000000010000000000000006 in the archive
+2026-12-08 21:37:38.080 P00   INFO: archive-get command end: completed successfully (5ms)
+2026-12-08 21:37:38.081 UTC [123] LOG:  invalid record length at 0/604B598: expected at least 24, got 0
+2026-12-08 21:37:38.082 UTC [410] FATAL:  streaming replication receiver "walreceiver" could not connect to the primary server: connection to server at "edge-db.vpn" (10.207.6.10), port 15432 failed: Connection refused
+		Is the server running on that host and accepting TCP/IP connections?
+2026-12-08 21:37:38.085 P00   INFO: archive-get command begin 2.60.1: [00000002.history, pg_wal/RECOVERYHISTORY] --exec-id=412-03fc5537 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:38.088 P00   INFO: unable to find 00000002.history in the archive
+2026-12-08 21:37:38.088 P00   INFO: archive-get command end: completed successfully (4ms)
+2026-12-08 21:37:38.088 UTC [123] LOG:  waiting for WAL to become available at 0/604B5B0
+2026-12-08 21:37:43.081 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000006, pg_wal/RECOVERYXLOG] --exec-id=428-a4236ed8 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:43.086 P00   INFO: unable to find 000000010000000000000006 in the archive
+2026-12-08 21:37:43.086 P00   INFO: archive-get command end: completed successfully (8ms)
+2026-12-08 21:37:43.095 UTC [429] LOG:  started streaming WAL from primary at 0/6000000 on timeline 1
+2026-12-08 21:37:44.405 UTC [436] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:44.406 UTC [436] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:44.406 UTC [436] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:52.294 UTC [470] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50406
+2026-12-08 21:38:22.357 UTC [477] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=48834
+2026-12-08 21:38:52.405 UTC [490] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=40472
+2026-12-08 21:38:58.241 UTC [497] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:58.241 UTC [497] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:58.241 UTC [497] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:58.260 UTC [429] FATAL:  could not receive data from WAL stream: SSL error: unexpected eof while reading
+2026-12-08 21:38:58.264 P00   INFO: archive-get command begin 2.60.1: [00000002.history, pg_wal/RECOVERYHISTORY] --exec-id=499-4df37c42 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:58.266 P00   INFO: unable to find 00000002.history in the archive
+2026-12-08 21:38:58.266 P00   INFO: archive-get command end: completed successfully (3ms)
+2026-12-08 21:38:58.269 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000014, pg_wal/RECOVERYXLOG] --exec-id=501-98625000 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:58.272 P00   INFO: unable to find 000000010000000000000014 in the archive
+2026-12-08 21:38:58.272 P00   INFO: archive-get command end: completed successfully (4ms)
+2026-12-08 21:38:58.274 UTC [502] FATAL:  streaming replication receiver "walreceiver" could not connect to the primary server: connection to server at "edge-db.vpn" (10.207.6.10), port 15432 failed: Connection refused
+		Is the server running on that host and accepting TCP/IP connections?
+2026-12-08 21:38:58.278 P00   INFO: archive-get command begin 2.60.1: [00000002.history, pg_wal/RECOVERYHISTORY] --exec-id=504-aae418d1 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:58.281 P00   INFO: unable to find 00000002.history in the archive
+2026-12-08 21:38:58.281 P00   INFO: archive-get command end: completed successfully (5ms)
+2026-12-08 21:38:58.281 UTC [123] LOG:  waiting for WAL to become available at 0/14000018
+2026-12-08 21:38:58.310 UTC [511] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:58.310 UTC [511] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:58.310 UTC [511] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:58.370 UTC [518] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:58.370 UTC [518] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:58.370 UTC [518] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:03.282 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000014, pg_wal/RECOVERYXLOG] --exec-id=520-f0e97414 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:39:03.293 P00   INFO: unable to find 000000010000000000000014 in the archive
+2026-12-08 21:39:03.293 P00   INFO: archive-get command end: completed successfully (14ms)
+2026-12-08 21:39:03.297 UTC [521] FATAL:  streaming replication receiver "walreceiver" could not connect to the primary server: connection to server at "edge-db.vpn" (10.207.6.10), port 15432 failed: Connection refused
+		Is the server running on that host and accepting TCP/IP connections?
+2026-12-08 21:39:03.303 P00   INFO: archive-get command begin 2.60.1: [00000002.history, pg_wal/RECOVERYHISTORY] --exec-id=523-eeed5f0b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:39:03.309 P00   INFO: unable to find 00000002.history in the archive
+2026-12-08 21:39:03.309 P00   INFO: archive-get command end: completed successfully (8ms)
+2026-12-08 21:39:03.309 UTC [123] LOG:  waiting for WAL to become available at 0/14000018
+2026-12-08 21:39:04.746 UTC [530] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:04.746 UTC [530] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:04.746 UTC [530] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:04.970 UTC [537] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:04.971 UTC [537] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:04.971 UTC [537] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:05.577 UTC [544] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:05.578 UTC [544] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:05.578 UTC [544] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:06.192 UTC [551] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:06.192 UTC [551] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:06.192 UTC [551] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:06.817 UTC [558] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:06.818 UTC [558] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:06.818 UTC [558] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:07.429 UTC [565] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:07.429 UTC [565] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:07.430 UTC [565] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:08.037 UTC [572] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:08.038 UTC [572] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:08.038 UTC [572] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:08.289 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000014, pg_wal/RECOVERYXLOG] --exec-id=574-d23e928a --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:39:08.309 P00   INFO: found 000000010000000000000014 in the repo1: 18-1 archive
+2026-12-08 21:39:08.309 P00   INFO: archive-get command end: completed successfully (23ms)
+2026-12-08 21:39:08.310 UTC [123] LOG:  restored log file "000000010000000000000014" from archive
+2026-12-08 21:39:08.326 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000015, pg_wal/RECOVERYXLOG] --exec-id=576-7b7aef8b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:39:08.331 P00   INFO: unable to find 000000010000000000000015 in the archive
+2026-12-08 21:39:08.331 P00   INFO: archive-get command end: completed successfully (6ms)
+2026-12-08 21:39:08.335 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000015, pg_wal/RECOVERYXLOG] --exec-id=578-4564a4ca --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:39:08.337 P00   INFO: unable to find 000000010000000000000015 in the archive
+2026-12-08 21:39:08.337 P00   INFO: archive-get command end: completed successfully (4ms)
+2026-12-08 21:39:08.339 UTC [579] FATAL:  streaming replication receiver "walreceiver" could not connect to the primary server: connection to server at "edge-db.vpn" (10.207.6.10), port 15432 failed: Connection refused
+		Is the server running on that host and accepting TCP/IP connections?
+2026-12-08 21:39:08.342 P00   INFO: archive-get command begin 2.60.1: [00000002.history, pg_wal/RECOVERYHISTORY] --exec-id=581-f49449c5 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:39:08.344 P00   INFO: unable to find 00000002.history in the archive
+2026-12-08 21:39:08.344 P00   INFO: archive-get command end: completed successfully (3ms)
+2026-12-08 21:39:08.345 UTC [123] LOG:  waiting for WAL to become available at 0/15000018
+2026-12-08 21:39:08.638 UTC [589] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:08.639 UTC [589] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:08.639 UTC [589] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:08.712 UTC [597] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:08.712 UTC [597] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:08.712 UTC [597] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:13.286 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000015, pg_wal/RECOVERYXLOG] --exec-id=599-03f6ebd1 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:39:13.291 P00   INFO: unable to find 000000010000000000000015 in the archive
+2026-12-08 21:39:13.291 P00   INFO: archive-get command end: completed successfully (6ms)
+2026-12-08 21:39:13.299 UTC [600] LOG:  started streaming WAL from primary at 0/15000000 on timeline 1
+2026-12-08 21:39:14.501 UTC [607] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:14.501 UTC [607] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:14.501 UTC [607] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
