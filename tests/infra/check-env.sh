@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Kontrole działającego środowiska FENIKS: segmentacja i reguły z docker-compose.yml (US-15),
-# łącze WAN vpn-link (US-18) oraz — gdy istnieją role i slot — replikacja przez tunel (US-20).
-# Uzupełnia testy statyczne tests/infra/test_compose.py o sprawdzenie na uruchomionych
-# kontenerach: tego, co Docker faktycznie utworzył, i tego, co faktycznie da się połączyć.
+# łącze WAN vpn-link (US-18), izolacja backup-scheduler (US-22) oraz — gdy istnieją role —
+# replikacja przez tunel (US-20). Uzupełnia testy statyczne tests/infra/test_compose.py
+# o sprawdzenie na uruchomionych kontenerach: tego, co Docker faktycznie utworzył, i tego, co
+# faktycznie da się połączyć. Kopie, archiwizację WAL i archive-get sprawdza check-backup.sh.
 #
 # Użycie (z katalogu głównego repozytorium, po `docker compose up` profili core i monitoring):
 #   FENIKS_SECRETS_DIR=<katalog> tests/infra/check-env.sh
@@ -69,7 +70,7 @@ for s in $(docker compose -f "$ROOT/docker-compose.yml" --profile core --profile
 done
 [ -z "$missing" ] && ok "A1 działają wszystkie usługi core i monitoring, które mają już swoje pliki" \
     || bad "A1 nie działają:" "$missing"
-for s in db-primary vpn-link; do
+for s in db-primary vpn-link backup-scheduler; do
     h=$(health "$s"); [ "$h" = healthy ] && ok "A2 $s healthy" || bad "A2 $s" "$h"
 done
 fatal=$( (docker logs "$(cn db-primary)" 2>&1; docker logs "$(cn db-replica)" 2>&1) | grep FATAL | grep -c ' 127\.0\.0\.1 ')
@@ -159,6 +160,15 @@ expect_fail "F6 db-replica → db-primary (N04) :5432"     tcp db-replica "$(ip 
 expect_fail "F7 db-replica → db-primary (N05) :5432"     tcp db-replica "$(ip db-primary net-vpn-edge)" 5432
 expect_ok   "F8 kontrola pozytywna metody: db-primary → 127.0.0.1:5432" tcp db-primary 127.0.0.1 5432
 expect_ok   "F9 kontrola pozytywna metody: db-replica → edge-db.vpn:15432" tcp db-replica edge-db.vpn 15432
+# backup-scheduler (US-22): tylko N05 — S3 przez tunel; z bazą wyłącznie przez gniazdo uniksowe
+for h in object-storage db-replica pg-exporter-edge; do
+    expect_fail "F10 backup-scheduler nie rozwiązuje nazwy $h" dns backup-scheduler "$h"
+done
+expect_fail "F11 backup-scheduler → object-storage bez tunelu :8333" tcp backup-scheduler "$(ip object-storage net-vpn-cloud)" 8333
+expect_fail "F12 backup-scheduler → db-primary (N04) :5432"        tcp backup-scheduler "$(ip db-primary net-edge-data)" 5432
+expect_ok   "F13 kontrola pozytywna: backup-scheduler → dr-s3.vpn:18333 (F08)" tcp backup-scheduler dr-s3.vpn 18333
+expect_ok   "F14 backup-scheduler łączy się z db-primary przez gniazdo uniksowe (peer, rola postgres)" \
+    docker exec -u postgres "$(cn backup-scheduler)" psql -X -At -d postgres -c 'SELECT 1'
 
 section "G. SeaweedFS — API wewnętrzne tylko na loopback (ADR-011, T-22)"
 for port in 8888 9333 8080 18888 19333 18080; do
@@ -213,6 +223,9 @@ else
         sleep 0.25
     done
     [ $applied = yes ] && ok "R6 WAL z bazy głównej odtworzony na replice (LSN $lsn, < 10 s)" || bad "R6 odtworzenie WAL" "LSN $lsn"
+    rc=$(sql db-replica "SHOW restore_command")
+    [[ "$rc" == "pgbackrest --stanza=feniks archive-get "* ]] && ok "R7 zapasowe źródło WAL repliki: restore_command = $rc" \
+        || bad "R7 restore_command" "$rc"
 fi
 
 section "J. Sterowanie łączem WAN (podstawa US-38 i testów DR)"
