@@ -31,9 +31,9 @@ services:
       - edge-wal:/pgwal
 
   # Drugi użytkownik wolumenu (tylko do odczytu): tmpfs zostaje zamontowany po awarii bazy, więc
-  # pliki WAL da się obejrzeć, a node_filesystem_avail_bytes{mountpoint="/wal"} pokazuje wolne
-  # miejsce na WAL w Prometheusie (cecha dla modelu AI, US-39). Bez działającego kontenera
-  # Docker odmontowuje tmpfs i zawartość wolumenu przepada.
+  # pliki WAL da się obejrzeć, a eksporter udostępnia node_filesystem_avail_bytes{mountpoint="/wal"}
+  # (wolne miejsce na WAL — cecha modelu AI, US-34, US-39). Bez działającego kontenera Docker
+  # odmontowuje tmpfs i zawartość wolumenu przepada.
   node-exporter-edge:
     volumes:
       - edge-wal:/wal:ro
