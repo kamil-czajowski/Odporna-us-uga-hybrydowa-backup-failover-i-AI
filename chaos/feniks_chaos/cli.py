@@ -78,6 +78,16 @@ def _on_sigterm(signum, frame):  # noqa: ARG001 — sygnatura obsługi sygnału
     raise KeyboardInterrupt
 
 
+def _operator() -> str:
+    """Operator do logu: $FENIKS_OPERATOR, inaczej użytkownik systemu. getpass.getuser() zgłasza wyjątek,
+    gdy UID nie ma wpisu w /etc/passwd i nie ustawiono LOGNAME ani USER (np. kontener uruchomiony z -u);
+    wtedy „nieznany” — brak nazwy nie może przerwać przebiegu przed wpisem `start`."""
+    try:
+        return os.environ.get("FENIKS_OPERATOR") or getpass.getuser()
+    except (KeyError, OSError):  # Python 3.12: KeyError, od 3.13: OSError
+        return "nieznany"
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.polecenie == "waliduj":
@@ -109,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     ctx = RunContext(sid, seed, runs_dir, quiet=args.cicho)
     options = {k: v for k, v in vars(args).items() if k not in ("polecenie", "katalog", "cicho", "tylko_plan")}
     ctx.log.event("start", "start", parametry={
-        "plan": plan, "opcje": options, "operator": os.environ.get("FENIKS_OPERATOR") or getpass.getuser(),
+        "plan": plan, "opcje": options, "operator": _operator(),
         "wersja": __version__, "python": platform.python_version(), "katalog": ctx.dir.name},
         opis=TITLES[sid])
     ctx.say(f"przebieg {ctx.run_id}, ziarno {seed} — log: {ctx.log.path}")

@@ -38,6 +38,14 @@ services:
     volumes:
       - edge-wal:/wal:ro
 
+  # backup-scheduler (US-22) czyta pliki klastra z wolumenu edge-pgdata, w którym pg_wal jest teraz
+  # dowiązaniem do /pgwal/pg_wal. Bez tego wolumenu pgBackRest przerywa każdą kopię:
+  # ERROR [041] unable to get info for missing path/file '…/pg_wal' (sprawdzone 08.12.2026).
+  # Zawartości pg_wal pgBackRest nie kopiuje — WAL do kopii bierze z archiwum.
+  backup-scheduler:
+    volumes:
+      - edge-wal:/pgwal:ro
+
 volumes:
   edge-wal:
     driver: local

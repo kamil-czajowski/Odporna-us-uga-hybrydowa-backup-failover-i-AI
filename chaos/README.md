@@ -27,28 +27,28 @@ python3 chaos/chaos.py S7 --seed 27 --tylko-plan
 - Łączem steruje **wyłącznie** API Toxiproxy na `http://127.0.0.1:8475` (z hosta, [ADR-010](../docs/11-dziennik-decyzji.md#adr-010-toxiproxy-jako-symulator-łączy-wan)); lista proxy musi być identyczna z `wan/vpn-link.json`. Inny adres API skrypt odrzuca.
 - Gdy środowisko nie spełnia warunków (brak kontenera, obce etykiety, łącze nie w stanie normalnym, brak replikacji, brak tabel zamówień, w S1 — brak osobnego wolumenu WAL), scenariusz **odmawia** (kod 2) i niczego nie zmienia; przyczyna trafia do logu i na konsolę.
 - Każdy krok, który coś zmienia (wyłączone proxy, toksyna, generator zapisu), od razu rejestruje swoje wycofanie. Przy Ctrl+C, SIGTERM albo błędzie wycofania wykonują się w odwrotnej kolejności, a log kończy się zdarzeniem `koniec` z wynikiem `przerwane` albo `blad`. Wyjątki: zamierzone stany awarii S1 (PANIC bazy) i S5 (zabite kontenery) trwają do decyzji operatora — środowisko nie ma polityki `restart:` ([dokument 03, rozdział 11](../docs/03-architektura.md#11-wdrożenie-profile-compose-i-zasoby)).
-- Pole `operator` w logu: zmienna `FENIKS_OPERATOR`, domyślnie nazwa użytkownika systemu. Dla dowodów w publicznym repozytorium ustaw rolę, np. `FENIKS_OPERATOR="Cloud/DevOps"`.
+- Pole `operator` w logu: zmienna `FENIKS_OPERATOR`, domyślnie nazwa użytkownika systemu (`nieznany`, gdy systemu nie da się o nią zapytać, np. w kontenerze z UID bez wpisu w `/etc/passwd`). Dla dowodów w publicznym repozytorium ustaw rolę, np. `FENIKS_OPERATOR="Cloud/DevOps"`.
 
 ## 2. Uruchomienie
 
 Środowisko bez bramy i aplikacji (do czasu US-10, US-11 i US-17) — jak w dokumencie 12, rozdział 5:
 
 ```bash
-docker compose up -d --build db-primary db-replica vpn-link object-storage prometheus grafana alloy pg-exporter-edge pg-exporter-dr node-exporter-edge node-exporter-dr blackbox
+docker compose up -d --build db-primary db-replica vpn-link object-storage backup-scheduler prometheus grafana alloy pg-exporter-edge pg-exporter-dr node-exporter-edge node-exporter-dr blackbox
 ```
 
 ```bash
 tests/infra/lab/bootstrap.sh
 ```
 
-S5, S6, S7 i wariant DR-04 działają na tym środowisku. **S1 do awarii** wymaga świeżego środowiska z nakładką [`compose.s1.yml`](compose.s1.yml): pg_wal bazy głównej na osobnym wolumenie tmpfs 192 MiB (`POSTGRES_INITDB_WALDIR` działa tylko przy initdb, więc najpierw `down -v`). Bez nakładki skrypt odmawia — zapełnianie dysku maszyny wirtualnej Dockera dotknęłoby wszystkich kontenerów na hoście. Wygodnie jest ustawić pliki Compose w zmiennej, żeby każde polecenie `docker compose` (także sprzątanie) użyło nakładki:
+S5, S6, S7 i wariant DR-04 działają na tym środowisku. **S1 do awarii** wymaga świeżego środowiska z nakładką [`compose.s1.yml`](compose.s1.yml): pg_wal bazy głównej na osobnym wolumenie tmpfs 192 MiB (`POSTGRES_INITDB_WALDIR` działa tylko przy initdb, więc najpierw `down -v`). Nakładka montuje ten wolumen także w `node-exporter-edge` (wolne miejsce na WAL jako metryka) i w `backup-scheduler`: w wolumenie danych pg_wal jest dowiązaniem do `/pgwal/pg_wal`, a bez niego pgBackRest przerywa każdą kopię błędem 041. Bez nakładki skrypt odmawia — zapełnianie dysku maszyny wirtualnej Dockera dotknęłoby wszystkich kontenerów na hoście. Wygodnie jest ustawić pliki Compose w zmiennej, żeby każde polecenie `docker compose` (także sprzątanie) użyło nakładki:
 
 ```bash
 export COMPOSE_FILE=docker-compose.yml:chaos/compose.s1.yml
 ```
 
 ```bash
-docker compose up -d --build db-primary db-replica vpn-link object-storage prometheus grafana alloy pg-exporter-edge pg-exporter-dr node-exporter-edge node-exporter-dr blackbox
+docker compose up -d --build db-primary db-replica vpn-link object-storage backup-scheduler prometheus grafana alloy pg-exporter-edge pg-exporter-dr node-exporter-edge node-exporter-dr blackbox
 ```
 
 ```bash
@@ -209,7 +209,7 @@ Polecenia przywracania dla danego przebiegu wypisuje skrypt na końcu i zapisuje
 
 ## 7. Ograniczenia
 
-- Wolumen tmpfs nakładki S1 istnieje, dopóki używa go choć jeden kontener (`db-primary` albo `node-exporter-edge`); bez nich Docker odmontowuje tmpfs i WAL przepada — wtedy baza nie wystartuje ponownie (laboratorium: `down -v`).
+- Wolumen tmpfs nakładki S1 istnieje, dopóki używa go choć jeden kontener (`db-primary`, `node-exporter-edge` albo `backup-scheduler`); bez nich Docker odmontowuje tmpfs i WAL przepada — wtedy baza nie wystartuje ponownie (laboratorium: `down -v`).
 - Czas do awarii zależy od oszacowania pojemności na nowy WAL (wolne miejsce + segmenty przygotowane zawczasu + segmenty sprzed slotu i punktu kontrolnego − jeden segment); WAL z innych źródeł (punkty kontrolne, pełne obrazy stron, autovacuum) koryguje sprzężenie zwrotne co 5 s, więc rzeczywisty czas jest bliski planowi, ale nie równy. Rzeczywisty czas jest w zdarzeniu `awaria` (`czas_do_awarii_s`) — wzorcowy *T_fail* dla etykiet i tak pochodzi z sond. Po US-22 segmenty niezarchiwizowane też blokują odzysk — oszacowanie pomija je, co najwyżej przyspiesza awarię.
 - Czas PANIC pochodzi z zegara serwera bazy (maszyna wirtualna Dockera), a czas wstrzyknięcia — z zegara hosta; Docker Desktop synchronizuje je, różnica jest pomijalna wobec rozdzielczości cech AI (15 s).
 - S6 z `--bez-pitr` niszczy dane bezpowrotnie — tylko w laboratorium z danymi syntetycznymi.

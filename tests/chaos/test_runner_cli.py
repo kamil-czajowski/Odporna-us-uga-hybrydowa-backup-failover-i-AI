@@ -113,6 +113,22 @@ def test_run_success_logs_start_and_end(tmp_path, monkeypatch):
     assert events[-1]["wynik"] == "awaria" and events[-1]["parametry"]["bledy_sprzatania"] == []
 
 
+@pytest.mark.parametrize("error", [KeyError("getpwuid(): uid not found: 1000"), OSError("brak użytkownika")])
+def test_operator_unknown_when_system_user_cannot_be_read(tmp_path, monkeypatch, error):
+    # kontener z UID bez wpisu w /etc/passwd: getpass.getuser() zgłasza KeyError (3.12) albo OSError (3.13)
+    def execute(ctx, lab, plan, args):
+        return {"wynik": "awaria", "kod": 0, "opis": "ok", "parametry": {}}
+
+    def getuser():
+        raise error
+
+    fake_scenario(monkeypatch, execute)
+    monkeypatch.delenv("FENIKS_OPERATOR", raising=False)
+    monkeypatch.setattr(cli.getpass, "getuser", getuser)
+    code, events = run_fake(tmp_path)
+    assert code == 0 and events[0]["parametry"]["operator"] == "nieznany"
+
+
 def test_refusal_changes_nothing_and_exits_2(tmp_path, monkeypatch):
     def execute(ctx, lab, plan, args):
         raise Refused("brak kontenera feniks-db-primary-1")
