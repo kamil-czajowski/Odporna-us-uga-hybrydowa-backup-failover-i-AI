@@ -1,0 +1,7 @@
+OK    2026-12-08T21-10-58Z-S7/wstrzykniecia.jsonl: 9 zdarzeń, wynik: ok
+OK    2026-12-08T21-15-06Z-S1/wstrzykniecia.jsonl: 8 zdarzeń, wynik: ok
+OK    2026-12-08T21-18-15Z-S6/wstrzykniecia.jsonl: 6 zdarzeń, wynik: uszkodzenie
+OK    2026-12-08T21-18-21Z-S5/wstrzykniecia.jsonl: 7 zdarzeń, wynik: awaria
+OK    2026-12-08T21-18-58Z-S1/wstrzykniecia.jsonl: 10 zdarzeń, wynik: awaria
+OK    2026-12-08T21-27-42Z-S1/wstrzykniecia.jsonl: 10 zdarzeń, wynik: awaria
+kod: 0
