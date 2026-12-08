@@ -1,6 +1,6 @@
 # 06. Kopie zapasowe, przełączanie i odtwarzanie (DR)
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** Cloud/DevOps (współautorzy: Security, AI/Monitoring) · **Status:** do przeglądu M2
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 08.12.2026 · **Właściciel:** Cloud/DevOps (współautorzy: Security, AI/Monitoring) · **Status:** rozdziały 4 i 5 zgodne z wdrożeniem (US-20, US-22); runbooki i testy DR — do realizacji w M5
 
 > **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: przełączenie planowe RB-01P, `backup-maint`, przywracanie wersji obiektów kontem break-glass (US-55). Elementy Should powstaną dopiero po Must — tutaj: odtworzenie katastroficzne RB-03, powrót do Edge RB-04, codzienny test DR-06, testy DR-03…DR-05. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
@@ -50,27 +50,48 @@ Poza bazą chronimy też:
 | Odczyty na replice | `hot_standby = on`, `hot_standby_feedback = off` | replika gotowa do odczytu, bez wpływu na wydajność bazy głównej |
 | Monitoring | opóźnienie w sekundach i bajtach, stan slotu, stan połączenia | alerty AL-04 i AL-05, cechy AI |
 
+**Wdrożenie (US-20, 08.12.2026).** Slot `dr_slot` tworzy inicjalizacja pustego wolumenu bazy głównej ([`db/init/30-replication.sql`](../db/init/30-replication.sql)) z rezerwacją WAL od chwili utworzenia, więc nic nie przepada przed pierwszym połączeniem repliki; replika klonuje bazę przez `pg_basebackup --slot=dr_slot` ([`db/scripts/replica-start.sh`](../db/scripts/replica-start.sh)). `restore_command` jest we wspólnym [`db/config/postgresql.conf`](../db/config/postgresql.conf) (działa tylko w trybie standby), a replika ma własną konfigurację pgBackRest [`db/config/pgbackrest-dr.conf`](../db/config/pgbackrest-dr.conf): repozytorium bezpośrednio w strefie DR (`object-storage:8333`, F09), klucz `pgbr-reader`. W kontroli z przerwą samego połączenia replikacyjnego (wyłączone proxy `edge-pg`, łącze kopii działa) replika odtworzyła nowy segment z archiwum 4 s po jego zarchiwizowaniu (`wal_retrieve_retry_interval` = 5 s), a po włączeniu proxy wróciła do streamingu. Przy przerwie całego tunelu archiwum też nie dostaje WAL z Edge — wtedy replika nadrabia po powrocie łącza: strumieniem albo, gdy slot przekroczył `max_slot_wal_keep_size`, z archiwum. Dowody: [`evidence/US-20-22/2026-12-08T21-37-08Z/`](../evidence/US-20-22/2026-12-08T21-37-08Z/podsumowanie.md).
+
 ## 5. Kopie zapasowe
 
 | Parametr | Wartość |
 |---|---|
-| Narzędzie | pgBackRest ≥ 2.60, stanza `feniks` |
+| Narzędzie | pgBackRest 2.60.1 (wymagane ≥ 2.60), stanza `feniks` |
 | Repozytorium | S3 (SeaweedFS), bucket `feniks-pgbackrest`, adresowanie path-style, weryfikacja TLS |
 | Szyfrowanie | `repo1-cipher-type=aes-256-cbc`, hasło z Docker secret i depozytu |
+| Format kopii | kompresja `zst`, małe pliki w paczkach (`repo1-bundle=y`) — kopia pełna w laboratorium to 5 obiektów S3 zamiast ok. 1270 |
 | Archiwizacja WAL | `archive_mode = on`, `archive_command = 'pgbackrest --stanza=feniks archive-push %p'`, `archive_timeout = 60` (ogranicza RPO odtworzenia z kopii) |
-| Retencja | `repo1-retention-full=3` (wraz z zależnymi kopiami różnicowymi i WAL); w Edge `expire-auto=n`, retencję wykonuje `backup-maint` w strefie kopii |
-| Niezmienność | wersjonowanie + Object Lock GOVERNANCE 7 dni |
-| Po przełączeniu | nowy primary (DR) archiwizuje WAL na nowej osi czasu kluczem `pgbr-writer-dr`; harmonogram kopii przejmuje `backup-scheduler` w wariancie DR |
+| Retencja | `repo1-retention-full=3` (wraz z zależnymi kopiami różnicowymi i WAL); `expire` wykonuje pgBackRest w `backup-scheduler` po każdej udanej kopii (`expire-auto=y`), kluczem `pgbr-writer-edge` — bez `backup-maint` (ADR-012) |
+| Niezmienność | wersjonowanie + Object Lock GOVERNANCE 7 dni; `expire` tworzy tylko znaczniki usunięcia, zablokowanych wersji żaden klucz pgBackRest nie usunie |
+| Po przełączeniu | nowy primary (DR) archiwizuje WAL na nowej osi czasu kluczem `pgbr-writer-dr`; harmonogram kopii przejmuje `backup-scheduler` w wariancie DR (oba elementy: US-26). Replika ma już `archive_mode = on` i zasady kopii w `pgbackrest-dr.conf`, ale do podmiany klucza archive-push po promocji zawodzi (klucz odczytu) — WAL czeka w `pg_wal`, bez utraty danych |
 
 | Harmonogram | Laboratorium (przyspieszony) | Produkcja (wariant referencyjny) |
 |---|---|---|
-| Kopia pełna | co 24 h oraz na żądanie przed każdą serią testów | co tydzień, niedziela 01:00 |
-| Kopia różnicowa | co 1 h | codziennie 01:00 |
+| Kopia pełna | co 24 h (01:00 UTC) oraz na żądanie przed każdą serią testów; pierwsza — przy starcie `backup-scheduler`, gdy repozytorium jest puste | co tydzień, niedziela 01:00 |
+| Kopia różnicowa | co 1 h (o :30 UTC) | codziennie 01:00 |
 | Archiwizacja WAL | ciągła, segment najpóźniej co 60 s | ciągła, segment najpóźniej co 60 s |
-| `pgbackrest verify` | co 24 h | co 24 h |
-| Test odtworzenia (`backup-verifier`) | co 24 h oraz po każdej kopii pełnej | co tydzień i po każdej kopii pełnej |
+| `pgbackrest verify` | na żądanie (RB-05, US-24); co 24 h — z usługą `backup-verifier` (US-63, Should) | co 24 h |
+| Test odtworzenia (`backup-verifier`) | na żądanie (RB-05, US-24); co 24 h i po każdej kopii pełnej — US-63 (Should) | co tydzień i po każdej kopii pełnej |
 
 **Test odtworzenia (`backup-verifier`):** odtworzenie najnowszej kopii do efemerycznej instancji → start bazy → `pg_amcheck --all` → walidacja danych (złota suma kontrolna danych historycznych, liczności tabel, znacznik ostatniego zapisu kontrolnego) → zapis metryk `feniks_restore_test_success`, `feniks_restore_test_duration_seconds` → usunięcie instancji. Każdy test daje przy okazji kolejny pomiar czasu odtworzenia.
+
+**Wdrożenie (US-22, 08.12.2026).** Archiwizację WAL wykonuje `db-primary` (`archive_command` w [`db/config/postgresql.conf`](../db/config/postgresql.conf), repozytorium przez tunel według [`db/config/pgbackrest-edge.conf`](../db/config/pgbackrest-edge.conf)), a kopie i retencję — usługa `backup-scheduler` (C05). To obraz bazy z pgBackRest i supercronic v0.2.52, ale bez własnego PostgreSQL:
+
+- pliki klastra `db-primary` widzi przez wspólny wolumen tylko do odczytu, a z serwerem (`pg_backup_start`/`pg_backup_stop`) łączy się przez jego gniazdo uniksowe we wspólnym wolumenie — rola `postgres`, metoda peer, bez hasła i bez dostępu do sieci N04;
+- do repozytorium łączy się wyłącznie przez tunel (`dr-s3.vpn:18333`, F08, sieć N05) kluczem `pgbr-writer-edge`; klucz S3 i hasło szyfrowania dostaje jako pliki Docker secrets;
+- przy starcie czeka na bazę, tworzy stanzę `feniks` (ponawia co 10 s, dopóki bucket z Object Lock nie jest gotowy), a gdy repozytorium jest puste — od razu robi kopię pełną; potem uruchamia supercronic z harmonogramem [`db/config/backup.crontab`](../db/config/backup.crontab): kopia pełna `0 1 * * *`, różnicowa `30 * * * *` (UTC);
+- kopia na żądanie (do czasu `make backup TYPE=…`, US-19): `docker compose exec backup-scheduler backup.sh full` (albo `diff`), stan repozytorium: `docker compose exec -u postgres backup-scheduler pgbackrest --stanza=feniks info`;
+- kopie uruchamiamy tylko w `backup-scheduler` ([`db/scripts/backup.sh`](../db/scripts/backup.sh)) — blokada pgBackRest jest lokalna dla kontenera, więc kopia uruchomiona ręcznie w `db-primary` nie byłaby z nią uzgodniona.
+
+Zanim `backup-scheduler` utworzy stanzę (kilkanaście sekund po starcie pustego środowiska), `archive_command` kończy się błędem 103, a PostgreSQL ponawia archiwizację — segmenty czekają w `pg_wal` i trafiają do repozytorium zaraz po utworzeniu stanzy.
+
+**Archiwizacja i kopie w DR po promocji — do zrobienia w US-26.** Potrzebne są: (1) klucz `pgbr-writer-dr` w `db-replica` zamiast `pgbr-reader` — albo odtworzenie kontenera z innymi sekretami (restart bazy wydłuża RTO), albo oba klucze zamontowane od początku i podmiana `/etc/pgbackrest/conf.d/secrets.conf` przez skrypt failover (bez restartu — `archive_command` czyta konfigurację przy każdym segmencie; decyzja z Security, bo replika miałaby klucz zapisu przed promocją); (2) `pgbackrest --stanza=feniks check` w DR jako krok weryfikacji po promocji; (3) wariant DR `backup-scheduler`: wolumen `dr-pgdata` tylko do odczytu, gniazdo `db-replica` we wspólnym wolumenie, sieć N06, konfiguracja `pgbackrest-dr.conf` (zasady kopii są już w niej takie same jak w Edge); (4) odgrodzenie Edge przed promocją (RB-01, krok 2), żeby stara baza główna nie archiwizowała dalej WAL z poprzedniej osi czasu do wspólnego repozytorium.
+
+**Retencja pod Object Lock.** Po każdej kopii `expire` usuwa z repozytorium kopie pełne starsze niż 3 ostatnie (z zależnymi różnicowymi) oraz WAL sprzed najstarszej zachowanej kopii. W buckecie z wersjonowaniem usunięcie tworzy znaczniki usunięcia: bieżący widok bucketu odpowiada retencji pgBackRest, a poprzednie wersje obiektów są zablokowane (GOVERNANCE, 7 dni) i dają się odczytać. Magazyn przechowuje więc 3 kopie pełne z zależnymi oraz wszystko, co wygasło w ostatnich 7 dniach. Wersji po upływie blokady nikt nie usuwa — reguły cyklu życia i `backup-maint` są Won't (ADR-012). W laboratorium przyrost jest mały (kopia pełna to ok. 4 MB w repozytorium), w produkcji potrzebna byłaby reguła usuwania wersji nieaktualnych.
+
+**Obciążenie magazynu (pomiar 08.12.2026).** W pierwszej wersji kopia pełna to ok. 1270 obiektów S3 (jeden na plik klastra), a SeaweedFS po kilku kopiach dochodził do limitu pamięci kontenera (384 MiB). Stąd `repo1-bundle=y` (kopia pełna: 5 obiektów, ok. 1 s) i miękki limit pamięci Go `GOMEMLIMIT=300MiB` w `object-storage`. Sam `GOMEMLIMIT` bez paczek wydłużał kopię pełną do 11–31 s (odśmiecanie przy limicie 0,5 CPU), same paczki nie zatrzymywały wzrostu pamięci. Po zmianach pamięć własna SeaweedFS po 12 kolejnych kopiach to ok. 130 MiB (szczyt cgroup 223 MiB przy limicie 384 MiB), bez spowolnienia kopii.
+
+**Weryfikacja.** [`tests/infra/check-backup.sh`](../tests/infra/check-backup.sh) sprawdza na działającym środowisku harmonogram, archiwizację WAL (wymuszony segment w repozytorium, `archive_timeout`), kopie pełną i różnicową, szyfrowanie surowych obiektów w S3, retencję pod Object Lock, nadrabianie repliki z archiwum przy przerwie łącza i brak sekretów w logach; każda kontrola pozytywna ma kontrolę pokazującą, że metoda wykrywa błąd. Wynik: 37 PASS, 0 FAIL, 0 SKIP — [`evidence/US-20-22/2026-12-08T21-37-08Z/`](../evidence/US-20-22/2026-12-08T21-37-08Z/podsumowanie.md).
 
 ## 6. Procedury (runbooki)
 

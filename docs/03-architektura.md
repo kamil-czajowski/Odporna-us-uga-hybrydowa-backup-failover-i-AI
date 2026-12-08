@@ -1,6 +1,6 @@
 # 03. Architektura systemu
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 08.12.2026 · **Właściciel:** Lider/architekt · **Status:** rozdziały 2–6, 11 i 13 zgodne z wdrożonym `docker-compose.yml` (US-15)
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.3 · **Data:** 08.12.2026 · **Właściciel:** Lider/architekt · **Status:** rozdziały 2–6, 11 i 13 zgodne z wdrożonym `docker-compose.yml` (US-15, US-22)
 
 > **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: `inet-link` i sieć `net-inet`, `backup-maint`, drugi agent Alloy (`alloy-dr`), mTLS między bramą a ośrodkami, TLS dla telemetrii, przełączenie planowe RB-01P. Elementy Should powstaną dopiero po Must — tutaj: Loki z `socket-proxy`, Alertmanager, Mailpit, `backup-verifier` jako usługa, powrót do Edge RB-04. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5. **Sieci, strefy, profile i limity (rozdziały 2–6, 11, 13) opisują już stan wdrożony w US-15** — bez `inet-link`, `net-inet` i `backup-maint`, z jednym agentem `alloy`.
 
@@ -77,7 +77,7 @@ Strzałki pokazują kierunek przepływu danych. Połączenie replikacyjne inicju
 | C02 | — | — | Won't (ADR-012): bez symulacji łącza internetowego — brama łączy się z Edge bezpośrednio przez `net-edge-dmz` | — | — | — | — |
 | C03 | `app-primary` | Edge | usługa zamówień — instancja główna | Python 3.12, FastAPI, Uvicorn | 8443 (TLS) | brak | Lider |
 | C04 | `db-primary` | Edge | baza główna, źródło replikacji, archiwizacja WAL | PostgreSQL 18 + pgBackRest ≥ 2.60 | 5432 (TLS) | brak | DevOps |
-| C05 | `backup-scheduler` | Edge (po przełączeniu wariant DR) | harmonogram kopii pełnych i różnicowych | pgBackRest, supercronic | — | brak | DevOps |
+| C05 | `backup-scheduler` | Edge (po przełączeniu wariant DR) | harmonogram kopii pełnych i różnicowych, retencja (`expire`) | pgBackRest, supercronic | — (z bazą przez gniazdo uniksowe) | brak | DevOps |
 | C06 | `vpn-link` | WAN | symulacja tunelu site-to-site: replikacja i kopie; jedyna ścieżka danych Edge↔DR | Toxiproxy | 15432, 18333 (proxy), 8474 (API tylko w `net-chaos`) | API: 127.0.0.1:8475 | DevOps |
 | C07 | `db-replica` | Cloud/DR | replika hot standby, po promocji baza główna | PostgreSQL 18 + pgBackRest | 5432 (TLS) | brak | DevOps |
 | C08 | `app-standby` | Cloud/DR | usługa zamówień — instancja zapasowa (warm) | jak C03 | 8443 (TLS) | brak | Lider |
@@ -109,8 +109,8 @@ Tabela opisuje stan wdrożony w [`docker-compose.yml`](../docker-compose.yml) (U
 | N01 | `net-client` | 10.207.1.0/24 | bridge (port bramy na 127.0.0.1) | `gateway`, `blackbox`; `loadgen`, `rpo-probe` — z ich zadaniami | ruch użytkowników do bramy |
 | N02 | — | — | — | — | Won't (ADR-012): `net-inet` usunięta razem z `inet-link`, numer zarezerwowany |
 | N03 | `net-edge-dmz` | 10.207.3.0/24 | internal | `gateway`, `blackbox`, `app-primary` | strefa wejściowa Edge — brama i sonda łączą się z aplikacją bezpośrednio |
-| N04 | `net-edge-data` | 10.207.4.0/24 | internal | `app-primary`, `db-primary`, `pg-exporter-edge`, `node-exporter-edge`, `alloy`; `backup-scheduler` — z US-22 | warstwa danych Edge |
-| N05 | `net-vpn-edge` | 10.207.5.0/24 | internal | `db-primary`, `vpn-link` (10.207.5.10, alias `dr-s3.vpn`); `backup-scheduler` — z US-22 | wejście tunelu po stronie Edge |
+| N04 | `net-edge-data` | 10.207.4.0/24 | internal | `app-primary`, `db-primary`, `pg-exporter-edge`, `node-exporter-edge`, `alloy` | warstwa danych Edge; `backup-scheduler` nie należy do N04 — z bazą łączy się przez jej gniazdo uniksowe we wspólnym wolumenie (US-22) |
+| N05 | `net-vpn-edge` | 10.207.5.0/24 | internal | `db-primary`, `backup-scheduler`, `vpn-link` (10.207.5.10, alias `dr-s3.vpn`) | wejście tunelu po stronie Edge |
 | N06 | `net-vpn-cloud` | 10.207.6.0/24 | internal | `vpn-link` (10.207.6.10, alias `edge-db.vpn`), `db-replica`, `object-storage` | wyjście tunelu po stronie chmury |
 | N07 | `net-dr-front` | 10.207.7.0/24 | internal | `gateway`, `blackbox`, `app-standby` | strefa wejściowa DR |
 | N08 | `net-dr-data` | 10.207.8.0/24 | internal | `app-standby`, `db-replica`, `pg-exporter-dr`, `node-exporter-dr`, `alloy` | warstwa danych DR |
@@ -359,14 +359,14 @@ stateDiagram-v2
 
 | Profil | Usługi | Limity w Compose (CPU, pamięć) |
 |---|---|---|
-| `core` | `gateway`, `app-primary`, `app-standby`, `db-primary`, `db-replica`, `vpn-link`, `object-storage`; `backup-scheduler` — z US-22 | 4,5 CPU, 2,1 GiB |
+| `core` | `gateway`, `app-primary`, `app-standby`, `db-primary`, `db-replica`, `vpn-link`, `object-storage`, `backup-scheduler` | 5,0 CPU, 2,25 GiB |
 | `monitoring` | `prometheus`, `grafana`, `alloy`, `pg-exporter-edge`, `pg-exporter-dr`, `node-exporter-edge`, `node-exporter-dr`, `blackbox`; `loki`, `socket-proxy`, `alertmanager`, `mailpit` — Should | 3,75 CPU, 1,6 GiB |
 | `ai` | `ai-predictor` — z US-42 | ok. 0,3 GB (szacunek) |
 | `backup-ops` | `backup-verifier` na żądanie (RB-05) — z US-24 | ok. 0,5 GB okresowo (szacunek) |
 | `test` | `loadgen`, `rpo-probe` — z ich zadaniami | ok. 0,3 GB (szacunek) |
-| **Razem** | 15 usług w US-15, docelowo 20 w Must | **3,7 GiB limitów** dla `core` i `monitoring`; z pozostałymi ok. 4,8 GB (zalecane ≥ 6 GB dla Dockera) |
+| **Razem** | 16 usług (US-15, US-22), docelowo 20 w Must | **3,8 GiB limitów** dla `core` i `monitoring`; z pozostałymi ok. 4,9 GB (zalecane ≥ 6 GB dla Dockera) |
 
-Wszystkie usługi mają profil (samo `docker compose up` niczego nie uruchamia), limity pamięci i CPU, etykietę `feniks.lab=true` oraz etykietę `feniks.site` (`edge`, `dr`, `global`, `mgmt`, `client`), według której agenty przypisują telemetrię do ośrodka. Żadna usługa nie ma polityki `restart` — awaria wstrzyknięta w teście trwa do decyzji operatora, więc odgrodzony Edge nie wraca sam. Zużycie zmierzone przy pierwszym uruchomieniu (07.12.2026, bez ruchu): Grafana ok. 200 MiB, SeaweedFS ok. 150 MiB, Alloy ok. 60 MiB, PostgreSQL ok. 30 MiB — limity mają zapas na ruch i kopie. Pomiar z 08.12.2026 (`memory.stat` cgroup, bez pamięci podręcznej plików, którą jądro zwalnia przy limicie): Grafana bez dashboardów ma już 200–240 MiB pamięci własnej, więc przy limicie 384 MiB brakowało zapasu na dashboardy i reguły (US-36) — ma limit 512 MiB; Alloy ok. 60 MiB, PostgreSQL i Prometheus poniżej 40 MiB.
+Wszystkie usługi mają profil (samo `docker compose up` niczego nie uruchamia), limity pamięci i CPU, etykietę `feniks.lab=true` oraz etykietę `feniks.site` (`edge`, `dr`, `global`, `mgmt`, `client`), według której agenty przypisują telemetrię do ośrodka. Żadna usługa nie ma polityki `restart` — awaria wstrzyknięta w teście trwa do decyzji operatora, więc odgrodzony Edge nie wraca sam. Zużycie zmierzone przy pierwszym uruchomieniu (07.12.2026, bez ruchu): Grafana ok. 200 MiB, SeaweedFS ok. 150 MiB, Alloy ok. 60 MiB, PostgreSQL ok. 30 MiB — limity mają zapas na ruch i kopie. Pomiar z 08.12.2026 (`memory.stat` cgroup, bez pamięci podręcznej plików, którą jądro zwalnia przy limicie): Grafana bez dashboardów ma już 200–240 MiB pamięci własnej, więc przy limicie 384 MiB brakowało zapasu na dashboardy i reguły (US-36) — ma limit 512 MiB; Alloy ok. 60 MiB, PostgreSQL i Prometheus poniżej 40 MiB. Kopie pgBackRest (US-22, 08.12.2026): `backup-scheduler` ok. 15 MiB, w trakcie kopii do 45 MiB (limit 128 MiB); SeaweedFS bez limitu pamięci Go dochodził po serii kopii do swojego limitu 384 MiB — ma `GOMEMLIMIT=300MiB`, a pgBackRest pakuje małe pliki w paczki (`repo1-bundle=y`); po 12 kolejnych kopiach SeaweedFS ma ok. 130 MiB pamięci własnej.
 
 ## 12. MVP a rozszerzenia
 
