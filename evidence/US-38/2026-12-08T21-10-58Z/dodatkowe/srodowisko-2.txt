@@ -1,0 +1,31 @@
+# Środowisko przebiegów US-38 — 2026-12-08T21:36:44Z
+docker: 29.7.2 (serwer), 29.7.2 (klient)
+compose: 5.3.1
+system Dockera: Docker Desktop, aarch64, CPU 10, RAM 8321515520 B
+python: Python 3.13.12
+
+## Kontenery projektu feniks
+feniks-alloy-1 obraz=grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189 id=sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189 pamiec=268435456 cpu=500000000 stan=running
+feniks-blackbox-1 obraz=prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e id=sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e pamiec=67108864 cpu=250000000 stan=running
+feniks-db-primary-1 obraz=feniks/postgres-pgbackrest:18.7 id=sha256:2889cca6ee9e9d9277ba206b4e0e1b0f37ab1b09c365078dffb2866bc2fa7502 pamiec=536870912 cpu=1000000000 stan=exited
+feniks-db-replica-1 obraz=feniks/postgres-pgbackrest:18.7 id=sha256:2889cca6ee9e9d9277ba206b4e0e1b0f37ab1b09c365078dffb2866bc2fa7502 pamiec=536870912 cpu=1000000000 stan=running
+feniks-grafana-1 obraz=grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101 id=sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101 pamiec=536870912 cpu=1000000000 stan=running
+feniks-node-exporter-dr-1 obraz=prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe id=sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe pamiec=67108864 cpu=250000000 stan=running
+feniks-node-exporter-edge-1 obraz=prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe id=sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe pamiec=67108864 cpu=250000000 stan=running
+feniks-object-storage-1 obraz=chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15 id=sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15 pamiec=402653184 cpu=500000000 stan=running
+feniks-pg-exporter-dr-1 obraz=quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615 id=sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615 pamiec=67108864 cpu=250000000 stan=running
+feniks-pg-exporter-edge-1 obraz=quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615 id=sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615 pamiec=67108864 cpu=250000000 stan=running
+feniks-prometheus-1 obraz=prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06 id=sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06 pamiec=536870912 cpu=1000000000 stan=running
+feniks-vpn-link-1 obraz=ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa id=sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa pamiec=134217728 cpu=500000000 stan=running
+
+## Pliki Compose (etykieta db-primary)
+docker-compose.yml
+compose.s1.yml
+
+## Wolumeny projektu
+feniks_dr-pgdata local
+feniks_edge-pgdata local
+feniks_edge-wal local
+feniks_grafana-data local
+feniks_prometheus-data local
+feniks_s3-data local

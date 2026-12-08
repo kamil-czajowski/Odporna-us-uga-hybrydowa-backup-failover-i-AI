@@ -1,0 +1,39 @@
+2026-12-08T21:18:48.160713420Z 
+2026-12-08T21:18:48.160726504Z PostgreSQL Database directory appears to contain a database; Skipping initialization
+2026-12-08T21:18:48.160727879Z 
+2026-12-08T21:18:48.170398587Z 2026-12-08 21:18:48.170 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-08T21:18:48.170457170Z 2026-12-08 21:18:48.170 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-08T21:18:48.170461045Z 2026-12-08 21:18:48.170 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-08T21:18:48.171341920Z 2026-12-08 21:18:48.171 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-08T21:18:48.172920545Z 2026-12-08 21:18:48.172 UTC [74] LOG:  database system was interrupted; last known up at 2026-12-08 21:15:55 UTC
+2026-12-08T21:18:48.191923129Z 2026-12-08 21:18:48.191 UTC [75] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08T21:18:48.191934379Z 2026-12-08 21:18:48.191 UTC [75] postgres@postgres [local] FATAL:  the database system is starting up
+2026-12-08T21:18:48.199954129Z 2026-12-08 21:18:48.199 UTC [74] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-08T21:18:48.201315587Z 2026-12-08 21:18:48.201 UTC [74] LOG:  redo starts at 0/40003E0
+2026-12-08T21:18:48.249748462Z 2026-12-08 21:18:48.249 UTC [74] LOG:  invalid record length at 0/7342508: expected at least 24, got 0
+2026-12-08T21:18:48.249759420Z 2026-12-08 21:18:48.249 UTC [74] LOG:  redo done at 0/73423B0 system usage: CPU: user: 0.02 s, system: 0.02 s, elapsed: 0.04 s
+2026-12-08T21:18:48.251146879Z 2026-12-08 21:18:48.251 UTC [72] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-08T21:18:48.285977920Z 2026-12-08 21:18:48.285 UTC [72] LOG:  checkpoint complete: wrote 5426 buffers (33.1%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.020 s, sync=0.015 s, total=0.036 s; sync files=93, longest=0.013 s, average=0.001 s; distance=52488 kB, estimate=52488 kB; lsn=0/7342508, redo lsn=0/7342508
+2026-12-08T21:18:48.287294629Z 2026-12-08 21:18:48.287 UTC [1] LOG:  database system is ready to accept connections
+2026-12-08T21:18:49.298312796Z 2026-12-08 21:18:49.298 UTC [85] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08T21:18:49.298767004Z 2026-12-08 21:18:49.298 UTC [85] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08T21:18:49.298770712Z 2026-12-08 21:18:49.298 UTC [85] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08T21:18:50.198115463Z 2026-12-08 21:18:50.197 UTC [92] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=55722
+2026-12-08T21:18:50.387417046Z 2026-12-08 21:18:50.387 UTC [99] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08T21:18:50.387732505Z 2026-12-08 21:18:50.387 UTC [99] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08T21:18:50.387736255Z 2026-12-08 21:18:50.387 UTC [99] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08T21:18:51.508181714Z 2026-12-08 21:18:51.508 UTC [106] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08T21:18:51.508509047Z 2026-12-08 21:18:51.508 UTC [106] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08T21:18:51.508513547Z 2026-12-08 21:18:51.508 UTC [106] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08T21:18:52.106035589Z 2026-12-08 21:18:52.105 UTC [107] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=58628
+2026-12-08T21:18:52.114341089Z 2026-12-08 21:18:52.114 UTC [107] replicator@[unknown] 10.207.5.10 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:9)
+2026-12-08T21:18:52.114361005Z 2026-12-08 21:18:52.114 UTC [107] replicator@[unknown] 10.207.5.10 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-08T21:18:52.114773214Z 2026-12-08 21:18:52.114 UTC [107] replicator@[unknown] 10.207.5.10 LOG:  received replication command: IDENTIFY_SYSTEM
+2026-12-08T21:18:52.114778714Z 2026-12-08 21:18:52.114 UTC [107] replicator@[unknown] 10.207.5.10 STATEMENT:  IDENTIFY_SYSTEM
+2026-12-08T21:18:52.115031339Z 2026-12-08 21:18:52.114 UTC [107] replicator@[unknown] 10.207.5.10 LOG:  received replication command: START_REPLICATION SLOT "dr_slot" 0/7000000 TIMELINE 1
+2026-12-08T21:18:52.115040755Z 2026-12-08 21:18:52.114 UTC [107] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/7000000 TIMELINE 1
+2026-12-08T21:18:52.115045172Z 2026-12-08 21:18:52.114 UTC [107] replicator@[unknown] 10.207.5.10 LOG:  acquired physical replication slot "dr_slot"
+2026-12-08T21:18:52.115048505Z 2026-12-08 21:18:52.114 UTC [107] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/7000000 TIMELINE 1
+2026-12-08T21:18:52.629620047Z 2026-12-08 21:18:52.629 UTC [114] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08T21:18:52.630047506Z 2026-12-08 21:18:52.629 UTC [114] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08T21:18:52.630051381Z 2026-12-08 21:18:52.630 UTC [114] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql

@@ -1,0 +1,5 @@
+Filesystem           1024-blocks    Used Available Capacity Mounted on
+tmpfs                   196608    196608         0 100% /wal
+ls: can't open '/wal/pg_wal': Permission denied
+total 0
+{"Status":"exited","Running":false,"Paused":false,"Restarting":false,"OOMKilled":false,"Dead":false,"Pid":0,"ExitCode":1,"Error":"","StartedAt":"2026-12-08T21:18:48.074117795Z","FinishedAt":"2026-12-08T21:24:03.394802344Z","Health":{"Status":"unhealthy","FailingStreak":0,"Log":[{"Start":"2026-12-08T21:21:50.530932838Z","End":"2026-12-08T21:21:50.59807038Z","ExitCode":0,"Output":""},{"Start":"2026-12-08T21:22:20.600840588Z","End":"2026-12-08T21:22:20.660447421Z","ExitCode":0,"Output":""},{"Start":"2026-12-08T21:22:50.663619463Z","End":"2026-12-08T21:22:50.737488546Z","ExitCode":0,"Output":""},{"Start":"2026-12-08T21:23:20.743640005Z","End":"2026-12-08T21:23:20.808156797Z","ExitCode":0,"Output":""},{"Start":"2026-12-08T21:23:50.810560005Z","End":"2026-12-08T21:23:50.857929713Z","ExitCode":0,"Output":""}]}}
