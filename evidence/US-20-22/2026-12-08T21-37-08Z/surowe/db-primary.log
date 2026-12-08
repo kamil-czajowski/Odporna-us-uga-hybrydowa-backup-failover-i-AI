@@ -1,0 +1,911 @@
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "en_US.utf8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/lib/postgresql/18/docker ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /var/lib/postgresql/18/docker -l logfile start
+
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+waiting for server to start....2026-12-08 21:37:10.358 UTC [82] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-08 21:37:10.360 UTC [82] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-08 21:37:10.366 UTC [88] LOG:  database system was shut down at 2026-12-08 21:37:10 UTC
+2026-12-08 21:37:10.370 UTC [82] LOG:  database system is ready to accept connections
+ done
+server started
+2026-12-08 21:37:10.459 UTC [95] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:10.459 UTC [95] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:10.459 UTC [95] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:10.475 UTC [97] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:10.476 UTC [97] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:10.476 UTC [97] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+CREATE DATABASE
+
+
+/usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/30-replication.sql
+2026-12-08 21:37:10.513 UTC [99] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:10.513 UTC [99] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:10.513 UTC [99] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+ pg_create_physical_replication_slot 
+-------------------------------------
+ (dr_slot,0/1773EA0)
+(1 row)
+
+
+
+/usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/README.md
+
+waiting for server to shut down....2026-12-08 21:37:10.520 UTC [82] LOG:  received fast shutdown request
+2026-12-08 21:37:10.521 UTC [82] LOG:  aborting any active transactions
+2026-12-08 21:37:10.522 UTC [82] LOG:  background worker "logical replication launcher" (PID 92) exited with exit code 1
+2026-12-08 21:37:10.522 UTC [86] LOG:  shutting down
+2026-12-08 21:37:10.525 UTC [86] LOG:  checkpoint starting: shutdown immediate
+2026-12-08 21:37:10.528 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=102-9345a8bd --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:10.561 UTC [86] LOG:  checkpoint complete: wrote 952 buffers (5.8%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.007 s, sync=0.015 s, total=0.037 s; sync files=303, longest=0.001 s, average=0.001 s; distance=8752 kB, estimate=8752 kB; lsn=0/2000028, redo lsn=0/2000028
+.2026-12-08 21:37:12.440 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:12.440 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:12.440 UTC [91] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:12.440 UTC [91] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+.2026-12-08 21:37:13.457 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=110-2542c575 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:13.470 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:13.470 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:13.471 UTC [91] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:13.471 UTC [91] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+.2026-12-08 21:37:14.484 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=118-18041e45 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:14.497 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:14.497 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:14.500 UTC [91] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:14.500 UTC [91] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+2026-12-08 21:37:14.500 UTC [91] WARNING:  archiving write-ahead log file "000000010000000000000001" failed too many times, will try again later
+2026-12-08 21:37:14.506 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=120-a344f525 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:14.513 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:14.513 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:14.513 UTC [91] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:14.513 UTC [91] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+.2026-12-08 21:37:15.528 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=122-06f8242a --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:15.541 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:15.541 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:15.542 UTC [91] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:15.542 UTC [91] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+.2026-12-08 21:37:16.553 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=130-4717d354 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:16.564 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:16.564 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:16.565 UTC [91] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:16.565 UTC [91] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+2026-12-08 21:37:16.565 UTC [91] WARNING:  archiving write-ahead log file "000000010000000000000001" failed too many times, will try again later
+.2026-12-08 21:37:16.587 UTC [82] LOG:  database system is shut down
+ done
+server stopped
+
+PostgreSQL init process complete; ready for start up.
+
+2026-12-08 21:37:16.693 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-08 21:37:16.693 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-08 21:37:16.693 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-08 21:37:16.694 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-08 21:37:16.696 UTC [137] LOG:  database system was shut down at 2026-12-08 21:37:10 UTC
+2026-12-08 21:37:16.698 UTC [1] LOG:  database system is ready to accept connections
+2026-12-08 21:37:16.702 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=143-7b3cbcad --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:16.706 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:16.706 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:16.707 UTC [140] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:16.707 UTC [140] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+2026-12-08 21:37:17.718 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=145-9544675b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:17.732 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:17.732 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:17.733 UTC [140] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:17.733 UTC [140] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+2026-12-08 21:37:18.057 UTC [152] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=48508
+2026-12-08 21:37:18.090 UTC [153] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=37318
+2026-12-08 21:37:18.096 UTC [153] replicator@[unknown] 10.207.5.10 FATAL:  password authentication failed for user "replicator"
+2026-12-08 21:37:18.096 UTC [153] replicator@[unknown] 10.207.5.10 DETAIL:  Role "replicator" does not exist.
+	Connection matched file "/etc/postgresql/pg_hba.conf" line 9: "hostssl   replication  replicator   10.207.5.10/32   scram-sha-256"
+2026-12-08 21:37:18.486 UTC [154] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:18.487 UTC [154] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:18.487 UTC [154] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:18.497 UTC [155] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:18.498 UTC [155] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:18.498 UTC [155] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+2026-12-08 21:37:18.539 UTC [162] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:18.539 UTC [162] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:18.539 UTC [162] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+2026-12-08 21:37:18.607 UTC [177] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:18.607 UTC [177] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:18.607 UTC [177] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:18.737 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=179-186f2ec0 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:18.743 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:18.743 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:18.744 UTC [140] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:18.744 UTC [140] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+2026-12-08 21:37:18.744 UTC [140] WARNING:  archiving write-ahead log file "000000010000000000000001" failed too many times, will try again later
+2026-12-08 21:37:20.108 UTC [180] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=37322
+2026-12-08 21:37:20.113 UTC [180] replicator@[unknown] 10.207.5.10 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:9)
+2026-12-08 21:37:20.113 UTC [180] replicator@[unknown] 10.207.5.10 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-08 21:37:20.113 UTC [180] replicator@[unknown] 10.207.5.10 LOG:  received replication command: SHOW data_directory_mode
+2026-12-08 21:37:20.113 UTC [180] replicator@[unknown] 10.207.5.10 STATEMENT:  SHOW data_directory_mode
+2026-12-08 21:37:20.113 UTC [180] replicator@[unknown] 10.207.5.10 LOG:  received replication command: SHOW wal_segment_size
+2026-12-08 21:37:20.113 UTC [180] replicator@[unknown] 10.207.5.10 STATEMENT:  SHOW wal_segment_size
+2026-12-08 21:37:20.114 UTC [180] replicator@[unknown] 10.207.5.10 LOG:  received replication command: IDENTIFY_SYSTEM
+2026-12-08 21:37:20.114 UTC [180] replicator@[unknown] 10.207.5.10 STATEMENT:  IDENTIFY_SYSTEM
+2026-12-08 21:37:20.114 UTC [180] replicator@[unknown] 10.207.5.10 LOG:  received replication command: BASE_BACKUP ( LABEL 'pg_basebackup base backup',  PROGRESS,  CHECKPOINT 'fast',  WAIT 0,  MANIFEST 'yes',  TARGET 'client')
+2026-12-08 21:37:20.114 UTC [180] replicator@[unknown] 10.207.5.10 STATEMENT:  BASE_BACKUP ( LABEL 'pg_basebackup base backup',  PROGRESS,  CHECKPOINT 'fast',  WAIT 0,  MANIFEST 'yes',  TARGET 'client')
+2026-12-08 21:37:20.120 UTC [135] LOG:  checkpoint starting: immediate force wait
+2026-12-08 21:37:20.124 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=182-ccee0201 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:20.129 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:20.129 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:20.129 UTC [140] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:20.129 UTC [140] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+2026-12-08 21:37:20.139 UTC [135] LOG:  checkpoint complete: wrote 34 buffers (0.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.003 s, total=0.019 s; sync files=30, longest=0.002 s, average=0.001 s; distance=16384 kB, estimate=16384 kB; lsn=0/3000080, redo lsn=0/3000028
+2026-12-08 21:37:20.143 UTC [183] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=37336
+2026-12-08 21:37:20.151 UTC [183] replicator@[unknown] 10.207.5.10 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:9)
+2026-12-08 21:37:20.151 UTC [183] replicator@[unknown] 10.207.5.10 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-08 21:37:20.152 UTC [183] replicator@[unknown] 10.207.5.10 LOG:  received replication command: SHOW data_directory_mode
+2026-12-08 21:37:20.152 UTC [183] replicator@[unknown] 10.207.5.10 STATEMENT:  SHOW data_directory_mode
+2026-12-08 21:37:20.154 UTC [183] replicator@[unknown] 10.207.5.10 LOG:  received replication command: IDENTIFY_SYSTEM
+2026-12-08 21:37:20.154 UTC [183] replicator@[unknown] 10.207.5.10 STATEMENT:  IDENTIFY_SYSTEM
+2026-12-08 21:37:20.154 UTC [183] replicator@[unknown] 10.207.5.10 LOG:  received replication command: START_REPLICATION SLOT "dr_slot" 0/3000000 TIMELINE 1
+2026-12-08 21:37:20.154 UTC [183] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/3000000 TIMELINE 1
+2026-12-08 21:37:20.154 UTC [183] replicator@[unknown] 10.207.5.10 LOG:  acquired physical replication slot "dr_slot"
+2026-12-08 21:37:20.154 UTC [183] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/3000000 TIMELINE 1
+2026-12-08 21:37:20.212 UTC [183] replicator@[unknown] 10.207.5.10 LOG:  released physical replication slot "dr_slot"
+2026-12-08 21:37:20.212 UTC [183] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/3000000 TIMELINE 1
+2026-12-08 21:37:20.405 UTC [184] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=37340
+2026-12-08 21:37:20.409 UTC [184] replicator@[unknown] 10.207.5.10 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:9)
+2026-12-08 21:37:20.409 UTC [184] replicator@[unknown] 10.207.5.10 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-08 21:37:20.409 UTC [184] replicator@[unknown] 10.207.5.10 LOG:  received replication command: IDENTIFY_SYSTEM
+2026-12-08 21:37:20.409 UTC [184] replicator@[unknown] 10.207.5.10 STATEMENT:  IDENTIFY_SYSTEM
+2026-12-08 21:37:20.409 UTC [184] replicator@[unknown] 10.207.5.10 LOG:  received replication command: START_REPLICATION SLOT "dr_slot" 0/4000000 TIMELINE 1
+2026-12-08 21:37:20.409 UTC [184] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/4000000 TIMELINE 1
+2026-12-08 21:37:20.409 UTC [184] replicator@[unknown] 10.207.5.10 LOG:  acquired physical replication slot "dr_slot"
+2026-12-08 21:37:20.409 UTC [184] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/4000000 TIMELINE 1
+2026-12-08 21:37:21.134 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=186-083d3359 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:21.139 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:21.139 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:21.139 UTC [140] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:21.139 UTC [140] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+2026-12-08 21:37:22.151 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=188-84dcce1b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:22.168 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:22.168 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:22.169 UTC [140] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:22.169 UTC [140] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+2026-12-08 21:37:22.169 UTC [140] WARNING:  archiving write-ahead log file "000000010000000000000001" failed too many times, will try again later
+2026-12-08 21:37:22.174 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=190-31d7ac1a --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:22.181 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:22.181 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:22.183 UTC [140] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:22.183 UTC [140] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+2026-12-08 21:37:23.199 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=192-db37db57 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:23.213 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:23.213 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:23.215 UTC [140] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:23.215 UTC [140] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+2026-12-08 21:37:24.225 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=194-2a563677 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:24.239 P00  ERROR: [103]: unable to find a valid repository:
+                                    repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+                                    HINT: archive.info cannot be opened but is required to push/get WAL segments.
+                                    HINT: is archive_command configured correctly in postgresql.conf?
+                                    HINT: has a stanza-create been performed?
+                                    HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-08 21:37:24.239 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-08 21:37:24.240 UTC [140] LOG:  archive command failed with exit code 103
+2026-12-08 21:37:24.240 UTC [140] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+2026-12-08 21:37:24.240 UTC [140] WARNING:  archiving write-ahead log file "000000010000000000000001" failed too many times, will try again later
+2026-12-08 21:37:28.546 UTC [195] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:28.547 UTC [195] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:28.547 UTC [195] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+2026-12-08 21:37:28.793 UTC [196] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:28.794 UTC [196] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:28.794 UTC [196] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+2026-12-08 21:37:28.798 UTC [135] LOG:  checkpoint starting: immediate force wait
+2026-12-08 21:37:28.808 UTC [135] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.011 s; sync files=0, longest=0.000 s, average=0.000 s; distance=16384 kB, estimate=16384 kB; lsn=0/4000080, redo lsn=0/4000028
+2026-12-08 21:37:28.808 UTC [196] postgres@postgres [local] LOG:  restore point "pgBackRest Archive Check" created at 0/4000160
+2026-12-08 21:37:28.808 UTC [196] postgres@postgres [local] STATEMENT:  select pg_catalog.pg_create_restore_point('pgBackRest Archive Check')::text
+2026-12-08 21:37:28.822 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=198-45db5c98 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:28.883 P00   INFO: pushed WAL file '000000010000000000000001' to the archive
+2026-12-08 21:37:28.883 P00   INFO: archive-push command end: completed successfully (62ms)
+2026-12-08 21:37:28.887 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000002] --compress-type=zst --exec-id=200-b23b6ed0 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:28.906 P00   INFO: pushed WAL file '000000010000000000000002' to the archive
+2026-12-08 21:37:28.906 P00   INFO: archive-push command end: completed successfully (20ms)
+2026-12-08 21:37:28.909 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000003] --compress-type=zst --exec-id=202-e8a48f3f --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:28.927 P00   INFO: pushed WAL file '000000010000000000000003' to the archive
+2026-12-08 21:37:28.927 P00   INFO: archive-push command end: completed successfully (19ms)
+2026-12-08 21:37:28.930 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000003.00000028.backup] --compress-type=zst --exec-id=204-ea7be42b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:28.934 P00   INFO: pushed WAL file '000000010000000000000003.00000028.backup' to the archive
+2026-12-08 21:37:28.934 P00   INFO: archive-push command end: completed successfully (5ms)
+2026-12-08 21:37:28.937 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000004] --compress-type=zst --exec-id=206-04ace62d --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:28.953 P00   INFO: pushed WAL file '000000010000000000000004' to the archive
+2026-12-08 21:37:28.953 P00   INFO: archive-push command end: completed successfully (17ms)
+2026-12-08 21:37:30.291 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000005] --compress-type=zst --exec-id=208-233bc588 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:30.314 P00   INFO: pushed WAL file '000000010000000000000005' to the archive
+2026-12-08 21:37:30.314 P00   INFO: archive-push command end: completed successfully (25ms)
+2026-12-08 21:37:30.318 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000004.00000028.backup] --compress-type=zst --exec-id=210-1145b65c --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:30.322 P00   INFO: pushed WAL file '000000010000000000000004.00000028.backup' to the archive
+2026-12-08 21:37:30.322 P00   INFO: archive-push command end: completed successfully (5ms)
+2026-12-08 21:37:31.183 UTC [217] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:31.184 UTC [217] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:31.184 UTC [217] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:32.817 UTC [239] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41264
+2026-12-08 21:37:32.869 UTC [240] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41274
+2026-12-08 21:37:32.870 UTC [240] [unknown]@[unknown] 10.207.5.10 LOG:  could not accept SSL connection: ssl/tls alert bad certificate
+2026-12-08 21:37:32.928 UTC [241] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41278
+2026-12-08 21:37:32.928 UTC [241] replicator@postgres 10.207.5.10 FATAL:  no pg_hba.conf entry for host "10.207.5.10", user "replicator", database "postgres", no encryption
+2026-12-08 21:37:33.832 UTC [319] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=53178
+2026-12-08 21:37:33.875 UTC [320] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41280
+2026-12-08 21:37:34.256 UTC [321] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:34.256 UTC [321] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:34.256 UTC [321] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:35.146 UTC [348] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:35.146 UTC [348] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:35.146 UTC [348] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:35.200 UTC [355] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:35.201 UTC [355] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:35.201 UTC [355] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:35.265 UTC [362] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:35.265 UTC [362] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:35.265 UTC [362] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:35.319 UTC [369] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:35.320 UTC [369] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:35.320 UTC [369] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:35.440 UTC [376] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:35.440 UTC [376] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:35.440 UTC [376] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:35.631 UTC [377] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41292
+2026-12-08 21:37:35.700 UTC [378] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41306
+2026-12-08 21:37:35.762 UTC [379] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41318
+2026-12-08 21:37:35.829 UTC [380] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41324
+2026-12-08 21:37:36.535 UTC [381] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41330
+2026-12-08 21:37:37.237 UTC [383] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41334
+2026-12-08 21:37:37.932 UTC [384] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41342
+2026-12-08 21:37:37.985 UTC [385] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41344
+2026-12-08 21:37:38.046 UTC [386] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41354
+2026-12-08 21:37:38.064 UTC [184] replicator@[unknown] 10.207.5.10 LOG:  SSL error: unexpected eof while reading
+2026-12-08 21:37:38.064 UTC [184] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/4000000 TIMELINE 1
+2026-12-08 21:37:38.065 UTC [184] replicator@[unknown] 10.207.5.10 LOG:  could not receive data from client: Connection reset by peer
+2026-12-08 21:37:38.065 UTC [184] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/4000000 TIMELINE 1
+2026-12-08 21:37:38.065 UTC [184] replicator@[unknown] 10.207.5.10 LOG:  unexpected EOF on standby connection
+2026-12-08 21:37:38.065 UTC [184] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/4000000 TIMELINE 1
+2026-12-08 21:37:38.065 UTC [184] replicator@[unknown] 10.207.5.10 LOG:  released physical replication slot "dr_slot"
+2026-12-08 21:37:38.183 UTC [387] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=41360
+2026-12-08 21:37:38.237 UTC [394] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:38.238 UTC [394] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:38.238 UTC [394] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:39.353 UTC [401] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:39.353 UTC [401] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:39.353 UTC [401] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:40.443 UTC [409] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:40.443 UTC [409] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:40.443 UTC [409] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:41.553 UTC [416] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:41.553 UTC [416] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:41.553 UTC [416] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:42.682 UTC [423] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:42.682 UTC [423] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:42.682 UTC [423] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:43.089 UTC [424] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=59158
+2026-12-08 21:37:43.094 UTC [424] replicator@[unknown] 10.207.5.10 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:9)
+2026-12-08 21:37:43.094 UTC [424] replicator@[unknown] 10.207.5.10 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-08 21:37:43.095 UTC [424] replicator@[unknown] 10.207.5.10 LOG:  received replication command: IDENTIFY_SYSTEM
+2026-12-08 21:37:43.095 UTC [424] replicator@[unknown] 10.207.5.10 STATEMENT:  IDENTIFY_SYSTEM
+2026-12-08 21:37:43.095 UTC [424] replicator@[unknown] 10.207.5.10 LOG:  received replication command: START_REPLICATION SLOT "dr_slot" 0/6000000 TIMELINE 1
+2026-12-08 21:37:43.095 UTC [424] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/6000000 TIMELINE 1
+2026-12-08 21:37:43.095 UTC [424] replicator@[unknown] 10.207.5.10 LOG:  acquired physical replication slot "dr_slot"
+2026-12-08 21:37:43.095 UTC [424] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/6000000 TIMELINE 1
+2026-12-08 21:37:43.796 UTC [431] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:43.797 UTC [431] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:43.797 UTC [431] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:44.076 UTC [438] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:44.076 UTC [438] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:44.076 UTC [438] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:44.126 UTC [439] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:44.126 UTC [439] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:44.126 UTC [439] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+2026-12-08 21:37:44.133 UTC [439] postgres@postgres [local] LOG:  restore point "pgBackRest Archive Check" created at 0/604B600
+2026-12-08 21:37:44.133 UTC [439] postgres@postgres [local] STATEMENT:  select pg_catalog.pg_create_restore_point('pgBackRest Archive Check')::text
+2026-12-08 21:37:44.151 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000006] --compress-type=zst --exec-id=441-766110d6 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:44.173 P00   INFO: pushed WAL file '000000010000000000000006' to the archive
+2026-12-08 21:37:44.173 P00   INFO: archive-push command end: completed successfully (23ms)
+2026-12-08 21:37:44.320 UTC [442] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:44.321 UTC [442] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:44.321 UTC [442] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+2026-12-08 21:37:44.527 UTC [449] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:44.527 UTC [449] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:44.527 UTC [449] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:44.594 UTC [456] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:44.594 UTC [456] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:44.594 UTC [456] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:44.619 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000007] --compress-type=zst --exec-id=458-625ea760 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:37:44.641 P00   INFO: pushed WAL file '000000010000000000000007' to the archive
+2026-12-08 21:37:44.641 P00   INFO: archive-push command end: completed successfully (24ms)
+2026-12-08 21:37:44.681 UTC [465] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:44.682 UTC [465] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:44.682 UTC [465] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:44.758 UTC [472] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:44.759 UTC [472] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:44.759 UTC [472] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:45.045 UTC [479] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:45.045 UTC [479] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:45.045 UTC [479] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:45.107 UTC [486] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:45.107 UTC [486] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:45.107 UTC [486] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:45.166 UTC [493] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:45.167 UTC [493] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:45.167 UTC [493] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:45.774 UTC [500] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:45.774 UTC [500] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:45.774 UTC [500] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:46.387 UTC [507] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:46.388 UTC [507] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:46.388 UTC [507] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:47.012 UTC [514] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:47.013 UTC [514] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:47.013 UTC [514] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:47.626 UTC [521] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:47.627 UTC [521] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:47.627 UTC [521] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:48.129 UTC [528] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=58676
+2026-12-08 21:37:48.225 UTC [535] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:48.226 UTC [535] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:48.226 UTC [535] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:48.843 UTC [542] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:48.844 UTC [542] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:48.844 UTC [542] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:49.456 UTC [549] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:49.456 UTC [549] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:49.456 UTC [549] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:50.061 UTC [556] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:50.062 UTC [556] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:50.062 UTC [556] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:50.667 UTC [563] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:50.667 UTC [563] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:50.667 UTC [563] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:51.284 UTC [570] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:51.284 UTC [570] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:51.284 UTC [570] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:51.890 UTC [577] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:51.890 UTC [577] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:51.890 UTC [577] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:52.503 UTC [584] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:52.503 UTC [584] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:52.503 UTC [584] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:53.127 UTC [591] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:53.127 UTC [591] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:53.127 UTC [591] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:53.738 UTC [598] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:53.738 UTC [598] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:53.738 UTC [598] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:54.352 UTC [605] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:54.353 UTC [605] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:54.353 UTC [605] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:54.968 UTC [612] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:54.969 UTC [612] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:54.969 UTC [612] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:55.584 UTC [619] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:55.585 UTC [619] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:55.585 UTC [619] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:56.195 UTC [626] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:56.196 UTC [626] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:56.196 UTC [626] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:56.815 UTC [634] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:56.815 UTC [634] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:56.815 UTC [634] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:57.429 UTC [641] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:57.429 UTC [641] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:57.429 UTC [641] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:58.045 UTC [648] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:58.045 UTC [648] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:58.045 UTC [648] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:58.660 UTC [655] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:58.660 UTC [655] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:58.660 UTC [655] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:59.281 UTC [662] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:59.282 UTC [662] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:59.282 UTC [662] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:37:59.897 UTC [669] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:37:59.897 UTC [669] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:37:59.897 UTC [669] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:00.520 UTC [676] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:00.520 UTC [676] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:00.520 UTC [676] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:01.136 UTC [683] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:01.136 UTC [683] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:01.136 UTC [683] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:01.763 UTC [690] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:01.763 UTC [690] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:01.763 UTC [690] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:02.381 UTC [697] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:02.381 UTC [697] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:02.381 UTC [697] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:02.991 UTC [704] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:02.992 UTC [704] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:02.992 UTC [704] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:03.596 UTC [711] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:03.597 UTC [711] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:03.597 UTC [711] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:04.209 UTC [718] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:04.209 UTC [718] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:04.209 UTC [718] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:04.817 UTC [725] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:04.818 UTC [725] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:04.818 UTC [725] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:05.431 UTC [732] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:05.431 UTC [732] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:05.431 UTC [732] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:06.048 UTC [739] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:06.049 UTC [739] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:06.049 UTC [739] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:06.655 UTC [746] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:06.655 UTC [746] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:06.655 UTC [746] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:07.264 UTC [753] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:07.264 UTC [753] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:07.264 UTC [753] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:07.879 UTC [760] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:07.880 UTC [760] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:07.880 UTC [760] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:08.491 UTC [767] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:08.491 UTC [767] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:08.491 UTC [767] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:09.113 UTC [774] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:09.114 UTC [774] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:09.114 UTC [774] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:09.717 UTC [781] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:09.717 UTC [781] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:09.717 UTC [781] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:10.315 UTC [788] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:10.315 UTC [788] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:10.315 UTC [788] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:10.925 UTC [795] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:10.926 UTC [795] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:10.926 UTC [795] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:11.536 UTC [802] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:11.537 UTC [802] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:11.537 UTC [802] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:12.145 UTC [809] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:12.145 UTC [809] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:12.145 UTC [809] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:12.760 UTC [815] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:12.761 UTC [815] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:12.761 UTC [815] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:13.365 UTC [822] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:13.365 UTC [822] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:13.365 UTC [822] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:13.969 UTC [829] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:13.970 UTC [829] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:13.970 UTC [829] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:14.590 UTC [836] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:14.590 UTC [836] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:14.590 UTC [836] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:15.201 UTC [843] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:15.202 UTC [843] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:15.202 UTC [843] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:15.816 UTC [850] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:15.817 UTC [850] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:15.817 UTC [850] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:16.429 UTC [857] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:16.430 UTC [857] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:16.430 UTC [857] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:17.042 UTC [865] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:17.043 UTC [865] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:17.043 UTC [865] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:17.670 UTC [873] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:17.670 UTC [873] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:17.670 UTC [873] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:18.186 UTC [880] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49150
+2026-12-08 21:38:18.251 UTC [887] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:18.251 UTC [887] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:18.251 UTC [887] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:18.865 UTC [894] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:18.865 UTC [894] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:18.865 UTC [894] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:19.472 UTC [901] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:19.472 UTC [901] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:19.472 UTC [901] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:20.083 UTC [908] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:20.083 UTC [908] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:20.083 UTC [908] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:20.702 UTC [915] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:20.703 UTC [915] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:20.703 UTC [915] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:21.328 UTC [922] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:21.328 UTC [922] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:21.328 UTC [922] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:21.943 UTC [929] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:21.944 UTC [929] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:21.944 UTC [929] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:22.545 UTC [936] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:22.545 UTC [936] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:22.545 UTC [936] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:23.170 UTC [943] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:23.171 UTC [943] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:23.171 UTC [943] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:23.782 UTC [950] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:23.783 UTC [950] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:23.783 UTC [950] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:24.391 UTC [957] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:24.391 UTC [957] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:24.391 UTC [957] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:24.999 UTC [964] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:24.999 UTC [964] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:24.999 UTC [964] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:25.611 UTC [971] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:25.611 UTC [971] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:25.611 UTC [971] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:26.225 UTC [978] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:26.225 UTC [978] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:26.225 UTC [978] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:26.838 UTC [985] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:26.839 UTC [985] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:26.839 UTC [985] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:27.458 UTC [992] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:27.459 UTC [992] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:27.459 UTC [992] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:28.072 UTC [999] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:28.073 UTC [999] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:28.073 UTC [999] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:28.682 UTC [1006] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:28.682 UTC [1006] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:28.682 UTC [1006] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:29.297 UTC [1013] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:29.297 UTC [1013] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:29.297 UTC [1013] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:29.917 UTC [1020] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:29.917 UTC [1020] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:29.917 UTC [1020] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:30.515 UTC [1027] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:30.515 UTC [1027] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:30.515 UTC [1027] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:31.122 UTC [1034] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:31.122 UTC [1034] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:31.122 UTC [1034] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:31.736 UTC [1041] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:31.736 UTC [1041] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:31.736 UTC [1041] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:32.349 UTC [1048] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:32.349 UTC [1048] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:32.349 UTC [1048] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:32.959 UTC [1055] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:32.959 UTC [1055] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:32.959 UTC [1055] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:33.570 UTC [1062] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:33.570 UTC [1062] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:33.570 UTC [1062] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:34.193 UTC [1069] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:34.193 UTC [1069] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:34.193 UTC [1069] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:34.800 UTC [1076] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:34.801 UTC [1076] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:34.801 UTC [1076] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:35.409 UTC [1083] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:35.410 UTC [1083] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:35.410 UTC [1083] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:36.024 UTC [1091] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:36.024 UTC [1091] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:36.024 UTC [1091] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:36.632 UTC [1098] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:36.632 UTC [1098] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:36.632 UTC [1098] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:37.249 UTC [1106] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:37.249 UTC [1106] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:37.249 UTC [1106] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:37.860 UTC [1113] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:37.861 UTC [1113] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:37.861 UTC [1113] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:38.473 UTC [1120] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:38.473 UTC [1120] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:38.473 UTC [1120] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:39.083 UTC [1127] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:39.083 UTC [1127] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:39.083 UTC [1127] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:39.707 UTC [1134] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:39.708 UTC [1134] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:39.708 UTC [1134] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:40.324 UTC [1141] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:40.324 UTC [1141] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:40.324 UTC [1141] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:40.948 UTC [1148] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:40.949 UTC [1148] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:40.949 UTC [1148] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:41.565 UTC [1155] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:41.566 UTC [1155] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:41.566 UTC [1155] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:42.174 UTC [1162] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:42.174 UTC [1162] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:42.174 UTC [1162] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:42.791 UTC [1169] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:42.792 UTC [1169] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:42.792 UTC [1169] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:43.401 UTC [1176] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:43.401 UTC [1176] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:43.401 UTC [1176] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:44.018 UTC [1183] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:44.019 UTC [1183] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:44.019 UTC [1183] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:44.639 UTC [1190] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:44.640 UTC [1190] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:44.640 UTC [1190] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:44.916 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000008] --compress-type=zst --exec-id=1192-75cf5915 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:44.944 P00   INFO: pushed WAL file '000000010000000000000008' to the archive
+2026-12-08 21:38:44.944 P00   INFO: archive-push command end: completed successfully (30ms)
+2026-12-08 21:38:45.253 UTC [1199] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:45.253 UTC [1199] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:45.253 UTC [1199] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:45.323 UTC [1206] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:45.323 UTC [1206] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:45.323 UTC [1206] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:45.396 UTC [1207] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:45.396 UTC [1207] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:45.396 UTC [1207] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+2026-12-08 21:38:45.400 UTC [135] LOG:  checkpoint starting: immediate force wait
+2026-12-08 21:38:45.427 UTC [135] LOG:  checkpoint complete: wrote 41 buffers (0.3%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 8 recycled; write=0.001 s, sync=0.002 s, total=0.028 s; sync files=10, longest=0.001 s, average=0.001 s; distance=81920 kB, estimate=81920 kB; lsn=0/9000080, redo lsn=0/9000028
+2026-12-08 21:38:45.427 UTC [1207] postgres@postgres [local] LOG:  restore point "pgBackRest Archive Check" created at 0/9000160
+2026-12-08 21:38:45.427 UTC [1207] postgres@postgres [local] STATEMENT:  select pg_catalog.pg_create_restore_point('pgBackRest Archive Check')::text
+2026-12-08 21:38:45.437 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000009] --compress-type=zst --exec-id=1209-3e4aae1c --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:45.458 P00   INFO: pushed WAL file '000000010000000000000009' to the archive
+2026-12-08 21:38:45.458 P00   INFO: archive-push command end: completed successfully (22ms)
+2026-12-08 21:38:46.485 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000A] --compress-type=zst --exec-id=1211-7d904813 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:46.512 P00   INFO: pushed WAL file '00000001000000000000000A' to the archive
+2026-12-08 21:38:46.512 P00   INFO: archive-push command end: completed successfully (29ms)
+2026-12-08 21:38:46.516 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000009.00000028.backup] --compress-type=zst --exec-id=1213-0e4f7c73 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:46.521 P00   INFO: pushed WAL file '000000010000000000000009.00000028.backup' to the archive
+2026-12-08 21:38:46.521 P00   INFO: archive-push command end: completed successfully (6ms)
+2026-12-08 21:38:46.798 UTC [1220] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:46.798 UTC [1220] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:46.798 UTC [1220] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:46.863 UTC [1221] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:46.863 UTC [1221] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:46.863 UTC [1221] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+2026-12-08 21:38:46.881 UTC [135] LOG:  checkpoint starting: immediate force wait
+2026-12-08 21:38:46.887 UTC [135] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 2 recycled; write=0.001 s, sync=0.001 s, total=0.006 s; sync files=1, longest=0.001 s, average=0.001 s; distance=49152 kB, estimate=78643 kB; lsn=0/C000080, redo lsn=0/C000028
+2026-12-08 21:38:46.887 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000B] --compress-type=zst --exec-id=1223-3369ace3 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:46.910 P00   INFO: pushed WAL file '00000001000000000000000B' to the archive
+2026-12-08 21:38:46.910 P00   INFO: archive-push command end: completed successfully (26ms)
+2026-12-08 21:38:47.260 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000C] --compress-type=zst --exec-id=1225-1ed64337 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:47.283 P00   INFO: pushed WAL file '00000001000000000000000C' to the archive
+2026-12-08 21:38:47.283 P00   INFO: archive-push command end: completed successfully (25ms)
+2026-12-08 21:38:47.286 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000C.00000028.backup] --compress-type=zst --exec-id=1227-725567a3 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:47.291 P00   INFO: pushed WAL file '00000001000000000000000C.00000028.backup' to the archive
+2026-12-08 21:38:47.291 P00   INFO: archive-push command end: completed successfully (6ms)
+2026-12-08 21:38:48.233 UTC [1234] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=35570
+2026-12-08 21:38:51.491 UTC [1235] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:51.492 UTC [1235] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:51.492 UTC [1235] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+2026-12-08 21:38:51.495 UTC [135] LOG:  checkpoint starting: immediate force wait
+2026-12-08 21:38:51.499 UTC [135] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 2 recycled; write=0.001 s, sync=0.001 s, total=0.005 s; sync files=0, longest=0.000 s, average=0.000 s; distance=16384 kB, estimate=72417 kB; lsn=0/D000080, redo lsn=0/D000028
+2026-12-08 21:38:51.500 UTC [1235] postgres@postgres [local] LOG:  restore point "pgBackRest Archive Check" created at 0/D000160
+2026-12-08 21:38:51.500 UTC [1235] postgres@postgres [local] STATEMENT:  select pg_catalog.pg_create_restore_point('pgBackRest Archive Check')::text
+2026-12-08 21:38:51.519 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000D] --compress-type=zst --exec-id=1237-350c6234 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:51.540 P00   INFO: pushed WAL file '00000001000000000000000D' to the archive
+2026-12-08 21:38:51.540 P00   INFO: archive-push command end: completed successfully (23ms)
+2026-12-08 21:38:52.402 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000E] --compress-type=zst --exec-id=1239-b8a8b078 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:52.423 P00   INFO: pushed WAL file '00000001000000000000000E' to the archive
+2026-12-08 21:38:52.423 P00   INFO: archive-push command end: completed successfully (23ms)
+2026-12-08 21:38:52.427 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000D.00000028.backup] --compress-type=zst --exec-id=1241-55e93e39 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:52.431 P00   INFO: pushed WAL file '00000001000000000000000D.00000028.backup' to the archive
+2026-12-08 21:38:52.431 P00   INFO: archive-push command end: completed successfully (5ms)
+2026-12-08 21:38:52.632 UTC [1242] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:52.632 UTC [1242] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:52.632 UTC [1242] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+2026-12-08 21:38:52.636 UTC [135] LOG:  checkpoint starting: immediate force wait
+2026-12-08 21:38:52.640 UTC [135] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 2 recycled; write=0.001 s, sync=0.001 s, total=0.004 s; sync files=0, longest=0.000 s, average=0.000 s; distance=32768 kB, estimate=68452 kB; lsn=0/F000080, redo lsn=0/F000028
+2026-12-08 21:38:52.640 UTC [1242] postgres@postgres [local] LOG:  restore point "pgBackRest Archive Check" created at 0/F000160
+2026-12-08 21:38:52.640 UTC [1242] postgres@postgres [local] STATEMENT:  select pg_catalog.pg_create_restore_point('pgBackRest Archive Check')::text
+2026-12-08 21:38:52.656 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000F] --compress-type=zst --exec-id=1244-a9995a86 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:52.678 P00   INFO: pushed WAL file '00000001000000000000000F' to the archive
+2026-12-08 21:38:52.678 P00   INFO: archive-push command end: completed successfully (23ms)
+2026-12-08 21:38:53.401 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000010] --compress-type=zst --exec-id=1246-87067edd --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:53.426 P00   INFO: pushed WAL file '000000010000000000000010' to the archive
+2026-12-08 21:38:53.426 P00   INFO: archive-push command end: completed successfully (28ms)
+2026-12-08 21:38:53.429 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000F.00000028.backup] --compress-type=zst --exec-id=1248-6082ec7e --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:53.433 P00   INFO: pushed WAL file '00000001000000000000000F.00000028.backup' to the archive
+2026-12-08 21:38:53.433 P00   INFO: archive-push command end: completed successfully (5ms)
+2026-12-08 21:38:53.761 UTC [1249] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:53.761 UTC [1249] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:53.761 UTC [1249] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+2026-12-08 21:38:53.765 UTC [135] LOG:  checkpoint starting: immediate force wait
+2026-12-08 21:38:53.771 UTC [135] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 2 recycled; write=0.001 s, sync=0.001 s, total=0.007 s; sync files=0, longest=0.000 s, average=0.000 s; distance=32768 kB, estimate=64883 kB; lsn=0/11000080, redo lsn=0/11000028
+2026-12-08 21:38:53.771 UTC [1249] postgres@postgres [local] LOG:  restore point "pgBackRest Archive Check" created at 0/11000160
+2026-12-08 21:38:53.771 UTC [1249] postgres@postgres [local] STATEMENT:  select pg_catalog.pg_create_restore_point('pgBackRest Archive Check')::text
+2026-12-08 21:38:53.784 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000011] --compress-type=zst --exec-id=1251-2c9c623c --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:53.802 P00   INFO: pushed WAL file '000000010000000000000011' to the archive
+2026-12-08 21:38:53.802 P00   INFO: archive-push command end: completed successfully (20ms)
+2026-12-08 21:38:54.389 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000012] --compress-type=zst --exec-id=1253-e5fd2aa0 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:54.415 P00   INFO: pushed WAL file '000000010000000000000012' to the archive
+2026-12-08 21:38:54.415 P00   INFO: archive-push command end: completed successfully (28ms)
+2026-12-08 21:38:54.418 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000011.00000028.backup] --compress-type=zst --exec-id=1255-eae7f243 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:54.423 P00   INFO: pushed WAL file '000000010000000000000011.00000028.backup' to the archive
+2026-12-08 21:38:54.423 P00   INFO: archive-push command end: completed successfully (6ms)
+2026-12-08 21:38:57.967 UTC [1263] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:57.967 UTC [1263] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:57.967 UTC [1263] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:58.039 UTC [1270] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:58.039 UTC [1270] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:58.039 UTC [1270] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:58.051 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000013] --compress-type=zst --exec-id=1272-5a2044b5 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:38:58.073 P00   INFO: pushed WAL file '000000010000000000000013' to the archive
+2026-12-08 21:38:58.073 P00   INFO: archive-push command end: completed successfully (24ms)
+2026-12-08 21:38:58.118 UTC [1279] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:58.119 UTC [1279] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:58.119 UTC [1279] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:58.183 UTC [1286] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:58.183 UTC [1286] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:58.183 UTC [1286] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:58.260 UTC [424] replicator@[unknown] 10.207.5.10 LOG:  SSL error: unexpected eof while reading
+2026-12-08 21:38:58.260 UTC [424] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/6000000 TIMELINE 1
+2026-12-08 21:38:58.260 UTC [424] replicator@[unknown] 10.207.5.10 LOG:  could not receive data from client: Connection reset by peer
+2026-12-08 21:38:58.260 UTC [424] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/6000000 TIMELINE 1
+2026-12-08 21:38:58.260 UTC [424] replicator@[unknown] 10.207.5.10 LOG:  unexpected EOF on standby connection
+2026-12-08 21:38:58.260 UTC [424] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/6000000 TIMELINE 1
+2026-12-08 21:38:58.260 UTC [424] replicator@[unknown] 10.207.5.10 LOG:  released physical replication slot "dr_slot"
+2026-12-08 21:38:58.440 UTC [1293] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:58.440 UTC [1293] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:58.440 UTC [1293] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:58.510 UTC [1300] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:58.510 UTC [1300] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:58.510 UTC [1300] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:58.564 UTC [1307] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:58.564 UTC [1307] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:58.564 UTC [1307] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:38:58.632 UTC [1314] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:38:58.632 UTC [1314] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:38:58.632 UTC [1314] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:04.827 UTC [1321] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:04.828 UTC [1321] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:04.828 UTC [1321] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:04.843 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000014] --compress-type=zst --exec-id=1323-43525b26 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:39:04.863 P00   INFO: pushed WAL file '000000010000000000000014' to the archive
+2026-12-08 21:39:04.863 P00   INFO: archive-push command end: completed successfully (21ms)
+2026-12-08 21:39:04.903 UTC [1330] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:04.903 UTC [1330] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:04.903 UTC [1330] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:08.775 UTC [1337] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:08.776 UTC [1337] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:08.776 UTC [1337] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:09.884 UTC [1344] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:09.885 UTC [1344] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:09.885 UTC [1344] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:11.002 UTC [1351] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:11.003 UTC [1351] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:11.003 UTC [1351] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:12.115 UTC [1358] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:12.116 UTC [1358] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:12.116 UTC [1358] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:13.242 UTC [1365] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:13.243 UTC [1365] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:13.243 UTC [1365] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:13.294 UTC [1366] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=56494
+2026-12-08 21:39:13.298 UTC [1366] replicator@[unknown] 10.207.5.10 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:9)
+2026-12-08 21:39:13.298 UTC [1366] replicator@[unknown] 10.207.5.10 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-08 21:39:13.298 UTC [1366] replicator@[unknown] 10.207.5.10 LOG:  received replication command: IDENTIFY_SYSTEM
+2026-12-08 21:39:13.298 UTC [1366] replicator@[unknown] 10.207.5.10 STATEMENT:  IDENTIFY_SYSTEM
+2026-12-08 21:39:13.299 UTC [1366] replicator@[unknown] 10.207.5.10 LOG:  received replication command: START_REPLICATION SLOT "dr_slot" 0/15000000 TIMELINE 1
+2026-12-08 21:39:13.299 UTC [1366] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/15000000 TIMELINE 1
+2026-12-08 21:39:13.299 UTC [1366] replicator@[unknown] 10.207.5.10 LOG:  acquired physical replication slot "dr_slot"
+2026-12-08 21:39:13.299 UTC [1366] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/15000000 TIMELINE 1
+2026-12-08 21:39:14.353 UTC [1373] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:14.354 UTC [1373] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:14.354 UTC [1373] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:14.431 UTC [1380] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:14.431 UTC [1380] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:14.431 UTC [1380] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-08 21:39:14.562 UTC [1387] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-08 21:39:14.562 UTC [1387] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-08 21:39:14.562 UTC [1387] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql

@@ -1,0 +1,48 @@
+# 2026-12-08T21:04:44Z pamięć (cgroup memory.peak od startu kontenera, memory.current) i limity
+backup-scheduler   peak=43622400 current=17903616 limit=134217728
+db-primary         peak=233771008 current=223117312 limit=536870912
+db-replica         peak=392310784 current=387969024 limit=536870912
+object-storage     peak=270999552 current=269701120 limit=402653184
+vpn-link           (obraz bez powłoki i cat — pamięć tylko w docker stats)
+
+# object-storage: memory.events i pamięć anonimowa (sterta Go) z memory.stat
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+anon 234393600
+file 30040064
+
+# docker stats --no-stream
+NAME                          CPU %     MEM USAGE / LIMIT
+feniks-backup-scheduler-1     0.00%     14.37MiB / 128MiB
+feniks-db-replica-1           0.02%     34.1MiB / 512MiB
+feniks-object-storage-1       0.25%     229.1MiB / 384MiB
+feniks-db-primary-1           0.78%     36.83MiB / 512MiB
+feniks-prometheus-1           1.10%     40.09MiB / 512MiB
+feniks-pg-exporter-edge-1     0.00%     5.191MiB / 64MiB
+feniks-pg-exporter-dr-1       0.00%     7.164MiB / 64MiB
+feniks-alloy-1                0.46%     56.75MiB / 256MiB
+feniks-blackbox-1             0.00%     7.469MiB / 64MiB
+feniks-node-exporter-edge-1   0.00%     5.395MiB / 64MiB
+feniks-node-exporter-dr-1     0.00%     5.613MiB / 64MiB
+feniks-grafana-1              1.97%     341.8MiB / 512MiB
+feniks-vpn-link-1             1.08%     11.53MiB / 128MiB
+
+# docker compose ps
+NAME                          STATUS
+feniks-alloy-1                Up 2 minutes
+feniks-backup-scheduler-1     Up About a minute (healthy)
+feniks-blackbox-1             Up 2 minutes
+feniks-db-primary-1           Up 2 minutes (healthy)
+feniks-db-replica-1           Up 2 minutes (healthy)
+feniks-grafana-1              Up 2 minutes
+feniks-node-exporter-dr-1     Up 2 minutes
+feniks-node-exporter-edge-1   Up 2 minutes
+feniks-object-storage-1       Up 2 minutes
+feniks-pg-exporter-dr-1       Up 2 minutes
+feniks-pg-exporter-edge-1     Up 2 minutes
+feniks-prometheus-1           Up 2 minutes
+feniks-vpn-link-1             Up 2 minutes (healthy)
