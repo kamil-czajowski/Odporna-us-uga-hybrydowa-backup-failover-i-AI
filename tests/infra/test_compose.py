@@ -67,7 +67,7 @@ def compose() -> dict:
         pytest.skip("brak Docker CLI")
     res = subprocess.run(
         ["docker", "compose", "-f", str(COMPOSE_FILE), "--profile", "*", "config", "--format", "json"],
-        cwd=ROOT, capture_output=True, text=True, timeout=60,
+        cwd=ROOT, capture_output=True, text=True, timeout=60, check=False,
     )
     if res.returncode != 0 and "is not a docker command" in res.stderr:
         pytest.skip("brak Docker Compose v2")
@@ -116,9 +116,15 @@ def test_kazda_usluga_ma_limity_cpu_i_pamieci(services):
 
 
 def test_suma_limitow_pamieci_miesci_sie_w_budzecie(services):
-    # dokument 03, rozdział 11: pełne środowisko ok. 4 GB; Docker na laptopie ma >= 6 GB
-    total = sum(int(s["deploy"]["resources"]["limits"]["memory"]) for s in services.values())
-    assert total <= 4 * 1024**3, f"suma limitów pamięci {total / 1024**3:.2f} GiB > 4 GiB"
+    # dokument 03, rozdział 11: stale działające profile core i monitoring ok. 3,7 GiB, razem
+    # z usługami na żądanie (ai, backup-ops, test) ok. 4,8 GB; dokument 12, rozdział 1: Docker
+    # na laptopie ma >= 6 GB pamięci
+    def suma(names) -> int:
+        return sum(int(services[n]["deploy"]["resources"]["limits"]["memory"]) for n in names)
+
+    stale = [n for n, s in services.items() if set(s["profiles"]) & {"core", "monitoring"}]
+    assert suma(stale) <= 4 * 1024**3, f"core + monitoring: {suma(stale) / 1024**3:.2f} GiB > 4 GiB"
+    assert suma(services) <= 6 * 1024**3, f"wszystkie profile: {suma(services) / 1024**3:.2f} GiB > 6 GiB"
 
 
 def test_bez_automatycznego_restartu(services):
@@ -202,7 +208,8 @@ def test_tunel_to_jedyna_droga_danych_miedzy_osrodkami(services):
     # Wyjątek: jeden agent Alloy dla obu ośrodków (ADR-012) — kontener w kilku sieciach
     # nie przekazuje ruchu między nimi, więc nie tworzy ścieżki baza ↔ baza ani baza ↔ S3.
     most = {n for n, s in services.items() if nets_of(s) & EDGE_DATA and nets_of(s) & DR_DATA}
-    assert most <= {"vpn-link", "alloy"}, f"usługi spinające dane Edge i DR poza tunelem: {most - {'vpn-link', 'alloy'}}"
+    obce = most - {"vpn-link", "alloy"}
+    assert not obce, f"usługi spinające dane Edge i DR poza tunelem: {obce}"
 
 
 def test_aplikacje_bez_dostepu_do_tunelu_i_magazynu_kopii(services):

@@ -1,6 +1,6 @@
 # 03. Architektura systemu
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 07.12.2026 · **Właściciel:** Lider/architekt · **Status:** rozdziały 2–6, 11 i 13 zgodne z wdrożonym `docker-compose.yml` (US-15)
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 08.12.2026 · **Właściciel:** Lider/architekt · **Status:** rozdziały 2–6, 11 i 13 zgodne z wdrożonym `docker-compose.yml` (US-15)
 
 > **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: `inet-link` i sieć `net-inet`, `backup-maint`, drugi agent Alloy (`alloy-dr`), mTLS między bramą a ośrodkami, TLS dla telemetrii, przełączenie planowe RB-01P. Elementy Should powstaną dopiero po Must — tutaj: Loki z `socket-proxy`, Alertmanager, Mailpit, `backup-verifier` jako usługa, powrót do Edge RB-04. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5. **Sieci, strefy, profile i limity (rozdziały 2–6, 11, 13) opisują już stan wdrożony w US-15** — bez `inet-link`, `net-inet` i `backup-maint`, z jednym agentem `alloy`.
 
@@ -360,13 +360,13 @@ stateDiagram-v2
 | Profil | Usługi | Limity w Compose (CPU, pamięć) |
 |---|---|---|
 | `core` | `gateway`, `app-primary`, `app-standby`, `db-primary`, `db-replica`, `vpn-link`, `object-storage`; `backup-scheduler` — z US-22 | 4,5 CPU, 2,1 GiB |
-| `monitoring` | `prometheus`, `grafana`, `alloy`, `pg-exporter-edge`, `pg-exporter-dr`, `node-exporter-edge`, `node-exporter-dr`, `blackbox`; `loki`, `socket-proxy`, `alertmanager`, `mailpit` — Should | 3,25 CPU, 1,4 GiB |
+| `monitoring` | `prometheus`, `grafana`, `alloy`, `pg-exporter-edge`, `pg-exporter-dr`, `node-exporter-edge`, `node-exporter-dr`, `blackbox`; `loki`, `socket-proxy`, `alertmanager`, `mailpit` — Should | 3,75 CPU, 1,6 GiB |
 | `ai` | `ai-predictor` — z US-42 | ok. 0,3 GB (szacunek) |
 | `backup-ops` | `backup-verifier` na żądanie (RB-05) — z US-24 | ok. 0,5 GB okresowo (szacunek) |
 | `test` | `loadgen`, `rpo-probe` — z ich zadaniami | ok. 0,3 GB (szacunek) |
-| **Razem** | 15 usług w US-15, docelowo 20 w Must | **3,6 GiB limitów** dla `core` i `monitoring`; z pozostałymi ok. 4,7 GB (zalecane ≥ 6 GB dla Dockera) |
+| **Razem** | 15 usług w US-15, docelowo 20 w Must | **3,7 GiB limitów** dla `core` i `monitoring`; z pozostałymi ok. 4,8 GB (zalecane ≥ 6 GB dla Dockera) |
 
-Wszystkie usługi mają profil (samo `docker compose up` niczego nie uruchamia), limity pamięci i CPU, etykietę `feniks.lab=true` oraz etykietę `feniks.site` (`edge`, `dr`, `global`, `mgmt`, `client`), według której agenty przypisują telemetrię do ośrodka. Żadna usługa nie ma polityki `restart` — awaria wstrzyknięta w teście trwa do decyzji operatora, więc odgrodzony Edge nie wraca sam. Zużycie zmierzone przy pierwszym uruchomieniu (07.12.2026, bez ruchu): Grafana ok. 200 MiB, SeaweedFS ok. 150 MiB, Alloy ok. 60 MiB, PostgreSQL ok. 30 MiB — limity mają zapas na ruch i kopie.
+Wszystkie usługi mają profil (samo `docker compose up` niczego nie uruchamia), limity pamięci i CPU, etykietę `feniks.lab=true` oraz etykietę `feniks.site` (`edge`, `dr`, `global`, `mgmt`, `client`), według której agenty przypisują telemetrię do ośrodka. Żadna usługa nie ma polityki `restart` — awaria wstrzyknięta w teście trwa do decyzji operatora, więc odgrodzony Edge nie wraca sam. Zużycie zmierzone przy pierwszym uruchomieniu (07.12.2026, bez ruchu): Grafana ok. 200 MiB, SeaweedFS ok. 150 MiB, Alloy ok. 60 MiB, PostgreSQL ok. 30 MiB — limity mają zapas na ruch i kopie. Pomiar z 08.12.2026 (`memory.stat` cgroup, bez pamięci podręcznej plików, którą jądro zwalnia przy limicie): Grafana bez dashboardów ma już 200–240 MiB pamięci własnej, więc przy limicie 384 MiB brakowało zapasu na dashboardy i reguły (US-36) — ma limit 512 MiB; Alloy ok. 60 MiB, PostgreSQL i Prometheus poniżej 40 MiB.
 
 ## 12. MVP a rozszerzenia
 

@@ -46,7 +46,7 @@ x-site-mgmt: &site-mgmt
   logging: *logging
 
 # Limity dobrane do laptopa z ≥ 6 GB pamięci dla Dockera (docs/12, rozdział 1) i do zużycia
-# zmierzonego przy pierwszym uruchomieniu (07.12.2026); suma dla core + monitoring ok. 3,6 GiB.
+# zmierzonego na uruchomionym środowisku (07–08.12.2026); suma dla core + monitoring ok. 3,7 GiB.
 x-limits:
   xs: &limits-xs { resources: { limits: { cpus: "0.25", memory: 64M } } }
   s: &limits-s { resources: { limits: { cpus: "0.50", memory: 128M } } }
@@ -62,11 +62,17 @@ x-postgres: &postgres
   deploy: *limits-l
   shm_size: 128mb
   stop_grace_period: 10s
+  # pg_isready jako rola `healthcheck`, której nie ma w bazie (pg_hba: tylko 127.0.0.1, hostssl,
+  # SCRAM). Serwer prosi o hasło — dla pg_isready to dowód gotowości — a rozłączenia w trakcie
+  # uwierzytelniania nie loguje, więc w logu nie ma wpisów FATAL od sprawdzeń. Przy starcie
+  # (start_period) sprawdzenie co 2 s, potem co 30 s.
   healthcheck:
-    test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-p", "5432"]
-    interval: 2s
+    test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-p", "5432", "-U", "healthcheck", "-d", "postgres"]
+    interval: 30s
     timeout: 3s
-    retries: 90
+    retries: 3
+    start_period: 180s
+    start_interval: 2s
 
 # Usługa zamówień (app/, US-10 i US-11 — Lider). Interfejs: app/README.md, port 8443 z TLS.
 x-app: &app
@@ -276,7 +282,7 @@ services:
     <<: *site-mgmt
     image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
     profiles: [monitoring]
-    deploy: *limits-ml
+    deploy: *limits-l               # bez dashboardów już 200–240 MiB pamięci własnej (08.12.2026)
     environment:
       GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
       GF_ANALYTICS_REPORTING_ENABLED: "false"
