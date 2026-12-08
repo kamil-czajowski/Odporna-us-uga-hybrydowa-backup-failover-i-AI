@@ -1,0 +1,26 @@
+time="2026-12-08T21:54:25Z" level=warning msg="process reaping disabled, not pid 1"
+time="2026-12-08T21:54:25Z" level=info msg="read crontab: /etc/feniks/backup.crontab"
+time="2026-12-08T21:54:25Z" level=info msg="crontab is valid"
+2026-12-08T21:54:25Z [backup-scheduler] stanza-create nieudane (próba 1), ponowienie za 10 s: 2026-12-08 21:54:25.143 P00  ERROR: [039]: HTTP request failed with 404 (Not Found):
+2026-12-08 21:54:35.162 P00   INFO: stanza-create command begin 2.60.1: --exec-id=73-e5d07048 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --pg1-socket-path=/var/run/postgresql --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:54:35.173 P00   INFO: stanza-create for stanza 'feniks' on repo1
+2026-12-08 21:54:35.396 P00   INFO: stanza-create command end: completed successfully (237ms)
+2026-12-08T21:54:35Z [backup-scheduler] stanza feniks gotowa (próba 2)
+2026-12-08T21:54:35Z [backup-scheduler] repozytorium bez kopii — pierwsza kopia pełna
+2026-12-08T21:54:35Z [backup] start: kopia full
+2026-12-08 21:54:35.417 P00   INFO: backup command begin 2.60.1: --compress-type=zst --exec-id=104-544976f5 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --pg1-socket-path=/var/run/postgresql --process-max=2 --repo1-bundle --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-retention-full=3 --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks --start-fast --type=full
+2026-12-08 21:54:35.426 P00   INFO: execute backup start: backup begins after the requested immediate checkpoint completes
+2026-12-08 21:54:35.437 P00   INFO: backup start archive = 000000010000000000000004, lsn = 0/4000028
+2026-12-08 21:54:35.437 P00   INFO: check archive for segment 000000010000000000000004
+2026-12-08 21:54:36.363 P00   INFO: execute backup stop and wait for all WAL segments to archive
+2026-12-08 21:54:36.369 P00   INFO: backup stop archive = 000000010000000000000005, lsn = 0/5000050
+2026-12-08 21:54:36.371 P00   INFO: check archive for segment(s) 000000010000000000000004:000000010000000000000005
+2026-12-08 21:54:36.481 P00   INFO: new backup label = 20261208-215435F
+2026-12-08 21:54:36.505 P00   INFO: full backup size = 30.3MB, file total = 1268
+2026-12-08 21:54:36.505 P00   INFO: backup command end: completed successfully (1089ms)
+2026-12-08 21:54:36.505 P00   INFO: expire command begin 2.60.1: --exec-id=104-544976f5 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-retention-full=3 --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-08 21:54:36.508 P00   INFO: expire command end: completed successfully (3ms)
+2026-12-08T21:54:36Z [backup] koniec: kopia full — OK (1 s)
+2026-12-08T21:54:36Z [backup-scheduler] harmonogram (/etc/feniks/backup.crontab, UTC): 0 1 * * * backup.sh full;30 * * * * backup.sh diff
+time="2026-12-08T21:54:36Z" level=info msg="reaping dead processes"
+time="2026-12-08T21:54:36Z" level=info msg="read crontab: /etc/feniks/backup.crontab"

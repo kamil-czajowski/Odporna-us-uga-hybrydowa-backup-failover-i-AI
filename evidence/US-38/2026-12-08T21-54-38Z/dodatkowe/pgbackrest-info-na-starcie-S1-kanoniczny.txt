@@ -1,0 +1,12 @@
+stanza: feniks
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (18): 000000010000000000000001/000000010000000000000005
+
+        full backup: 20261208-221242F
+            timestamp start/stop: 2026-12-08 22:12:42+00 / 2026-12-08 22:12:43+00
+            wal start/stop: 000000010000000000000004 / 000000010000000000000005
+            database size: 30.3MB, database backup size: 30.3MB
+            repo1: backup set size: 3.6MB, backup size: 3.6MB
