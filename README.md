@@ -137,6 +137,29 @@ make status
 
 `make init` generuje sekrety i lokalne CA (nic nie trafia do Git), `make up` uruchamia Edge, Cloud/DR i monitoring, `make seed` ładuje dane syntetyczne (ziarno 42). Pełna lista poleceń: [12. Środowisko i powtarzalność](docs/12-srodowisko-i-powtarzalnosc.md).
 
+## Ciągła integracja (CI)
+
+Każdy pull request (także do gałęzi innego PR) i każdy push do `main` uruchamia [GitHub Actions](.github/workflows/ci.yml). Zielone CI jest częścią Definition of Done ([dokument 10](docs/10-backlog-i-harmonogram.md), rozdział 5).
+
+| Kontrola | Co sprawdza |
+|---|---|
+| Lint (ruff) | błędy i styl kodu Pythona według [`ruff.toml`](ruff.toml) |
+| Testy i walidacja Compose | `docker compose config` dla wszystkich profili i testy z `tests/`; w CI żaden test nie może zostać pominięty |
+| Testy aplikacji | testy usługi zamówień na tymczasowym PostgreSQL — od dołączenia `app/` (US-10, US-11) |
+| Sekrety (gitleaks) | pełna historia gita; każde znalezisko oznacza czerwone CI |
+
+Te same kontrole lokalnie (Python 3.12+, Docker z Compose v2):
+
+```bash
+python -m pip install --require-hashes -r ci/requirements.txt
+```
+
+```bash
+ruff check . && docker compose --profile '*' config --quiet && python -m pytest tests -ra
+```
+
+Wersje narzędzi, zasady i skan gitleaks: [12. Środowisko i powtarzalność, rozdział 6](docs/12-srodowisko-i-powtarzalnosc.md#6-cicd).
+
 ## Planowana struktura repozytorium
 
 ```text
@@ -144,6 +167,7 @@ make status
 ├── README.md
 ├── Makefile               # init, up, seed, backup, verify, failover, restore, chaos, test
 ├── docker-compose.yml     # strefy, sieci, profile (core, monitoring, ai, backup-ops, test)
+├── ruff.toml              # konfiguracja lintera Pythona (ruff) — lokalnie i w CI
 ├── app/                   # usługa zamówień (FastAPI) + generator danych
 ├── db/                    # obraz PostgreSQL + pgBackRest, konfiguracja obu ośrodków, inicjalizacja
 ├── gateway/               # konfiguracja HAProxy
@@ -157,7 +181,8 @@ make status
 ├── poc/                   # dowód wykonalności PoC-1…3 (istnieje od Sprintu 0)
 ├── evidence/              # dowody z testów (raporty JSON, zrzuty, logi, sumy SHA-256); evidence/poc/ — dowody PoC
 ├── secrets/               # lokalne sekrety — w .gitignore, nigdy w Git
-├── .github/workflows/     # CI: lint, testy, gitleaks, skan obrazów
+├── ci/                    # narzędzia CI: wersje z sumami SHA-256, kontrola pominiętych testów
+├── .github/workflows/     # CI: ruff, pytest, walidacja Compose, gitleaks; skan obrazów — Should (US-69)
 └── docs/                  # ta dokumentacja
 ```
 
