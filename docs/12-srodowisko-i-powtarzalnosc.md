@@ -1,6 +1,6 @@
 # 12. Środowisko, zależności i powtarzalność
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 07.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 08.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
 
 > **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: Locust, `inet-link`, cel `make switchover`, test end-to-end w CI. Elementy Should powstaną dopiero po Must — tutaj: skan obrazów, cele `make verify`, `failback`, `test-dr`, `reset`, `rotate-secrets`. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
@@ -9,7 +9,7 @@
 | Zasób | Minimum | Uwagi |
 |---|---|---|
 | CPU | 4 vCPU | x86_64 lub arm64 (Apple Silicon); przypięte obrazy mają warianty amd64 i arm64 — środowisko uruchomione na arm64, x86_64 do sprawdzenia w M3 |
-| RAM | 16 GB, z czego ≥ 6 GB dla Dockera | limity pamięci: 3,6 GiB dla profili `core` i `monitoring`, ok. 4,7 GB z pozostałymi (dokument 03, rozdział 11) |
+| RAM | 16 GB, z czego ≥ 6 GB dla Dockera | limity pamięci: 3,7 GiB dla profili `core` i `monitoring`, ok. 4,8 GB z pozostałymi (dokument 03, rozdział 11) |
 | Dysk | 25 GB wolnego miejsca | obrazy, wolumeny, dane do trenowania AI |
 | System | macOS 14+, Linux (np. Ubuntu 22.04+), Windows 11 z WSL2 | |
 
@@ -111,6 +111,26 @@ Po uruchomieniu: Grafana pod `http://127.0.0.1:3000`, Mailpit pod `http://127.0.
 - testy statyczne: `python -m pytest tests/infra`;
 - katalog sekretów wskazuje zmienna `FENIKS_SECRETS_DIR` (domyślnie `./secrets`); oczekiwane pliki wymienia sekcja `secrets:` w `docker-compose.yml`;
 - gdy brakujące elementy będą na miejscu, a Makefile jeszcze nie, środowisko uruchamia `COMPOSE_PROFILES=core,monitoring docker compose up -d`.
+
+**Testy na działającym środowisku (przed `make init`).** Do czasu US-16 i US-30 sekrety i certyfikaty testowe tworzy `tests/infra/make-test-secrets.sh` (katalog ignorowany przez Git albo poza repozytorium; cudzego katalogu nie nadpisze). Elementy z zadań innych ról, bez których nie działają replikacja i kopie — role PostgreSQL (US-29), slot `dr_slot` (US-20) i bucket z Object Lock (US-21) — tworzy zastępczo `tests/infra/lab/bootstrap.sh`; skrypt jest idempotentny i nie zmienia elementów, które już istnieją. `tests/infra/check-env.sh` sprawdza na uruchomionych kontenerach etykiety, limity, porty, brak sekretów w `docker inspect`, izolację stref i API `vpn-link`, TLS w przepływach F07 i F08, replikację przez tunel (gdy są role i slot) oraz sterowanie łączem. Wynik z 08.12.2026: 66 PASS, 0 FAIL, 3 SKIP (brama i aplikacje czekają na US-17 oraz US-10 i US-11). Bez bramy i aplikacji uruchamiamy pozostałe 12 usług:
+
+```bash
+tests/infra/make-test-secrets.sh secrets
+```
+
+```bash
+docker compose up -d --build db-primary db-replica vpn-link object-storage prometheus grafana alloy pg-exporter-edge pg-exporter-dr node-exporter-edge node-exporter-dr blackbox
+```
+
+```bash
+tests/infra/lab/bootstrap.sh && tests/infra/check-env.sh
+```
+
+Sprzątanie (usuwa kontenery i wolumeny, sekrety zostają):
+
+```bash
+docker compose --profile '*' down -v
+```
 
 ## 6. CI/CD
 
