@@ -7,7 +7,10 @@
 #   - Edge i Cloud/DR nie mają wspólnej sieci. Jedyną ścieżką danych między nimi jest vpn-link.
 #   - Usługi Should (Loki, socket-proxy, Alertmanager, Mailpit, backup-verifier jako usługa) oraz
 #     sieć net-logs (N11) dochodzą razem ze swoimi zadaniami. Usługi bez obrazu (ai-predictor,
-#     loadgen, rpo-probe, backup-verifier na żądanie, backup-scheduler) dodają ich właściciele.
+#     loadgen, rpo-probe, backup-verifier na żądanie) dodają ich właściciele.
+#   - Replikacja Edge → DR (US-20) i kopie pgBackRest (US-22): archiwizacja WAL w db-primary,
+#     kopie pełne i różnicowe z retencją w backup-scheduler, archive-get jako zapasowe źródło WAL
+#     repliki — konfiguracja w db/config/, skrypty w db/scripts/.
 #
 # Uruchomienie (sekrety i certyfikaty generuje `make init` — US-16, US-30; katalog sekretów
 # można wskazać zmienną FENIKS_SECRETS_DIR, domyślnie ./secrets):
@@ -46,7 +49,7 @@ x-site-mgmt: &site-mgmt
   logging: *logging
 
 # Limity dobrane do laptopa z ≥ 6 GB pamięci dla Dockera (docs/12, rozdział 1) i do zużycia
-# zmierzonego na uruchomionym środowisku (07–08.12.2026); suma dla core + monitoring ok. 3,7 GiB.
+# zmierzonego na uruchomionym środowisku (07–08.12.2026); suma dla core + monitoring ok. 3,8 GiB.
 x-limits:
   xs: &limits-xs { resources: { limits: { cpus: "0.25", memory: 64M } } }
   s: &limits-s { resources: { limits: { cpus: "0.50", memory: 128M } } }
@@ -54,10 +57,14 @@ x-limits:
   ml: &limits-ml { resources: { limits: { cpus: "0.50", memory: 384M } } }
   l: &limits-l { resources: { limits: { cpus: "1.00", memory: 512M } } }
 
-# PostgreSQL 18 + pgBackRest (obraz z db/image, baza przypięta do digestu w Dockerfile).
-x-postgres: &postgres
+# PostgreSQL 18 + pgBackRest + supercronic (obraz z db/image, baza przypięta do digestu
+# w Dockerfile) — wspólny dla db-primary, db-replica i backup-scheduler.
+x-db-image: &db-image
   build: ./db/image
   image: feniks/postgres-pgbackrest:18.7
+
+x-postgres: &postgres
+  <<: *db-image
   profiles: [core]
   deploy: *limits-l
   shm_size: 128mb
@@ -138,8 +145,10 @@ services:
     volumes:
       - ./db/config/postgresql.conf:/etc/postgresql/postgresql.conf:ro
       - ./db/config/pg_hba-edge.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./db/config/pgbackrest-edge.conf:/etc/pgbackrest/pgbackrest.conf:ro
       - ./db/init:/docker-entrypoint-initdb.d:ro
       - edge-pgdata:/var/lib/postgresql
+      - edge-pgsocket:/run/postgresql    # gniazdo uniksowe — wspólne z backup-scheduler
     secrets:
       - { source: ca_crt, target: ca.crt }
       - { source: db_primary_crt, target: server.crt }
@@ -155,6 +164,41 @@ services:
     networks:
       net-edge-data: {}
       net-vpn-edge: {}
+
+  backup-scheduler:                 # C05 — harmonogram kopii pgBackRest (supercronic) — US-22
+    <<: [*site-edge, *db-image]
+    profiles: [core]
+    deploy: *limits-s
+    # Bez własnego PostgreSQL: pliki klastra db-primary tylko do odczytu, połączenie z serwerem
+    # przez jego gniazdo uniksowe (rola postgres, peer — docs/05, rozdział 4), repozytorium przez
+    # tunel (F08). Start: stanza-create z ponawianiem, pierwsza kopia pełna przy pustym
+    # repozytorium, potem harmonogram z db/config/backup.crontab.
+    command: ["backup-scheduler.sh"]
+    volumes:
+      - ./db/config/pgbackrest-edge.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ./db/config/backup.crontab:/etc/feniks/backup.crontab:ro
+      - ./db/scripts/backup-scheduler.sh:/usr/local/bin/backup-scheduler.sh:ro
+      - ./db/scripts/backup.sh:/usr/local/bin/backup.sh:ro
+      - edge-pgdata:/var/lib/postgresql:ro
+      - edge-pgsocket:/run/postgresql:ro
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - { source: pgbr_writer_edge_key, target: s3_key }
+      - { source: pgbr_writer_edge_secret, target: s3_key_secret }
+      - repo_cipher_pass
+    depends_on:
+      db-primary: { condition: service_healthy }
+      vpn-link: { condition: service_healthy }
+    # zdrowy = stanza utworzona i harmonogram uruchomiony (znacznik z backup-scheduler.sh)
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/backup-scheduler.ready"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 600s
+      start_interval: 2s
+    networks:
+      net-vpn-edge: {}              # tylko S3 przez tunel; z bazą — wyłącznie przez gniazdo
 
   # ------------------------------------------------------------------ profil core: łącze WAN
 
@@ -237,6 +281,10 @@ services:
     image: chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
     profiles: [core]
     deploy: *limits-ml
+    environment:
+      # Miękki limit pamięci Go (ok. 80% limitu kontenera). Bez niego pamięć SeaweedFS rosła po serii
+      # kopii pgBackRest aż do limitu cgroup (pomiar 08.12.2026, US-22: ok. 370 MiB przy limicie 384 MiB).
+      GOMEMLIMIT: 300MiB
     entrypoint: ["/usr/bin/weed"]
     command:
       - server
@@ -402,6 +450,7 @@ networks:
 volumes:
   gateway-state: {}
   edge-pgdata: {}
+  edge-pgsocket: {}                 # gniazdo db-primary dla pgBackRest w backup-scheduler
   dr-pgdata: {}
   s3-data: {}
   prometheus-data: {}
