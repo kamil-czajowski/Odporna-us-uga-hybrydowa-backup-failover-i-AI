@@ -1,6 +1,6 @@
 # 12. Środowisko, zależności i powtarzalność
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 08.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.3 · **Data:** 08.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15), rozdział 6 — z `.github/workflows/ci.yml` (US-48); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
 
 > **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: Locust, `inet-link`, cel `make switchover`, test end-to-end w CI. Elementy Should powstaną dopiero po Must — tutaj: skan obrazów, cele `make verify`, `failback`, `test-dr`, `reset`, `rotate-secrets`. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
@@ -27,7 +27,7 @@
 
 ## 3. Lista zależności
 
-Zasada: każdy obraz jest przypięty w Compose do konkretnej wersji **i digestu** (`obraz:wersja@sha256:…`), także obraz bazowy w `FROM` plików Dockerfile — sprawdza to [`tests/infra/test_compose.py`](../tests/infra/test_compose.py); zależności Pythona przypinamy w pliku blokady z sumami kontrolnymi. Aktualizacje wyłącznie przez pull request z zielonym CI. W kolumnie „Wersja” komponenty już obecne w Compose (US-15, 07.12.2026) mają wersję dokładną, pozostałe — linię, którą przypniemy razem z komponentem.
+Zasada: każdy obraz jest przypięty w Compose do konkretnej wersji **i digestu** (`obraz:wersja@sha256:…`), także obraz bazowy w `FROM` plików Dockerfile — sprawdza to [`tests/infra/test_compose.py`](../tests/infra/test_compose.py); zależności Pythona przypinamy w pliku blokady z sumami kontrolnymi. Aktualizacje wyłącznie przez pull request z zielonym CI. W kolumnie „Wersja” komponenty już obecne w Compose (US-15, 07.12.2026) i w CI (US-48, 08.12.2026) mają wersję dokładną, pozostałe — linię, którą przypniemy razem z komponentem.
 
 | Komponent | Źródło | Wersja | Licencja | Uwagi |
 |---|---|---|---|---|
@@ -54,9 +54,12 @@ Zasada: każdy obraz jest przypięty w Compose do konkretnej wersji **i digestu*
 | docker-socket-proxy | np. `tecnativa/docker-socket-proxy` | aktualna stabilna | Apache 2.0 | tylko zapytania odczytu |
 | Mailpit | `axllent/mailpit` | 1.x | MIT | odbiornik alertów |
 | supercronic | binarium w obrazach | aktualna stabilna | MIT | harmonogramy w kontenerach |
-| gitleaks | pre-commit, CI | 8.x | MIT | skan sekretów |
-| Trivy lub Grype | CI | aktualna stabilna | Apache 2.0 | skan obrazów |
-| ruff, pytest, pip-audit | PyPI | aktualne stabilne | MIT, Apache 2.0 | lint, testy, audyt zależności |
+| gitleaks | oficjalne wydanie (CI), pre-commit (US-30) | 8.30.1 | MIT | skan sekretów; w CI binarium z kontrolą SHA-256 |
+| Trivy lub Grype | CI | aktualna stabilna | Apache 2.0 | skan obrazów — Should (US-69) |
+| ruff, pytest | PyPI | 0.17.6, 9.2.0 | MIT | lint i testy w CI; wersje i sumy SHA-256 w `ci/requirements.txt` |
+| pip-audit | PyPI | — | Apache 2.0 | audyt zależności — poza zakresem ADR-012 (rozdział 6) |
+| Docker Compose w CI | oficjalne wydanie `docker/compose` | 5.3.1 | Apache 2.0 | wtyczka instalowana w zadaniu CI z kontrolą SHA-256 |
+| `actions/checkout`, `actions/setup-python` | GitHub | v7.0.1, v7.1.0 | MIT | przypięte do pełnego SHA commita |
 
 ## 4. Konfiguracja jako kod
 
@@ -108,7 +111,7 @@ Po uruchomieniu: Grafana pod `http://127.0.0.1:3000`, Mailpit pod `http://127.0.
 **Stan po US-15.** Plik Compose i testy statyczne są gotowe; `make up` zadziała po dołączeniu aplikacji (US-10, US-11) i konfiguracji bramy (US-17), sekretów i certyfikatów (US-16, US-30) oraz Makefile (US-19). Do tego czasu:
 
 - walidacja pliku: `docker compose --profile '*' config --quiet`;
-- testy statyczne: `python -m pytest tests/infra`;
+- testy statyczne: `python -m pytest tests/infra` — oba polecenia uruchamia też CI (rozdział 6);
 - katalog sekretów wskazuje zmienna `FENIKS_SECRETS_DIR` (domyślnie `./secrets`); oczekiwane pliki wymienia sekcja `secrets:` w `docker-compose.yml`;
 - gdy brakujące elementy będą na miejscu, a Makefile jeszcze nie, środowisko uruchamia `COMPOSE_PROFILES=core,monitoring docker compose up -d`.
 
@@ -134,16 +137,65 @@ docker compose --profile '*' down -v
 
 ## 6. CI/CD
 
-| Etap | Zawartość | Blokuje scalenie |
-|---|---|---|
-| Lint | ruff, hadolint (Dockerfile), yamllint, shellcheck | tak |
-| Testy | pytest: FUN i automatyczne SEC | tak |
-| Bezpieczeństwo | gitleaks, pip-audit, Trivy lub Grype dla obrazów (blokada podatności krytycznych) | tak |
-| Budowa | walidacja `docker compose config`, budowa obrazów | tak |
-| Smoke (Should) | uruchomienie profilu `core` i test INT-01 | tak, gdy dostępny |
-| Artefakty | raporty JUnit; SBOM (Could) | nie |
+**Stan po US-48 (08.12.2026).** CI działa w GitHub Actions — [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) — i uruchamia się przy każdym pull requeście (do dowolnej gałęzi bazowej, więc także dla PR-ów w stosie) oraz przy każdym pushu do `main`. Zielone CI jest częścią Definition of Done ([dokument 10, rozdział 5](10-backlog-i-harmonogram.md#5-definition-of-ready-i-definition-of-done)). Wszystkie zadania działają na `ubuntu-24.04` z Pythonem 3.12, równolegle, z limitem czasu 5–10 min.
 
-Zasady: akcje przypięte do pełnego SHA commita, token z `permissions: contents: read`, brak sekretów w CI (generowane w zadaniu), gałąź `main` chroniona i wymagająca zielonego CI.
+| Zadanie (nazwa kontroli w PR) | Co sprawdza | Narzędzia |
+|---|---|---|
+| Lint (ruff) | `ruff check .` według [`ruff.toml`](../ruff.toml): reguły E, W, F, I, B, UP dla Pythona 3.12, linia do 120 znaków; bez katalogu `poc/` — zamrożonego kodu dowodów M2 (uzasadnienie w pliku) | ruff 0.17.6 |
+| Testy i walidacja Compose | `docker compose --profile '*' config --quiet` bez plików sekretów; `pytest tests` — statyczne testy Compose (`tests/infra`); pominięty test to błąd ([`ci/sprawdz_pominiete.py`](../ci/sprawdz_pominiete.py)) | pytest 9.2.0, Docker Compose 5.3.1 |
+| Testy aplikacji | `pytest` w `app/` — testy usługi zamówień na tymczasowym klastrze PostgreSQL z binariów obrazu runnera (PostgreSQL 16, bez osobnej bazy ani kontenera); działa, gdy gałąź zawiera `app/` (US-10, US-11); pominięty test to błąd | zależności z `app/requirements-dev.txt` |
+| Sekrety (gitleaks) | pełna historia sprawdzanego commita — dla PR to commit scalenia: historia gałęzi bazowej i wszystkie commity PR; sekrety maskowane w logu (logi są publiczne); każde znalezisko kończy zadanie błędem | gitleaks 8.30.1 |
+
+Zasady:
+
+- akcje tylko od GitHub, przypięte do pełnego SHA commita z wersją w komentarzu: `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0 (część US-69);
+- token z `permissions: contents: read` i `persist-credentials: false`; żadnych sekretów w CI;
+- Compose i gitleaks pobieramy z oficjalnych wydań na GitHubie i przed uruchomieniem sprawdzamy SHA-256; Compose jest przypięty, bo obraz runnera ma inną wersję (2.38.2 w grudniu 2026), zmienianą bez zapowiedzi;
+- narzędzia Pythona instalujemy z dokładnymi wersjami i sumami SHA-256 (`pip install --require-hashes -r ci/requirements.txt`);
+- wersje narzędzi zmieniamy tylko przez pull request z zielonym CI; nowy push do PR anuluje poprzedni przebieg tego PR;
+- gałąź `main` chroniona i wymagająca zielonego CI — wymagane kontrole to nazwy zadań z tabeli.
+
+Poza obecnym CI (zakres według [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2)):
+
+| Element | Priorytet | Uwagi |
+|---|---|---|
+| skan obrazów (Trivy lub Grype, blokada podatności krytycznych) razem z budową obrazów `db/image` i `app/` | Should — US-69 | budowa obrazu bazy pobiera pgBackRest z repozytorium PGDG, więc dodamy ją razem ze skanem, który i tak jej wymaga |
+| uruchomienie profilu `core` i smoke INT-01 | Won't — US-49 | |
+| hadolint, yamllint, shellcheck, pip-audit, raporty JUnit jako artefakty, SBOM | brak w ADR-012 | dodanie wymaga decyzji zespołu |
+
+**Te same kontrole lokalnie** — z katalogu głównego repozytorium, Python 3.12+ i Docker z Compose v2 (testy Compose sprawdzone też na Compose 2.35, wynik `config` różni się tylko polem, którego testy nie czytają):
+
+```bash
+python -m pip install --require-hashes -r ci/requirements.txt
+```
+
+```bash
+ruff check .
+```
+
+```bash
+docker compose --profile '*' config --quiet && python -m pytest tests -ra
+```
+
+Testy aplikacji uruchamiamy w `app/`, w osobnym środowisku wirtualnym (`app/requirements-dev.txt` ma własną wersję pytest), z binariami PostgreSQL (domyślnie `/usr/lib/postgresql/*/bin`, inną ścieżkę wskazuje `FENIKS_TEST_PG_BIN`):
+
+```bash
+cd app && python -m pip install -r requirements-dev.txt && python -m pytest -ra
+```
+
+gitleaks w tej samej wersji co CI ([wydanie 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1); sumę archiwum porównujemy z `gitleaks_8.30.1_checksums.txt`) — skan jak w CI, czyli pełna historia bieżącego commita. Nie skanujemy w CI wszystkich gałęzi (`--all`, domyślne w gitleaks), żeby wynik PR zależał tylko od zmian, które scala; gałąź każdej osoby sprawdza jej własny PR:
+
+```bash
+gitleaks git --redact --verbose --log-opts="--full-history --diff-filter=tuxdb HEAD" .
+```
+
+Bez `--log-opts` gitleaks skanuje wszystkie gałęzie — tak sprawdziliśmy repozytorium przed włączeniem CI (08.12.2026): wszystkie gałęzie i pull requesty z GitHub (18 commitów, z `refs/pull/*`) oraz gałęzie lokalne — 0 znalezisk, więc plik `.gitleaks.toml` z wyjątkami nie jest potrzebny. Fałszywy alarm wolno dopisać do wyjątków tylko z komentarzem i po sprawdzeniu, że to nie sekret; prawdziwy sekret trzeba unieważnić (rotacja), a nie wyciszyć.
+
+Składnię workflow sprawdza [actionlint](https://github.com/rhysd/actionlint) razem z shellcheck dla kroków `run`:
+
+```bash
+docker run --rm -v "$PWD:/repo:ro" --workdir /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+```
 
 ## 7. Zasady powtarzalności
 
