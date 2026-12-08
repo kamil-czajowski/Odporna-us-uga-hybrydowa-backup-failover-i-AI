@@ -245,6 +245,7 @@ services:
     volumes:
       - ./db/config/postgresql.conf:/etc/postgresql/postgresql.conf:ro
       - ./db/config/pg_hba-dr.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./db/config/pgbackrest-dr.conf:/etc/pgbackrest/pgbackrest.conf:ro   # archive-get (F09)
       - ./db/scripts/replica-start.sh:/usr/local/bin/replica-start.sh:ro
       - dr-pgdata:/var/lib/postgresql
     secrets:
