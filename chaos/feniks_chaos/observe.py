@@ -28,6 +28,9 @@ SELECT json_build_object(
   'wal_pliki', (SELECT count(*) FROM pg_ls_waldir()),
   'wal_przyszle_bajty', (SELECT coalesce(sum(size), 0) FROM pg_ls_waldir()
              WHERE name ~ '^[0-9A-F]{24}$' AND name > pg_walfile_name(pg_current_wal_insert_lsn())),
+  'wal_do_odzysku_bajty', (SELECT coalesce(sum(size), 0) FROM pg_ls_waldir()
+             WHERE name ~ '^[0-9A-F]{24}$' AND name < pg_walfile_name(least(
+               (SELECT min(restart_lsn) FROM pg_replication_slots), (SELECT redo_lsn FROM pg_control_checkpoint())))),
   'slot', (SELECT json_build_object('aktywny', active, 'wal_status', wal_status,
              'zatrzymany_wal_bajty', pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn),
              'bezpieczny_zapas_bajty', safe_wal_size)

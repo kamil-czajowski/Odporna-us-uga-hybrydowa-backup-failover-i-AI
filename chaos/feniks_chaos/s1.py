@@ -5,8 +5,9 @@ Przebieg (dok. 08, §3.2–3.3):
 2. wstrzyknięcie: oba proxy łącza vpn-link (`dr-s3`, `edge-pg`) wyłączone przez API Toxiproxy;
    replika i repozytorium S3 tracą łączność, slot `dr_slot` (a po US-22 także nieudana
    archiwizacja) zatrzymuje WAL w Edge;
-3. degradacja: WAL rośnie, wolne miejsce na wolumenie WAL maleje — tempo bazowe = wolne miejsce
-   / wylosowany czas degradacji (5–20 min), korygowane na początku każdego odcinka ruchu;
+3. degradacja: WAL rośnie, wolne miejsce na wolumenie WAL maleje — tempo bazowe = pojemność na
+   nowy WAL / pozostały czas wylosowanej degradacji (5–20 min), przeliczane przy każdym kroku
+   generatora, z mnożnikiem odcinka ruchu z planu;
 4. awaria: zapis nowego segmentu WAL kończy się ENOSPC → PANIC bazy; czas do awarii liczymy od
    odcięcia łącza do linii PANIC w logu bazy (zegar serwera, UTC);
 5. obserwacja po awarii (3 min), potem koniec. Łącze zostaje odcięte, a baza w stanie awarii —
@@ -36,6 +37,7 @@ from .plan import MIB, multiplier_at, plan_s1, s1_base_rate
 from .runner import RunContext
 
 SEGMENT_BYTES = 16 * MIB
+MIN_REMAINING_S = 15.0                 # dolna granica pozostałego czasu w sterowaniu tempem
 FREE_MARKERS = (0.50, 0.25, 0.10)      # znaczniki wolnego miejsca (10% = próg reguły B0, dok. 08, §6)
 LINK_TARGETS = [f"vpn-link/{p}" for p in LINK_PROXIES]
 
@@ -64,8 +66,12 @@ def make_plan(seed: int, args: argparse.Namespace) -> dict:
 class RateController:
     """Tempo ruchu zapisu [B/s] w chwili t: tempo bazowe × mnożnik odcinka z planu.
 
-    W wariancie do awarii, po odcięciu łącza, na początku każdego odcinka tempo bazowe jest
-    przeliczane z bieżącego wolnego miejsca i pozostałego czasu degradacji (`s1_base_rate`).
+    W wariancie do awarii, po odcięciu łącza, tempo bazowe jest przeliczane przy każdym kroku
+    generatora (co kilka sekund) z bieżącej pojemności na nowy WAL i pozostałego czasu degradacji
+    (`s1_base_rate`): mnożnik zmienia kształt ruchu, ale nie przesuwa awarii — nadwyżka zapisu
+    z jednego odcinka obniża tempo w kolejnych krokach. Pojemność ma dolną granicę jednego
+    segmentu, a pozostały czas — 15 s, więc po zaplanowanym czasie generator dopisuje co najmniej
+    segment WAL na 15 s i awaria następuje tuż po planie, a nie nigdy.
     """
 
     def __init__(self, plan: dict, t0: float, base_bps: float, free_fn: Callable[[], float | None], *,
@@ -87,12 +93,13 @@ class RateController:
         t = t_abs - self.t0
         starts = [s["od_s"] for s in self.plan["ruch"] if s["od_s"] <= t]
         segment = starts[-1] if starts else 0.0
+        if self.recompute and self.t_cut is not None:
+            capacity = self.free_fn()
+            if capacity is not None:
+                remaining = self.plan["degradacja_s"] - (t_abs - self.t_cut)
+                self.base = s1_base_rate(max(capacity, SEGMENT_BYTES), remaining, min_remaining_s=MIN_REMAINING_S)
         if segment != self._segment:
             self._segment = segment
-            if self.recompute and self.t_cut is not None:
-                free = self.free_fn()
-                if free is not None:
-                    self.base = s1_base_rate(free, self.plan["degradacja_s"] - (t_abs - self.t_cut))
             self.history.append({"od_s": round(t, 3), "tempo_bazowe_bps": round(self.base, 1),
                                  "mnoznik": multiplier_at(self.plan["ruch"], t)})
         return self.base * multiplier_at(self.plan["ruch"], t)
@@ -121,6 +128,7 @@ def _wal_snapshot(sample: dict | None) -> dict:
     db = sample.get("baza") or {}
     return {"czas": sample.get("czas"), "wolumen": sample.get("wal"), "wal_bajty": db.get("wal_bajty"),
             "wal_pliki": db.get("wal_pliki"), "wal_przyszle_bajty": db.get("wal_przyszle_bajty"),
+            "wal_do_odzysku_bajty": db.get("wal_do_odzysku_bajty"),
             "slot": db.get("slot"), "archiwizacja": db.get("archiwizacja"),
             "pamiec_kontenera": sample.get("pamiec_kontenera")}
 
@@ -170,13 +178,17 @@ def execute(ctx: RunContext, lab: Lab, plan: dict, args: argparse.Namespace) -> 
     sampler: Sampler | None = None
 
     def free_now() -> float | None:
-        # pojemność na nowy WAL: wolne miejsce na wolumenie + segmenty przygotowane zawczasu
-        # (przetworzone przez punkty kontrolne), które baza zapisze przed utworzeniem nowych plików
+        # pojemność na nowy WAL: wolne miejsce + segmenty przygotowane zawczasu (baza zapisze je
+        # przed utworzeniem nowych plików) + segmenty sprzed slotu i punktu kontrolnego (najbliższy
+        # punkt kontrolny je zwolni), minus jeden segment — awaria następuje, gdy nie da się
+        # utworzyć kolejnego pliku 16 MiB
         last = sampler.last if sampler else None
         free = ((last or {}).get("wal") or {}).get("wolne")
-        if free is None:
+        db = (last or {}).get("baza")
+        if free is None or not db:
             return None
-        return free + (((last or {}).get("baza") or {}).get("wal_przyszle_bajty") or 0)
+        spare = (db.get("wal_przyszle_bajty") or 0) + (db.get("wal_do_odzysku_bajty") or 0)
+        return max(free + spare - SEGMENT_BYTES, 0)
 
     ctl = RateController(plan, ctx.t_start, base, free_now, recompute=to_failure)
     gen = walgen.WalGenerator(lab, ctl.rate, name="ruch-s1")

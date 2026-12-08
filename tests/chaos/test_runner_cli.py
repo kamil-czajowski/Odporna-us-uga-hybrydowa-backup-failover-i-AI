@@ -218,18 +218,24 @@ def test_s7_link_toxics_removed_on_interrupt(tmp_path, monkeypatch):
 # ------------------------------------------------------------------ S1: sterowanie tempem
 
 
-def test_s1_rate_controller_recomputes_after_cut():
+def test_s1_rate_controller_recomputes_every_step_after_cut():
+    mib = 1024 * 1024
     plan = {"degradacja_s": 300.0, "ruch": [{"od_s": 0.0, "mnoznik": 1.0}, {"od_s": 100.0, "mnoznik": 0.5},
                                            {"od_s": 200.0, "mnoznik": 1.5}]}
-    capacity = {"value": 120.0 * 1024 * 1024}
+    capacity = {"value": 120.0 * mib}
     ctl = s1.RateController(plan, T0, 1000.0, lambda: capacity["value"], recompute=True)
-    assert ctl.rate(T0 + 10) == 1000.0                  # przed odcięciem: tempo bazowe
+    assert ctl.rate(T0 + 10) == 1000.0                  # przed odcięciem: tempo bazowe z planu
     ctl.cut(T0 + 60)
-    expected = capacity["value"] / 300.0                # wolne / pozostały czas degradacji
-    assert ctl.rate(T0 + 61) == pytest.approx(expected, rel=0.01)
-    capacity["value"] = 30.0 * 1024 * 1024
-    assert ctl.rate(T0 + 150) == pytest.approx(0.5 * capacity["value"] / (300 - 90), rel=0.01)
-    assert [h["mnoznik"] for h in ctl.history] == [1.0, 1.0, 0.5]
+    assert ctl.rate(T0 + 61) == pytest.approx(120 * mib / 299)       # pojemność / pozostały czas
+    assert ctl.rate(T0 + 70) == pytest.approx(120 * mib / 290)       # przeliczane w każdym kroku
+    capacity["value"] = 30.0 * mib
+    assert ctl.rate(T0 + 150) == pytest.approx(0.5 * 30 * mib / 210)
+    capacity["value"] = 0.0                              # koniec: co najmniej segment na 15 s
+    assert ctl.rate(T0 + 355) == pytest.approx(1.5 * 16 * mib / 15)
+    assert ctl.rate(T0 + 500) == pytest.approx(1.5 * 16 * mib / 15)
+    capacity["value"] = None                             # brak próbki — tempo bez zmian
+    assert ctl.rate(T0 + 501) == pytest.approx(1.5 * 16 * mib / 15)
+    assert [h["mnoznik"] for h in ctl.history] == [1.0, 1.0, 0.5, 1.5]
 
 
 def test_s1_rate_controller_fixed_rate_for_dr04():

@@ -126,10 +126,10 @@ def multiplier_at(segments: Sequence[dict], t: float) -> float:
 def s1_base_rate(free_bytes: float, remaining_s: float, *, min_remaining_s: float = 60.0) -> float:
     """Tempo bazowe zapisu WAL [B/s], przy którym wolne miejsce skończy się po `remaining_s`.
 
-    Przeliczane na początku każdego odcinka ruchu (łagodna pętla sprzężenia zwrotnego): WAL
-    z innych źródeł (punkty kontrolne, autovacuum) i segmenty z odzysku nie przesuwają awarii
-    daleko od zaplanowanego czasu degradacji. Dolna granica pozostałego czasu chroni przed
-    gwałtownym wzrostem tempa pod koniec.
+    Przeliczane w pętli sprzężenia zwrotnego (S1: przy każdym kroku generatora): WAL z innych
+    źródeł (punkty kontrolne, autovacuum, pełne obrazy stron) i segmenty z odzysku nie przesuwają
+    awarii daleko od zaplanowanego czasu degradacji. Dolna granica pozostałego czasu ogranicza
+    tempo pod koniec.
     """
     return max(float(free_bytes), 0.0) / max(float(remaining_s), min_remaining_s)
 
