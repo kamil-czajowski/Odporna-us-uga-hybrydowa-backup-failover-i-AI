@@ -1,6 +1,6 @@
 # 12. Środowisko, zależności i powtarzalność
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.4 · **Data:** 08.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15, US-20, US-22), rozdział 6 — z `.github/workflows/ci.yml` (US-48); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.5 · **Data:** 08.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15, US-20, US-22); scenariusze awarii w rozdziałach 4 i 5 (US-38); rozdział 6 — z `.github/workflows/ci.yml` (US-48); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
 
 > **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: Locust, `inet-link`, cel `make switchover`, test end-to-end w CI. Elementy Should powstaną dopiero po Must — tutaj: skan obrazów, cele `make verify`, `failback`, `test-dr`, `reset`, `rotate-secrets`. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
@@ -71,7 +71,8 @@ Nic nie konfigurujemy ręcznie w interfejsach — każda zmiana trafia do repozy
 - `wan/vpn-link.json` — proxy łącza `vpn-link` (replikacja 15432, kopie 18333), wczytywane przy starcie Toxiproxy;
 - `storage/` — konfiguracja bramy S3 SeaweedFS, tożsamości, skrypt tworzenia bucketu z Object Lock;
 - `monitoring/` — `prometheus.yml`, reguły alertów, `alertmanager.yml`, provisioning Grafany (źródła danych i dashboardy JSON), konfiguracje Loki i Alloy, moduły blackbox;
-- `chaos/`, `scripts/` — scenariusze awarii i procedury (failover, restore, failback, PKI, sekrety, pomiary);
+- `chaos/` — scenariusze awarii S1, S5, S6, S7 z logiem wstrzyknięć (`chaos/chaos.py`) i nakładka Compose scenariusza S1 (`chaos/compose.s1.yml`: pg_wal na osobnym wolumenie tmpfs); opis: [`chaos/README.md`](../chaos/README.md);
+- `scripts/` — procedury (failover, restore, failback, PKI, sekrety, pomiary);
 - `ai/` — kod zbierania danych, generator, cechy, trening, ewaluacja, karta modelu.
 
 ## 5. Planowana instrukcja uruchomienia
@@ -88,7 +89,7 @@ Nic nie konfigurujemy ręcznie w interfejsach — każda zmiana trafia do repozy
 | `make switchover` | RB-01P — przełączenie planowe |
 | `make restore TARGET="…"` | RB-02 (PITR); bez `TARGET` — RB-03 |
 | `make failback` | RB-04 — planowy powrót do Edge |
-| `make chaos S=S1` | scenariusz awarii S1–S7 |
+| `make chaos S=S1` | scenariusz awarii S1, S5, S6 lub S7 (S2–S4 — Won't) z logiem wstrzyknięć; do czasu Makefile: `python3 chaos/chaos.py S1` |
 | `make test` | testy pytest (FUN i automatyczne SEC) |
 | `make test-dr T=DR-01 N=5` | seria testów DR z raportami w `evidence/` |
 | `make ai-collect RUNS=24`, `make ai-train`, `make ai-eval` | zbieranie danych, trening i ewaluacja modelu |
@@ -133,6 +134,22 @@ Opcja `--build` jest potrzebna po każdej zmianie `db/image/` — obraz `feniks/
 
 ```bash
 docker compose exec backup-scheduler backup.sh full
+```
+
+**Scenariusze awarii (US-38).** Na środowisku uruchomionym jak wyżej działają S5, S6, S7 i wariant DR-04 scenariusza S1 (opcje i polecenia przywracania: [`chaos/README.md`](../chaos/README.md)); log każdego przebiegu trafia do `chaos/runs/<przebieg>/wstrzykniecia.jsonl` (katalog ignorowany przez Git):
+
+```bash
+python3 chaos/chaos.py S7 --czas-s 600
+```
+
+S1 do awarii wymaga świeżego środowiska (po `down -v`) z nakładką, która przenosi pg_wal bazy głównej na wolumen tmpfs 192 MiB. Zmienna `COMPOSE_FILE` sprawia, że nakładki używa każde kolejne polecenie `docker compose`, także sprzątanie; po niej środowisko uruchamiają te same polecenia `docker compose up` i `bootstrap.sh` co wyżej, a potem scenariusz:
+
+```bash
+export COMPOSE_FILE=docker-compose.yml:chaos/compose.s1.yml
+```
+
+```bash
+python3 chaos/chaos.py S1
 ```
 
 Sprzątanie (usuwa kontenery i wolumeny, sekrety zostają):

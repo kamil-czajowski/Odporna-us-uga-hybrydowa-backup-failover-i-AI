@@ -1,6 +1,6 @@
 # 08. AI/ML — wczesne ostrzeganie o awarii
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.1 · **Data:** 23.11.2026 · **Właściciel:** AI/Monitoring · **Status:** do przeglądu M2 (wyniki: M4/M5)
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 08.12.2026 · **Właściciel:** AI/Monitoring · **Status:** do przeglądu M2; scenariusze z rozdziału 3.2 zaimplementowane (US-38); wyniki: M4/M5
 
 > **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: metody B1 i M2, scenariusze S2–S4. Elementy Should powstaną dopiero po Must — tutaj: test fałszywych alarmów AI-03. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
@@ -41,6 +41,14 @@ Wszystkie dane są syntetyczne lub pochodzą z laboratorium — nie zawierają d
 | S5 | Nagła awaria ośrodka („zanik zasilania”) | `docker kill` na `app-primary` i `db-primary` | nagła | brak — z definicji nieprzewidywalna | DR-01; kontrola: model nie powinien jej „przewidywać” |
 | S6 | Uszkodzenie logiczne danych (symulacja ransomware lub błędu operatora) | skrypt z kontem administracyjnym nadpisuje i usuwa część zamówień | nagła, logiczna | brak w metrykach dostępności | DR-02 |
 | S7 | Zdarzenia niegroźne | krótkie piki ruchu, kopia pełna (I/O), chwilowe drgania łącza, które same ustępują | brak awarii | podobne do prekursorów, ale bez awarii | AI (przykłady negatywne — odporność na fałszywe alarmy) |
+
+**Stan implementacji (08.12.2026, US-38).** Scenariusze S1, S5, S6 i S7 uruchamia `python3 chaos/chaos.py <S1|S5|S6|S7>` (docelowo `make chaos S=S1`, US-19); każdy przebieg zapisuje log wstrzyknięć w JSON Lines (schemat `feniks-chaos/1`: czas UTC z milisekundami, przebieg, scenariusz, typ zdarzenia, ziarno, cele, parametry, wynik). Plan przebiegu (czasy i parametry zdarzeń, czas degradacji S1, odsetki S6) zależy wyłącznie od ziarna. Opis, parametry, schemat logu i polecenia przywracania: [`chaos/README.md`](../chaos/README.md); przebiegi na żywym laboratorium: [`evidence/US-38/`](../evidence/US-38/). Do czasu zadań zależnych:
+
+- S1 doprowadza do awarii na wolumenie WAL tmpfs 192 MiB z nakładki `chaos/compose.s1.yml` (bez niej skrypt odmawia — zapełnienie dysku Dockera dotknęłoby wszystkich kontenerów); WAL zatrzymuje slot `dr_slot`, a błędy i wiek archiwizacji dojdą bez zmian w skrypcie, gdy US-22 włączy archiwizację;
+- ruch zapisu w S1 i piki S7 tworzy generator WAL w bazie `postgres` (schemat `feniks_chaos`) — w przebiegach AI ruch normalny dostarczy `loadgen`;
+- S5 zapisuje `app-primary` jako pominięty do czasu US-10/US-11, a S7 — kopię pełną, dopóki pgBackRest nie jest skonfigurowany (US-22);
+- S6 bez archiwizacji WAL i kopii odmawia (PITR niemożliwy), chyba że operator świadomie doda `--bez-pitr`;
+- pierwsze przebiegi (08.12.2026): S1 zakończył się PANIC (ENOSPC) 300,7 s po odcięciu łącza przy planie 315,5 s. Wolne miejsce WAL spadło poniżej 10% 60 s przed awarią, a `safe_wal_size` slotu wynosił do końca ok. 1,84 GiB. Cecha „wolne miejsce na wolumenie WAL” (rozdział 5) musi więc pochodzić z systemu plików, a nie z metryk slotu.
 
 ### 3.3 Protokół przebiegu laboratoryjnego
 
