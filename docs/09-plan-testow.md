@@ -58,7 +58,7 @@ Priorytety według [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2):
 | FUN-03 | Brak usuwania | FR-01, SR-03 | auto | `DELETE` w API → 405; `DELETE` w SQL jako `app_rw` → brak uprawnień | oba odrzucone | Security | M3 |
 | FUN-04 | Endpointy zdrowia | FR-01, FR-06 | auto | `/health/ready` = 200 na bazie głównej, 503 na bazie w trybie odtwarzania | zgodnie z opisem | Lider | M3 |
 | FUN-05 | Powtarzalność generatora | FR-02 | auto | dwa uruchomienia z ziarnem 42 | identyczna złota suma kontrolna | Lider | M3 |
-| INT-01 | Przepływ end-to-end | FR-03, FR-04 | auto | zamówienie przez bramę → widoczne w replice → segment WAL w S3 → `pgbackrest info` pokazuje kopię | replika ≤ 5 s, WAL w S3 ≤ 2 min, kopia obecna | DevOps | M3 |
+| INT-01 | Przepływ end-to-end | FR-03, FR-04 | auto | zamówienie przez bramę → widoczne w replice → segment WAL w S3 → `pgbackrest info` pokazuje kopię; skrypt [`tests/infra/check-e2e.sh`](../tests/infra/check-e2e.sh) | replika ≤ 5 s, WAL w S3 ≤ 2 min, kopia obecna | DevOps | M3 |
 | INT-02 | Odtworzenie środowiska na czystej maszynie | NFR-07 | ręczny | klon repozytorium, `make init`, `make up`, `make seed`, INT-01 | ≤ 15 min, INT-01 zaliczony | Lider | M6 |
 | PERF-01 | Wydajność bazowa i profil ruchu — **Won't (ADR-012)** | NFR-10 | — | 20 żądań/s przez 10 min | p95 ≤ 300 ms, błędy < 0,1% | — | — |
 | PERF-02 | Zużycie zasobów | NFR-08 | ręczny | `docker stats` dla profili core, monitoring, ai i test | łącznie ≤ 6 GB RAM | DevOps | M3 |

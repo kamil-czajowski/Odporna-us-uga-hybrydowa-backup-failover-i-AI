@@ -74,7 +74,7 @@ Nic nie konfigurujemy ręcznie w interfejsach — każda zmiana trafia do repozy
 - `scripts/` — procedury (failover, restore, failback, PKI, sekrety, pomiary);
 - `ai/` — kod zbierania danych, generator, cechy, trening, ewaluacja, karta modelu.
 
-## 5. Planowana instrukcja uruchomienia
+## 5. Instrukcja uruchomienia
 
 | Polecenie | Działanie |
 |---|---|
@@ -88,13 +88,15 @@ Nic nie konfigurujemy ręcznie w interfejsach — każda zmiana trafia do repozy
 | `make switchover` | RB-01P — przełączenie planowe |
 | `make restore TARGET="…"` | RB-02 (PITR); bez `TARGET` — RB-03 |
 | `make failback` | RB-04 — planowy powrót do Edge |
-| `make chaos S=S1` | scenariusz awarii S1, S5, S6 lub S7 (S2–S4 — Won't) z logiem wstrzyknięć; do czasu Makefile: `python3 chaos/chaos.py S1` |
+| `make chaos S=S1` | scenariusz awarii S1, S5, S6 lub S7 (S2–S4 — Won't) z logiem wstrzyknięć; opcje scenariusza w `ARGS` |
 | `make test` | testy pytest (FUN i automatyczne SEC) |
 | `make test-dr T=DR-01 N=5` | seria testów DR z raportami w `evidence/` |
 | `make ai-collect RUNS=24`, `make ai-train`, `make ai-eval` | zbieranie danych, trening i ewaluacja modelu |
 | `make reset` | powrót do stanu startowego (nowe wolumeny i dane) |
 | `make rotate-secrets` | rotacja haseł i kluczy |
 | `make clean` | usunięcie kontenerów, wolumenów i danych tymczasowych (sekrety zostają) |
+
+**Stan 09.12.2026.** Działają `init`, `up`, `down`, `seed`, `status`, `backup`, `chaos` i `test` (US-19, Must); `make help` wypisuje listę. `make up` uruchamia profile `core` i `monitoring` (zmienna `COMPOSE_PROFILES`; profil `ai` dołączy z zadaniami AI). `failover` i `restore` istnieją, ale do czasu skryptów US-26 i US-23 (M5) tylko wypisują, który runbook dokumentu 06 wykonać ręcznie, i kończą się kodem 2. `verify`, `failback`, `test-dr`, `reset` i `rotate-secrets` to Should (US-61), `switchover` (RB-01P) — Won't według ADR-012; cele AI i `clean` są planowane.
 
 Pierwsze uruchomienie na czystej maszynie:
 
@@ -106,36 +108,32 @@ git clone https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-fai
 cd feniks && make init && make up && make seed
 ```
 
-Po uruchomieniu: Grafana pod `http://127.0.0.1:3000`, Mailpit pod `http://127.0.0.1:8025`, brama pod `https://127.0.0.1:8443` (certyfikat lokalnego CA), API Toxiproxy łącza `vpn-link` pod `http://127.0.0.1:8475`.
+Po uruchomieniu: brama pod `https://localhost:8443` (certyfikat lokalnego CA `secrets/pki/ca.crt`; w certyfikacie bramy jest nazwa `localhost`, a nie adres 127.0.0.1), Grafana pod `http://127.0.0.1:3000`, API Toxiproxy łącza `vpn-link` pod `http://127.0.0.1:8475`; Mailpit (`http://127.0.0.1:8025`) to Should i dołączy z alertami.
 
-**Stan po US-15.** Plik Compose i testy statyczne są gotowe; `make up` zadziała po dołączeniu aplikacji (US-10, US-11) i konfiguracji bramy (US-17), sekretów i certyfikatów (US-16, US-30) oraz Makefile (US-19). Do tego czasu:
+**Stan na 09.12.2026.** `make init && make up && make seed` uruchamia ośrodek Edge, Cloud/DR i monitoring — 16 usług profili `core` i `monitoring` — i ładuje dane startowe. Do czasu zadań Security (US-16, US-21, US-29, US-30) dwa kroki wykonują zastępstwa testowe: `make init` tworzy sekrety i certyfikaty skryptem `tests/infra/make-test-secrets.sh` (istniejącego katalogu sekretów nie zmienia), a `make up` po starcie usług uruchamia `tests/infra/lab/bootstrap.sh` (role PostgreSQL i bucket z Object Lock), po czym czeka, aż wszystkie usługi będą zdrowe (`docker compose up --wait`). Pomiar 09.12.2026 (MacBook Air M4, Docker Desktop): `make up` od pustych wolumenów 23 s, `make seed` 7 s.
 
 - walidacja pliku: `docker compose --profile '*' config --quiet`;
-- testy statyczne: `python -m pytest tests/infra` — oba polecenia uruchamia też CI (rozdział 6);
+- testy bez Dockera: `make test` (`python -m pytest tests`, a gdy są zależności aplikacji — także testy w `app/`); walidację i testy uruchamia też CI (rozdział 6);
 - katalog sekretów wskazuje zmienna `FENIKS_SECRETS_DIR` (domyślnie `./secrets`); oczekiwane pliki wymienia sekcja `secrets:` w `docker-compose.yml`;
-- gdy brakujące elementy będą na miejscu, a Makefile jeszcze nie, środowisko uruchamia `COMPOSE_PROFILES=core,monitoring docker compose up -d`.
+- stan bramy (serwery `edge` i `dr`) pokazuje i zmienia `scripts/gateway.sh` przez runtime API HAProxy — np. `scripts/gateway.sh maint edge` odgradza Edge, a stan MAINT przetrwa restart bramy (plik stanu, ADR-006).
 
-**Testy na działającym środowisku (przed `make init`).** Do czasu US-16 i US-30 sekrety i certyfikaty testowe tworzy `tests/infra/make-test-secrets.sh` (katalog ignorowany przez Git albo poza repozytorium; cudzego katalogu nie nadpisze). Elementy z zadań innych ról, bez których nie działają replikacja i kopie — role PostgreSQL (US-29) i bucket z Object Lock (US-21) — tworzy zastępczo `tests/infra/lab/bootstrap.sh`; skrypt jest idempotentny i nie zmienia elementów, które już istnieją. Slot `dr_slot` tworzy już inicjalizacja bazy głównej (US-20), a stanzę pgBackRest i pierwszą kopię pełną — `backup-scheduler` (US-22); bootstrap sprawdza slot i czeka na gotowość stanzy. `tests/infra/check-env.sh` sprawdza na uruchomionych kontenerach etykiety, limity, porty, brak sekretów w `docker inspect`, izolację stref i API `vpn-link`, TLS w przepływach F07 i F08, replikację przez tunel (gdy są role i slot) oraz sterowanie łączem. `tests/infra/check-backup.sh` sprawdza kopie pgBackRest (US-22) i nadrabianie repliki z archiwum (US-20) — opis w [dokumencie 06](06-backup-i-dr.md), rozdział 5; skrypt robi kilka kopii pełnych i na ok. minutę wyłącza proxy `edge-pg`, więc nie uruchamiamy go w trakcie testów DR. Wyniki z 08.12.2026: `check-env.sh` 75 PASS, 0 FAIL, 3 SKIP (brama i aplikacje czekają na US-17 oraz US-10 i US-11), `check-backup.sh` 37 PASS, 0 FAIL, 0 SKIP — [`evidence/US-20-22/`](../evidence/US-20-22/). Bez bramy i aplikacji uruchamiamy pozostałe 13 usług:
+**Testy na działającym środowisku.** `tests/infra/check-env.sh` sprawdza na uruchomionych kontenerach etykiety, limity, porty, brak sekretów w `docker inspect`, izolację stref i API `vpn-link`, TLS w przepływach F07 i F08, replikację przez tunel oraz sterowanie łączem. `tests/infra/check-e2e.sh` to test INT-01 z [dokumentu 09](09-plan-testow.md): `/health/ready` przez bramę z weryfikacją certyfikatu, blokada ścieżek wewnętrznych (`/metrics`, `/docs`, `/lab/*`), stan serwerów w runtime API, a potem zamówienie przez bramę → widoczne w replice (próg 5 s) → segment WAL z zamówieniem w S3 (próg 2 min) → `pgbackrest info` pokazuje kopię; gdy jest klucz API, także odrzucenie żądań bez klucza i ze złym kluczem. `tests/infra/check-backup.sh` sprawdza kopie pgBackRest (US-22) i nadrabianie repliki z archiwum (US-20) — opis w [dokumencie 06](06-backup-i-dr.md), rozdział 5; skrypt robi kilka kopii pełnych i na ok. minutę wyłącza proxy `edge-pg`, więc nie uruchamiamy go w trakcie testów DR. Wyniki z 09.12.2026 (środowisko z `make up` i `make seed`): `check-env.sh` 75 PASS, 0 FAIL, 0 SKIP; `check-e2e.sh` 8 PASS, 0 FAIL, 1 SKIP — uwierzytelnianie kluczem czeka na US-12; zamówienie w replice po 303 ms, segment WAL w S3 po 35 s; `check-backup.sh` 37 PASS, 0 FAIL, 0 SKIP (95 s). Wcześniejsze dowody: [`evidence/US-20-22/`](../evidence/US-20-22/).
 
 ```bash
-tests/infra/make-test-secrets.sh secrets
+make init && make up && make seed
 ```
 
 ```bash
-docker compose up -d --build db-primary db-replica vpn-link object-storage backup-scheduler prometheus grafana alloy pg-exporter-edge pg-exporter-dr node-exporter-edge node-exporter-dr blackbox
+tests/infra/check-env.sh && tests/infra/check-e2e.sh && tests/infra/check-backup.sh
 ```
+
+`make init` buduje też obrazy. Po każdej zmianie `db/image/` albo `app/` obrazy trzeba przebudować (`docker compose build` albo ponownie `make init` — sekrety zostają bez zmian): `feniks/postgres-pgbackrest:18.7` i `feniks/app:dev` mają stałe nazwy, więc bez tego Compose użyje obrazów zbudowanych wcześniej, np. z innej gałęzi (bez supercronic `backup-scheduler` zgłosi błąd i się zatrzyma). Kopia na żądanie:
 
 ```bash
-tests/infra/lab/bootstrap.sh && tests/infra/check-env.sh && tests/infra/check-backup.sh
+make backup TYPE=full
 ```
 
-Opcja `--build` jest potrzebna po każdej zmianie `db/image/` — obraz `feniks/postgres-pgbackrest:18.7` ma stałą nazwę, więc bez niej Compose użyje obrazu zbudowanego wcześniej, np. z innej gałęzi (bez supercronic `backup-scheduler` zgłosi błąd i się zatrzyma). Kopia na żądanie, do czasu `make backup` (US-19):
-
-```bash
-docker compose exec backup-scheduler backup.sh full
-```
-
-**Dane syntetyczne (US-13).** `make seed` uruchamia `python3 scripts/seed.py` — do czasu Makefile (US-19) to samo polecenie wprost, z katalogu głównego repozytorium (Python 3.12+ na hoście, wyłącznie biblioteka standardowa). Skrypt generuje z ziarnem 42 dane historyczne: 2000 klientów firmowych, 500 produktów i 200 000 zamówień z okresu 01.12.2025–30.11.2026 (593 244 pozycje), ładuje je do bazy `orders` w `db-primary` w jednej transakcji (COPY) i ustawia sekwencje tożsamości za wygenerowanymi identyfikatorami, więc zamówienia z API nie kolidują z danymi. Ziarno, liczności, złotą sumę kontrolną i czas załadowania zapisuje w tabeli `seed_info` (skrypt odbiera do niej uprawnienia wszystkim rolom poza właścicielem, więc `app_rw` jej nie odczyta ani nie zmieni). Domyślnie łączy się poleceniem `docker compose exec -T -u postgres db-primary psql …` (gniazdo lokalne, metoda peer); inną instancję wskazuje opcja `--psql` albo zmienna `FENIKS_SEED_PSQL`. Na bazie z `seed_info` niczego nie dopisuje: liczy złotą sumę z bazy, porównuje ją z zapisaną i kończy się kodem 0, a przy niezgodności — kodem 1. Inne dane wymagają nowych wolumenów (`docker compose down -v`). Pomiar 09.12.2026 na kontenerze PostgreSQL 18.7 z limitami `db-primary` (1 CPU, 512 MiB), bez replikacji i archiwizacji WAL: generowanie 1,1 s, ładowanie 4,0–4,2 s (trzy przebiegi), złota suma z bazy 0,5 s; baza po załadowaniu ma 104 MB.
+**Dane syntetyczne (US-13).** `make seed` uruchamia `python3 scripts/seed.py --seed 42` z katalogu głównego repozytorium (Python 3.12+ na hoście, wyłącznie biblioteka standardowa). Skrypt generuje z ziarnem 42 dane historyczne: 2000 klientów firmowych, 500 produktów i 200 000 zamówień z okresu 01.12.2025–30.11.2026 (593 244 pozycje), ładuje je do bazy `orders` w `db-primary` w jednej transakcji (COPY) i ustawia sekwencje tożsamości za wygenerowanymi identyfikatorami, więc zamówienia z API nie kolidują z danymi. Ziarno, liczności, złotą sumę kontrolną i czas załadowania zapisuje w tabeli `seed_info` (skrypt odbiera do niej uprawnienia wszystkim rolom poza właścicielem, więc `app_rw` jej nie odczyta ani nie zmieni). Domyślnie łączy się poleceniem `docker compose exec -T -u postgres db-primary psql …` (gniazdo lokalne, metoda peer); inną instancję wskazuje opcja `--psql` albo zmienna `FENIKS_SEED_PSQL`. Na bazie z `seed_info` niczego nie dopisuje: liczy złotą sumę z bazy, porównuje ją z zapisaną i kończy się kodem 0, a przy niezgodności — kodem 1. Inne dane wymagają nowych wolumenów (`docker compose down -v`). Pomiar 09.12.2026 na kontenerze PostgreSQL 18.7 z limitami `db-primary` (1 CPU, 512 MiB), bez replikacji i archiwizacji WAL: generowanie 1,1 s, ładowanie 4,0–4,2 s (trzy przebiegi), złota suma z bazy 0,5 s; baza po załadowaniu ma 104 MB. Na pełnym środowisku (`make up`, z replikacją przez tunel i archiwizacją WAL do S3) ładowanie trwało 5,0 s, a całe `make seed` — 7 s; jedno załadowanie zapisuje ok. 139 MB WAL.
 
 **Złota suma kontrolna** (FR-02) to SHA-256 kanonicznego eksportu danych historycznych: wyniku `COPY (SELECT … ORDER BY klucz) TO STDOUT` dla czterech tabel w sesji z ustalonymi `client_encoding`, `DateStyle`, `TimeZone` i `extra_float_digits` — tylko dla wygenerowanych wierszy (klienci i zamówienia o identyfikatorach do liczności z `seed_info`, pozycje tych zamówień, wszystkie produkty) i tylko dla kolumn, których API nie zmienia, czyli bez `orders.status` i `orders.updated_at`. Zmiana statusu zamówienia i nowe zamówienia z API sumy nie zmieniają; zmiana kwoty, klienta lub produktu albo usunięcie wiersza — tak (np. scenariusz S6). Zapytania i format: opis w [`scripts/seed.py`](../scripts/seed.py). Tę samą sumę skrypt liczy z danych w pamięci i po załadowaniu sprawdza, że jest równa sumie z bazy. Dla ziarna 42 i domyślnych liczności złota suma to `acae3e380763962be279e86e67b88eafc781d54295f397073bbe5c58a76c08cd` — wartości pilnuje test regresyjny w [`tests/seed/`](../tests/seed/), uruchamiany w CI. Powtarzalność bez bazy (FUN-05) oraz sprawdzenie innej instancji bez zapisu, np. odtworzonej z kopii (walidacja danych z [dokumentu 06](06-backup-i-dr.md), rozdział 5):
 
@@ -147,20 +145,20 @@ python3 scripts/seed.py --dry-run
 python3 scripts/seed.py --verify --psql "docker exec -i -u postgres <kontener> psql -X -d orders"
 ```
 
-**Scenariusze awarii (US-38).** Na środowisku uruchomionym jak wyżej działają S5, S6, S7 i wariant DR-04 scenariusza S1 (opcje i polecenia przywracania: [`chaos/README.md`](../chaos/README.md)); log każdego przebiegu trafia do `chaos/runs/<przebieg>/wstrzykniecia.jsonl` (katalog ignorowany przez Git):
+**Scenariusze awarii (US-38).** Na środowisku uruchomionym jak wyżej działają S5, S6, S7 i wariant DR-04 scenariusza S1 (opcje i polecenia przywracania: [`chaos/README.md`](../chaos/README.md)); log każdego przebiegu trafia do `chaos/runs/<przebieg>/wstrzykniecia.jsonl` (katalog ignorowany przez Git). `make chaos` uruchamia `python3 chaos/chaos.py`; opcje scenariusza przekazuje zmienna `ARGS`:
 
 ```bash
-python3 chaos/chaos.py S7 --czas-s 600
+make chaos S=S7 ARGS="--czas-s 600"
 ```
 
-S1 do awarii wymaga świeżego środowiska (po `down -v`) z nakładką, która przenosi pg_wal bazy głównej na wolumen tmpfs 192 MiB. Zmienna `COMPOSE_FILE` sprawia, że nakładki używa każde kolejne polecenie `docker compose`, także sprzątanie; po niej środowisko uruchamiają te same polecenia `docker compose up` i `bootstrap.sh` co wyżej, a potem scenariusz:
+S1 do awarii wymaga świeżego środowiska (po `down -v`) z nakładką, która przenosi pg_wal bazy głównej na wolumen tmpfs 192 MiB. Zmienna `COMPOSE_FILE` sprawia, że nakładki używa każde kolejne polecenie `docker compose`, także w `make` i przy sprzątaniu; po niej środowisko uruchamia to samo `make up` co wyżej, ale bez `make seed`: S1 nie korzysta z danych startowych, a ich załadowanie zapisuje ok. 139 MB WAL, czyli większość tmpfs. Potem scenariusz:
 
 ```bash
 export COMPOSE_FILE=docker-compose.yml:chaos/compose.s1.yml
 ```
 
 ```bash
-python3 chaos/chaos.py S1
+make chaos S=S1
 ```
 
 Sprzątanie (usuwa kontenery i wolumeny, sekrety zostają):
