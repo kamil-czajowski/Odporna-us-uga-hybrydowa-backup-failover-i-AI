@@ -201,7 +201,7 @@ fi
 section "R. Replikacja przez tunel (US-20)"
 repl=no
 if [ "$(sql db-primary "SELECT count(*) FROM pg_roles WHERE rolname = 'replicator'")" != 1 ]; then
-    skp "R1–R6" "brak roli replicator (US-29; w laboratorium: tests/infra/lab/bootstrap.sh)"
+    skp "R1–R6" "brak roli replicator (US-29: db/init/10-roles.sh — wolumen bazy sprzed tej wersji? docker compose down -v)"
 else
     repl=yes
     wait_streaming 60
