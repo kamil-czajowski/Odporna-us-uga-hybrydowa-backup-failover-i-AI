@@ -44,7 +44,7 @@ async def ready(request: Request) -> Response:
     timeout = request.app.state.settings.ready_timeout_s
     try:
         reason = await asyncio.wait_for(_check_writable(request), timeout=timeout)
-    except asyncio.TimeoutError:
+    except TimeoutError:  # od Pythona 3.11 asyncio.TimeoutError to alias wbudowanego TimeoutError
         reason = "baza nie odpowiada w limicie czasu"
     except Exception:  # noqa: BLE001 — każda awaria połączenia oznacza „niegotowa”
         reason = "baza niedostępna"
