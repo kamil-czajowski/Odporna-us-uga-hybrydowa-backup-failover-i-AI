@@ -5,10 +5,12 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from psycopg.errors import ReadOnlySqlTransaction
 
 from . import __version__
 from .config import Settings, load_settings
 from .db import make_pool
+from .health import read_only_handler
 from .health import router as health_router
 from .metrics import MetricsMiddleware
 from .orders import router as orders_router
@@ -37,6 +39,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = settings
+    # Zapis na replice przed promocją lub na bazie tylko do odczytu → 503 jak /health/ready, nie 500.
+    app.add_exception_handler(ReadOnlySqlTransaction, read_only_handler)
     app.add_middleware(MetricsMiddleware)
     app.include_router(health_router)
     app.include_router(orders_router)

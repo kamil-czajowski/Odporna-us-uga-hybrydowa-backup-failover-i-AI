@@ -21,6 +21,8 @@ from .security import require_scope
 router = APIRouter(prefix="/api/v1/orders", tags=["orders"])
 
 _ORDER_COLS = "id, customer_id, status, total, created_at, updated_at"
+# Zapis na bazie tylko do odczytu (replika przed promocją) — main.py, health.read_only_handler.
+_READ_ONLY = {503: {"description": "Baza tylko do odczytu; treść i powód jak w /health/ready"}}
 
 
 async def _fetch_items(cur, order_id: int) -> list[dict]:
@@ -35,7 +37,7 @@ async def _fetch_items(cur, order_id: int) -> list[dict]:
     "",
     status_code=201,
     response_model=OrderOut,
-    responses={422: {"description": "Błędne dane lub nieznany klient/produkt"}},
+    responses={422: {"description": "Błędne dane lub nieznany klient/produkt"}, **_READ_ONLY},
     dependencies=[Depends(require_scope("orders:write"))],
 )
 async def create_order(body: OrderCreate, request: Request, response: Response) -> OrderOut:
@@ -133,7 +135,7 @@ async def get_order(order_id: int, request: Request) -> OrderOut:
 @router.patch(
     "/{order_id}/status",
     response_model=OrderOut,
-    responses={404: {"model": Problem}, 409: {"model": Problem}},
+    responses={404: {"model": Problem}, 409: {"model": Problem}, **_READ_ONLY},
     dependencies=[Depends(require_scope("orders:write"))],
 )
 async def change_status(order_id: int, body: StatusChange, request: Request) -> OrderOut:
