@@ -1,0 +1,101 @@
+
+== A. Usługi profili core i monitoring
+PASS  A1 działają wszystkie usługi core i monitoring, które mają już swoje pliki
+PASS  A2 db-primary healthy
+PASS  A2 vpn-link healthy
+PASS  A2 backup-scheduler healthy
+PASS  A3 healthcheck PostgreSQL nie zostawia w logach wpisów FATAL
+
+== B. Etykiety, limity, porty, restart, sekrety (docker inspect)
+PASS  B1 każdy kontener ma feniks.lab=true i poprawne feniks.site
+PASS  B2 każdy kontener ma limit pamięci i CPU
+PASS  B3 żaden kontener nie ma polityki restart
+PASS  B4 porty opublikowane wyłącznie na 127.0.0.1
+PASS  B5 żadna wartość sekretu nie występuje w docker inspect (zmienne, polecenia, etykiety)
+
+== C. vpn-link — API sterujące (ADR-010)
+PASS  C1 API Toxiproxy osiągalne z hosta (127.0.0.1:8475)
+PASS  C2 proxy zgodne z F07/F08: dr-s3:10.207.5.10:18333->object-storage:8333 edge-pg:10.207.6.10:15432->db-primary:5432
+PASS  C3 API nieosiągalne z N05 (db-primary → 10.207.5.10:8474)
+PASS  C4 API nieosiągalne z N05 (db-primary → 10.207.13.10:8474)
+PASS  C5 API nieosiągalne z N06 (db-replica → 10.207.6.10:8474)
+PASS  C6 API nieosiągalne z N06 (db-replica → 10.207.13.10:8474)
+PASS  C7 proxy edge-pg nie nasłuchuje po stronie Edge (db-primary → 10.207.5.10:15432)
+PASS  C8 proxy dr-s3 nie nasłuchuje po stronie DR (db-replica → 10.207.6.10:18333)
+
+== D. F07 — replika → edge-db.vpn:15432 → db-primary
+PASS  D1 TLS verify-full przez tunel (SAN edge-db.vpn)
+PASS  D2 kontrola negatywna: zła nazwa hosta odrzucona (verify_hostname zly.vpn)
+PASS  D3 połączenie bez TLS odrzucone przez pg_hba (hostssl)
+PASS  D4 db-primary: połączenia sieciowe tylko z adresu tunelu 10.207.5.10 i z N04
+
+== E. F08 — Edge → dr-s3.vpn:18333 → object-storage
+PASS  E1 TLS z weryfikacją certyfikatu S3 (SAN dr-s3.vpn)
+PASS  E2 brama S3 odpowiada 403 na żądanie bez podpisu (HTTP/1.1 403 Forbidden)
+
+== F. Izolacja stref (DNS i TCP)
+PASS  F1 db-primary nie rozwiązuje nazwy db-replica
+PASS  F1 db-primary nie rozwiązuje nazwy object-storage
+PASS  F1 db-primary nie rozwiązuje nazwy prometheus
+PASS  F1 db-primary nie rozwiązuje nazwy grafana
+PASS  F2 db-replica nie rozwiązuje nazwy db-primary
+PASS  F2 db-replica nie rozwiązuje nazwy prometheus
+PASS  F2 db-replica nie rozwiązuje nazwy grafana
+PASS  F2b alloy widoczny z db-primary (wspólna N04 — jeden agent, ADR-012)
+PASS  F3 db-primary → db-replica (N06) :5432
+PASS  F4 db-primary → db-replica (N08) :5432
+PASS  F5 db-primary → object-storage bez tunelu :8333
+PASS  F6 db-replica → db-primary (N04) :5432
+PASS  F7 db-replica → db-primary (N05) :5432
+PASS  F8 kontrola pozytywna metody: db-primary → 127.0.0.1:5432
+PASS  F9 kontrola pozytywna metody: db-replica → edge-db.vpn:15432
+PASS  F10 backup-scheduler nie rozwiązuje nazwy object-storage
+PASS  F10 backup-scheduler nie rozwiązuje nazwy db-replica
+PASS  F10 backup-scheduler nie rozwiązuje nazwy pg-exporter-edge
+PASS  F11 backup-scheduler → object-storage bez tunelu :8333
+PASS  F12 backup-scheduler → db-primary (N04) :5432
+PASS  F13 kontrola pozytywna: backup-scheduler → dr-s3.vpn:18333 (F08)
+PASS  F14 backup-scheduler łączy się z db-primary przez gniazdo uniksowe (peer, rola postgres)
+
+== G. SeaweedFS — API wewnętrzne tylko na loopback (ADR-011, T-22)
+PASS  G1 db-replica → object-storage:8888 nieosiągalny
+PASS  G1 db-replica → object-storage:9333 nieosiągalny
+PASS  G1 db-replica → object-storage:8080 nieosiągalny
+PASS  G1 db-replica → object-storage:18888 nieosiągalny
+PASS  G1 db-replica → object-storage:19333 nieosiągalny
+PASS  G1 db-replica → object-storage:18080 nieosiągalny
+PASS  G2 kontrola pozytywna: db-replica → object-storage:8333 (brama S3)
+PASS  G3 filer działa na loopback w kontenerze (127.0.0.1:8888)
+
+== H. Brak Internetu z sieci internal
+PASS  H1 db-primary → 1.1.1.1:443
+PASS  H2 db-replica → 1.1.1.1:443
+PASS  H3 object-storage → 1.1.1.1:443
+PASS  H4 db-primary: DNS example.com
+PASS  H5 alloy (N04+N08+N10): DNS example.com
+
+== I. Monitoring — Prometheus tylko z net-mgmt
+PASS  I1 grafana (N10) → prometheus:9090/-/ready
+PASS  I2 db-primary → prometheus (IP N10) :9090
+PASS  I3 db-replica → prometheus (IP N10) :9090
+PASS  I4 Grafana z hosta: 127.0.0.1:3000/api/health
+
+== R. Replikacja przez tunel (US-20)
+PASS  R1 db-replica healthy
+PASS  R2 streaming, połączenie z adresu tunelu 10.207.5.10
+PASS  R3 połączenie replikacyjne szyfrowane (TLSv1.3)
+PASS  R4 slot dr_slot aktywny
+PASS  R5 db-replica w trybie standby (tylko odczyt)
+PASS  R6 WAL z bazy głównej odtworzony na replice (LSN 0/EB55AD0, < 10 s)
+PASS  R7 zapasowe źródło WAL repliki: restore_command = pgbackrest --stanza=feniks archive-get %f "%p"
+
+== J. Sterowanie łączem WAN (podstawa US-38 i testów DR)
+PASS  J1 toksyna latency 300 ms działa: uzgadnianie TLS 5 ms → 615 ms
+PASS  J2 po usunięciu toksyny czas wraca: 6 ms
+PASS  J3 wyłączony proxy edge-pg = przerwa łącza (S5, DR-04)
+PASS  J4 po włączeniu łącze wraca
+PASS  J5 replikacja wraca do stanu streaming po przerwie łącza
+
+WYNIK kontroli środowiska: 75 PASS, 0 FAIL, 0 SKIP
+
+[czas: 12.8 s, kod wyjścia: 0]

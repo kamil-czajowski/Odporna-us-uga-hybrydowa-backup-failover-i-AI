@@ -1,0 +1,8 @@
+Testy aplikacji (app/tests) na gałęzi feat/US-12-16-21-29-30-54-zabezpieczenia @ f4e5132, 09.12.2026.
+Kontener z obrazu zespołu feniks/postgres-pgbackrest:18.7 (PostgreSQL 18.7) jako root; python3-venv z apt, zależności z app/requirements-dev.txt;
+kopia drzewa roboczego bez .git; w app/: python -m pytest -q -p no:cacheprovider -ra --junitxml=/tmp/app.xml, potem ci/sprawdz_pominiete.py /tmp/app.xml.
+
+......................................................                   [100%]
+54 passed in 2.46s
+/tmp/app.xml: testów 54, pominiętych 0
+kod: 0
