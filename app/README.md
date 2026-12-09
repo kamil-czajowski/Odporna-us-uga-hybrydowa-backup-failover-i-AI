@@ -17,6 +17,7 @@ FastAPI + PostgreSQL. Schemat bazy: [`../db/init/20-schema.sql`](../db/init/20-s
 
 Brak `DELETE` (405) — anulowanie to zmiana statusu. Statusy: `new → confirmed → shipped`, `new/confirmed → cancelled`; `shipped` i `cancelled` są końcowe.
 Kwoty w JSON są łańcuchami znaków (`"149.80"`) — bez błędów zaokrągleń.
+Zapis (`POST`, `PATCH`) na bazie tylko do odczytu — np. bezpośrednio do `app-standby` przed promocją repliki — kończy się 503 z tą samą treścią co `/health/ready` (`{"status": "not_ready", "reason": "baza w trybie odtwarzania (replika)"}`), a nie błędem 500. Odczyty na replice działają.
 
 **Bezpieczeństwo:** do czasu US-12 endpointy nie wymagają klucza API (`feniks_app/security.py` to punkt zaczepienia). Nie wystawiać poza sieć laboratoryjną.
 

@@ -26,6 +26,18 @@ def test_ready_503_on_replica_in_recovery(standby_client):
     assert standby_client.get("/health/live").status_code == 200  # żyje, tylko niegotowa
 
 
+def test_write_on_replica_in_recovery_is_503_like_ready(standby_client):
+    # Zapis bezpośrednio do app-standby przed promocją: 503 z powodem z /health/ready, nie 500.
+    ready = standby_client.get("/health/ready").json()
+    r = standby_client.post("/api/v1/orders", json={"customer_id": 1, "items": [{"sku": "KAW-001", "quantity": 1}]})
+    assert r.status_code == 503
+    assert r.json() == {"status": "not_ready", "reason": ready["reason"]}
+    assert "odtwarzania" in r.json()["reason"]
+    r = standby_client.patch("/api/v1/orders/1/status", json={"status": "confirmed"})
+    assert r.status_code == 503 and r.json() == {"status": "not_ready", "reason": ready["reason"]}
+    assert standby_client.get("/api/v1/orders", params={"limit": 1}).status_code == 200  # odczyt działa
+
+
 def test_ready_503_when_database_unreachable(dead_client):
     r = dead_client.get("/health/ready")
     assert r.status_code == 503 and r.json()["status"] == "not_ready"
@@ -38,6 +50,8 @@ def test_ready_503_when_database_is_read_only(cluster):
         with TestClient(create_app(make_settings(PRIMARY_PORT))) as c:
             r = c.get("/health/ready")
             assert r.status_code == 503 and "tylko do odczytu" in r.json()["reason"]
+            w = c.post("/api/v1/orders", json={"customer_id": 1, "items": [{"sku": "KAW-001", "quantity": 1}]})
+            assert w.status_code == 503 and w.json() == r.json()  # zapis: ten sam powód co /health/ready
     finally:
         cluster.psql(PRIMARY_PORT, "ALTER ROLE app_rw RESET default_transaction_read_only")
     with TestClient(create_app(make_settings(PRIMARY_PORT))) as c:

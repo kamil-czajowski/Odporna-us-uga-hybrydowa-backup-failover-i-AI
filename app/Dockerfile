@@ -1,6 +1,6 @@
-# Obraz usługi zamówień (C03/C08). Przed M3 DevOps przypina bazę do digestu (dokument 12).
-# Uwaga: ten plik nie był jeszcze budowany — brak demona Dockera w środowisku autora.
-FROM python:3.12-slim
+# Obraz usługi zamówień (C03/C08). Baza przypięta do wersji i digestu indeksu
+# wieloarchitekturowego (amd64, arm64) — dokument 12, test test_dockerfile_bazy_przypiete.
+FROM python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
 WORKDIR /srv
 COPY requirements.txt .
