@@ -190,7 +190,7 @@ Polecenia przywracania dla danego przebiegu wypisuje skrypt na końcu i zapisuje
 | S5 w laboratorium, bez przełączenia | `docker compose up -d app-primary db-primary` (z nakładką S1: z tymi samymi `-f`) — PostgreSQL odtworzy się po awarii, replika połączy się ponownie |
 | S5 — DR-01 (docelowo) | `make failover REASON="S5"` — RB-01; po przełączeniu stary `db-primary` wraca wyłącznie jako replika (RB-04) |
 | S6 — DR-02 (docelowo) | `make restore TARGET="<t_target>"` — RB-02; dokładniej `--type=xid --target=<xid> --target-exclusive` albo `--type=lsn --target=<lsn_przed>` |
-| S6 bez kopii (laboratorium) | `make seed` (US-13) albo `docker compose --profile '*' down -v` |
+| S6 bez kopii (laboratorium) | `docker compose --profile '*' down -v`, potem `make up` i `make seed` — sam `make seed` na zmienionych danych tylko wykryje niezgodność złotej sumy (kod 1) |
 | całe laboratorium | `docker compose --profile '*' down -v` (z nakładką S1 — z jej `-f` albo `COMPOSE_FILE`, inaczej zostaje wolumen `feniks_edge-wal`) |
 
 ## 6. Integracja z zadaniami zespołu
