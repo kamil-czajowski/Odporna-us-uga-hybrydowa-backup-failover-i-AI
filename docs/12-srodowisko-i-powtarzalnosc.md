@@ -9,7 +9,7 @@
 | Zasób | Minimum | Uwagi |
 |---|---|---|
 | CPU | 4 vCPU | x86_64 lub arm64 (Apple Silicon); przypięte obrazy mają warianty amd64 i arm64 — środowisko uruchomione na arm64, x86_64 do sprawdzenia w M3 |
-| RAM | 16 GB, z czego ≥ 6 GB dla Dockera | limity pamięci: 3,8 GiB dla profili `core` i `monitoring`, ok. 4,9 GB z pozostałymi (dokument 03, rozdział 11) |
+| RAM | 16 GB, z czego ≥ 6 GB dla Dockera | limity pamięci: 3,9 GiB dla profili `core` i `monitoring`, ok. 5,0 GB z pozostałymi (dokument 03, rozdział 11) |
 | Dysk | 25 GB wolnego miejsca | obrazy, wolumeny, dane do trenowania AI |
 | System | macOS 14+, Linux (np. Ubuntu 22.04+), Windows 11 z WSL2 | |
 

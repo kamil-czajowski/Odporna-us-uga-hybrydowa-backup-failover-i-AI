@@ -360,11 +360,11 @@ stateDiagram-v2
 | Profil | Usługi | Limity w Compose (CPU, pamięć) |
 |---|---|---|
 | `core` | `gateway`, `app-primary`, `app-standby`, `db-primary`, `db-replica`, `vpn-link`, `object-storage`, `backup-scheduler` | 5,0 CPU, 2,25 GiB |
-| `monitoring` | `prometheus`, `grafana`, `alloy`, `pg-exporter-edge`, `pg-exporter-dr`, `node-exporter-edge`, `node-exporter-dr`, `blackbox`; `loki`, `socket-proxy`, `alertmanager`, `mailpit` — Should | 3,75 CPU, 1,6 GiB |
+| `monitoring` | `prometheus`, `grafana`, `alloy`, `pg-exporter-edge`, `pg-exporter-dr`, `node-exporter-edge`, `node-exporter-dr`, `blackbox`; `loki`, `socket-proxy`, `alertmanager`, `mailpit` — Should | 3,75 CPU, 1,7 GiB |
 | `ai` | `ai-predictor` — z US-42 | ok. 0,3 GB (szacunek) |
 | `backup-ops` | `backup-verifier` na żądanie (RB-05) — z US-24 | ok. 0,5 GB okresowo (szacunek) |
 | `test` | `loadgen`, `rpo-probe` — z ich zadaniami | ok. 0,3 GB (szacunek) |
-| **Razem** | 16 usług (US-15, US-22), docelowo 20 w Must | **3,8 GiB limitów** dla `core` i `monitoring`; z pozostałymi ok. 4,9 GB (zalecane ≥ 6 GB dla Dockera) |
+| **Razem** | 16 usług (US-15, US-22), docelowo 20 w Must | **3,9 GiB limitów** dla `core` i `monitoring`; z pozostałymi ok. 5,0 GB (zalecane ≥ 6 GB dla Dockera) |
 
 Wszystkie usługi mają profil (samo `docker compose up` niczego nie uruchamia), limity pamięci i CPU, etykietę `feniks.lab=true` oraz etykietę `feniks.site` (`edge`, `dr`, `global`, `mgmt`, `client`), według której agenty przypisują telemetrię do ośrodka. Żadna usługa nie ma polityki `restart` — awaria wstrzyknięta w teście trwa do decyzji operatora, więc odgrodzony Edge nie wraca sam. Zużycie zmierzone przy pierwszym uruchomieniu (07.12.2026, bez ruchu): Grafana ok. 200 MiB, SeaweedFS ok. 150 MiB, Alloy ok. 60 MiB, PostgreSQL ok. 30 MiB — limity mają zapas na ruch i kopie. Pomiar z 08.12.2026 (`memory.stat` cgroup, bez pamięci podręcznej plików, którą jądro zwalnia przy limicie): Grafana bez dashboardów ma już 200–240 MiB pamięci własnej, więc przy limicie 384 MiB brakowało zapasu na dashboardy i reguły (US-36) — ma limit 512 MiB; Alloy ok. 60 MiB, PostgreSQL i Prometheus poniżej 40 MiB. Kopie pgBackRest (US-22, 08.12.2026): `backup-scheduler` ok. 15 MiB, w trakcie kopii do 45 MiB (limit 128 MiB); SeaweedFS bez limitu pamięci Go dochodził po serii kopii do swojego limitu 384 MiB — ma `GOMEMLIMIT=300MiB`, a pgBackRest pakuje małe pliki w paczki (`repo1-bundle=y`); po 12 kolejnych kopiach SeaweedFS ma ok. 130 MiB pamięci własnej.
 

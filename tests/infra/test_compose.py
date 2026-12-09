@@ -151,8 +151,8 @@ def test_kazda_usluga_ma_limity_cpu_i_pamieci(services):
 
 
 def test_suma_limitow_pamieci_miesci_sie_w_budzecie(services):
-    # dokument 03, rozdział 11: stale działające profile core i monitoring ok. 3,8 GiB, razem
-    # z usługami na żądanie (ai, backup-ops, test) ok. 4,9 GB; dokument 12, rozdział 1: Docker
+    # dokument 03, rozdział 11: stale działające profile core i monitoring ok. 3,9 GiB, razem
+    # z usługami na żądanie (ai, backup-ops, test) ok. 5,0 GB; dokument 12, rozdział 1: Docker
     # na laptopie ma >= 6 GB pamięci
     def suma(names) -> int:
         return sum(int(services[n]["deploy"]["resources"]["limits"]["memory"]) for n in names)
