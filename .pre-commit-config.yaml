@@ -1,0 +1,10 @@
+# Hooki pre-commit (US-30, SR-08): gitleaks odrzuca commit, w którego zmianach (indeks) jest sekret.
+# Ta sama wersja gitleaks co w CI (GITLEAKS_VERSION w .github/workflows/ci.yml) — zgodność sprawdza
+# tests/security/test_sec06_gitleaks.py. Wydanie przypięte do SHA commita z wersją w komentarzu, jak akcje
+# w CI (dokument 12, rozdział 6); pre-commit ≥ 3.0 sam pobiera Go, żeby zbudować z niego gitleaks.
+# Instalacja w klonie repozytorium (raz): pre-commit install
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # frozen: v8.30.1
+    hooks:
+      - id: gitleaks
