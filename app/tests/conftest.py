@@ -75,9 +75,11 @@ class PgCluster:
         return r
 
     def psql(self, port: int, sql: str, db: str = "postgres") -> str:
+        # -U postgres: bez tej opcji psql łączy się jako użytkownik systemu (w CI `runner`),
+        # a w klastrze z initdb -U postgres takiej roli nie ma.
         r = self.run(
             str(self.bin / "psql"), "-X", "-v", "ON_ERROR_STOP=1", "-h", str(self.sock),
-            "-p", str(port), "-d", db, "-tAc", sql,
+            "-p", str(port), "-U", "postgres", "-d", db, "-tAc", sql,
         )
         return r.stdout.strip()
 
