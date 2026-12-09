@@ -37,7 +37,6 @@ Wymagania SR-01…SR-12 i ich weryfikację opisuje [dokument 02](02-wymagania.md
 | `pgbr-writer-edge` (S3) | pgBackRest w Edge | zapis, odczyt, lista w buckecie kopii | trwałe usunięcie lub nadpisanie wersji |
 | `pgbr-writer-dr` (S3) | pgBackRest w DR po promocji | jak wyżej | jak wyżej; nieużywany przed przełączeniem |
 | `pgbr-reader` (S3) | `db-replica` (archive-get), `backup-verifier`, skrypt restore | odczyt, lista | zapis, usuwanie |
-| `pgbr-maint` (S3) | `backup-maint` | odczyt, lista, znaczniki usunięcia (retencja) | usunięcie zablokowanych wersji, obejście blokady |
 | klucze API klientów | `loadgen`, `rpo-probe` | zakresy opisane w rozdziale 3 | wywołania spoza zakresu |
 
 ## 3. Uwierzytelnianie i autoryzacja w usłudze zamówień
@@ -49,8 +48,8 @@ Wymagania SR-01…SR-12 i ich weryfikację opisuje [dokument 02](02-wymagania.md
 | sonda pomiarowa (`rpo-probe`) | `probe-*` | `probe:write` | tak |
 | laboratoryjne wstrzykiwanie awarii | `lab-admin` | `lab:admin` | **nie** — brama blokuje `/lab/*`, a endpoint działa tylko z flagą `FENIKS_LAB_FAULTS=1` |
 
-- Klucze mają 256 bitów entropii; w tabeli `api_clients` przechowujemy tylko skrót SHA-256 i zakresy. Przy tak losowych kluczach zwykły SHA-256 wystarcza; porównanie odbywa się w czasie stałym. Klucze `loadgen` i `rpo-probe` (64 małe znaki szesnastkowe) oraz plik skrótów `api_key_hashes` (wiersz `<klient> <SHA-256 klucza> <zakresy po przecinku>`) generuje `scripts/init-secrets.sh` (rozdział 6). {{US-12: czy usługa zamówień czyta skróty z pliku `api_key_hashes` zamiast z tabeli `api_clients` — po decyzji poprawić ten punkt i rozdział 4}}
-- Brak klucza lub zły klucz → `401`; poprawny klucz bez zakresu → `403`. Każda odmowa jest logowana z identyfikatorem klienta (nigdy z samym kluczem).
+- Klucze mają 256 bitów entropii; w tabeli `api_keys` (US-12, [`db/init/21-api-keys.sql`](../db/init/21-api-keys.sql)) przechowujemy tylko skrót SHA-256 klucza, nazwę klienta, zakresy i datę unieważnienia (`revoked_at`). Przy tak losowych kluczach zwykły SHA-256 wystarcza. Usługa zamówień liczy skrót klucza z nagłówka `X-API-Key` i szuka go wśród kluczy nieunieważnionych — porównywane są skróty, nie klucze, więc czas odpowiedzi mógłby zdradzić najwyżej fragment skrótu, z którego klucza nie da się odtworzyć ([`app/feniks_app/security.py`](../app/feniks_app/security.py)). Klucze `loadgen` i `rpo-probe` (64 małe znaki szesnastkowe) oraz plik skrótów `api_key_hashes` (wiersz `<klient> <SHA-256 klucza> <zakresy po przecinku>`) generuje `scripts/init-secrets.sh` (rozdział 6). Tabelę wypełnia przy inicjalizacji bazy głównej [`db/init/22-api-keys.sh`](../db/init/22-api-keys.sh) z sekretu `api_key_hashes`, zamontowanego tylko w `db-primary`; replika dostaje tabelę przez replikację. Unieważnienie klucza (`revoked_at`) działa od następnego żądania.
+- Brak klucza, zły albo unieważniony klucz → `401` z nagłówkiem `WWW-Authenticate: ApiKey` (US-12). Poprawny klucz bez zakresu → `403` i logowanie odmów z identyfikatorem klienta (nigdy z samym kluczem) — Should, US-60 (ADR-012); do tego czasu log dostępu zapisuje nazwę klienta i deklarowany zakres.
 - API nie udostępnia usuwania zamówień — anulowanie jest zmianą statusu. Ogranicza to skutki przejęcia klucza lub błędu (T-10).
 - Brama: limity żądań na klucz API (stick-table, próg dobrany do profilu z testu PERF-01), blokada ścieżek `/metrics`, `/lab/*` i `/docs` z zewnątrz, maskowanie nagłówka `X-API-Key` w logach.
 
@@ -98,13 +97,15 @@ Na replice reguła dla `dr_operator` ma postać `hostssl postgres dr_operator <p
 
 Ustawienia serwera: `ssl = on`, `ssl_min_protocol_version = 'TLSv1.2'`, `password_encryption = scram-sha-256`, sumy kontrolne stron danych włączone przy inicjalizacji klastra.
 
+Wyjątki od domyślnych uprawnień ustawiają skrypty, które tworzą tabele: na `api_keys` ([`db/init/21-api-keys.sql`](../db/init/21-api-keys.sql), US-12) `app_rw` ma tylko `SELECT` — skróty kluczy wczytuje przy inicjalizacji `db/init/22-api-keys.sh`; z tabeli `seed_info` (złota suma danych startowych, US-13) uprawnienia innych ról niż właściciel są odebrane.
+
 ## 5. Ochrona kopii zapasowych
 
 | Mechanizm | Realizacja | Zagrożenie | Test |
 |---|---|---|---|
-| Oddzielone poświadczenia | osobne klucze zapisu, odczytu, utrzymania i break-glass (rozdział 2); aplikacje bez kluczy i bez ścieżki sieciowej do magazynu | T-03, T-07 | SEC-02, SEC-03 |
+| Oddzielone poświadczenia | osobne klucze zapisu, odczytu i break-glass (rozdział 2); aplikacje bez kluczy i bez ścieżki sieciowej do magazynu | T-03, T-07 | SEC-02, SEC-03 |
 | Niezmienność | bucket `feniks-pgbackrest` tworzony z wersjonowaniem i Object Lock (domyślna retencja GOVERNANCE, 7 dni) — zakłada go [`storage/create-bucket.sh`](../storage/create-bucket.sh); obejście blokady tylko kontem break-glass | T-03 | SEC-02 |
-| Retencja poza Edge | w Edge `expire-auto=n` — klucz zapisu nie usuwa; retencję (`repo1-retention-full=3`) wykonuje `backup-maint` w strefie kopii | T-03 | SEC-02 |
+| Retencja pod Object Lock | `expire` wykonuje pgBackRest w `backup-scheduler` po każdej udanej kopii (`expire-auto=y`, `repo1-retention-full=3`) kluczem `pgbr-writer-edge`; w buckecie z wersjonowaniem i Object Lock tworzy tylko znaczniki usunięcia — zablokowanych wersji nie usunie żaden klucz pgBackRest (osobna usługa `backup-maint` z kluczem `pgbr-maint` — Won't, ADR-012; [dokument 06](06-backup-i-dr.md), rozdział 5) | T-03 | SEC-02 |
 | Szyfrowanie po stronie klienta | `repo1-cipher-type=aes-256-cbc`; dane są szyfrowane, zanim opuszczą Edge; pgBackRest ≥ 2.60 (wydanie 2.59.3 poprawiło generowanie podkluczy i soli szyfrowania) | T-04, T-06 | SEC-10 |
 | Depozyt klucza | hasło szyfrowania (≥ 40 losowych znaków) w `secrets/`, w menedżerze haseł zespołu oraz jako zapieczętowana kopia offline u Lidera | T-17 | DR-03 (odtworzenie z kluczem z depozytu) |
 | Integralność | sumy kontrolne stron, `pgbackrest verify`, codzienny test odtworzenia z `pg_amcheck` i walidacją danych | T-13 | DR-06, SEC-05 |
@@ -132,7 +133,6 @@ Zasady:
 | hasło `dr_operator` | skrypt failover na hoście | `secrets/`, menedżer haseł zespołu | co sprint |
 | klucze `pgbr-writer-edge`, `pgbr-writer-dr` | pgBackRest w Edge i w DR | Docker secret | co sprint |
 | klucz `pgbr-reader` | replika, weryfikator, skrypt restore | Docker secret | co sprint |
-| klucz `pgbr-maint` | `backup-maint` | Docker secret | co sprint |
 | poświadczenie break-glass magazynu | wyłącznie konfiguracja i awarie | poza środowiskiem: menedżer haseł + koperta | po każdym użyciu |
 | hasło szyfrowania kopii | pgBackRest | Docker secret + depozyt | bez rotacji w trakcie projektu (zmiana wymaga nowego repozytorium kopii) |
 | klucz prywatny lokalnego CA | wyłącznie skrypt PKI | offline, poza repozytorium i kontenerami | raz na projekt |
@@ -150,7 +150,7 @@ Zasady:
 | role PostgreSQL (US-29) | `db/init/10-roles.sh` | docelowe |
 | blokada sekretów (US-30) | `.gitignore`, `.pre-commit-config.yaml`, zadanie CI „Sekrety (gitleaks)”, test SEC-06 | docelowe |
 | izolacja API magazynu (US-54) | flagi `object-storage` w `docker-compose.yml`, test SEC-12 | docelowe |
-| klucze API klientów (US-12) | `secrets/api_key_loadgen`, `secrets/api_key_rpo_probe`, `secrets/api_key_hashes` | generowane; {{US-12: stan w usłudze zamówień i w Compose}} |
+| klucze API klientów (US-12) | `secrets/api_key_loadgen`, `secrets/api_key_rpo_probe`, `secrets/api_key_hashes` | docelowe: skróty wczytuje do tabeli `api_keys` `db/init/22-api-keys.sh` przy inicjalizacji bazy (US-12); pliki kluczy zamontuje Compose usługom `loadgen` i `rpo-probe`, gdy te powstaną |
 | świeży komplet sekretów do testów | `tests/infra/make-test-secrets.sh` — czyści katalog, który sam utworzył, i wywołuje `scripts/init-secrets.sh` | tylko testy |
 | oczekiwanie na stanzę i replikę po starcie | `tests/infra/lab/bootstrap.sh` — sprawdza role i slot, wywołuje `storage/create-bucket.sh`, czeka na `backup-scheduler` i streaming | tylko laboratorium |
 

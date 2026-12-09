@@ -10,6 +10,6 @@ Katalog jest montowany do `/docker-entrypoint-initdb.d` usługi `db-primary`. Ob
 | `22-api-keys.sh` | wczytuje skróty kluczy z `/run/feniks/api_key_hashes` (sekret `api_key_hashes`, format w nagłówku skryptu); bez pliku — ostrzeżenie i dalsza inicjalizacja. Plik musi mieć prawo wykonania: na Docker Desktop (macOS) skrypt bez niego przerywa inicjalizację | US-12 (Security) |
 | `30-replication.sql` | fizyczny slot `dr_slot` dla repliki, z rezerwacją WAL od chwili utworzenia (repliki jeszcze nie ma); limit zatrzymanego WAL — `max_slot_wal_keep_size` w `db/config/postgresql.conf` | US-20 (DevOps) |
 
-Stan 09.12.2026: są wszystkie trzy pliki — role (US-29), schemat (US-10) i slot (US-20). Wolumen danych założony wcześniej (role z dawnego zastępstwa w `tests/infra/lab/bootstrap.sh`) wymaga `docker compose down -v`, żeby role powstały z `10-roles.sh`.
+Stan 09.12.2026: są wszystkie pliki — role (US-29), schemat (US-10), klucze API (US-12) i slot (US-20). Wolumen danych założony wcześniej (role z dawnego zastępstwa w `tests/infra/lab/bootstrap.sh`) wymaga `docker compose down -v`, żeby role powstały z `10-roles.sh`.
 
 Sekrety są w kontenerze w `/run/feniks/` (kopię z `/run/secrets` robi `db/image/feniks-entrypoint.sh`, właściciel `postgres`, prawa 0600). Zmiana skryptów wymaga nowego wolumenu: `docker compose down -v` usuwa dane.

@@ -108,7 +108,7 @@ git clone https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-fai
 cd feniks && make init && make up && make seed
 ```
 
-Po uruchomieniu: brama pod `https://localhost:8443` (certyfikat lokalnego CA `secrets/pki/ca.crt`; w certyfikacie bramy jest nazwa `localhost`, a nie adres 127.0.0.1), Grafana pod `http://127.0.0.1:3000`, API Toxiproxy łącza `vpn-link` pod `http://127.0.0.1:8475`; Mailpit (`http://127.0.0.1:8025`) to Should i dołączy z alertami.
+Po uruchomieniu: brama pod `https://localhost:8443` (certyfikat lokalnego CA `secrets/pki/ca.crt`; certyfikat bramy ma nazwy `gateway`, `localhost` i `feniks.test` oraz adres 127.0.0.1), Grafana pod `http://127.0.0.1:3000`, API Toxiproxy łącza `vpn-link` pod `http://127.0.0.1:8475`; Mailpit (`http://127.0.0.1:8025`) to Should i dołączy z alertami.
 
 **Stan na 09.12.2026.** `make init && make up && make seed` uruchamia ośrodek Edge, Cloud/DR i monitoring — 16 usług profili `core` i `monitoring` — i ładuje dane startowe. `make init` tworzy sekrety, lokalne CA i certyfikaty usług skryptem `scripts/init-secrets.sh` (US-16, US-30; istniejących plików nie zmienia) i buduje obrazy. Role PostgreSQL powstają przy inicjalizacji bazy głównej (`db/init/10-roles.sh`, US-29), slot `dr_slot` — z `db/init/30-replication.sql` (US-20). `make up` uruchamia najpierw magazyn kopii i zakłada w nim bucket z Object Lock (`storage/create-bucket.sh`, US-21), potem pozostałe usługi; czeka, aż wszystkie będą zdrowe (`docker compose up --wait` — `backup-scheduler` jest zdrowy po utworzeniu stanzy i pierwszej kopii pełnej, US-22) i aż replika będzie odbierać WAL strumieniowo. Pomiar «POMIAR_DATA» (MacBook Air M4, Docker Desktop): `make up` od pustych wolumenów «UP_S» s, `make seed` «SEED_S» s.
 

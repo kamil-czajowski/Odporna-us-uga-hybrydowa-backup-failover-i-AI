@@ -10,7 +10,7 @@
 | **Repozytorium** | [github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI) |
 | **Etap** | Sprint 1 — przygotowanie odbioru **M3 (11.12.2026)**: działające środowisko i pierwszy przepływ end-to-end |
 
-> **Status (09.12.2026):** obok dokumentacji i dowodu wykonalności (`poc/`, wyniki w `evidence/poc/`) repozytorium zawiera **działające środowisko laboratoryjne**: ośrodek Edge, zapasowy Cloud/DR i magazyn kopii w Docker Compose — brama HAProxy z TLS, usługa zamówień, replikacja przez tunel `vpn-link`, kopie pgBackRest w S3 z Object Lock, dane syntetyczne i scenariusze awarii. Pierwszy przepływ end-to-end (test INT-01: zamówienie przez bramę → replika → WAL w S3 → kopia) przechodzi automatycznie. Zakres prac po M2 dzieli się na Must, Should i Won't według [ADR-012](docs/11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Polecenia i katalogi oznaczone jako *planowane* opisują stan docelowy.
+> **Status (09.12.2026):** obok dokumentacji i dowodu wykonalności (`poc/`, wyniki w `evidence/poc/`) repozytorium zawiera **działające środowisko laboratoryjne**: ośrodek Edge, zapasowy Cloud/DR i magazyn kopii w Docker Compose — brama HAProxy z TLS, usługa zamówień z kluczami API, replikacja przez tunel `vpn-link`, kopie pgBackRest w S3 z Object Lock, sekrety i lokalne PKI z `make init`, role PostgreSQL, dane syntetyczne i scenariusze awarii. Pierwszy przepływ end-to-end (test INT-01: zamówienie przez bramę → replika → WAL w S3 → kopia) przechodzi automatycznie. Zakres prac po M2 dzieli się na Must, Should i Won't według [ADR-012](docs/11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Polecenia i katalogi oznaczone jako *planowane* opisują stan docelowy.
 
 ## Przegląd M2 — gdzie co jest
 
@@ -35,6 +35,7 @@ Kryterium M3: działające środowisko i pierwszy przepływ end-to-end (infrastr
 | Brama: TLS, health-check, serwer zapasowy, runtime API, plik stanu, metryki | [`gateway/haproxy.cfg`](gateway/haproxy.cfg), [`scripts/gateway.sh`](scripts/gateway.sh) |
 | Usługa zamówień i dane syntetyczne ze złotą sumą kontrolną | [`app/`](app/), [`scripts/seed.py`](scripts/seed.py) |
 | Replikacja Edge → DR przez tunel i kopie pgBackRest w S3 | [`db/`](db/), [`wan/vpn-link.json`](wan/vpn-link.json), [06. Backup i DR](docs/06-backup-i-dr.md) |
+| Zabezpieczenia: sekrety i lokalne PKI, role PostgreSQL, bucket z Object Lock, klucze API, blokada sekretów w Git | [`scripts/init-secrets.sh`](scripts/init-secrets.sh), [`db/init/`](db/init/), [`storage/create-bucket.sh`](storage/create-bucket.sh), [`app/feniks_app/security.py`](app/feniks_app/security.py), [`.pre-commit-config.yaml`](.pre-commit-config.yaml), [05. Bezpieczeństwo](docs/05-bezpieczenstwo.md) |
 | Scenariusze awarii z logiem wstrzyknięć | [`chaos/`](chaos/) |
 | Testy na działającym środowisku | [`tests/infra/check-env.sh`](tests/infra/check-env.sh), [`tests/infra/check-backup.sh`](tests/infra/check-backup.sh), [`tests/infra/check-e2e.sh`](tests/infra/check-e2e.sh) (INT-01); dowody w [`evidence/`](evidence/) |
 | CI: ruff, pytest, walidacja Compose, gitleaks | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
@@ -186,12 +187,12 @@ Wersje narzędzi, zasady i skan gitleaks: [12. Środowisko i powtarzalność, ro
 ├── db/                    # obraz PostgreSQL + pgBackRest, konfiguracja obu ośrodków, inicjalizacja
 ├── gateway/               # konfiguracja HAProxy
 ├── wan/                   # Toxiproxy: proxy łącza vpn-link (replikacja, kopie)
-├── storage/               # SeaweedFS: konfiguracja S3, tożsamości, bucket z Object Lock
+├── storage/               # SeaweedFS: szablon tożsamości S3, bucket z wersjonowaniem i Object Lock (create-bucket.sh)
 ├── monitoring/            # Prometheus, reguły, Alertmanager, Grafana (dashboardy jako kod), Loki, Alloy
 ├── ai/                    # zbieranie danych, trening, ewaluacja, ai-predictor, karta modelu
 ├── chaos/                 # scenariusze awarii S1, S5, S6, S7
-├── scripts/               # dane syntetyczne (seed.py), brama (gateway.sh), stan (status.sh); planowane: failover, failback, restore, pomiary RTO/RPO
-├── tests/                 # pytest: FUN, INT, SEC, scenariusze DR; tests/infra — walidacja Compose
+├── scripts/               # sekrety i PKI (init-secrets.sh), dane (seed.py), brama (gateway.sh), stan (status.sh); planowane: failover, failback, restore, pomiary RTO/RPO
+├── tests/                 # pytest: Compose, sekrety i SEC-12 (infra), SEC-06 (security), chaos, dane; kontrole działającego środowiska (infra/check-*.sh)
 ├── poc/                   # dowód wykonalności PoC-1…3 (istnieje od Sprintu 0)
 ├── evidence/              # dowody z testów (raporty JSON, zrzuty, logi, sumy SHA-256); evidence/poc/ — dowody PoC
 ├── secrets/               # lokalne sekrety — w .gitignore, nigdy w Git
