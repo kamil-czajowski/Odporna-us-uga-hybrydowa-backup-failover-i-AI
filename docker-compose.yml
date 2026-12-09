@@ -178,6 +178,7 @@ services:
       - { source: pgbr_writer_edge_key, target: s3_key }
       - { source: pgbr_writer_edge_secret, target: s3_key_secret }
       - repo_cipher_pass
+      - api_key_hashes                # skróty kluczy API dla db/init/22-api-keys.sh (US-12)
     networks:
       net-edge-data: {}
       net-vpn-edge: {}
@@ -501,6 +502,9 @@ secrets:
   dr_operator_password: { file: "${FENIKS_SECRETS_DIR:-./secrets}/dr_operator_password" }
   grafana_admin_password: { file: "${FENIKS_SECRETS_DIR:-./secrets}/grafana_admin_password" }
   repo_cipher_pass: { file: "${FENIKS_SECRETS_DIR:-./secrets}/repo_cipher_pass" }
+  # Klucze API klientów (US-12, docs/05, rozdział 3): baza dostaje tylko skróty SHA-256;
+  # same klucze (api_key_loadgen, api_key_rpo_probe) dostaną usługi loadgen i rpo-probe
+  api_key_hashes: { file: "${FENIKS_SECRETS_DIR:-./secrets}/api_key_hashes" }
   # Tożsamości S3 i klucze pgBackRest (docs/05, rozdział 2; US-21)
   s3_identities: { file: "${FENIKS_SECRETS_DIR:-./secrets}/s3_identities.json" }
   pgbr_writer_edge_key: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pgbr_writer_edge_key" }
