@@ -1,6 +1,6 @@
 # 12. Środowisko, zależności i powtarzalność
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.5 · **Data:** 08.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15, US-20, US-22); scenariusze awarii w rozdziałach 4 i 5 (US-38); rozdział 6 — z `.github/workflows/ci.yml` (US-48); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.6 · **Data:** 09.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15, US-20, US-22); scenariusze awarii w rozdziałach 4 i 5 (US-38); dane syntetyczne i złota suma w rozdziale 5 (US-13); rozdział 6 — z `.github/workflows/ci.yml` (US-48); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
 
 > **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: Locust, `inet-link`, cel `make switchover`, test end-to-end w CI. Elementy Should powstaną dopiero po Must — tutaj: skan obrazów, cele `make verify`, `failback`, `test-dr`, `reset`, `rotate-secrets`. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
@@ -41,7 +41,6 @@ Zasada: każdy obraz jest przypięty w Compose do konkretnej wersji **i digestu*
 | psycopg 3 | PyPI | aktualna stabilna | LGPL v3 | |
 | prometheus-client | PyPI | aktualna stabilna | Apache 2.0 | |
 | pandas, scikit-learn, joblib | PyPI | aktualne stabilne | BSD | |
-| Faker | PyPI | aktualna stabilna | MIT | generator danych |
 | Locust | `locustio/locust` | 2.x | MIT | ruch syntetyczny |
 | Prometheus | `prom/prometheus` | 3.16.0 | Apache 2.0 | z odbiorem remote-write |
 | Alertmanager | `prom/alertmanager` | aktualna stabilna | Apache 2.0 | |
@@ -136,6 +135,18 @@ Opcja `--build` jest potrzebna po każdej zmianie `db/image/` — obraz `feniks/
 docker compose exec backup-scheduler backup.sh full
 ```
 
+**Dane syntetyczne (US-13).** `make seed` uruchamia `python3 scripts/seed.py` — do czasu Makefile (US-19) to samo polecenie wprost, z katalogu głównego repozytorium (Python 3.12+ na hoście, wyłącznie biblioteka standardowa). Skrypt generuje z ziarnem 42 dane historyczne: 2000 klientów firmowych, 500 produktów i 200 000 zamówień z okresu 01.12.2025–30.11.2026 (593 244 pozycje), ładuje je do bazy `orders` w `db-primary` w jednej transakcji (COPY) i ustawia sekwencje tożsamości za wygenerowanymi identyfikatorami, więc zamówienia z API nie kolidują z danymi. Ziarno, liczności, złotą sumę kontrolną i czas załadowania zapisuje w tabeli `seed_info` (skrypt odbiera do niej uprawnienia wszystkim rolom poza właścicielem, więc `app_rw` jej nie odczyta ani nie zmieni). Domyślnie łączy się poleceniem `docker compose exec -T -u postgres db-primary psql …` (gniazdo lokalne, metoda peer); inną instancję wskazuje opcja `--psql` albo zmienna `FENIKS_SEED_PSQL`. Na bazie z `seed_info` niczego nie dopisuje: liczy złotą sumę z bazy, porównuje ją z zapisaną i kończy się kodem 0, a przy niezgodności — kodem 1. Inne dane wymagają nowych wolumenów (`docker compose down -v`). Pomiar 09.12.2026 na kontenerze PostgreSQL 18.7 z limitami `db-primary` (1 CPU, 512 MiB), bez replikacji i archiwizacji WAL: generowanie 1,1 s, ładowanie 4,0–4,2 s (trzy przebiegi), złota suma z bazy 0,5 s; baza po załadowaniu ma 104 MB.
+
+**Złota suma kontrolna** (FR-02) to SHA-256 kanonicznego eksportu danych historycznych: wyniku `COPY (SELECT … ORDER BY klucz) TO STDOUT` dla czterech tabel w sesji z ustalonymi `client_encoding`, `DateStyle`, `TimeZone` i `extra_float_digits` — tylko dla wygenerowanych wierszy (klienci i zamówienia o identyfikatorach do liczności z `seed_info`, pozycje tych zamówień, wszystkie produkty) i tylko dla kolumn, których API nie zmienia, czyli bez `orders.status` i `orders.updated_at`. Zmiana statusu zamówienia i nowe zamówienia z API sumy nie zmieniają; zmiana kwoty, klienta lub produktu albo usunięcie wiersza — tak (np. scenariusz S6). Zapytania i format: opis w [`scripts/seed.py`](../scripts/seed.py). Tę samą sumę skrypt liczy z danych w pamięci i po załadowaniu sprawdza, że jest równa sumie z bazy. Dla ziarna 42 i domyślnych liczności złota suma to `acae3e380763962be279e86e67b88eafc781d54295f397073bbe5c58a76c08cd` — wartości pilnuje test regresyjny w [`tests/seed/`](../tests/seed/), uruchamiany w CI. Powtarzalność bez bazy (FUN-05) oraz sprawdzenie innej instancji bez zapisu, np. odtworzonej z kopii (walidacja danych z [dokumentu 06](06-backup-i-dr.md), rozdział 5):
+
+```bash
+python3 scripts/seed.py --dry-run
+```
+
+```bash
+python3 scripts/seed.py --verify --psql "docker exec -i -u postgres <kontener> psql -X -d orders"
+```
+
 **Scenariusze awarii (US-38).** Na środowisku uruchomionym jak wyżej działają S5, S6, S7 i wariant DR-04 scenariusza S1 (opcje i polecenia przywracania: [`chaos/README.md`](../chaos/README.md)); log każdego przebiegu trafia do `chaos/runs/<przebieg>/wstrzykniecia.jsonl` (katalog ignorowany przez Git):
 
 ```bash
@@ -165,7 +176,7 @@ docker compose --profile '*' down -v
 | Zadanie (nazwa kontroli w PR) | Co sprawdza | Narzędzia |
 |---|---|---|
 | Lint (ruff) | `ruff check .` według [`ruff.toml`](../ruff.toml): reguły E, W, F, I, B, UP dla Pythona 3.12, linia do 120 znaków; bez katalogu `poc/` — zamrożonego kodu dowodów M2 (uzasadnienie w pliku) | ruff 0.17.6 |
-| Testy i walidacja Compose | `docker compose --profile '*' config --quiet` bez plików sekretów; `pytest tests` — statyczne testy Compose (`tests/infra`); pominięty test to błąd ([`ci/sprawdz_pominiete.py`](../ci/sprawdz_pominiete.py)) | pytest 9.2.0, Docker Compose 5.3.1 |
+| Testy i walidacja Compose | `docker compose --profile '*' config --quiet` bez plików sekretów; `pytest tests` — statyczne testy Compose (`tests/infra`), testy scenariuszy awarii (`tests/chaos`) i generatora danych z FUN-05 (`tests/seed`); pominięty test to błąd ([`ci/sprawdz_pominiete.py`](../ci/sprawdz_pominiete.py)) | pytest 9.2.0, Docker Compose 5.3.1 |
 | Testy aplikacji | `pytest` w `app/` — testy usługi zamówień na tymczasowym klastrze PostgreSQL z binariów obrazu runnera (PostgreSQL 16, bez osobnej bazy ani kontenera); działa, gdy gałąź zawiera `app/` (US-10, US-11); pominięty test to błąd | zależności z `app/requirements-dev.txt` |
 | Sekrety (gitleaks) | pełna historia sprawdzanego commita — dla PR to commit scalenia: historia gałęzi bazowej i wszystkie commity PR; sekrety maskowane w logu (logi są publiczne); każde znalezisko kończy zadanie błędem | gitleaks 8.30.1 |
 
