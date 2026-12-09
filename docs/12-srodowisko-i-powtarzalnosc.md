@@ -1,6 +1,6 @@
 # 12. Środowisko, zależności i powtarzalność
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.6 · **Data:** 09.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15, US-20, US-22); scenariusze awarii w rozdziałach 4 i 5 (US-38); dane syntetyczne i złota suma w rozdziale 5 (US-13); rozdział 6 — z `.github/workflows/ci.yml` (US-48); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.6 · **Data:** 09.12.2026 · **Właściciel:** Cloud/DevOps · **Status:** rozdziały 1, 3 i 4 zgodne z `docker-compose.yml` (US-15, US-20, US-22); scenariusze awarii w rozdziałach 4 i 5 (US-38); dane syntetyczne i złota suma w rozdziale 5 (US-13); sekrety, role i bucket ze skryptów docelowych w rozdziałach 4 i 5 (US-16, US-21, US-29, US-30); rozdział 6 — z `.github/workflows/ci.yml` (US-48); instrukcja uruchomienia zweryfikowana testem INT-02 przed M6
 
 > **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: Locust, `inet-link`, cel `make switchover`, test end-to-end w CI. Elementy Should powstaną dopiero po Must — tutaj: skan obrazów, cele `make verify`, `failback`, `test-dr`, `reset`, `rotate-secrets`. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
 
@@ -68,18 +68,18 @@ Nic nie konfigurujemy ręcznie w interfejsach — każda zmiana trafia do repozy
 - `gateway/haproxy.cfg` — frontend, backendy, health-checki, ACL ścieżek, limity żądań;
 - `db/` — obraz PostgreSQL z pgBackRest i supercronic (`image/`); `postgresql.conf`, `pg_hba` obu ośrodków, konfiguracje pgBackRest Edge i DR (`pgbackrest-edge.conf`, `pgbackrest-dr.conf`) i harmonogram kopii (`backup.crontab`) w `config/`; skrypty inicjalizacji, ról i slotu `dr_slot` (`init/`); start repliki, start `backup-scheduler` i pojedyncza kopia (`scripts/`);
 - `wan/vpn-link.json` — proxy łącza `vpn-link` (replikacja 15432, kopie 18333), wczytywane przy starcie Toxiproxy;
-- `storage/` — konfiguracja bramy S3 SeaweedFS, tożsamości, skrypt tworzenia bucketu z Object Lock;
+- `storage/` — tożsamości i uprawnienia bramy S3 SeaweedFS (`s3-identities.json` — szablon, z którego `scripts/init-secrets.sh` tworzy plik `-s3.config` z kluczami; flagi bramy są w `docker-compose.yml`) i skrypt tworzenia bucketu z wersjonowaniem i Object Lock (`create-bucket.sh`);
 - `monitoring/` — `prometheus.yml`, reguły alertów, `alertmanager.yml`, provisioning Grafany (źródła danych i dashboardy JSON), konfiguracje Loki i Alloy, moduły blackbox;
 - `chaos/` — scenariusze awarii S1, S5, S6, S7 z logiem wstrzyknięć (`chaos/chaos.py`) i nakładka Compose scenariusza S1 (`chaos/compose.s1.yml`: pg_wal na osobnym wolumenie tmpfs); opis: [`chaos/README.md`](../chaos/README.md);
-- `scripts/` — procedury (failover, restore, failback, PKI, sekrety, pomiary);
+- `scripts/` — procedury (failover, restore, failback, pomiary); sekrety i lokalne PKI: `init-secrets.sh` (US-16, US-30);
 - `ai/` — kod zbierania danych, generator, cechy, trening, ewaluacja, karta modelu.
 
 ## 5. Instrukcja uruchomienia
 
 | Polecenie | Działanie |
 |---|---|
-| `make init` | generuje sekrety (`secrets/`) oraz lokalne CA i certyfikaty usług |
-| `make up` / `make down` | uruchamia / zatrzymuje profile `core`, `monitoring` i `ai` |
+| `make init` | generuje sekrety (`secrets/`) oraz lokalne CA i certyfikaty usług — `scripts/init-secrets.sh`; tworzy tylko brakujące pliki |
+| `make up` / `make down` | uruchamia / zatrzymuje profile `core`, `monitoring` i `ai`; po starcie `object-storage` `make up` zakłada bucket kopii (`storage/create-bucket.sh`, idempotentny) |
 | `make seed` | ładuje dane syntetyczne (ziarno 42) i zapisuje złotą sumę kontrolną |
 | `make status` | stan ośrodków, replikacji, ostatnich kopii i testu odtworzenia |
 | `make backup TYPE=full` | kopia na żądanie (`full` lub `diff`) |
@@ -110,14 +110,14 @@ cd feniks && make init && make up && make seed
 
 Po uruchomieniu: brama pod `https://localhost:8443` (certyfikat lokalnego CA `secrets/pki/ca.crt`; w certyfikacie bramy jest nazwa `localhost`, a nie adres 127.0.0.1), Grafana pod `http://127.0.0.1:3000`, API Toxiproxy łącza `vpn-link` pod `http://127.0.0.1:8475`; Mailpit (`http://127.0.0.1:8025`) to Should i dołączy z alertami.
 
-**Stan na 09.12.2026.** `make init && make up && make seed` uruchamia ośrodek Edge, Cloud/DR i monitoring — 16 usług profili `core` i `monitoring` — i ładuje dane startowe. Do czasu zadań Security (US-16, US-21, US-29, US-30) dwa kroki wykonują zastępstwa testowe: `make init` tworzy sekrety i certyfikaty skryptem `tests/infra/make-test-secrets.sh` (istniejącego katalogu sekretów nie zmienia), a `make up` po starcie usług uruchamia `tests/infra/lab/bootstrap.sh` (role PostgreSQL i bucket z Object Lock), po czym czeka, aż wszystkie usługi będą zdrowe (`docker compose up --wait`). Pomiar 09.12.2026 (MacBook Air M4, Docker Desktop): `make up` od pustych wolumenów 23 s, `make seed` 7 s.
+**Stan na 09.12.2026.** `make init && make up && make seed` uruchamia ośrodek Edge, Cloud/DR i monitoring — 16 usług profili `core` i `monitoring` — i ładuje dane startowe. `make init` tworzy sekrety, lokalne CA i certyfikaty usług skryptem `scripts/init-secrets.sh` (US-16, US-30; istniejących plików nie zmienia) i buduje obrazy. Role PostgreSQL powstają przy inicjalizacji bazy głównej (`db/init/10-roles.sh`, US-29), slot `dr_slot` — z `db/init/30-replication.sql` (US-20). `make up` uruchamia najpierw magazyn kopii i zakłada w nim bucket z Object Lock (`storage/create-bucket.sh`, US-21), potem pozostałe usługi; czeka, aż wszystkie będą zdrowe (`docker compose up --wait` — `backup-scheduler` jest zdrowy po utworzeniu stanzy i pierwszej kopii pełnej, US-22) i aż replika będzie odbierać WAL strumieniowo. Pomiar «POMIAR_DATA» (MacBook Air M4, Docker Desktop): `make up` od pustych wolumenów «UP_S» s, `make seed` «SEED_S» s.
 
 - walidacja pliku: `docker compose --profile '*' config --quiet`;
 - testy bez Dockera: `make test` (`python -m pytest tests`, a gdy są zależności aplikacji — także testy w `app/`); walidację i testy uruchamia też CI (rozdział 6);
-- katalog sekretów wskazuje zmienna `FENIKS_SECRETS_DIR` (domyślnie `./secrets`); oczekiwane pliki wymienia sekcja `secrets:` w `docker-compose.yml`;
+- katalog sekretów wskazuje zmienna `FENIKS_SECRETS_DIR` (domyślnie `./secrets`); oczekiwane pliki wymienia sekcja `secrets:` w `docker-compose.yml`. Nowe sekrety wymagają nowych wolumenów (`docker compose down -v`), bo hasła ról zapisuje baza przy inicjalizacji;
 - stan bramy (serwery `edge` i `dr`) pokazuje i zmienia `scripts/gateway.sh` przez runtime API HAProxy — np. `scripts/gateway.sh maint edge` odgradza Edge, a stan MAINT przetrwa restart bramy (plik stanu, ADR-006).
 
-**Testy na działającym środowisku.** `tests/infra/check-env.sh` sprawdza na uruchomionych kontenerach etykiety, limity, porty, brak sekretów w `docker inspect`, izolację stref i API `vpn-link`, TLS w przepływach F07 i F08, replikację przez tunel oraz sterowanie łączem. `tests/infra/check-e2e.sh` to test INT-01 z [dokumentu 09](09-plan-testow.md): `/health/ready` przez bramę z weryfikacją certyfikatu, blokada ścieżek wewnętrznych (`/metrics`, `/docs`, `/lab/*`), stan serwerów w runtime API, a potem zamówienie przez bramę → widoczne w replice (próg 5 s) → segment WAL z zamówieniem w S3 (próg 2 min) → `pgbackrest info` pokazuje kopię; gdy jest klucz API, także odrzucenie żądań bez klucza i ze złym kluczem. `tests/infra/check-backup.sh` sprawdza kopie pgBackRest (US-22) i nadrabianie repliki z archiwum (US-20) — opis w [dokumencie 06](06-backup-i-dr.md), rozdział 5; skrypt robi kilka kopii pełnych i na ok. minutę wyłącza proxy `edge-pg`, więc nie uruchamiamy go w trakcie testów DR. Wyniki z 09.12.2026 (środowisko z `make up` i `make seed`): `check-env.sh` 75 PASS, 0 FAIL, 0 SKIP; `check-e2e.sh` 8 PASS, 0 FAIL, 1 SKIP — uwierzytelnianie kluczem czeka na US-12; zamówienie w replice po 303 ms, segment WAL w S3 po 35 s; `check-backup.sh` 37 PASS, 0 FAIL, 0 SKIP (95 s). Wcześniejsze dowody: [`evidence/US-20-22/`](../evidence/US-20-22/).
+**Testy na działającym środowisku.** Do testów, które zaczynają od czystego środowiska, służy nakładka `tests/infra/make-test-secrets.sh` — przy każdym uruchomieniu daje świeży komplet sekretów (czyści katalog, który sama wcześniej utworzyła, i wywołuje `scripts/init-secrets.sh`; cudzego katalogu nie nadpisze, katalog musi być ignorowany przez Git albo leżeć poza repozytorium). `tests/infra/lab/bootstrap.sh` niczego nie tworzy zastępczo: sprawdza role i slot, zakłada bucket docelowym `storage/create-bucket.sh` i czeka na gotowość stanzy i repliki. `tests/infra/check-env.sh` sprawdza na uruchomionych kontenerach etykiety, limity, porty, brak sekretów w `docker inspect`, izolację stref i API `vpn-link`, TLS w przepływach F07 i F08, replikację przez tunel oraz sterowanie łączem. `tests/infra/check-e2e.sh` to test INT-01 z [dokumentu 09](09-plan-testow.md): `/health/ready` przez bramę z weryfikacją certyfikatu, blokada ścieżek wewnętrznych (`/metrics`, `/docs`, `/lab/*`), stan serwerów w runtime API, odrzucenie żądań bez klucza API i ze złym kluczem, a potem zamówienie przez bramę → widoczne w replice (próg 5 s) → segment WAL z zamówieniem w S3 (próg 2 min) → `pgbackrest info` pokazuje kopię. `tests/infra/check-backup.sh` sprawdza kopie pgBackRest (US-22) i nadrabianie repliki z archiwum (US-20) — opis w [dokumencie 06](06-backup-i-dr.md), rozdział 5; skrypt robi kilka kopii pełnych i na ok. minutę wyłącza proxy `edge-pg`, więc nie uruchamiamy go w trakcie testów DR. Wyniki z «POMIAR_DATA» (środowisko z `make init`, `make up` i `make seed`): «WYNIKI»
 
 ```bash
 make init && make up && make seed
@@ -174,7 +174,7 @@ docker compose --profile '*' down -v
 | Zadanie (nazwa kontroli w PR) | Co sprawdza | Narzędzia |
 |---|---|---|
 | Lint (ruff) | `ruff check .` według [`ruff.toml`](../ruff.toml): reguły E, W, F, I, B, UP dla Pythona 3.12, linia do 120 znaków; bez katalogu `poc/` — zamrożonego kodu dowodów M2 (uzasadnienie w pliku) | ruff 0.17.6 |
-| Testy i walidacja Compose | `docker compose --profile '*' config --quiet` bez plików sekretów; `pytest tests` — statyczne testy Compose (`tests/infra`), testy scenariuszy awarii (`tests/chaos`) i generatora danych z FUN-05 (`tests/seed`); pominięty test to błąd ([`ci/sprawdz_pominiete.py`](../ci/sprawdz_pominiete.py)) | pytest 9.2.0, Docker Compose 5.3.1 |
+| Testy i walidacja Compose | `docker compose --profile '*' config --quiet` bez plików sekretów; `pytest tests` — statyczne testy Compose, generatora sekretów i izolacji magazynu SEC-12 (`tests/infra`), testy scenariuszy awarii (`tests/chaos`), generatora danych z FUN-05 (`tests/seed`) i test SEC-06 z gitleaks (`tests/security`); pominięty test to błąd ([`ci/sprawdz_pominiete.py`](../ci/sprawdz_pominiete.py)) | pytest 9.2.0, Docker Compose 5.3.1, gitleaks 8.30.1 |
 | Testy aplikacji | `pytest` w `app/` — testy usługi zamówień na tymczasowym klastrze PostgreSQL z binariów obrazu runnera (PostgreSQL 16, bez osobnej bazy ani kontenera); działa, gdy gałąź zawiera `app/` (US-10, US-11); pominięty test to błąd | zależności z `app/requirements-dev.txt` |
 | Sekrety (gitleaks) | pełna historia sprawdzanego commita — dla PR to commit scalenia: historia gałęzi bazowej i wszystkie commity PR; sekrety maskowane w logu (logi są publiczne); każde znalezisko kończy zadanie błędem | gitleaks 8.30.1 |
 
@@ -208,6 +208,8 @@ ruff check .
 ```bash
 docker compose --profile '*' config --quiet && python -m pytest tests -ra
 ```
+
+Test SEC-06 (`tests/security`) potrzebuje gitleaks w `PATH` albo w zmiennej `GITLEAKS`; bez niego lokalnie jest pomijany. Hook pre-commit (US-30, konfiguracja w `.pre-commit-config.yaml`) instaluje w klonie repozytorium polecenie `pre-commit install`.
 
 Testy aplikacji uruchamiamy w `app/`, w osobnym środowisku wirtualnym (`app/requirements-dev.txt` ma własną wersję pytest), z binariami PostgreSQL (domyślnie `/usr/lib/postgresql/*/bin`, inną ścieżkę wskazuje `FENIKS_TEST_PG_BIN`):
 
