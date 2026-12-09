@@ -77,6 +77,8 @@ class MetricsMiddleware:
                             "status": status,
                             "duration_ms": round(elapsed * 1000, 2),
                             "scope": scope.get("state", {}).get("required_scope"),
+                            # identyfikator klienta z klucza API (US-12), nigdy sam klucz
+                            "client": scope.get("state", {}).get("api_client"),
                         },
                         ensure_ascii=False,
                     )

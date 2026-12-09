@@ -6,7 +6,7 @@ import re
 from fastapi.testclient import TestClient
 from feniks_app.main import create_app
 
-from tests.conftest import PRIMARY_PORT, make_settings
+from tests.conftest import AUTH, PRIMARY_PORT, make_settings
 
 
 def test_live_does_not_need_database(dead_client):
@@ -47,7 +47,7 @@ def test_ready_503_when_database_is_read_only(cluster):
     # Ustawienie roli obowiązuje nowe połączenia, więc aplikację startujemy po zmianie.
     cluster.psql(PRIMARY_PORT, "ALTER ROLE app_rw SET default_transaction_read_only = on")
     try:
-        with TestClient(create_app(make_settings(PRIMARY_PORT))) as c:
+        with TestClient(create_app(make_settings(PRIMARY_PORT)), headers=AUTH) as c:
             r = c.get("/health/ready")
             assert r.status_code == 503 and "tylko do odczytu" in r.json()["reason"]
             w = c.post("/api/v1/orders", json={"customer_id": 1, "items": [{"sku": "KAW-001", "quantity": 1}]})
