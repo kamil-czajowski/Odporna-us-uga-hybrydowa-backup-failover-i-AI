@@ -87,6 +87,15 @@ x-app: &app
   image: feniks/app:dev
   profiles: [core]
   deploy: *limits-m
+  # stan procesu (/health/live) przez TLS na pętli zwrotnej; gotowość do ruchu (/health/ready —
+  # zapisywalność bazy) sprawdza brama health-checkiem (gateway/haproxy.cfg)
+  healthcheck:
+    test: ["CMD", "python", "-c", "import ssl, urllib.request as u; u.urlopen('https://127.0.0.1:8443/health/live', context=ssl._create_unverified_context(), timeout=2)"]
+    interval: 30s
+    timeout: 3s
+    retries: 3
+    start_period: 60s
+    start_interval: 2s
   environment: &app-env
     FENIKS_DB_PORT: "5432"
     FENIKS_DB_NAME: orders
@@ -110,6 +119,14 @@ services:
       - { source: ca_crt, target: ca.crt }
       - { source: gateway_crt, target: gateway.crt }
       - { source: gateway_key, target: gateway.key }
+    # proces bramy odpowiada na runtime API; stan serwerów edge i dr: scripts/gateway.sh state
+    healthcheck:
+      test: ["CMD-SHELL", "echo 'show info' | socat -t2 stdio UNIX-CONNECT:/var/lib/haproxy/admin.sock | grep -q '^Uptime_sec:'"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
     ports:
       - "127.0.0.1:8443:443"
     networks:
