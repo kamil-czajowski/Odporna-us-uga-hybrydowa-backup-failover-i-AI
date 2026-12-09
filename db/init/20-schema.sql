@@ -1,6 +1,6 @@
--- Schemat bazy usługi zamówień (US-10). Uruchamiany po 10-roles.sql jako superużytkownik
+-- Schemat bazy usługi zamówień (US-10). Uruchamiany po 10-roles.sh jako superużytkownik
 -- na bazie `orders`. Uprawnienia roli app_rw (SELECT, INSERT, UPDATE; bez DELETE, TRUNCATE
--- i DDL) nadają ALTER DEFAULT PRIVILEGES z 10-roles.sql (dokument 05, rozdział 4).
+-- i DDL) nadają ALTER DEFAULT PRIVILEGES z 10-roles.sh (dokument 05, rozdział 4).
 -- Usuwanie zamówień nie istnieje ani w API, ani w uprawnieniach bazy (anulowanie = status).
 
 CREATE TABLE customers (
