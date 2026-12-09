@@ -38,7 +38,7 @@ def sha256_hex(key: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()
 
 
-# Odpowiednik db/init/10-roles.sql z dokumentu 05 (rozdział 4) — role tworzy je Security/DevOps.
+# Odpowiednik db/init/10-roles.sh (US-29; dokument 05, rozdział 4) — role tworzy je Security/DevOps.
 ROLES_SQL = f"""
 CREATE ROLE app_rw LOGIN PASSWORD '{APP_PASSWORD}';
 GRANT CONNECT ON DATABASE orders TO app_rw;
