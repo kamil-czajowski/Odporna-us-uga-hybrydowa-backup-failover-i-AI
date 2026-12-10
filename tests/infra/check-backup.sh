@@ -362,9 +362,15 @@ logs=$(for c in db-primary db-replica backup-scheduler; do
 if [ -d "$SECRETS" ]; then
     leak=""; nsec=0
     while IFS= read -r f; do
-        v=$(cat "$f"); [ ${#v} -ge 16 ] || continue
-        nsec=$((nsec + 1))
-        grep -qF -- "$v" <<<"$logs" && leak+=" $(basename "$f")"
+        # każdy wiersz osobno (api_key_hashes ma wiersz na klienta); puste wiersze i komentarze pomijamy,
+        # bo pusty wzorzec grep -F pasuje do wszystkiego (fałszywy wyciek)
+        while IFS= read -r v || [ -n "$v" ]; do
+            v=${v%$'\r'}
+            case $v in '' | '#'*) continue ;; esac
+            [ ${#v} -ge 16 ] || continue
+            nsec=$((nsec + 1))
+            if grep -qF -- "$v" <<<"$logs"; then leak+=" $(basename "$f")"; break; fi
+        done < "$f"
     done < <(find "$SECRETS" -maxdepth 1 -type f ! -name '*.json' ! -name '.*')
     [ -z "$leak" ] && ok "S1 żadna z $nsec wartości sekretów nie występuje w logach db-primary, db-replica, backup-scheduler ani w plikach logów pgBackRest ($(wc -l <<<"$logs" | tr -d ' ') linii)" \
         || bad "S1 wyciek sekretu w logach" "$leak"

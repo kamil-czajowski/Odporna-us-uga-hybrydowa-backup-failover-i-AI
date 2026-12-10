@@ -1,0 +1,24 @@
+{
+  "identities": [
+    {
+      "name": "breakglass",
+      "credentials": [{"accessKey": "@breakglass_key@", "secretKey": "@breakglass_secret@"}],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    },
+    {
+      "name": "pgbr-writer-edge",
+      "credentials": [{"accessKey": "@pgbr_writer_edge_key@", "secretKey": "@pgbr_writer_edge_secret@"}],
+      "actions": ["Read:feniks-pgbackrest", "Write:feniks-pgbackrest", "List:feniks-pgbackrest"]
+    },
+    {
+      "name": "pgbr-writer-dr",
+      "credentials": [{"accessKey": "@pgbr_writer_dr_key@", "secretKey": "@pgbr_writer_dr_secret@"}],
+      "actions": ["Read:feniks-pgbackrest", "Write:feniks-pgbackrest", "List:feniks-pgbackrest"]
+    },
+    {
+      "name": "pgbr-reader",
+      "credentials": [{"accessKey": "@pgbr_reader_key@", "secretKey": "@pgbr_reader_secret@"}],
+      "actions": ["Read:feniks-pgbackrest", "List:feniks-pgbackrest"]
+    }
+  ]
+}

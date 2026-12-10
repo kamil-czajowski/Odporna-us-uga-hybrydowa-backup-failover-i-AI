@@ -1,0 +1,8 @@
+python3 scripts/seed.py --seed 42
+FENIKS — dane syntetyczne (US-13): ziarno 42
+Wygenerowano w 1.1 s: klienci 2000, produkty 500, zamówienia 200000, pozycje 593244.
+Załadowano w 5.1 s (jedna transakcja; seed_info zapisana).
+Złota suma policzona z bazy w 0.6 s — zgodna z wygenerowanymi danymi.
+złota suma kontrolna: acae3e380763962be279e86e67b88eafc781d54295f397073bbe5c58a76c08cd
+
+[czas: 7.1 s, kod wyjścia: 0]

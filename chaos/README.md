@@ -22,7 +22,7 @@ python3 chaos/chaos.py S7 --seed 27 --tylko-plan
 
 ## 1. Wymagania i zasady bezpieczeństwa
 
-- Python 3.12+ wyłącznie z biblioteką standardową, Docker CLI z Compose v2, uruchomione środowisko `feniks` ([dokument 12, rozdział 5](../docs/12-srodowisko-i-powtarzalnosc.md#5-planowana-instrukcja-uruchomienia)) z rolami i slotem `dr_slot` (`tests/infra/lab/bootstrap.sh` do czasu US-20 i US-29).
+- Python 3.12+ wyłącznie z biblioteką standardową, Docker CLI z Compose v2, uruchomione środowisko `feniks` ([dokument 12, rozdział 5](../docs/12-srodowisko-i-powtarzalnosc.md#5-instrukcja-uruchomienia)) z rolami (`db/init/10-roles.sh`, US-29) i slotem `dr_slot` (`db/init/30-replication.sql`, US-20) — gotowość sprawdza `tests/infra/lab/bootstrap.sh`.
 - Skrypty działają **wyłącznie** na kontenerach projektu Compose `feniks` z etykietami `feniks.lab=true` i `com.docker.compose.service` właściwej usługi. Kontener sprawdzany jest przed pierwszym użyciem, a potem wywoływany po identyfikatorze.
 - Łączem steruje **wyłącznie** API Toxiproxy na `http://127.0.0.1:8475` (z hosta, [ADR-010](../docs/11-dziennik-decyzji.md#adr-010-toxiproxy-jako-symulator-łączy-wan)); lista proxy musi być identyczna z `wan/vpn-link.json`. Inny adres API skrypt odrzuca.
 - Gdy środowisko nie spełnia warunków (brak kontenera, obce etykiety, łącze nie w stanie normalnym, brak replikacji, brak tabel zamówień, w S1 — brak osobnego wolumenu WAL), scenariusz **odmawia** (kod 2) i niczego nie zmienia; przyczyna trafia do logu i na konsolę.
@@ -48,12 +48,14 @@ export COMPOSE_FILE=docker-compose.yml:chaos/compose.s1.yml
 ```
 
 ```bash
-docker compose up -d --build db-primary db-replica vpn-link object-storage backup-scheduler prometheus grafana alloy pg-exporter-edge pg-exporter-dr node-exporter-edge node-exporter-dr blackbox
+make up
 ```
 
 ```bash
-tests/infra/lab/bootstrap.sh && python3 chaos/chaos.py S1
+make chaos S=S1
 ```
+
+Z nakładką nie ładujemy danych startowych: S1 z nich nie korzysta, a `make seed` zapisuje ok. 139 MB WAL, czyli większość wolumenu.
 
 Nakładka zmniejsza też `max_wal_size` do 64 MB i `min_wal_size` do 32 MB (przy domyślnym 1 GB mały wolumen zapełniłby się nawet bez przerwy łącza) i montuje wolumen WAL tylko do odczytu w `node-exporter-edge` — tmpfs zostaje wtedy zamontowany po awarii bazy (pliki WAL da się obejrzeć), a eksporter udostępnia `node_filesystem_avail_bytes{mountpoint="/wal"}` (cecha „wolne miejsce na wolumenie WAL”, dokument 08, rozdział 5). Rozmiar 192 MiB dobrano do limitu pamięci `db-primary` (512M), do którego liczą się strony tmpfs: ok. 192 MiB WAL + ok. 145 MiB pamięci współdzielonej + ok. 80 MiB procesów — pierwszy kończy się wolumen (ENOSPC → PANIC), a nie pamięć (OOM). Skrypt zapisuje `memory.peak` i `memory.events` cgroup kontenera i po awarii sprawdza `OOMKilled`. W przebiegach z 08.12.2026 `memory.peak` dochodził do limitu 512 MiB, ale przez pamięć podręczną plików, którą jądro odzyskuje: pamięć współdzielona (razem z tmpfs) najwyżej 332 MiB, anonimowa najwyżej 53 MiB, liczniki `oom` i `oom_kill` — 0.
 
@@ -190,17 +192,12 @@ Polecenia przywracania dla danego przebiegu wypisuje skrypt na końcu i zapisuje
 | S5 w laboratorium, bez przełączenia | `docker compose up -d app-primary db-primary` (z nakładką S1: z tymi samymi `-f`) — PostgreSQL odtworzy się po awarii, replika połączy się ponownie |
 | S5 — DR-01 (docelowo) | `make failover REASON="S5"` — RB-01; po przełączeniu stary `db-primary` wraca wyłącznie jako replika (RB-04) |
 | S6 — DR-02 (docelowo) | `make restore TARGET="<t_target>"` — RB-02; dokładniej `--type=xid --target=<xid> --target-exclusive` albo `--type=lsn --target=<lsn_przed>` |
-| S6 bez kopii (laboratorium) | `make seed` (US-13) albo `docker compose --profile '*' down -v` |
+| S6 bez kopii (laboratorium) | `docker compose --profile '*' down -v`, potem `make up` i `make seed` — sam `make seed` na zmienionych danych tylko wykryje niezgodność złotej sumy (kod 1) |
 | całe laboratorium | `docker compose --profile '*' down -v` (z nakładką S1 — z jej `-f` albo `COMPOSE_FILE`, inaczej zostaje wolumen `feniks_edge-wal`) |
 
 ## 6. Integracja z zadaniami zespołu
 
-- **US-19 (Makefile)** — proponowany cel (parametry scenariusza w `ARGS`):
-
-  ```make
-  chaos: ## scenariusz awarii: make chaos S=S1 [ARGS="--seed 7 --degradacja-s 300 600"]
-  	python3 chaos/chaos.py $(S) $(ARGS)
-  ```
+- **US-19 (Makefile)** — cel `chaos` jest w [`Makefile`](../Makefile); parametry scenariusza przekazuje `ARGS`, np. `make chaos S=S1 ARGS="--seed 7 --degradacja-s 300 600"`.
 
 - **US-22 (archiwizacja WAL i pgBackRest)** — skrypty wykrywają je w czasie działania (`archive_mode`, `pg_stat_archiver`, `pgbackrest --stanza=feniks info`): S7 wykonuje wtedy kopię pełną, S6 nie wymaga `--bez-pitr`, S1 zapisuje błędy archiwizacji w obserwacjach i uwagę o `archive_timeout`. Nie trzeba nic zmieniać w skryptach.
 - **US-10, US-11 (usługa zamówień), loadgen** — S5 zabije `app-primary`, gdy kontener powstanie. Generator zapisu S1/S7 (`feniks_chaos.walgen`) zastępuje ruch biznesowy do czasu `loadgen`; w przebiegach AI ruch normalny powinien pochodzić z `loadgen` (profil PERF-01), a generator — tylko dla tempa narastania WAL.

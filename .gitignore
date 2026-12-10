@@ -1,9 +1,27 @@
-# Sekrety, klucze i certyfikaty — generowane lokalnie, nigdy w repozytorium (SR-08, T-05)
+# Sekrety, klucze i certyfikaty — generowane lokalnie, nigdy w repozytorium (SR-08, T-05).
+# Katalog sekretów ze scripts/init-secrets.sh (`make init`; skrypt odmówi katalogu w repozytorium,
+# którego Git nie ignoruje) i kopie robocze:
 secrets/
 .secrets/
 .pki/
+ca-private/
+# Materiał PKI i pliki sekretów o nazwach ze scripts/init-secrets.sh — także skopiowane poza secrets/:
 *.key
 *.pem
+*.crt
+*.csr
+*.srl
+*.p12
+*.pfx
+*_password
+*_secret
+repo_cipher_pass
+breakglass_key
+pgbr_*_key
+api_key_hashes
+api_key_loadgen
+api_key_rpo_probe
+s3_identities.json
 .env
 .env.*
 

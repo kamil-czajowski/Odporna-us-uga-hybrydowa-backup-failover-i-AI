@@ -1,0 +1,16 @@
+22:18:42 start 2026-12-09T22-18-42Z, gałąź feat/US-12-16-21-29-30-54-zabezpieczenia @ f4e5132
+22:18:47 wolumeny projektu po down -v: 0
+22:18:47 stary katalog sekretów przeniesiony do ../secrets-przed-2026-12-09T22-18-42Z
+22:18:49 make init → kod 0, 2.7 s
+22:19:05 make up → kod 0, 15.6 s
+22:19:12 make seed → kod 0, 7.1 s
+22:19:25 tests/infra/check-env.sh → kod 0, 12.8 s
+22:20:10 tests/infra/check-e2e.sh → kod 0, 44.6 s
+22:21:47 tests/infra/check-backup.sh → kod 0, 96.9 s
+22:21:48 make status → kod 0, 1.1 s
+22:21:50 zabezpieczenia: 85 linii
+22:21:55 brama: 27 linii
+22:21:59 SUMA: 1080 MiB (1.05 GiB)
+22:22:08 testy statyczne: 267 passed in 7.91s
+22:22:08 gitleaks: 10:22PM INF no leaks found
+22:22:08 koniec; dowody w evidence/M3/2026-12-09T22-18-42Z

@@ -76,7 +76,17 @@ jobs:
           [ "$wersja" = "$COMPOSE_VERSION" ] || { echo "::error::docker compose ${wersja}, oczekiwano ${COMPOSE_VERSION}"; exit 1; }
       - name: Walidacja docker-compose.yml (wszystkie profile, bez plików sekretów)
         run: docker compose --profile '*' config --quiet
+      # Test SEC-06 (tests/security) uruchamia gitleaks w trybie hooka pre-commit i skanu historii
+      - name: gitleaks ${{ env.GITLEAKS_VERSION }} dla testu SEC-06 (oficjalne wydanie, kontrola SHA-256)
+        run: |
+          curl -fsSL --retry 3 --retry-all-errors -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/gitleaks.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
       - name: pytest (tests/)
+        env:
+          GITLEAKS: ${{ runner.temp }}/gitleaks
         run: python -m pytest tests -ra --junitxml="$RUNNER_TEMP/pytest-tests.xml"
       - name: Kontrola — w CI żaden test nie może zostać pominięty
         run: python ci/sprawdz_pominiete.py "$RUNNER_TEMP/pytest-tests.xml"

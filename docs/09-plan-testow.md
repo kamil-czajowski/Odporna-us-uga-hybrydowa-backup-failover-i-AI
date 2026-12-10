@@ -58,7 +58,7 @@ Priorytety według [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2):
 | FUN-03 | Brak usuwania | FR-01, SR-03 | auto | `DELETE` w API → 405; `DELETE` w SQL jako `app_rw` → brak uprawnień | oba odrzucone | Security | M3 |
 | FUN-04 | Endpointy zdrowia | FR-01, FR-06 | auto | `/health/ready` = 200 na bazie głównej, 503 na bazie w trybie odtwarzania | zgodnie z opisem | Lider | M3 |
 | FUN-05 | Powtarzalność generatora | FR-02 | auto | dwa uruchomienia z ziarnem 42 | identyczna złota suma kontrolna | Lider | M3 |
-| INT-01 | Przepływ end-to-end | FR-03, FR-04 | auto | zamówienie przez bramę → widoczne w replice → segment WAL w S3 → `pgbackrest info` pokazuje kopię | replika ≤ 5 s, WAL w S3 ≤ 2 min, kopia obecna | DevOps | M3 |
+| INT-01 | Przepływ end-to-end | FR-03, FR-04 | auto | zamówienie przez bramę → widoczne w replice → segment WAL w S3 → `pgbackrest info` pokazuje kopię; skrypt [`tests/infra/check-e2e.sh`](../tests/infra/check-e2e.sh) | replika ≤ 5 s, WAL w S3 ≤ 2 min, kopia obecna | DevOps | M3 |
 | INT-02 | Odtworzenie środowiska na czystej maszynie | NFR-07 | ręczny | klon repozytorium, `make init`, `make up`, `make seed`, INT-01 | ≤ 15 min, INT-01 zaliczony | Lider | M6 |
 | PERF-01 | Wydajność bazowa i profil ruchu — **Won't (ADR-012)** | NFR-10 | — | 20 żądań/s przez 10 min | p95 ≤ 300 ms, błędy < 0,1% | — | — |
 | PERF-02 | Zużycie zasobów | NFR-08 | ręczny | `docker stats` dla profili core, monitoring, ai i test | łącznie ≤ 6 GB RAM | DevOps | M3 |
@@ -78,12 +78,12 @@ Priorytety według [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2):
 
 | ID | Test | Wymaganie | Typ | Kroki (skrót) | Kryterium zaliczenia | Właściciel | Odbiór |
 |---|---|---|---|---|---|---|---|
-| SEC-01 | Uwierzytelnianie i zakresy API | SR-02, SR-03 | auto | brak klucza → 401; zły klucz → 401; klucz `orders:read` na `POST` → 403; `/lab/*` i `/metrics` przez bramę → odrzucone | zgodnie z opisem | Security | M3 |
+| SEC-01 | Uwierzytelnianie i zakresy API | SR-02, SR-03 | auto | brak klucza → 401; zły klucz → 401; klucz `orders:read` na `POST` → 403 (wymuszanie zakresów — US-60, Should według ADR-012); `/lab/*` i `/metrics` przez bramę → odrzucone; 401 i blokadę ścieżek sprawdza [`tests/infra/check-e2e.sh`](../tests/infra/check-e2e.sh) | zgodnie z opisem | Security | M3 |
 | SEC-02 | Klucz zapisu nie zniszczy kopii | SR-04, SR-05 | auto | kluczem `pgbr-writer-edge`: usunięcie wersji → AccessDenied; nadpisanie → poprzednia wersja dostępna; usunięcie bez wersji → tylko znacznik; odtworzenie nadal działa | wszystkie warunki | Security | M3 |
 | SEC-03 | Segmentacja aplikacji | SR-09, SR-04 | auto | z `app-primary` i `app-standby`: połączenie z `object-storage:8333`, `vpn-link`, bazą drugiego ośrodka | brak łączności we wszystkich przypadkach | Security | M3 |
 | SEC-04 | Ochrona replikacji | SR-01, SR-03 | auto | replikacja z nieuprawnionego kontenera; `sslmode=disable`; certyfikat z niezgodną nazwą | wszystkie próby odrzucone | Security | M3 |
 | SEC-05 | Wykrycie uszkodzenia kopii | SR-07 | półauto | kontem break-glass zmiana bajtów w pliku kopii (nowa wersja obiektu) → `pgbackrest verify` → AL-09 | uszkodzenie wykryte i zaalarmowane | Security | M5 |
-| SEC-06 | Blokada sekretów | SR-08 | auto | commit z fałszywym kluczem | pre-commit i CI blokują | Security | M3 |
+| SEC-06 | Blokada sekretów | SR-08 | auto | commit z fałszywym kluczem; test [`tests/security/test_sec06_gitleaks.py`](../tests/security/test_sec06_gitleaks.py), hook w [`.pre-commit-config.yaml`](../.pre-commit-config.yaml) | pre-commit i CI blokują | Security | M3 |
 | SEC-07 | Skan obrazów | SR-12 | auto | obraz testowy ze znaną podatnością krytyczną | pipeline zatrzymany | DevOps | M5 |
 | SEC-08 | Ekspozycja portów | SR-09, SR-12 | auto | nmap z sieci klienta i z interfejsu hosta innego niż loopback | z sieci klienta tylko 443 bramy; na hoście porty wyłącznie na 127.0.0.1 | Security | M5 |
 | SEC-09 | Brak split-brain | SR-11 | półauto | po DR-01 uruchomienie starego `db-primary` i `app-primary` | brak ruchu do Edge (MAINT), brak zapisów na starym primary | DevOps | M5 |

@@ -100,8 +100,14 @@ if [ -d "$SECRETS" ]; then
     # shellcheck disable=SC2086 # lista nazw kontenerów
     inspect_all=$(docker inspect $CONTAINERS)
     while IFS= read -r f; do
-        v=$(cat "$f"); [ ${#v} -ge 16 ] || continue
-        grep -qF -- "$v" <<<"$inspect_all" && leak+=" $(basename "$f")"
+        # każdy wiersz osobno (api_key_hashes ma wiersz na klienta); puste wiersze i komentarze pomijamy,
+        # bo pusty wzorzec grep -F pasuje do wszystkiego (fałszywy wyciek)
+        while IFS= read -r v || [ -n "$v" ]; do
+            v=${v%$'\r'}
+            case $v in '' | '#'*) continue ;; esac
+            [ ${#v} -ge 16 ] || continue
+            if grep -qF -- "$v" <<<"$inspect_all"; then leak+=" $(basename "$f")"; break; fi
+        done < "$f"
     done < <(find "$SECRETS" -maxdepth 1 -type f ! -name '*.json' ! -name '.*')
     [ -z "$leak" ] && ok "B5 żadna wartość sekretu nie występuje w docker inspect (zmienne, polecenia, etykiety)" \
         || bad "B5 wyciek sekretu" "$leak"
@@ -201,7 +207,7 @@ fi
 section "R. Replikacja przez tunel (US-20)"
 repl=no
 if [ "$(sql db-primary "SELECT count(*) FROM pg_roles WHERE rolname = 'replicator'")" != 1 ]; then
-    skp "R1–R6" "brak roli replicator (US-29; w laboratorium: tests/infra/lab/bootstrap.sh)"
+    skp "R1–R6" "brak roli replicator (US-29: db/init/10-roles.sh — wolumen bazy sprzed tej wersji? docker compose down -v)"
 else
     repl=yes
     wait_streaming 60

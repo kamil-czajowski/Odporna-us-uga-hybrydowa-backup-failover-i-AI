@@ -99,7 +99,7 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
                    help="odmowa, gdy w bazie jest mniej zamówień (domyślnie 50 — najpierw make seed)")
     p.add_argument("--bez-pitr", action="store_true",
                    help="uszkodź dane mimo braku archiwizacji WAL i kopii (PITR niemożliwy; laboratorium: "
-                        "dane odtworzy make seed albo down -v)")
+                        "dane odtworzą down -v, make up i make seed)")
 
 
 def make_plan(seed: int, args: argparse.Namespace) -> dict:
@@ -118,7 +118,8 @@ def recovery(markers: dict) -> list[str]:
         f"--target=\"{t}\" --target-action=promote restore",
         f"dokładniej, bez zależności od zegara: --type=xid --target={xid} --target-exclusive "
         f"(zatrzymanie tuż przed transakcją S6) albo --type=lsn --target={lsn}",
-        "laboratorium bez kopii: dane syntetyczne odtwarza make seed (US-13) albo docker compose down -v",
+        "laboratorium bez kopii: docker compose --profile '*' down -v, make up, make seed (US-13) — "
+        "sam make seed na zmienionych danych tylko wykryje niezgodność złotej sumy",
     ]
 
 

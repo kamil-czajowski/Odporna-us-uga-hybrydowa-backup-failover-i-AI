@@ -1,0 +1,27 @@
+== przed: /health/ready przez bramę → 200
+serwer stan    health-check adres              rola
+edge   UP      L7OK         10.207.3.2:8443    główny
+dr     DOWN    L7STS        10.207.7.3:8443    zapasowy
+
+== scripts/gateway.sh maint edge
+serwer edge: maint (zapisano plik stanu bramy)
+edge   MAINT                10.207.3.2:8443    główny
+dr     DOWN    L7STS        10.207.7.3:8443    zapasowy
+/health/ready przez bramę → 503
+{"detail":"usługa chwilowo niedostępna — trwa przełączanie albo odtwarzanie ośrodka"}
+
+== docker compose restart gateway
+ Container feniks-gateway-1 Started 
+serwer stan    health-check adres              rola
+edge   MAINT                10.207.3.2:8443    główny
+dr     DOWN    L7STS        10.207.7.3:8443    zapasowy
+/health/ready przez bramę po restarcie → 503
+
+== scripts/gateway.sh ready edge
+serwer edge: ready (zapisano plik stanu bramy)
+edge   UP 1/3  L7OK         10.207.3.2:8443    główny
+dr     DOWN    L7STS        10.207.7.3:8443    zapasowy
+/health/ready przez bramę → 200 (po 1 s)
+serwer stan    health-check adres              rola
+edge   UP 1/3  L7OK         10.207.3.2:8443    główny
+dr     DOWN    L7STS        10.207.7.3:8443    zapasowy

@@ -8,7 +8,7 @@
 #
 # 1. Sprawdza harmonogram (supercronic -test) i czeka na bazę główną.
 # 2. Tworzy stanzę `feniks` (polecenie idempotentne) — ponawia co 10 s, dopóki brama S3 i bucket
-#    z Object Lock (US-21; w laboratorium tests/infra/lab/bootstrap.sh) nie są gotowe. Do tego
+#    z Object Lock (US-21: storage/create-bucket.sh) nie są gotowe. Do tego
 #    czasu archive_command w db-primary zawodzi, a PostgreSQL ponawia archiwizację sam.
 # 3. Gdy repozytorium nie ma żadnej kopii, od razu robi kopię pełną — punkt startowy PITR,
 #    zanim zadziała harmonogram.

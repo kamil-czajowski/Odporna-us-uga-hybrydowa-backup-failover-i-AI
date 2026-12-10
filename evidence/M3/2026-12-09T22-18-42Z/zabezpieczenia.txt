@@ -1,0 +1,85 @@
+== certyfikat bramy (secrets/pki/gateway.crt)
+subject=O=FENIKS lab, CN=gateway
+issuer=O=FENIKS lab, CN=FENIKS Lab CA
+X509v3 Subject Alternative Name: 
+    DNS:gateway, DNS:localhost, DNS:feniks.test, IP Address:127.0.0.1
+notBefore=Dec  9 22:18:47 2026 GMT
+notAfter=Mar  9 22:18:47 2027 GMT
+
+== certyfikat CA (secrets/pki/ca.crt)
+subject=O=FENIKS lab, CN=FENIKS Lab CA
+notBefore=Dec  9 22:18:47 2026 GMT
+notAfter=Dec  9 22:18:47 2027 GMT
+
+== łańcuch: certyfikaty usług podpisane lokalnym CA
+secrets/pki/app-primary.crt: OK
+secrets/pki/app-standby.crt: OK
+secrets/pki/db-primary.crt: OK
+secrets/pki/db-replica.crt: OK
+secrets/pki/gateway.crt: OK
+secrets/pki/object-storage.crt: OK
+
+== prawa plików w katalogu sekretów (tylko nazwy i prawa, bez treści)
+-rw-r--r-- secrets/api_key_hashes
+-rw-r--r-- secrets/api_key_loadgen
+-rw-r--r-- secrets/api_key_rpo_probe
+-rw-r--r-- secrets/app_rw_password
+-rw------- secrets/breakglass_key
+-rw------- secrets/breakglass_secret
+-rw------- secrets/ca-private/ca.key
+-rw------- secrets/dr_operator_password
+-rw-r--r-- secrets/grafana_admin_password
+-rw-r--r-- secrets/monitoring_password
+-rw------- secrets/pgbr_reader_key
+-rw------- secrets/pgbr_reader_secret
+-rw------- secrets/pgbr_writer_dr_key
+-rw------- secrets/pgbr_writer_dr_secret
+-rw------- secrets/pgbr_writer_edge_key
+-rw------- secrets/pgbr_writer_edge_secret
+-rw-r--r-- secrets/pki/app-primary.crt
+-rw-r--r-- secrets/pki/app-primary.key
+-rw-r--r-- secrets/pki/app-standby.crt
+-rw-r--r-- secrets/pki/app-standby.key
+-rw-r--r-- secrets/pki/ca.crt
+-rw-r--r-- secrets/pki/db-primary.crt
+-rw------- secrets/pki/db-primary.key
+-rw-r--r-- secrets/pki/db-replica.crt
+-rw------- secrets/pki/db-replica.key
+-rw-r--r-- secrets/pki/gateway.crt
+-rw-r--r-- secrets/pki/gateway.key
+-rw-r--r-- secrets/pki/object-storage.crt
+-rw------- secrets/pki/object-storage.key
+-rw------- secrets/postgres_password
+-rw------- secrets/replicator_password
+-rw------- secrets/repo_cipher_pass
+-rw------- secrets/s3_identities.json
+
+== role PostgreSQL (db/init/10-roles.sh)
+   rolname   | rolcanlogin | rolreplication | rolsuper 
+-------------+-------------+----------------+----------
+ app_rw      | t           | f              | f
+ dr_operator | t           | f              | f
+ monitoring  | t           | f              | f
+ replicator  | t           | t              | f
+(4 rows)
+
+ app_rw_delete_orders | app_rw_insert_api_keys | app_rw_select_api_keys 
+----------------------+------------------------+------------------------
+ f                    | f                      | t
+(1 row)
+
+ dr_operator_pg_promote 
+------------------------
+ t
+(1 row)
+
+== klucze API (US-12): klienci i zakresy, bez skrótów
+  client   |           scopes           | revoked 
+-----------+----------------------------+---------
+ loadgen   | {orders:read,orders:write} | f
+ rpo-probe | {probe:write}              | f
+(2 rows)
+
+== bucket kopii: ponowne storage/create-bucket.sh (idempotentne)
+create-bucket: bucket feniks-pgbackrest istnieje — sprawdzam ustawienia
+create-bucket: bucket feniks-pgbackrest: wersjonowanie Enabled, Object Lock GOVERNANCE 7 dni

@@ -139,7 +139,8 @@ def require_replication(lab: Lab) -> dict:
     """Slot dr_slot istnieje i jest aktywny, replika odbiera WAL (streaming)."""
     st = replication_status(lab)
     if not st.get("slot"):
-        raise Refused("brak slotu replikacji dr_slot (US-20; w laboratorium: tests/infra/lab/bootstrap.sh)")
+        raise Refused("brak slotu replikacji dr_slot (US-20: db/init/30-replication.sql — "
+                      "wolumen bazy sprzed tej wersji? docker compose down -v)")
     repl = st.get("replikacja") or {}
     if not st["slot"].get("aktywny") or repl.get("stan") != "streaming":
         raise Refused(f"replika nie odbiera WAL (slot aktywny: {st['slot'].get('aktywny')}, "
