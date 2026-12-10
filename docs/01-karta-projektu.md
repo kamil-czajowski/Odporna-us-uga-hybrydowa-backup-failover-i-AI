@@ -127,7 +127,7 @@ Realizujemy je dopiero po Must. Przy opóźnieniu zdejmujemy je jako pierwsze, a
 | Skrypty awarii (chaos) | host operatora | czas i parametry wstrzyknięcia awarii | log JSONL | etykietowanie danych AI, raporty testów |
 | Generator syntetyczny | offline | szeregi czasowe metryk z narastającymi awariami | skrypt Python z ustalonym ziarnem | rozszerzenie zbioru uczącego |
 
-Dane biznesowe w bazie są w całości syntetyczne: ok. 2000 fikcyjnych klientów firmowych, 500 produktów i 200 tys. zamówień z 12 miesięcy, generowanych biblioteką Faker (pl_PL) z ziarnem 42.
+Dane biznesowe w bazie są w całości syntetyczne: ok. 2000 fikcyjnych klientów firmowych, 500 produktów i 200 tys. zamówień z 12 miesięcy, generowanych z ziarnem 42 skryptem `scripts/seed.py` (`make seed`, US-13) — wyłącznie biblioteką standardową Pythona, bo wynik Fakera może się zmienić między wersjami, a złota suma kontrolna musi być powtarzalna (FUN-05).
 
 ## 8. Schemat przepływu danych (wstępny)
 

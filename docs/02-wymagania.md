@@ -64,7 +64,7 @@ Priorytety według MoSCoW: **Must** (MVP, warunek zaliczenia), **Should** (plano
 | Wymaganie | Komponenty (dokument 03) | Testy (dokument 09) | Odbiór |
 |---|---|---|---|
 | FR-01 | `app-primary`, `app-standby` | FUN-01…FUN-04, INT-01 | M3 |
-| FR-02 | generator w `app/` | FUN-05 | M3 |
+| FR-02 | generator `scripts/seed.py` (`make seed`) | FUN-05 | M3 |
 | FR-03 | `db-primary`, `db-replica`, `vpn-link` | INT-01, DR-04 | M3 |
 | FR-04 | `db-primary` (pgBackRest), `backup-scheduler`, `object-storage` | INT-01, DR-06 | M3 |
 | FR-05 | pgBackRest, skrypt restore, `object-storage` | DR-02, DR-03 | M5 |

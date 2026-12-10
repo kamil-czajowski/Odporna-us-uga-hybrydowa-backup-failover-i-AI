@@ -1,0 +1,18 @@
+docker stats --no-stream, 2026-12-09T22:21:55Z, po make seed i kontrolach
+feniks-alloy-1	57.01MiB / 384MiB	1.24%
+feniks-app-primary-1	46.46MiB / 256MiB	0.99%
+feniks-app-standby-1	46.44MiB / 256MiB	0.32%
+feniks-backup-scheduler-1	10.34MiB / 128MiB	0.00%
+feniks-blackbox-1	7.66MiB / 64MiB	0.13%
+feniks-db-primary-1	161.2MiB / 512MiB	0.07%
+feniks-db-replica-1	137.3MiB / 512MiB	0.00%
+feniks-gateway-1	82.49MiB / 128MiB	0.34%
+feniks-grafana-1	335.1MiB / 512MiB	1.13%
+feniks-node-exporter-dr-1	5.23MiB / 64MiB	0.00%
+feniks-node-exporter-edge-1	5.684MiB / 64MiB	0.03%
+feniks-object-storage-1	126.2MiB / 384MiB	0.59%
+feniks-pg-exporter-dr-1	5.16MiB / 64MiB	0.03%
+feniks-pg-exporter-edge-1	5.195MiB / 64MiB	0.06%
+feniks-prometheus-1	37.76MiB / 512MiB	0.38%
+feniks-vpn-link-1	11.12MiB / 128MiB	0.00%
+SUMA: 1080 MiB (1.05 GiB)

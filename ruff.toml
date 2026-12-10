@@ -1,0 +1,21 @@
+# Lint Pythona (ruff) — US-48. Ta sama konfiguracja w CI (.github/workflows/ci.yml) i lokalnie:
+#   python -m pip install --require-hashes -r ci/requirements.txt && ruff check .
+# Wersja ruff jest przypięta w ci/requirements.txt — nowe reguły włączamy świadomie, przez pull request.
+
+target-version = "py312"  # Python usług i CI (dokument 12, rozdziały 2–3)
+line-length = 120
+
+# poc/ — zamrożony kod dowodu wykonalności, na którym oparto wyniki odbioru M2 (dokument 13,
+# dowody w evidence/poc/). Nie poprawiamy go nawet stylistycznie: kod w repozytorium ma być tym,
+# który wytworzył dowody. PoC-1 i PoC-2 celowo działają też na Pythonie 3.9+ (poc/README.md),
+# a poprawki reguł UP dla 3.12 (`X | None`, `datetime.UTC`) zerwałyby tę zgodność.
+extend-exclude = ["poc/"]
+force-exclude = true  # wykluczenie działa też dla plików podanych wprost (np. przez hook pre-commit)
+
+[lint]
+# E, W — pycodestyle; F — pyflakes (nieużywane importy, niezdefiniowane nazwy); I — kolejność importów;
+# B — flake8-bugbear (typowe błędy logiczne); UP — pyupgrade (składnia Pythona 3.12).
+select = ["E", "W", "F", "I", "B", "UP"]
+ignore = [
+    "UP042",  # (str, Enum) → StrEnum zmienia wynik str() i f-stringów: to zmiana zachowania, nie stylu
+]

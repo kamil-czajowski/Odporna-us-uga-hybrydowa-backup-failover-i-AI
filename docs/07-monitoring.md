@@ -76,7 +76,7 @@ flowchart LR
 
 Nazwy metryk exporterów potwierdzamy przy przypinaniu ich wersji (M4). Metryki własne mają przedrostek `feniks_`.
 
-**Sondy blackbox:** cel `gateway` wykonuje rzeczywiste zapytanie odczytu API przez bramę (klucz z zakresem `orders:read`), więc sprawdza całą ścieżkę: brama → aplikacja → baza. Cele `edge`, `dr-live` i `dr-ready` sprawdzają `/health/ready` i `/health/live` bezpośrednio w ośrodkach (`edge` — przez `inet-link`, czyli tak jak brama).
+**Sondy blackbox:** cel `gateway` wykonuje rzeczywiste zapytanie odczytu API przez bramę (klucz z zakresem `orders:read`), więc sprawdza całą ścieżkę: brama → aplikacja → baza. Cele `edge`, `dr-live` i `dr-ready` sprawdzają `/health/ready` i `/health/live` bezpośrednio w ośrodkach (`edge` — przez `net-edge-dmz`, tą samą drogą co brama).
 
 ## 4. Logi
 

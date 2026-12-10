@@ -1,0 +1,16 @@
+# Testy statyczne gałęzi feat/US-38-scenariusze-awarii na stosie z US-20/US-22 (2026-12-08T22:22:21Z)
+# commit: 266ac95
+
+$ ruff check .   # ruff 0.17.6, ruff.toml
+All checks passed!
+
+$ docker compose --profile '*' config --quiet && COMPOSE_FILE=docker-compose.yml:chaos/compose.s1.yml docker compose --profile '*' config --quiet
+OK (z nakładką S1 i bez niej)
+
+$ python -m pytest tests -q   # Python 3.13.12, macOS arm64
+.......                                                                  [100%]
+223 passed in 0.32s
+
+$ python -m pytest tests/chaos -q   # Python 3.12.16 (python:3.12.16-slim), użytkownik UID 1000 bez wpisu w /etc/passwd
+....................................................                     [100%]
+196 passed in 0.32s

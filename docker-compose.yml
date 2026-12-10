@@ -1,0 +1,513 @@
+# FENIKS — środowisko laboratoryjne: strefy, sieci, profile, limity zasobów, etykiety (US-15)
+# oraz łącze WAN vpn-link (US-18). Nazwy usług (C01–C24), sieci (N01–N13) i przepływów (F01–F17)
+# jak w docs/03-architektura.md; zakres według ADR-012 (docs/11-dziennik-decyzji.md).
+#
+#   - Bez inet-link (C02) i sieci net-inet (N02) — Won't: brama łączy się z Edge bezpośrednio
+#     przez net-edge-dmz (N03), tak jak z DR przez net-dr-front (N07).
+#   - Edge i Cloud/DR nie mają wspólnej sieci. Jedyną ścieżką danych między nimi jest vpn-link.
+#   - Usługi Should (Loki, socket-proxy, Alertmanager, Mailpit, backup-verifier jako usługa) oraz
+#     sieć net-logs (N11) dochodzą razem ze swoimi zadaniami. Usługi bez obrazu (ai-predictor,
+#     loadgen, rpo-probe, backup-verifier na żądanie) dodają ich właściciele.
+#   - Replikacja Edge → DR (US-20) i kopie pgBackRest (US-22): archiwizacja WAL w db-primary,
+#     kopie pełne i różnicowe z retencją w backup-scheduler, archive-get jako zapasowe źródło WAL
+#     repliki — konfiguracja w db/config/, skrypty w db/scripts/.
+#
+# Uruchomienie (sekrety i certyfikaty generuje `make init` — US-16, US-30; katalog sekretów
+# można wskazać zmienną FENIKS_SECRETS_DIR, domyślnie ./secrets):
+#   COMPOSE_PROFILES=core,monitoring docker compose up -d
+# Każda usługa ma profil, więc samo `docker compose up` niczego nie uruchamia.
+#
+# Zasady dla każdej usługi (sprawdza tests/infra/test_compose.py):
+#   - profil: core, monitoring, ai, backup-ops albo test;
+#   - etykiety feniks.lab=true i feniks.site (edge, dr, global, mgmt, client) — kotwice x-site-*;
+#   - limity CPU i pamięci (deploy.resources.limits) — kotwice x-limits;
+#   - sieci wyłącznie według dokumentu 03, rozdział 4; porty publikowane tylko na 127.0.0.1;
+#   - obraz przypięty do wersji i digestu (obraz:wersja@sha256:…); sekrety tylko przez `secrets:`,
+#     nigdy w zmiennych środowiskowych;
+#   - bez `restart:` — awaria wstrzyknięta w teście trwa do decyzji operatora (odgrodzenie Edge).
+#
+# Podsieci są stałe (10.207.<numer sieci>.0/24), bo pg_hba ogranicza dostęp do baz według sieci.
+# Nie uruchamiaj równolegle PoC-1 (te same podsieci 10.207.4–8.0/24).
+
+name: feniks
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+x-site-edge: &site-edge
+  labels: { feniks.lab: "true", feniks.site: edge }
+  logging: *logging
+x-site-dr: &site-dr
+  labels: { feniks.lab: "true", feniks.site: dr }
+  logging: *logging
+x-site-global: &site-global
+  labels: { feniks.lab: "true", feniks.site: global }
+  logging: *logging
+x-site-mgmt: &site-mgmt
+  labels: { feniks.lab: "true", feniks.site: mgmt }
+  logging: *logging
+
+# Limity dobrane do laptopa z ≥ 6 GB pamięci dla Dockera (docs/12, rozdział 1) i do zużycia
+# zmierzonego na uruchomionym środowisku (07–08.12.2026); suma dla core + monitoring ok. 3,9 GiB (alloy 384 MiB od 09.12.2026).
+x-limits:
+  xs: &limits-xs { resources: { limits: { cpus: "0.25", memory: 64M } } }
+  s: &limits-s { resources: { limits: { cpus: "0.50", memory: 128M } } }
+  m: &limits-m { resources: { limits: { cpus: "0.50", memory: 256M } } }
+  ml: &limits-ml { resources: { limits: { cpus: "0.50", memory: 384M } } }
+  l: &limits-l { resources: { limits: { cpus: "1.00", memory: 512M } } }
+
+# PostgreSQL 18 + pgBackRest + supercronic (obraz z db/image, baza przypięta do digestu
+# w Dockerfile) — wspólny dla db-primary, db-replica i backup-scheduler.
+x-db-image: &db-image
+  build: ./db/image
+  image: feniks/postgres-pgbackrest:18.7
+
+x-postgres: &postgres
+  <<: *db-image
+  profiles: [core]
+  deploy: *limits-l
+  shm_size: 128mb
+  stop_grace_period: 10s
+  # pg_isready jako rola `healthcheck`, której nie ma w bazie (pg_hba: tylko 127.0.0.1, hostssl,
+  # SCRAM). Serwer prosi o hasło — dla pg_isready to dowód gotowości — a rozłączenia w trakcie
+  # uwierzytelniania nie loguje, więc w logu nie ma wpisów FATAL od sprawdzeń. Przy starcie
+  # (start_period) sprawdzenie co 2 s, potem co 30 s.
+  healthcheck:
+    test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-p", "5432", "-U", "healthcheck", "-d", "postgres"]
+    interval: 30s
+    timeout: 3s
+    retries: 3
+    start_period: 180s
+    start_interval: 2s
+
+# Usługa zamówień (app/, US-10 i US-11 — Lider). Interfejs: app/README.md, port 8443 z TLS.
+x-app: &app
+  build: ./app
+  image: feniks/app:dev
+  profiles: [core]
+  deploy: *limits-m
+  # stan procesu (/health/live) przez TLS na pętli zwrotnej; gotowość do ruchu (/health/ready —
+  # zapisywalność bazy) sprawdza brama health-checkiem (gateway/haproxy.cfg)
+  healthcheck:
+    test: ["CMD", "python", "-c", "import ssl, urllib.request as u; u.urlopen('https://127.0.0.1:8443/health/live', context=ssl._create_unverified_context(), timeout=2)"]
+    interval: 30s
+    timeout: 3s
+    retries: 3
+    start_period: 60s
+    start_interval: 2s
+  environment: &app-env
+    FENIKS_DB_PORT: "5432"
+    FENIKS_DB_NAME: orders
+    FENIKS_DB_USER: app_rw
+    FENIKS_DB_PASSWORD_FILE: /run/secrets/app_rw_password
+    FENIKS_DB_SSLMODE: verify-full
+    FENIKS_DB_SSLROOTCERT: /run/secrets/ca.crt
+
+services:
+  # ------------------------------------------------------------------ profil core: brama globalna
+
+  gateway:                          # C01 — jedyny punkt wejścia; konfiguracja: US-17 (Lider)
+    <<: *site-global
+    image: haproxy:3.2.28@sha256:1333a4043a1ede2a5573958dc4cd640248c14f67d046b4db25b7d089ab0dc30f
+    profiles: [core]
+    deploy: *limits-s
+    volumes:
+      - ./gateway/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - gateway-state:/var/lib/haproxy  # plik stanu: MAINT serwera edge przetrwa restart (US-17)
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - { source: gateway_crt, target: gateway.crt }
+      - { source: gateway_key, target: gateway.key }
+    # proces bramy odpowiada na runtime API; stan serwerów edge i dr: scripts/gateway.sh state
+    healthcheck:
+      test: ["CMD-SHELL", "echo 'show info' | socat -t2 stdio UNIX-CONNECT:/var/lib/haproxy/admin.sock | grep -q '^Uptime_sec:'"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    ports:
+      - "127.0.0.1:8443:443"
+    networks:
+      net-client: {}
+      net-edge-dmz: {}
+      net-dr-front: {}
+      net-mgmt: {}
+
+  # ------------------------------------------------------------------ profil core: ośrodek Edge
+
+  app-primary:                      # C03 — usługa zamówień, instancja główna
+    <<: [*site-edge, *app]
+    environment:
+      <<: *app-env
+      FENIKS_DB_HOST: db-primary
+      FENIKS_SITE: edge
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - { source: app_rw_password, target: app_rw_password }
+      - { source: app_primary_crt, target: app_tls_cert }
+      - { source: app_primary_key, target: app_tls_key }
+    networks:
+      net-edge-dmz: {}
+      net-edge-data: {}
+
+  db-primary:                       # C04 — baza główna, źródło replikacji (US-20, US-22)
+    <<: [*site-edge, *postgres]
+    hostname: db-primary
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_PASSWORD_FILE: /run/feniks/postgres_password
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    volumes:
+      - ./db/config/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./db/config/pg_hba-edge.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./db/config/pgbackrest-edge.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - edge-pgdata:/var/lib/postgresql
+      - edge-pgsocket:/run/postgresql    # gniazdo uniksowe — wspólne z backup-scheduler
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - { source: db_primary_crt, target: server.crt }
+      - { source: db_primary_key, target: server.key }
+      - postgres_password
+      - app_rw_password
+      - replicator_password
+      - monitoring_password
+      - dr_operator_password
+      - { source: pgbr_writer_edge_key, target: s3_key }
+      - { source: pgbr_writer_edge_secret, target: s3_key_secret }
+      - repo_cipher_pass
+      - api_key_hashes                # skróty kluczy API dla db/init/22-api-keys.sh (US-12)
+    networks:
+      net-edge-data: {}
+      net-vpn-edge: {}
+
+  backup-scheduler:                 # C05 — harmonogram kopii pgBackRest (supercronic) — US-22
+    <<: [*site-edge, *db-image]
+    profiles: [core]
+    deploy: *limits-s
+    # Bez własnego PostgreSQL: pliki klastra db-primary tylko do odczytu, połączenie z serwerem
+    # przez jego gniazdo uniksowe (rola postgres, peer — docs/05, rozdział 4), repozytorium przez
+    # tunel (F08). Start: stanza-create z ponawianiem, pierwsza kopia pełna przy pustym
+    # repozytorium, potem harmonogram z db/config/backup.crontab.
+    command: ["backup-scheduler.sh"]
+    volumes:
+      - ./db/config/pgbackrest-edge.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ./db/config/backup.crontab:/etc/feniks/backup.crontab:ro
+      - ./db/scripts/backup-scheduler.sh:/usr/local/bin/backup-scheduler.sh:ro
+      - ./db/scripts/backup.sh:/usr/local/bin/backup.sh:ro
+      - edge-pgdata:/var/lib/postgresql:ro
+      - edge-pgsocket:/run/postgresql:ro
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - { source: pgbr_writer_edge_key, target: s3_key }
+      - { source: pgbr_writer_edge_secret, target: s3_key_secret }
+      - repo_cipher_pass
+    depends_on:
+      db-primary: { condition: service_healthy }
+      vpn-link: { condition: service_healthy }
+    # zdrowy = stanza utworzona i harmonogram uruchomiony (znacznik z backup-scheduler.sh)
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/backup-scheduler.ready"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 600s
+      start_interval: 2s
+    networks:
+      net-vpn-edge: {}              # tylko S3 przez tunel; z bazą — wyłącznie przez gniazdo
+
+  # ------------------------------------------------------------------ profil core: łącze WAN
+
+  vpn-link:                         # C06 — tunel site-to-site (Toxiproxy, warstwa TCP) — US-18
+    <<: *site-global
+    image: ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa
+    profiles: [core]
+    deploy: *limits-s
+    # API sterujące nasłuchuje tylko w net-chaos (na hoście: 127.0.0.1:8475), więc z sieci
+    # ośrodków nie da się wyłączyć ani spowolnić tunelu (ADR-010). Proxy z wan/vpn-link.json
+    # nasłuchują wyłącznie po swojej stronie tunelu.
+    command: ["-host=10.207.13.10", "-config=/config/vpn-link.json"]
+    volumes:
+      - ./wan/vpn-link.json:/config/vpn-link.json:ro
+    ports:
+      - "127.0.0.1:8475:8474"
+    healthcheck:
+      test: ["CMD", "/toxiproxy-cli", "-h", "http://10.207.13.10:8474", "list"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      net-vpn-edge:
+        ipv4_address: 10.207.5.10
+        aliases: [dr-s3.vpn]          # F08: Edge → S3 (nazwa z SAN certyfikatu object-storage)
+      net-vpn-cloud:
+        ipv4_address: 10.207.6.10
+        aliases: [edge-db.vpn]        # F07: replika → baza główna (nazwa z SAN certyfikatu db-primary)
+      net-chaos:
+        ipv4_address: 10.207.13.10
+
+  # ------------------------------------------------------------------ profil core: ośrodek Cloud/DR
+
+  db-replica:                       # C07 — replika hot standby, po promocji baza główna (US-20)
+    <<: [*site-dr, *postgres]
+    hostname: db-replica
+    # Przy pustym katalogu danych klonuje bazę główną przez tunel (pg_basebackup, verify-full).
+    command: ["replica-start.sh"]
+    environment:
+      PRIMARY_CONNINFO: >-
+        host=edge-db.vpn port=15432 user=replicator sslmode=verify-full
+        sslrootcert=/run/feniks/ca.crt passfile=/run/feniks/replicator.pgpass
+        application_name=db-replica
+    volumes:
+      - ./db/config/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./db/config/pg_hba-dr.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./db/config/pgbackrest-dr.conf:/etc/pgbackrest/pgbackrest.conf:ro   # archive-get (F09)
+      - ./db/scripts/replica-start.sh:/usr/local/bin/replica-start.sh:ro
+      - dr-pgdata:/var/lib/postgresql
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - { source: db_replica_crt, target: server.crt }
+      - { source: db_replica_key, target: server.key }
+      - replicator_password
+      - { source: pgbr_reader_key, target: s3_key }
+      - { source: pgbr_reader_secret, target: s3_key_secret }
+      - repo_cipher_pass
+    depends_on:
+      vpn-link: { condition: service_started }
+    networks:
+      net-vpn-cloud: {}
+      net-dr-data: {}
+
+  app-standby:                      # C08 — usługa zamówień, instancja zapasowa (warm standby)
+    <<: [*site-dr, *app]
+    environment:
+      <<: *app-env
+      FENIKS_DB_HOST: db-replica
+      FENIKS_SITE: dr
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - { source: app_rw_password, target: app_rw_password }
+      - { source: app_standby_crt, target: app_tls_cert }
+      - { source: app_standby_key, target: app_tls_key }
+    networks:
+      net-dr-front: {}
+      net-dr-data: {}
+
+  object-storage:                   # C09 — magazyn kopii S3 (SeaweedFS); US-21, US-54 (Security)
+    <<: *site-dr
+    image: chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
+    profiles: [core]
+    deploy: *limits-ml
+    environment:
+      # Miękki limit pamięci Go (ok. 80% limitu kontenera). Bez niego pamięć SeaweedFS rosła po serii
+      # kopii pgBackRest aż do limitu cgroup (pomiar 08.12.2026, US-22: ok. 370 MiB przy limicie 384 MiB).
+      GOMEMLIMIT: 300MiB
+    entrypoint: ["/usr/bin/weed"]
+    command:
+      - server
+      - -dir=/data
+      - -master.volumeSizeLimitMB=1024
+      # ADR-011: master, volume i filer mają nieuwierzytelnione API (T-22) — tylko loopback;
+      # na zewnątrz wyłącznie brama S3 przez HTTPS.
+      - -ip=127.0.0.1
+      - -ip.bind=127.0.0.1
+      - -s3
+      - -s3.ip.bind=0.0.0.0
+      - -s3.port=8333
+      - -s3.port.iceberg=0
+      - -s3.port.lance=0
+      - -s3.config=/run/secrets/s3.json
+      - -s3.cert.file=/run/secrets/server.crt
+      - -s3.key.file=/run/secrets/server.key
+    volumes:
+      - s3-data:/data
+    secrets:
+      - { source: s3_identities, target: s3.json }
+      - { source: object_storage_crt, target: server.crt }
+      - { source: object_storage_key, target: server.key }
+    networks:
+      net-vpn-cloud: {}
+      net-dr-vault: {}
+
+  # ------------------------------------------------------------------ profil monitoring
+  # Usługi zadeklarowane z siecią, limitami i etykietami; konfiguracje (prometheus.yml, reguły,
+  # provisioning Grafany, config.alloy, moduły blackbox) dokłada AI/Monitoring: US-34, US-35, US-36.
+
+  prometheus:                       # C12 — metryki, reguły alertów, odbiór remote-write (US-34)
+    <<: *site-mgmt
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    profiles: [monitoring]
+    deploy: *limits-l
+    volumes:
+      - prometheus-data:/prometheus
+    networks:
+      net-mgmt: {}
+
+  grafana:                          # C14 — dashboardy jako kod (US-36)
+    <<: *site-mgmt
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    profiles: [monitoring]
+    deploy: *limits-l               # bez dashboardów już 200–240 MiB pamięci własnej (08.12.2026)
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    secrets:
+      - grafana_admin_password
+    volumes:
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      net-mgmt: {}
+      net-ops: {}
+
+  alloy:                            # C16 — jeden agent metryk dla obu ośrodków (ADR-012, US-35)
+    <<: *site-mgmt
+    image: grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
+    profiles: [monitoring]
+    # 384 MiB: przy 256 MiB zużycie dochodziło do 240–252 MiB (08–09.12.2026), a bez restartu
+    # zabity przez brak pamięci agent sam nie wstanie
+    deploy: *limits-ml
+    networks:
+      net-edge-data: {}
+      net-dr-data: {}
+      net-mgmt: {}
+
+  pg-exporter-edge:                 # C18 — metryki db-primary (rola monitoring: US-29)
+    <<: *site-edge
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615
+    profiles: [monitoring]
+    deploy: *limits-xs
+    environment:
+      DATA_SOURCE_URI: db-primary:5432/postgres?sslmode=verify-full&sslrootcert=/run/secrets/ca.crt
+      DATA_SOURCE_USER: monitoring
+      DATA_SOURCE_PASS_FILE: /run/secrets/monitoring_password
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - monitoring_password
+    networks:
+      net-edge-data: {}
+
+  node-exporter-edge:               # C18 — wolumeny i metryki kopii (textfile collector, US-34)
+    <<: *site-edge
+    image: prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
+    profiles: [monitoring]
+    deploy: *limits-xs
+    networks:
+      net-edge-data: {}
+
+  pg-exporter-dr:                   # C18 — metryki db-replica
+    <<: *site-dr
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615
+    profiles: [monitoring]
+    deploy: *limits-xs
+    environment:
+      DATA_SOURCE_URI: db-replica:5432/postgres?sslmode=verify-full&sslrootcert=/run/secrets/ca.crt
+      DATA_SOURCE_USER: monitoring
+      DATA_SOURCE_PASS_FILE: /run/secrets/monitoring_password
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - monitoring_password
+    networks:
+      net-dr-data: {}
+
+  node-exporter-dr:                 # C18 — wolumeny i wyniki testów odtworzenia
+    <<: *site-dr
+    image: prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
+    profiles: [monitoring]
+    deploy: *limits-xs
+    networks:
+      net-dr-data: {}
+
+  blackbox:                         # C19 — sondy HTTPS: przez bramę i bezpośrednio do ośrodków
+    <<: *site-mgmt
+    image: prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e
+    profiles: [monitoring]
+    deploy: *limits-xs
+    networks:
+      net-client: {}
+      net-edge-dmz: {}
+      net-dr-front: {}
+      net-mgmt: {}
+
+networks:
+  net-client:                       # N01 — ruch użytkowników do bramy (port bramy na 127.0.0.1)
+    ipam: { config: [{ subnet: 10.207.1.0/24 }] }
+  # N02 net-inet — Won't (ADR-012), numer zostaje zarezerwowany
+  net-edge-dmz:                     # N03 — strefa wejściowa Edge: brama i sondy → app-primary
+    internal: true
+    ipam: { config: [{ subnet: 10.207.3.0/24 }] }
+  net-edge-data:                    # N04 — warstwa danych Edge
+    internal: true
+    ipam: { config: [{ subnet: 10.207.4.0/24 }] }
+  net-vpn-edge:                     # N05 — wejście tunelu po stronie Edge
+    internal: true
+    ipam: { config: [{ subnet: 10.207.5.0/24 }] }
+  net-vpn-cloud:                    # N06 — wyjście tunelu po stronie chmury
+    internal: true
+    ipam: { config: [{ subnet: 10.207.6.0/24 }] }
+  net-dr-front:                     # N07 — strefa wejściowa DR
+    internal: true
+    ipam: { config: [{ subnet: 10.207.7.0/24 }] }
+  net-dr-data:                      # N08 — warstwa danych DR
+    internal: true
+    ipam: { config: [{ subnet: 10.207.8.0/24 }] }
+  net-dr-vault:                     # N09 — strefa kopii (sejf)
+    internal: true
+    ipam: { config: [{ subnet: 10.207.9.0/24 }] }
+  net-mgmt:                         # N10 — monitoring i zarządzanie
+    internal: true
+    ipam: { config: [{ subnet: 10.207.10.0/24 }] }
+  # N11 net-logs — Should: powstaje razem z Loki i socket-proxy (US-65)
+  net-ops:                          # N12 — interfejsy operatora (porty na 127.0.0.1)
+    ipam: { config: [{ subnet: 10.207.12.0/24 }] }
+  net-chaos:                        # N13 — API vpn-link dla skryptów na hoście
+    ipam: { config: [{ subnet: 10.207.13.0/24 }] }
+
+volumes:
+  gateway-state: {}
+  edge-pgdata: {}
+  edge-pgsocket: {}                 # gniazdo db-primary dla pgBackRest w backup-scheduler
+  dr-pgdata: {}
+  s3-data: {}
+  prometheus-data: {}
+  grafana-data: {}
+
+# Kontrakt plików sekretów: generują je `make init` (US-30) i skrypt PKI (US-16), wszystko poza Git.
+# Prywatny klucz CA nie trafia ani tutaj, ani do żadnego kontenera (docs/05, rozdział 6).
+secrets:
+  # PKI — CA i certyfikaty usług z aliasami SAN (docs/05, rozdział 7)
+  ca_crt: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/ca.crt" }
+  gateway_crt: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/gateway.crt" }
+  gateway_key: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/gateway.key" }
+  app_primary_crt: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/app-primary.crt" }
+  app_primary_key: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/app-primary.key" }
+  app_standby_crt: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/app-standby.crt" }
+  app_standby_key: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/app-standby.key" }
+  db_primary_crt: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/db-primary.crt" }
+  db_primary_key: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/db-primary.key" }
+  db_replica_crt: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/db-replica.crt" }
+  db_replica_key: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/db-replica.key" }
+  object_storage_crt: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/object-storage.crt" }
+  object_storage_key: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pki/object-storage.key" }
+  # Hasła ról PostgreSQL i Grafany, hasło szyfrowania kopii (docs/05, rozdział 6)
+  postgres_password: { file: "${FENIKS_SECRETS_DIR:-./secrets}/postgres_password" }
+  app_rw_password: { file: "${FENIKS_SECRETS_DIR:-./secrets}/app_rw_password" }
+  replicator_password: { file: "${FENIKS_SECRETS_DIR:-./secrets}/replicator_password" }
+  monitoring_password: { file: "${FENIKS_SECRETS_DIR:-./secrets}/monitoring_password" }
+  dr_operator_password: { file: "${FENIKS_SECRETS_DIR:-./secrets}/dr_operator_password" }
+  grafana_admin_password: { file: "${FENIKS_SECRETS_DIR:-./secrets}/grafana_admin_password" }
+  repo_cipher_pass: { file: "${FENIKS_SECRETS_DIR:-./secrets}/repo_cipher_pass" }
+  # Klucze API klientów (US-12, docs/05, rozdział 3): baza dostaje tylko skróty SHA-256;
+  # same klucze (api_key_loadgen, api_key_rpo_probe) dostaną usługi loadgen i rpo-probe
+  api_key_hashes: { file: "${FENIKS_SECRETS_DIR:-./secrets}/api_key_hashes" }
+  # Tożsamości S3 i klucze pgBackRest (docs/05, rozdział 2; US-21)
+  s3_identities: { file: "${FENIKS_SECRETS_DIR:-./secrets}/s3_identities.json" }
+  pgbr_writer_edge_key: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pgbr_writer_edge_key" }
+  pgbr_writer_edge_secret: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pgbr_writer_edge_secret" }
+  pgbr_reader_key: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pgbr_reader_key" }
+  pgbr_reader_secret: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pgbr_reader_secret" }

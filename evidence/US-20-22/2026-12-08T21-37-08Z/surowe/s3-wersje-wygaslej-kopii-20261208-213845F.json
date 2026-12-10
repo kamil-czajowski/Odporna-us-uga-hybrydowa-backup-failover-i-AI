@@ -1,0 +1,149 @@
+{
+    "Versions": [
+        {
+            "ETag": "\"479c43b81beb82fe82e83dda677bdf98\"",
+            "Size": 273440,
+            "StorageClass": "STANDARD",
+            "Key": "feniks/backup/feniks/20261208-213845F/backup.manifest",
+            "VersionId": "67109ae8cf51177d7555700af913d76d",
+            "IsLatest": false,
+            "LastModified": "2026-12-08T21:38:46+00:00",
+            "Owner": {
+                "DisplayName": "breakglass",
+                "ID": "breakglass"
+            }
+        },
+        {
+            "ETag": "\"479c43b81beb82fe82e83dda677bdf98\"",
+            "Size": 273440,
+            "StorageClass": "STANDARD",
+            "Key": "feniks/backup/feniks/20261208-213845F/backup.manifest.copy",
+            "VersionId": "67109ae8cfae089f08c1ca698a7adad3",
+            "IsLatest": false,
+            "LastModified": "2026-12-08T21:38:46+00:00",
+            "Owner": {
+                "DisplayName": "breakglass",
+                "ID": "breakglass"
+            }
+        },
+        {
+            "ETag": "\"16c92d474bc4a6ed12a91457445397cd\"",
+            "Size": 273440,
+            "StorageClass": "STANDARD",
+            "Key": "feniks/backup/feniks/20261208-213845F/backup.manifest.copy",
+            "VersionId": "67109ae8d6c2e02fe77530a45b4909c3",
+            "IsLatest": false,
+            "LastModified": "2026-12-08T21:38:46+00:00",
+            "Owner": {
+                "DisplayName": "breakglass",
+                "ID": "breakglass"
+            }
+        },
+        {
+            "ETag": "\"1275d019d552f810e0fb32b32fbc09ae\"",
+            "Size": 126976,
+            "StorageClass": "STANDARD",
+            "Key": "feniks/backup/feniks/20261208-213845F/backup.manifest.copy",
+            "VersionId": "67109ae8f273f89e1a12720c5a4aa1ce",
+            "IsLatest": false,
+            "LastModified": "2026-12-08T21:38:46+00:00",
+            "Owner": {
+                "DisplayName": "breakglass",
+                "ID": "breakglass"
+            }
+        },
+        {
+            "ETag": "\"3c98c1dbe449d5722e4f11b0cca90e13\"",
+            "Size": 2560416,
+            "StorageClass": "STANDARD",
+            "Key": "feniks/backup/feniks/20261208-213845F/bundle/1",
+            "VersionId": "67109ae8e3494eb406f8a450b168c011",
+            "IsLatest": false,
+            "LastModified": "2026-12-08T21:38:46+00:00",
+            "Owner": {
+                "DisplayName": "breakglass",
+                "ID": "breakglass"
+            }
+        },
+        {
+            "ETag": "\"497dbcbfe3d47b58de1736a13cc4f8ee\"",
+            "Size": 1249872,
+            "StorageClass": "STANDARD",
+            "Key": "feniks/backup/feniks/20261208-213845F/bundle/2",
+            "VersionId": "67109ae8e52dd8dbd0723bba3cd15c3b",
+            "IsLatest": false,
+            "LastModified": "2026-12-08T21:38:46+00:00",
+            "Owner": {
+                "DisplayName": "breakglass",
+                "ID": "breakglass"
+            }
+        },
+        {
+            "ETag": "\"248d49bce43ccd3d1494c533fba3cac8\"",
+            "Size": 208,
+            "StorageClass": "STANDARD",
+            "Key": "feniks/backup/feniks/20261208-213845F/pg_data/backup_label.zst",
+            "VersionId": "67109ae8d777c7dffca87c6e03893410",
+            "IsLatest": false,
+            "LastModified": "2026-12-08T21:38:46+00:00",
+            "Owner": {
+                "DisplayName": "breakglass",
+                "ID": "breakglass"
+            }
+        }
+    ],
+    "DeleteMarkers": [
+        {
+            "Owner": {
+                "DisplayName": "anonymous",
+                "ID": "anonymous"
+            },
+            "Key": "feniks/backup/feniks/20261208-213845F/backup.manifest",
+            "VersionId": "67109ae6f78ab57360bcbd940772a537",
+            "IsLatest": true,
+            "LastModified": "2026-12-08T21:38:54+00:00"
+        },
+        {
+            "Owner": {
+                "DisplayName": "anonymous",
+                "ID": "anonymous"
+            },
+            "Key": "feniks/backup/feniks/20261208-213845F/backup.manifest.copy",
+            "VersionId": "67109ae6f78433c25ba7161c56992958",
+            "IsLatest": true,
+            "LastModified": "2026-12-08T21:38:54+00:00"
+        },
+        {
+            "Owner": {
+                "DisplayName": "anonymous",
+                "ID": "anonymous"
+            },
+            "Key": "feniks/backup/feniks/20261208-213845F/bundle/1",
+            "VersionId": "67109ae6f72a5bec8ae1765ce2ed5381",
+            "IsLatest": true,
+            "LastModified": "2026-12-08T21:38:54+00:00"
+        },
+        {
+            "Owner": {
+                "DisplayName": "anonymous",
+                "ID": "anonymous"
+            },
+            "Key": "feniks/backup/feniks/20261208-213845F/bundle/2",
+            "VersionId": "67109ae6f725b67804a10c1075efbea7",
+            "IsLatest": true,
+            "LastModified": "2026-12-08T21:38:54+00:00"
+        },
+        {
+            "Owner": {
+                "DisplayName": "anonymous",
+                "ID": "anonymous"
+            },
+            "Key": "feniks/backup/feniks/20261208-213845F/pg_data/backup_label.zst",
+            "VersionId": "67109ae6f71f7c8e76e5bb7dc998a295",
+            "IsLatest": true,
+            "LastModified": "2026-12-08T21:38:54+00:00"
+        }
+    ],
+    "RequestCharged": null,
+    "Prefix": "feniks/backup/feniks/20261208-213845F/"
+}

@@ -1,0 +1,8 @@
+# Harmonogram kopii pgBackRest w laboratorium (backup-scheduler, supercronic; dokument 06,
+# rozdział 5; US-22). Czas UTC. Kopia pełna co 24 h, różnicowa co godzinę — przesunięta o 30 min,
+# żeby nie trafić na kopię pełną. Po każdej udanej kopii pgBackRest wykonuje expire
+# (repo1-retention-full=3). Archiwizacja WAL jest ciągła: archive_command w db-primary,
+# archive_timeout = 60 s. Pierwszą kopię pełną robi start usługi, gdy repozytorium jest puste.
+# Kopia na żądanie: docker compose exec backup-scheduler backup.sh full|diff
+0 1 * * *    backup.sh full
+30 * * * *   backup.sh diff

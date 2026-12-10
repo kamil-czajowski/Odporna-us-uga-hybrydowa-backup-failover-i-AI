@@ -40,7 +40,7 @@
 | Brama (`gateway`) | T-01 | — | T-12 | T-14 | T-21 | — |
 | Aplikacje (`app-primary`, `app-standby`) | T-01 | T-10 | T-12 | — | T-08 | T-07 |
 | Bazy (`db-primary`, `db-replica`) | T-02 | T-10, T-11 | T-12 | T-02 | T-08, T-18 | T-07 |
-| Łącza WAN (`vpn-link`, `inet-link`) | — | T-04 | — | T-04 | T-09 | — |
+| Łącze WAN (`vpn-link`) | — | T-04 | — | T-04 | T-09 | — |
 | Magazyn kopii (`object-storage`) | — | T-03, T-22 | T-12 | T-06 | T-13, T-17, T-22 | T-22 |
 | Monitoring i alerty | — | — | T-15 | T-14 | T-15 | — |
 | Moduł AI | — | T-19 | — | — | T-19 | — |

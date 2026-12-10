@@ -1,0 +1,42 @@
+# 2026-12-08T21:39:18Z obciążenie po przebiegu kontroli — konfiguracja końcowa (repo1-bundle=y, GOMEMLIMIT=300MiB z docker-compose.yml)
+# object-storage przed: anon 129499136, GOMEMLIMIT=300MiB
+backup command end: completed successfully (975ms) expire command end: completed successfully (15ms) 2026-12-08T21:39:19Z [backup] koniec: kopia full — OK (1 s)
+backup command end: completed successfully (726ms) expire command end: completed successfully (8ms) 2026-12-08T21:39:20Z [backup] koniec: kopia diff — OK (1 s)
+backup command end: completed successfully (1109ms) expire command end: completed successfully (15ms) 2026-12-08T21:39:21Z [backup] koniec: kopia full — OK (1 s)
+backup command end: completed successfully (738ms) expire command end: completed successfully (13ms) 2026-12-08T21:39:22Z [backup] koniec: kopia diff — OK (1 s)
+backup command end: completed successfully (1114ms) expire command end: completed successfully (18ms) 2026-12-08T21:39:23Z [backup] koniec: kopia full — OK (1 s)
+backup command end: completed successfully (720ms) expire command end: completed successfully (11ms) 2026-12-08T21:39:24Z [backup] koniec: kopia diff — OK (1 s)
+backup command end: completed successfully (1119ms) expire command end: completed successfully (22ms) 2026-12-08T21:39:25Z [backup] koniec: kopia full — OK (1 s)
+backup command end: completed successfully (717ms) expire command end: completed successfully (11ms) 2026-12-08T21:39:26Z [backup] koniec: kopia diff — OK (1 s)
+backup command end: completed successfully (1043ms) expire command end: completed successfully (21ms) 2026-12-08T21:39:27Z [backup] koniec: kopia full — OK (1 s)
+backup command end: completed successfully (806ms) expire command end: completed successfully (12ms) 2026-12-08T21:39:28Z [backup] koniec: kopia diff — OK (1 s)
+backup command end: completed successfully (1013ms) expire command end: completed successfully (22ms) 2026-12-08T21:39:29Z [backup] koniec: kopia full — OK (1 s)
+backup command end: completed successfully (830ms) expire command end: completed successfully (13ms) 2026-12-08T21:39:30Z [backup] koniec: kopia diff — OK (1 s)
+# 2026-12-08T21:39:30Z object-storage po 6 kopiach pełnych i 6 różnicowych: anon 132952064, peak=233611264, limit=402653184
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+NAME                        CPU %     MEM USAGE / LIMIT
+feniks-object-storage-1     0.42%     154.3MiB / 384MiB
+feniks-backup-scheduler-1   0.99%     14.43MiB / 128MiB
+
+# obiekty S3 jednej kopii pełnej (pgbackrest repo-ls, ostatnia kopia pełna)
+20261208-213928F/backup.manifest
+20261208-213928F/backup.manifest.copy
+20261208-213928F/bundle
+20261208-213928F/bundle/1
+20261208-213928F/bundle/2
+20261208-213928F/pg_data
+20261208-213928F/pg_data/backup_label.zst
+
+    status: ok
+        wal archive min/max (18): 000000010000000000000021/00000001000000000000002C
+        full backup: 20261208-213924F
+        diff backup: 20261208-213924F_20261208-213925D
+        full backup: 20261208-213926F
+        diff backup: 20261208-213926F_20261208-213927D
+        full backup: 20261208-213928F
+        diff backup: 20261208-213928F_20261208-213929D

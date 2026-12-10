@@ -1,0 +1,55 @@
+# Nakładka scenariusza S1 (US-38): pg_wal bazy głównej na osobnym, małym wolumenie, żeby
+# zapełnienie WAL kończyło się awarią bazy (ENOSPC → PANIC), a nie zapełnieniem dysku maszyny
+# wirtualnej Dockera, który dzielą wszystkie kontenery na hoście. docker-compose.yml bez zmian.
+#
+# Uruchomienie (świeże środowisko — POSTGRES_INITDB_WALDIR działa tylko przy initdb, więc po
+# zwykłym `up` bez nakładki trzeba najpierw usunąć wolumeny):
+#   docker compose -f docker-compose.yml -f chaos/compose.s1.yml up -d --build <usługi jak w chaos/README.md>
+#   tests/infra/lab/bootstrap.sh
+#   python3 chaos/chaos.py S1
+# Sprzątanie (z nakładką, żeby Compose usunął także wolumen edge-wal):
+#   docker compose -f docker-compose.yml -f chaos/compose.s1.yml --profile '*' down -v
+#
+# Rozmiar 192 MiB (12 segmentów WAL po 16 MiB): strony tmpfs liczą się do limitu pamięci
+# kontenera db-primary (512M), tak jak shared_buffers. Szacunek: 192 MiB tmpfs + ok. 145 MiB
+# pamięci współdzielonej + ok. 80 MiB procesów ≈ 420 MiB < 512M, więc pierwszy kończy się
+# wolumen (ENOSPC), a nie pamięć (OOM). Skrypt S1 zapisuje memory.peak i memory.events
+# (oom_kill) cgroup kontenera i sprawdza OOMKilled po awarii.
+#
+# max_wal_size/min_wal_size zmniejszone, żeby przed odcięciem łącza punkty kontrolne zwalniały
+# WAL na tym małym wolumenie (domyślne 1 GB zapełniłoby go bez żadnej awarii). Po odcięciu
+# łącza WAL zatrzymuje slot dr_slot (max_slot_wal_keep_size = 2GB > 192 MiB) — to jest
+# odtwarzana przyczyna: limit slotu większy niż miejsce na WAL.
+
+services:
+  db-primary:
+    environment:
+      POSTGRES_INITDB_WALDIR: /pgwal/pg_wal
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf",
+              "-c", "max_wal_size=64MB", "-c", "min_wal_size=32MB"]
+    volumes:
+      - edge-wal:/pgwal
+
+  # Drugi użytkownik wolumenu (tylko do odczytu): tmpfs zostaje zamontowany po awarii bazy, więc
+  # pliki WAL da się obejrzeć, a eksporter udostępnia node_filesystem_avail_bytes{mountpoint="/wal"}
+  # (wolne miejsce na WAL — cecha modelu AI, US-34, US-39). Bez działającego kontenera Docker
+  # odmontowuje tmpfs i zawartość wolumenu przepada.
+  node-exporter-edge:
+    volumes:
+      - edge-wal:/wal:ro
+
+  # backup-scheduler (US-22) czyta pliki klastra z wolumenu edge-pgdata, w którym pg_wal jest teraz
+  # dowiązaniem do /pgwal/pg_wal. Bez tego wolumenu pgBackRest przerywa każdą kopię:
+  # ERROR [041] unable to get info for missing path/file '…/pg_wal' (sprawdzone 08.12.2026).
+  # Zawartości pg_wal pgBackRest nie kopiuje — WAL do kopii bierze z archiwum.
+  backup-scheduler:
+    volumes:
+      - edge-wal:/pgwal:ro
+
+volumes:
+  edge-wal:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=192m"
