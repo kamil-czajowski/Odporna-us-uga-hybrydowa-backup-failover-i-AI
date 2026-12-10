@@ -22,7 +22,7 @@ python3 chaos/chaos.py S7 --seed 27 --tylko-plan
 
 ## 1. Wymagania i zasady bezpieczeństwa
 
-- Python 3.12+ wyłącznie z biblioteką standardową, Docker CLI z Compose v2, uruchomione środowisko `feniks` ([dokument 12, rozdział 5](../docs/12-srodowisko-i-powtarzalnosc.md#5-instrukcja-uruchomienia)) z rolami i slotem `dr_slot` (`tests/infra/lab/bootstrap.sh` do czasu US-20 i US-29).
+- Python 3.12+ wyłącznie z biblioteką standardową, Docker CLI z Compose v2, uruchomione środowisko `feniks` ([dokument 12, rozdział 5](../docs/12-srodowisko-i-powtarzalnosc.md#5-instrukcja-uruchomienia)) z rolami (`db/init/10-roles.sh`, US-29) i slotem `dr_slot` (`db/init/30-replication.sql`, US-20) — gotowość sprawdza `tests/infra/lab/bootstrap.sh`.
 - Skrypty działają **wyłącznie** na kontenerach projektu Compose `feniks` z etykietami `feniks.lab=true` i `com.docker.compose.service` właściwej usługi. Kontener sprawdzany jest przed pierwszym użyciem, a potem wywoływany po identyfikatorze.
 - Łączem steruje **wyłącznie** API Toxiproxy na `http://127.0.0.1:8475` (z hosta, [ADR-010](../docs/11-dziennik-decyzji.md#adr-010-toxiproxy-jako-symulator-łączy-wan)); lista proxy musi być identyczna z `wan/vpn-link.json`. Inny adres API skrypt odrzuca.
 - Gdy środowisko nie spełnia warunków (brak kontenera, obce etykiety, łącze nie w stanie normalnym, brak replikacji, brak tabel zamówień, w S1 — brak osobnego wolumenu WAL), scenariusz **odmawia** (kod 2) i niczego nie zmienia; przyczyna trafia do logu i na konsolę.

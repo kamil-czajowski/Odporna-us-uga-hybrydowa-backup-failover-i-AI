@@ -3,12 +3,17 @@
 Wymaga binariów PostgreSQL (domyślnie /usr/lib/postgresql/*/bin; zmienna FENIKS_TEST_PG_BIN).
 Klaster powstaje w katalogu tymczasowym i jest usuwany po testach. Gdy binariów brak,
 testy są pomijane (a nie zaliczane po cichu — pytest pokaże „skipped”).
+
+Klucz API do testów (US-12) jest losowany przy każdym przebiegu — w repozytorium nie ma żadnego
+klucza. Baza dostaje tylko jego skrót, jak w db/init/22-api-keys.sh.
 """
 from __future__ import annotations
 
 import glob
+import hashlib
 import os
 import pwd
+import secrets
 import shutil
 import subprocess
 import tempfile
@@ -20,11 +25,20 @@ from fastapi.testclient import TestClient
 from feniks_app.config import Settings
 from feniks_app.main import create_app
 
-SCHEMA = Path(__file__).resolve().parents[2] / "db" / "init" / "20-schema.sql"
+DB_INIT = Path(__file__).resolve().parents[2] / "db" / "init"
+SCHEMA = DB_INIT / "20-schema.sql"
+API_KEYS_SCHEMA = DB_INIT / "21-api-keys.sql"
 PRIMARY_PORT, STANDBY_PORT = 55432, 55433
 APP_PASSWORD = "test-app-rw-password"
+API_KEY = secrets.token_hex(32)  # format jak api_key_loadgen: 32 losowe bajty jako 64 znaki hex
+AUTH = {"X-API-Key": API_KEY}
 
-# Odpowiednik db/init/10-roles.sql z dokumentu 05 (rozdział 4) — role tworzy je Security/DevOps.
+
+def sha256_hex(key: str) -> str:
+    return hashlib.sha256(key.encode()).hexdigest()
+
+
+# Odpowiednik db/init/10-roles.sh (US-29; dokument 05, rozdział 4) — role tworzy je Security/DevOps.
 ROLES_SQL = f"""
 CREATE ROLE app_rw LOGIN PASSWORD '{APP_PASSWORD}';
 GRANT CONNECT ON DATABASE orders TO app_rw;
@@ -112,7 +126,12 @@ def cluster():
         c.psql(PRIMARY_PORT, "CREATE DATABASE orders")
         c.psql(PRIMARY_PORT, SCHEMA.read_text(), db="orders")
         c.psql(PRIMARY_PORT, ROLES_SQL, db="orders")  # po schemacie: GRANT ... ON ALL TABLES
+        # Po rolach, jak 21-api-keys.sql po 10-roles.* — domyślne uprawnienia app_rw już działają.
+        c.psql(PRIMARY_PORT, API_KEYS_SCHEMA.read_text(), db="orders")
         c.psql(PRIMARY_PORT, SEED_SQL, db="orders")
+        # Przed pg_basebackup, więc replika ma ten klucz od początku (testy app-standby).
+        c.psql(PRIMARY_PORT, "INSERT INTO api_keys (client, key_sha256, scopes) VALUES "
+               f"('test-client', '{sha256_hex(API_KEY)}', ARRAY['orders:read', 'orders:write'])", db="orders")
         # Replika strumieniowa — do testu „baza w trybie odtwarzania”.
         standby.mkdir()
         c._chown(standby)
@@ -144,13 +163,21 @@ def make_settings(port: int, **over) -> Settings:
 
 @pytest.fixture()
 def client(cluster):
+    """Aplikacja na bazie głównej; każde żądanie z poprawnym kluczem API."""
+    with TestClient(create_app(make_settings(PRIMARY_PORT)), headers=AUTH) as c:
+        yield c
+
+
+@pytest.fixture()
+def anon_client(cluster):
+    """Aplikacja na bazie głównej; żądania bez klucza API (SEC-01)."""
     with TestClient(create_app(make_settings(PRIMARY_PORT))) as c:
         yield c
 
 
 @pytest.fixture()
 def standby_client(cluster):
-    with TestClient(create_app(make_settings(STANDBY_PORT))) as c:
+    with TestClient(create_app(make_settings(STANDBY_PORT)), headers=AUTH) as c:
         yield c
 
 

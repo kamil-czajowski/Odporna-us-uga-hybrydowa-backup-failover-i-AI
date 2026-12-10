@@ -1,0 +1,178 @@
+scripts/init-secrets.sh
+init-secrets: utworzono:
+  ca-private/ca.key
+  pki/ca.crt
+  pki/gateway.key
+  pki/gateway.crt
+  pki/app-primary.key
+  pki/app-primary.crt
+  pki/app-standby.key
+  pki/app-standby.crt
+  pki/db-primary.key
+  pki/db-primary.crt
+  pki/db-replica.key
+  pki/db-replica.crt
+  pki/object-storage.key
+  pki/object-storage.crt
+  postgres_password
+  app_rw_password
+  replicator_password
+  monitoring_password
+  dr_operator_password
+  grafana_admin_password
+  repo_cipher_pass
+  breakglass_key
+  breakglass_secret
+  pgbr_reader_key
+  pgbr_reader_secret
+  pgbr_writer_dr_key
+  pgbr_writer_dr_secret
+  pgbr_writer_edge_key
+  pgbr_writer_edge_secret
+  s3_identities.json
+  api_key_loadgen
+  api_key_rpo_probe
+  api_key_hashes
+init-secrets: nowe hasło szyfrowania kopii (repo_cipher_pass) — depozyt: dokument 05, rozdział 5
+init-secrets: katalog sekretów: /private/tmp/claude-501/s/615534614219/scratchpad/feniks-m3/secrets (katalogi 0700, pliki 0600, czytane w kontenerach bez roota — 0644)
+docker compose build
+ Image feniks/postgres-pgbackrest:18.7 Building 
+ Image feniks/postgres-pgbackrest:18.7 Building 
+ Image feniks/postgres-pgbackrest:18.7 Building 
+ Image feniks/app:dev Building 
+ Image feniks/app:dev Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.70kB done
+#1 DONE 0.0s
+
+#2 [app-standby internal] load build definition from Dockerfile
+#2 transferring dockerfile: 944B done
+#2 DONE 0.0s
+
+#3 [db-primary internal] load build definition from Dockerfile
+#3 transferring dockerfile: 2.47kB done
+#3 DONE 0.0s
+
+#4 [db-primary internal] load metadata for docker.io/library/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+#4 DONE 0.9s
+
+#5 [db-replica internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [app-primary internal] load metadata for docker.io/library/python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 DONE 0.9s
+
+#7 [app-standby internal] load .dockerignore
+#7 transferring context: 2B done
+#7 DONE 0.0s
+
+#8 [app-primary internal] load build context
+#8 transferring context: 6.41kB done
+#8 DONE 0.0s
+
+#9 [db-replica 1/4] FROM docker.io/library/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+#9 resolve docker.io/library/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328 0.0s done
+#9 DONE 0.0s
+
+#10 [app-primary 1/5] FROM docker.io/library/python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#10 resolve docker.io/library/python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#10 DONE 0.0s
+
+#11 [app-standby 3/5] COPY requirements.txt .
+#11 CACHED
+
+#12 [app-standby 2/5] WORKDIR /srv
+#12 CACHED
+
+#13 [backup-scheduler internal] load build context
+#13 transferring context: 42B done
+#13 DONE 0.0s
+
+#14 [app-standby 4/5] RUN pip install -r requirements.txt && useradd --system --uid 10001 --no-create-home feniks
+#14 CACHED
+
+#15 [db-primary 2/4] RUN set -eux;     apt-get update;     apt-get install -y --no-install-recommends pgbackrest ca-certificates curl;     v="$(pgbackrest version | awk '{print $2}')";     dpkg --compare-versions "$v" ge 2.60 || { echo "pgBackRest $v < 2.60"; exit 1; };     arch="arm64";     case "$arch" in         amd64) sha="e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f" ;;         arm64) sha="24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d" ;;         *) echo "supercronic: nieobsługiwana architektura $arch"; exit 1 ;;     esac;     curl -fsSL -o /usr/local/bin/supercronic         "https://github.com/aptible/supercronic/releases/download/v0.2.52/supercronic-linux-${arch}";     echo "${sha}  /usr/local/bin/supercronic" | sha256sum -c -;     chmod 0755 /usr/local/bin/supercronic;     apt-get purge -y --auto-remove curl;     rm -rf /var/lib/apt/lists/*;     install -d -m 0750 -o postgres -g postgres         /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest/conf.d
+#15 CACHED
+
+#16 [db-primary 3/4] COPY feniks-entrypoint.sh /usr/local/bin/feniks-entrypoint.sh
+#16 CACHED
+
+#17 [db-primary 4/4] RUN chmod 0755 /usr/local/bin/feniks-entrypoint.sh
+#17 CACHED
+
+#18 [app-primary 5/5] COPY feniks_app ./feniks_app
+#18 DONE 0.0s
+
+#19 [db-replica] exporting to image
+#19 exporting layers done
+#19 exporting manifest sha256:37ccece990570b470e0ddde49aee2ad419486b0994049aed5f0148ed176bdd82 done
+#19 exporting config sha256:914b9df7c146110f23421bff537f25eb47203731bc39a271e902ea571f144138 done
+#19 exporting attestation manifest sha256:3fc912c5485b45eb6798645e6acfd488ecadcf8aed1eed2c22372125569ee20f 0.0s done
+#19 exporting manifest list sha256:5374b864e96299034a14fae2e8c061c93d7fd873aa174dd489e53199f6bbd415 0.0s done
+#19 naming to docker.io/feniks/postgres-pgbackrest:18.7 0.0s done
+#19 unpacking to docker.io/feniks/postgres-pgbackrest:18.7
+#19 unpacking to docker.io/feniks/postgres-pgbackrest:18.7 0.0s done
+#19 DONE 0.1s
+
+#20 [backup-scheduler] exporting to image
+#20 exporting layers done
+#20 exporting manifest sha256:1b5bdd3882dbdc41192a46d006bb2e9b3f2f3f62941163e87925ac2ab94b0866 0.0s done
+#20 exporting config sha256:947b6bc89e26ef6ed530efb830a155029523fee77a9b9633de107d4b5640f232 0.0s done
+#20 exporting attestation manifest sha256:2af0eab998a23db87b308d29078a64ee30257459528b35100e8e708ef303d6d8 0.0s done
+#20 exporting manifest list sha256:a35384ea3e38c0fee293f53f270091057b7c35b87cab716c2a35a1a79c4743a7 0.0s done
+#20 naming to docker.io/feniks/postgres-pgbackrest:18.7 0.0s done
+#20 unpacking to docker.io/feniks/postgres-pgbackrest:18.7 0.0s done
+#20 DONE 0.2s
+
+#21 [db-primary] exporting to image
+#21 exporting layers done
+#21 exporting manifest sha256:1de05ca69695a706ad0821a06739dbe018cafab57d03f3b32117e753e32b7e8f 0.0s done
+#21 exporting config sha256:b123e25580fd7f75058d4410641b1647cbe9726f1f66cd2f05794d5f357d8230 0.0s done
+#21 exporting attestation manifest sha256:038477cf9f2abcd935dea960eef0beb8fc3718886705efbf2305d2a364a81b08 0.0s done
+#21 exporting manifest list sha256:0c2e24d69852516e4877675be349d14b8265006aef5c16e6dde7f58794db2629 0.0s done
+#21 naming to docker.io/feniks/postgres-pgbackrest:18.7 done
+#21 unpacking to docker.io/feniks/postgres-pgbackrest:18.7 0.0s done
+#21 DONE 0.2s
+
+#22 [app-primary] exporting to image
+#22 exporting layers 0.2s done
+#22 exporting manifest sha256:0d14782f4359fcf575fb7eae4d0e954526874d2002dbf9d0f56535ef56b84626 done
+#22 exporting config sha256:5bd45cea7d92e948b75833812cec3c3b74a59925878d44c1c0335f9dd3cc7174 0.0s done
+#22 exporting attestation manifest sha256:ba2019b7606d10f912e905c5e88398c94f28dfde57d29f75401e2744f7850c31 0.0s done
+#22 exporting manifest list sha256:f766a06af4a7e1ac9453f5e80a1033255d4ec1171933262d8a7cc494ebc47f85 done
+#22 naming to docker.io/feniks/app:dev done
+#22 unpacking to docker.io/feniks/app:dev 0.0s done
+#22 DONE 0.2s
+
+#23 [app-standby] exporting to image
+#23 exporting layers 0.2s done
+#23 exporting manifest sha256:6b07be7d9bf81865cbc39b0f5de262f5b5af2df30bfad003e988148b8542488b 0.0s done
+#23 exporting config sha256:cf9668409ee85ff64fca6e57c40a289ad01e7ed338fba723daf3c5d2ff24395e 0.0s done
+#23 exporting attestation manifest sha256:2be88dce5bdc463ca2e97c18d64eb5a5b7fac299a04d08a0608cf89799d94b22 0.0s done
+#23 exporting manifest list sha256:2453a37fec7316b688fd0cbdae668f3b8f2eebacf35b9b02feac5766d88479bb done
+#23 naming to docker.io/feniks/app:dev done
+#23 unpacking to docker.io/feniks/app:dev 0.0s done
+#23 DONE 0.2s
+
+#24 [db-primary] resolving provenance for metadata file
+#24 DONE 0.0s
+
+#25 [db-replica] resolving provenance for metadata file
+#25 DONE 0.0s
+
+#26 [app-primary] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [backup-scheduler] resolving provenance for metadata file
+#27 DONE 0.0s
+
+#28 [app-standby] resolving provenance for metadata file
+#28 DONE 0.0s
+ Image feniks/postgres-pgbackrest:18.7 Built 
+ Image feniks/app:dev Built 
+ Image feniks/postgres-pgbackrest:18.7 Built 
+ Image feniks/app:dev Built 
+ Image feniks/postgres-pgbackrest:18.7 Built 
+
+[czas: 2.7 s, kod wyjścia: 0]

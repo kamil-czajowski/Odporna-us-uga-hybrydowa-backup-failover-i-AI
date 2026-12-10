@@ -1,6 +1,7 @@
 # FENIKS — polecenia operacyjne (US-19, część Must; dokument 12, rozdział 5). Pomoc: make help
 # Wymagania hosta: Docker z Compose v2, Python 3.12+ (chaos/, scripts/), openssl, bash.
-# Katalog sekretów: FENIKS_SECRETS_DIR (domyślnie ./secrets); profile: COMPOSE_PROFILES.
+# Katalog sekretów: FENIKS_SECRETS_DIR (domyślnie ./secrets; tworzy go scripts/init-secrets.sh); profile:
+# COMPOSE_PROFILES. Role PostgreSQL powstają przy inicjalizacji bazy (db/init/10-roles.sh), bucket — w make up.
 # Cele Should (verify, failback, test-dr, reset, rotate-secrets) przeniesiono do US-61 (ADR-012).
 
 SHELL := /bin/bash
@@ -21,18 +22,21 @@ ARGS ?=
 help: ## lista poleceń
 	@awk 'BEGIN { FS = ":.*## " } /^[a-z-]+:.*## / { printf "  make %-9s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
-init: ## sekrety, lokalne CA i certyfikaty (FENIKS_SECRETS_DIR) oraz budowa obrazów
-	@if [ -e "$(FENIKS_SECRETS_DIR)" ]; then \
-	  echo "init: $(FENIKS_SECRETS_DIR) już istnieje — sekrety zostają bez zmian"; \
-else \
-	  tests/infra/make-test-secrets.sh "$(FENIKS_SECRETS_DIR)"; \
-fi
+init: ## sekrety, lokalne CA i certyfikaty (scripts/init-secrets.sh; istniejących nie zmienia) i obrazy
+	scripts/init-secrets.sh
 	$(COMPOSE) build
 
-up: ## uruchamia profile core i monitoring, role i bucket z Object Lock; czeka na gotowość
-	$(COMPOSE) up -d
-	tests/infra/lab/bootstrap.sh
+up: ## magazyn kopii i bucket z Object Lock, potem pozostałe usługi; czeka na gotowość i replikację
+	$(COMPOSE) up -d object-storage
+	storage/create-bucket.sh
 	$(COMPOSE) up -d --wait --wait-timeout 300
+	@for i in $$(seq 60); do \
+	  n=$$($(COMPOSE) exec -T -u postgres db-primary psql -XAtq -d postgres \
+	      -c "SELECT count(*) FROM pg_stat_replication WHERE state = 'streaming'" 2>/dev/null || true); \
+	  if [ "$$n" = 1 ]; then echo "Replikacja Edge → DR: streaming"; break; fi; \
+	  if [ $$i -eq 60 ]; then echo "UWAGA: replika jeszcze nie odbiera WAL strumieniowo — sprawdź make status" >&2; fi; \
+	  sleep 1; \
+	done
 	@echo "Brama: https://localhost:8443 (certyfikat lokalnego CA: $(FENIKS_SECRETS_DIR)/pki/ca.crt)"
 
 down: ## zatrzymuje i usuwa kontenery (wolumeny z danymi zostają)

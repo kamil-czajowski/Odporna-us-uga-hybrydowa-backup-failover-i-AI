@@ -1,0 +1,19 @@
+
+== E. Brama (US-17)
+PASS  E1 /health/ready przez bramę: 200, TLS z certyfikatem lokalnego CA
+PASS  E2 ścieżki wewnętrzne /metrics, /docs, /lab/* zablokowane na bramie (404)
+PASS  E3 runtime API: edge UP (główny), dr DOWN (zapasowy, replika tylko do odczytu)
+
+== K. Klucz API (US-12)
+PASS  K1 bez klucza 401, zły klucz 401, klucz loadgen 200
+
+== INT-01. Zamówienie → replika → WAL w S3 → kopia
+PASS  I1 POST /api/v1/orders przez bramę: 201, zamówienie 200001
+PASS  I2 zamówienie 200001 widoczne w db-replica po 269 ms (próg 5000 ms)
+PASS  I3 GET /api/v1/orders/200001 przez bramę: 200
+PASS  I4 segment WAL 00000001000000000000000E z zamówieniem w S3 po 43 s (próg 120 s; archive_timeout 60 s)
+PASS  I5 pgbackrest info: kopie w repozytorium — 1, ostatnia 20261209-221903F (stanza: ok)
+
+WYNIK INT-01 i kontroli bramy: 9 PASS, 0 FAIL, 0 SKIP
+
+[czas: 44.6 s, kod wyjścia: 0]
