@@ -47,16 +47,22 @@ przez kilka minut nieprzewidywalne (okna cech bez historii) — dlatego 15 min z
 make chaos S=S1 ARGS="--seed 2000 --przed-s 60 --degradacja-s 300 420"
 ```
 
-| Czas od startu | Co się dzieje | Co widać na D1 | Co mówimy |
+| Czas | Co się dzieje | Co widać na D1 | Co mówimy |
 |---|---|---|---|
-| 0–60 s | ruch normalny | wszystko zielone, ryzyko ~0 % | „stan normalny, Edge obsługuje ruch” |
-| ok. 60 s | **odcięcie łącza WAN** (Toxiproxy: `edge-pg`, `dr-s3`) | rośnie „Zaległość replikacji (slot dr_slot)” | „replika i archiwum WAL przestają odbierać; WAL rośnie w Edge” |
-| +15–30 s | ryzyko M1 przekracza θ = 0,61 | panel „Ryzyko…” powyżej czerwonej linii | „model widzi prekursor — z metryk, nie z logu chaosu” |
-| +75–90 s | **AL-11 PredictedFailureRisk** firing | tabela alertów | „ostrzeżenie predykcyjne — ok. 4–5 min przed awarią” |
-| +1–2 min | **AL-04 ReplicationLagHigh** | tabela alertów | „alert reaktywny — RPO zagrożone” |
-| kilka min | **AL-07 WalArchiveStale** (wiek archiwum > 5 min i błędy) | panel archiwizacji | „kopie WAL w S3 nieaktualne” |
+| 0–60 s od startu | ruch normalny | wszystko zielone, ryzyko ~0 % | „stan normalny, Edge obsługuje ruch” |
+| ok. 60 s od startu (= 0) | **odcięcie łącza WAN** (Toxiproxy: `edge-pg`, `dr-s3`) | rośnie „Zaległość replikacji (slot dr_slot)” | „replika i archiwum WAL przestają odbierać; WAL rośnie w Edge” |
+| +30 s | ryzyko M1 przekracza θ = 0,61 (w próbie: 0,92) | panel „Ryzyko…” powyżej czerwonej linii | „model widzi prekursor — z metryk, nie z logu chaosu” |
+| +1,5 min | **AL-11 PredictedFailureRisk** firing (`for: 1m`) | tabela alertów | „ostrzeżenie predykcyjne — ok. 5 min przed awarią” |
+| +2 min | **AL-04 ReplicationLagHigh** (slot > 16 MiB) | tabela alertów | „alert reaktywny — RPO zagrożone” |
 | ~1 min przed awarią | wolne miejsce WAL < 10 % — tu reaguje B0 | panel „Wolne miejsce na WAL” | „metoda progowa reaguje dopiero teraz” |
-| 5–7 min | **PANIC bazy Edge** (brak miejsca na WAL) | sondy Edge i brama NIE, aktywny ośrodek BRAK | „awaria; AL-01 i AL-02 po 15–30 s” |
+| tuż przed awarią | **AL-07 WalArchiveStale** (wiek archiwum > 5 min i błędy) | panel archiwizacji | „kopie WAL w S3 nieaktualne” |
+| 5–7 min | **PANIC bazy Edge** (brak miejsca na WAL) | sondy Edge i brama NIE, aktywny ośrodek BRAK | „awaria; AL-01 i AL-02 po 20–45 s” |
+
+**Próba generalna 11.12.2026** (ten sam stos i model, ziarno 2000, faza normalna 15 min zamiast 60 s, bo stos był
+świeżo odtworzony): odcięcie 16:14:28 → ryzyko 0,92 o 16:15:00 → **AL-11 16:16:00** → AL-04 16:16:40 → wolne WAL
+< 10 % 16:20:24 → AL-07 16:21:00 → **PANIC 16:21:22** → AL-01 16:21:45, AL-02 16:22:05. **AL-11 wyprzedził awarię
+o 5 min 22 s**, sygnał B0 — o 58 s. Zrzuty D1 i dane: [`evidence/M4/2026-12-11-proba-demo-S1/`](../evidence/M4/2026-12-11-proba-demo-S1/).
+Klatka do slajdu, gdyby demo na żywo zawiodło: `2-AL-11-ryzyko-16-16.png` (Edge działa, ryzyko 92 %, AL-11 firing).
 
 Po awarii środowisko zostaje w stanie awarii do decyzji operatora (failover to M5). Powrót do pracy:
 `docker compose --profile '*' down -v` i ponownie `make up`.
@@ -104,7 +110,7 @@ aktualizacja dokumentów 07 i 08. Testy: promtool 6/6, pytest `ai/tests` 13/13, 
   i usunęliśmy sygnał. Dobra historia na pytanie „skąd wiecie, że model nie oszukuje?”.
 - **Test był użyty więcej niż raz** — przy wykrywaniu artefaktów (opisane w dokumencie 08, §10). Uczciwy test
   wymaga nowych przebiegów — M5.
-- **Po odtworzeniu ośrodka ryzyko bywa wysokie przez kilka minut**, bo 15-minutowe okno historii obejmuje jeszcze
+- **Po odtworzeniu ośrodka ryzyko bywa wysokie przez chwilę** (w próbie generalnej: 30 s), bo 15-minutowe okno historii obejmuje jeszcze
   awarię. Do poprawy w M5 (np. reset po zmianie wersji bazy albo maskowanie okna).
 - **Bez Alertmanagera i Mailpit** (Should, US-67) — alerty widać w Grafanie i Prometheusie, nie ma powiadomień e-mail.
 - **US-37 to szkic** — reguły napisane i przetestowane, ale wymagają przeglądu właściciela.
@@ -118,6 +124,7 @@ aktualizacja dokumentów 07 i 08. Testy: promtool 6/6, pytest `ai/tests` 13/13, 
 | Co jeśli predyktor padnie? | AL-16 PredictorDown; alerty reaktywne działają niezależnie. |
 | Czy model coś przełącza? | Nie — tylko wystawia metrykę; AL-11 jest doradczy, decyzja należy do człowieka (RB-01). |
 | Czy plik modelu można podmienić? | Predyktor sprawdza SHA-256 z karty modelu przed wczytaniem (T-19) i kończy pracę przy niezgodności. |
+| Czemu model nie używa natężenia ruchu? | Pierwsza wersja (commit `c3ba2b3`) opierała się głównie na `req_rate`, a w laboratorium to tylko ruch kontroli zdrowia — ważność permutacyjna to wykazała. Usunęliśmy sygnał i przetrenowaliśmy; obecny model korzysta z p95 i zaległości slotu, żadna grupa sygnałów nie jest krytyczna. |
 | Czemu θ = 0,61? | Maksymalne F1 na walidacji przy limicie fałszywych alarmów; ustalony przed testem. Reguła AL-11 bierze θ z metryki predyktora, więc nowy model nie wymaga zmiany reguły. |
 
 ## 8. Pliki do otwarcia w czasie spotkania
