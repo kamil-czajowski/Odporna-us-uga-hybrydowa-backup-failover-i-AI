@@ -189,7 +189,9 @@ def run_training(runs_root: list[Path], out_model: Path, out_evidence: Path, see
         for rec in recs:
             s = rec["summary"]
             per_run.append({"metoda": meth, "przebieg": rec["run_id"], "scenariusz": rec["scenario"],
-                            "t_fail_s": rec["t_fail"], "wykryta": s["detected"], "wyprzedzenie_s": s["lead_s"],
+                            "t_fail_s": rec["t_fail"],
+                            "start_scenariusza_s": data[rec["run_id"]]["run"].log.get("start_scenariusza_s"),
+                            "wykryta": s["detected"], "wyprzedzenie_s": s["lead_s"],
                             "pierwszy_alert_s": s["first_alert_s"], "falszywe_alarmy": s["n_false"]})
     metrics = {"karta": card, "przebiegi_testowe": per_run, "siatka": [
         {"params": g["params"], "pr_auc_oof": g["pr_auc_oof"]} for g in grid],

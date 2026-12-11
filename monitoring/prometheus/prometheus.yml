@@ -78,7 +78,11 @@ scrape_configs:
 
   # ai-predictor (C20, US-42): feniks_failure_risk co 15 s (profil `ai`; bez niego cel jest `down`
   # i odpala AL-16 PredictorDown — alerty reaktywne działają dalej).
+  # honor_labels: ryzyko dotyczy ośrodka Edge (site="edge" w metryce), a nie miejsca, w którym działa
+  # predyktor — bez tego Prometheus przemianowałby etykietę na exported_site i AL-11 nie widziałby danych.
+  # Metryki bez etykiety site (czas oceny, wersja modelu) dostają site="mgmt".
   - job_name: ai-predictor
+    honor_labels: true
     static_configs:
       - targets: ["ai-predictor:8000"]
         labels: { site: mgmt }

@@ -30,5 +30,8 @@ PY
 # każdy alert Must z ADR-012 ma regułę z etykietą alert_id
 step "reguły Must: AL-01, 02, 04, 07, 11, 12, 13" sh -c 'for a in AL-01 AL-02 AL-04 AL-07 AL-11 AL-12 AL-13; do grep -q "alert_id: $a" monitoring/prometheus/rules/*.yml || { echo "  brak $a" >&2; exit 1; }; done'
 
+# ryzyko AI dotyczy Edge: etykieta site z metryki musi przetrwać scrape (inaczej AL-11 i D1 nie widzą danych)
+step "ai-predictor: honor_labels (site=\"edge\" z metryki)" sh -c 'grep -A6 "job_name: ai-predictor" monitoring/prometheus/prometheus.yml | grep -q "honor_labels: true"'
+
 echo "Wynik: $ok PASS, $fail FAIL"
 [ "$fail" -eq 0 ]

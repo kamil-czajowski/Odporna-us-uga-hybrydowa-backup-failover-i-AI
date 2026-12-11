@@ -19,7 +19,9 @@ def plot_runs(evidence: Path) -> list[Path]:
 
     metrics = json.loads((evidence / "metrics.json").read_text())
     theta = metrics["karta"]["theta"]
-    t_fail = {r["przebieg"]: r["t_fail_s"] for r in metrics["przebiegi_testowe"] if r["metoda"] == "M1"}
+    m1_runs = [r for r in metrics["przebiegi_testowe"] if r["metoda"] == "M1"]
+    t_fail = {r["przebieg"]: r["t_fail_s"] for r in m1_runs}
+    t_scen = {r["przebieg"]: r.get("start_scenariusza_s") for r in m1_runs}
     out = []
     for csv in sorted(evidence.glob("ryzyko-*.csv")):
         run_id = csv.stem.removeprefix("ryzyko-")
@@ -34,6 +36,9 @@ def plot_runs(evidence: Path) -> list[Path]:
             on = d[col] > 0.5
             if on.any():
                 ax.scatter(t[on], np.full(on.sum(), yy), s=6, color=color, marker="s", label=f"alert {lab}")
+        ts = t_scen.get(run_id)
+        if ts is not None and run_id.endswith("S1"):
+            ax.axvline((ts - d["t_s"][0]) / 60.0, color="#e08a1e", lw=1.2, ls=":", label="odcięcie łącza WAN")
         tf = t_fail.get(run_id)
         if tf is not None:
             ax.axvline((tf - d["t_s"][0]) / 60.0, color="black", lw=1.2, label="T_fail (sondy)")
