@@ -90,11 +90,15 @@ def param_grid() -> list[dict]:
     return [dict(zip(keys, vals, strict=True)) for vals in itertools.product(*(C.HGB_GRID[k] for k in keys))]
 
 
-def fit_hgb(params: dict, X_fit, y_fit, X_es, y_es, seed: int) -> HistGradientBoostingClassifier:
-    """Trening z early stopping na odłożonych PRZEBIEGACH (X_val), nie na losowych wierszach."""
+def fit_hgb(params: dict, X_fit, y_fit, X_es, y_es, seed: int, w_fit=None, w_es=None
+            ) -> HistGradientBoostingClassifier:
+    """Trening z early stopping na odłożonych PRZEBIEGACH (X_val), nie na losowych wierszach.
+    w_fit, w_es — wagi treningowe okien (0 = okno pominięte w uczeniu, patrz train.training_weights)."""
     model = HistGradientBoostingClassifier(**C.HGB_FIXED, **params, random_state=seed)
-    model.fit(X_fit, y_fit, X_val=X_es, y_val=y_es,
-              sample_weight_val=compute_sample_weight("balanced", y_es))
+    w_val = compute_sample_weight("balanced", y_es)
+    if w_es is not None:
+        w_val = w_val * w_es
+    model.fit(X_fit, y_fit, sample_weight=w_fit, X_val=X_es, y_val=y_es, sample_weight_val=w_val)
     return model
 
 
@@ -110,6 +114,7 @@ class RunTable:
             start += n
         self.X = np.vstack([data[r]["X"] for r in self.run_ids])
         self.y = np.concatenate([data[r]["y"] for r in self.run_ids])
+        self.w = np.concatenate([data[r].get("w", np.ones(len(data[r]["y"]))) for r in self.run_ids])
 
     def rows(self, ids: list[str]) -> np.ndarray:
         return np.concatenate([np.arange(self.slices[r].start, self.slices[r].stop) for r in ids])
@@ -135,10 +140,10 @@ def cross_validate(data: dict, dev_ids: list[str], scen_of: dict[str, str], seed
         iters = []
         for fit_rows, es_rows, val_rows in plan:
             model = fit_hgb(params, table.X[fit_rows], table.y[fit_rows],
-                            table.X[es_rows], table.y[es_rows], seed)
+                            table.X[es_rows], table.y[es_rows], seed, table.w[fit_rows], table.w[es_rows])
             oof[val_rows] = model.predict_proba(table.X[val_rows])[:, 1]
             iters.append(int(model.n_iter_))
-        ap = float(average_precision_score(table.y, oof))
+        ap = float(average_precision_score(table.y, oof, sample_weight=table.w))
         results.append({"params": params, "pr_auc_oof": ap, "iteracje": iters, "oof": oof})
         log.info("  siatka %2d/%d %s -> PR-AUC (OOF) = %.4f, iteracje %s",
                  i + 1, len(param_grid()), params, ap, iters)
@@ -146,9 +151,9 @@ def cross_validate(data: dict, dev_ids: list[str], scen_of: dict[str, str], seed
     return table, folds, results, best
 
 
-def calibrate(oof: np.ndarray, y: np.ndarray) -> IsotonicRegression:
+def calibrate(oof: np.ndarray, y: np.ndarray, w: np.ndarray | None = None) -> IsotonicRegression:
     """Kalibracja izotoniczna na przewidywaniach out-of-fold (dok. 08, §6)."""
-    return IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip").fit(oof, y)
+    return IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip").fit(oof, y, sample_weight=w)
 
 
 def select_theta(p_by_run: dict[str, np.ndarray], data: dict) -> tuple[dict, list[dict]]:

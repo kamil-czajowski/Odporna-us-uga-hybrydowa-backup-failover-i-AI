@@ -61,3 +61,14 @@ def test_features_tolerate_missing_samples():
     run.metrics["repl_backlog"][:] = np.nan            # np. eksporter bazy niedostępny
     X = compute_features(run.metrics)
     assert np.isfinite(X[:, -1]).all()                # missing_frac_5m zawsze policzalne
+
+
+def test_training_weights_drop_only_unpredictable_positives():
+    """Okna y = 1 sprzed wstrzyknięcia mają wagę 0 w uczeniu; etykiety się nie zmieniają."""
+    from feniks_ai.train import training_weights
+    t = np.arange(0, 1500, 15.0)
+    y = ((t >= 900) & (t < 1500)).astype(int)        # T_fail = 1500 s, H = 600 s
+    w = training_weights(t, y, t_scen=1200.0)        # degradacja 5 min < H
+    assert (w[(t >= 900) & (t < 1200)] == 0).all()
+    assert (w[t >= 1200] == 1).all() and (w[t < 900] == 1).all()
+    assert (training_weights(t, y, None) == 1).all()  # S7 / brak logu wstrzyknięć

@@ -35,13 +35,26 @@ MODEL_FILE = "feniks-failure-risk.joblib"
 CARD_FILE = "model-card.json"
 
 
+def training_weights(t: np.ndarray, y: np.ndarray, t_scen: float | None) -> np.ndarray:
+    """Wagi okien w UCZENIU (ewaluacja ich nie używa): 0 dla okien z etykietą 1 sprzed pierwszego
+    wstrzyknięcia. Przy degradacji krótszej niż H część okien [T_fail − H, T_fail) wypada przed odcięciem
+    łącza, gdy w metrykach nie ma jeszcze śladu awarii — to szum etykiet, którego model nie może się
+    nauczyć inaczej niż przez przypadkowe cechy. Etykiety i maska oceny zostają bez zmian (dok. 08, §4)."""
+    w = np.ones(len(y))
+    if t_scen is not None:
+        w[(y == 1) & (t < t_scen)] = 0.0
+    return w
+
+
 def prepare(runs: list[Run]) -> dict[str, dict]:
     data = {}
     for r in runs:
         t_fail, y, mask = label_run(r)
         X = compute_features(r.metrics)
         b0, rules = b0_firing({m: r.metrics[m][mask] for m in METRIC_IDS})
-        data[r.run_id] = {"run": r, "t_fail": t_fail, "t": r.t_step[mask], "y": y[mask], "X": X[mask],
+        t = r.t_step[mask]
+        data[r.run_id] = {"run": r, "t_fail": t_fail, "t": t, "y": y[mask], "X": X[mask],
+                          "w": training_weights(t, y[mask], r.log.get("start_scenariusza_s")),
                           "b0": b0, "b0_rules": rules, "mask": mask}
     return data
 
@@ -83,6 +96,12 @@ def run_training(runs_root: list[Path], out_model: Path, out_evidence: Path, see
     run_dirs = [d for root in runs_root for d in find_runs(root) if (d / "dane.json").exists()]
     runs = [load_run(d) for d in run_dirs]
     runs = [r for r in runs if r.scenario in ("S1", "S7")]
+    # S1 z fazą normalną krótszą niż najdłuższe okno cech (15 min): okna przed awarią miałyby niepełną
+    # historię, a model uczyłby się „początek przebiegu = awaria” (pierwszy przebieg kampanii 11.12.2026)
+    short = [r.run_id for r in runs if r.scenario == "S1" and (r.log.get("start_scenariusza_s") or 0) < C.LOOKBACK_S]
+    if short:
+        log.info("Pominięte (faza normalna S1 < %d s): %s", C.LOOKBACK_S, short)
+        runs = [r for r in runs if r.run_id not in set(short)]
     if len({r.scenario for r in runs}) < 2 or sum(r.scenario == "S1" for r in runs) < 4:
         counts = _scen_counts([r.run_id for r in runs], {r.run_id: r.scenario for r in runs})
         raise RuntimeError(f"za mało przebiegów do treningu (potrzeba >= 4 × S1 i S7): {counts}")
@@ -95,8 +114,9 @@ def run_training(runs_root: list[Path], out_model: Path, out_evidence: Path, see
              _scen_counts(ids, scen_of), s1_no_fail, s7_fail)
     n_win = sum(len(d["y"]) for d in data.values())
     n_pos = int(sum(d["y"].sum() for d in data.values()))
-    log.info("Okna oceniane: %d, z etykietą 1: %d (%.1f%%), cechy: %d", n_win, n_pos, 100 * n_pos / n_win,
-             len(feature_names()))
+    n_w0 = int(sum((d["w"] == 0).sum() for d in data.values()))
+    log.info("Okna oceniane: %d, z etykietą 1: %d (%.1f%%), w tym sprzed wstrzyknięcia (waga 0 w uczeniu): %d; "
+             "cechy: %d", n_win, n_pos, 100 * n_pos / n_win, n_w0, len(feature_names()))
 
     test_ids = stratified_pick(ids, scen_of, C.TEST_FRACTION, np.random.default_rng([seed, 0]))
     dev_ids = [r for r in ids if r not in set(test_ids)]
@@ -104,7 +124,7 @@ def run_training(runs_root: list[Path], out_model: Path, out_evidence: Path, see
              _scen_counts(dev_ids, scen_of))
 
     table, _folds, grid, best = cross_validate(data, dev_ids, scen_of, seed)
-    iso = calibrate(best["oof"], table.y)
+    iso = calibrate(best["oof"], table.y, table.w)
     p_dev = iso.predict(best["oof"])
     theta_row, _ = select_theta({r: p_dev[table.slices[r]] for r in dev_ids}, data)
     theta = float(theta_row["theta"])
@@ -114,7 +134,8 @@ def run_training(runs_root: list[Path], out_model: Path, out_evidence: Path, see
     es_ids = stratified_pick(dev_ids, scen_of, C.ES_FRACTION, np.random.default_rng([seed, 200]))
     fit_ids = [r for r in dev_ids if r not in set(es_ids)]
     model = fit_hgb(best["params"], table.X[table.rows(fit_ids)], table.y[table.rows(fit_ids)],
-                    table.X[table.rows(es_ids)], table.y[table.rows(es_ids)], seed)
+                    table.X[table.rows(es_ids)], table.y[table.rows(es_ids)], seed,
+                    table.w[table.rows(fit_ids)], table.w[table.rows(es_ids)])
 
     agg, records = evaluate(test_ids, data, scen_of, model, iso, theta)
     for meth in ("B0", "M1"):
