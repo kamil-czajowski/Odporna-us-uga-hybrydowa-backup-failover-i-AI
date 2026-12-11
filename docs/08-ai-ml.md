@@ -65,6 +65,15 @@ Przebiegi normalne trwają 40 min i zawierają wyłącznie zdarzenia S7. Całoś
 | Laboratorium: normalne z S7 | 6 |
 | Syntetyczne | ≥ 500 |
 
+**Stan na M4 (11.12.2026, US-39) — kampania skrócona i bez generatora.** Na wstępną tabelę M4 zebraliśmy w jeden dzień przebiegi laboratoryjne S1 i S7 skryptem [`ai/lab/campaign.sh`](../ai/lab/campaign.sh) (`make ai-collect`). Przed każdym przebiegiem skrypt usuwa kontenery i wolumeny ośrodków i uruchamia `make up` z nakładką S1, więc każdy przebieg startuje na świeżej bazie. Monitoring działa bez przerwy. Odstępstwa od protokołu powyżej:
+
+- **S1:** 15 min ruchu normalnego przed odcięciem łącza (w pierwszym przebiegu 5 min), czas od odcięcia do awarii z planu scenariusza 5–12 min zamiast 5–20 min, 2 min po awarii. Przy fazie normalnej 5 min okien bez zbliżającej się awarii było za mało (ok. 4 min na przebieg, ~70% okien z etykietą 1), dlatego kampanię przerwaliśmy po pierwszym przebiegu i uruchomiliśmy ponownie z dłuższą fazą normalną.
+- **S7:** 15 min samych zdarzeń niegroźnych (piki zapisu, kopia pełna, drgania łącza) zamiast 40 min.
+- **Ruch** w przebiegach tworzy generator ze scenariusza (ok. 1 żądanie/s i zapis WAL), nie `loadgen` z profilem PERF-01.
+- **Bez danych syntetycznych.** W PoC-3 model uczył się na generatorze. Pomiar na żywym stosie pokazał, że sygnał „opóźnienie replikacji” zachowuje się inaczej niż w generatorze: przy przerwie łącza `pg_replication_lag_seconds` w DR wynosi 0, bo replika nic nie odbiera. W modelu zastąpiliśmy go zaległością slotu `dr_slot` w bajtach (rozdział 5). Generator trzeba dopasować do tych pomiarów, zanim rozszerzy zbiór — przenosimy to razem z testem symulacja–rzeczywistość do M5.
+
+Eksport (`make ai-export`) zapisuje dla każdego przebiegu plik `dane.json` (schemat `feniks-ai-dane/1`): sondę Edge co 5 s i 13 sygnałów co 15 s od zdarzenia `start` do `koniec` z logu wstrzyknięć. Zapytania PromQL są w [`ai/feniks_ai/signals.py`](../ai/feniks_ai/signals.py), wspólne dla eksportu i predyktora. Zbiór z sumami SHA-256: [`evidence/US-39/`](../evidence/US-39/).
+
 ## 4. Etykietowanie
 
 - Moment awarii *T_fail* wyznaczamy z sond (definicja w [dokumencie 07](07-monitoring.md): ≥ 3 kolejne nieudane sondy Edge).
@@ -160,6 +169,13 @@ flowchart TB
 - Alert AL-11 (`feniks_failure_risk > θ` przez 1 min) trafia przez Alertmanager do operatora. Treść zawiera poziom ryzyka, trzy cechy najbardziej odbiegające od profilu normalnego (jako wskazówkę diagnostyczną) i sugerowaną reakcję (RB-01P).
 - **Alert jest doradczy** — o przełączeniu decyduje człowiek. Automatyczna reakcja jest rozszerzeniem (US-28) i wymaga potwierdzenia.
 - Gdy predyktor nie działa, odpala AL-16, a alerty reaktywne działają niezależnie od AI.
+
+**Stan implementacji (11.12.2026, US-42).** Usługa [`ai/predictor/app.py`](../ai/predictor/app.py) działa w profilu Compose `ai` (sieć `net-mgmt`, użytkownik 10001, limit 384 MiB) i wystawia na `:8000/metrics`: `feniks_failure_risk{site="edge"}`, `feniks_failure_risk_threshold{site="edge"}` (θ z karty modelu), `feniks_predictor_last_run_timestamp_seconds`, `feniks_model_info{version,sha256}`, histogram czasu oceny i licznik błędów. Różnice względem opisu powyżej:
+
+- AL-11 porównuje ryzyko z metryką progu, a nie ze stałą w regule — po ponownym treningu reguła się nie zmienia;
+- alert trafia na razie do Grafany (D1) i Prometheusa; Alertmanager z Mailpit to Should (US-67);
+- treść alertu odsyła do paneli D1; wskazanie cech najbardziej odbiegających od normy przenosimy do M5;
+- przy niezgodnej sumie SHA-256 predyktor kończy pracę, zanim wczyta plik; kończy ją też, gdy model uczono na innych cechach lub zapytaniach niż w kodzie predyktora.
 
 ## 10. Wyniki
 
