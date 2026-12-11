@@ -111,6 +111,8 @@ tests:
     input_series:
       - series: 'feniks_failure_risk{site="edge",job="ai-predictor"}'
         values: '0.1x4 0.9 0.9 0.1x4 0.2 0.7x8'
+      - series: 'feniks_failure_risk_threshold{site="edge",job="ai-predictor"}'
+        values: '0.5x20'
     alert_rule_test:
       - eval_time: 135s
         alertname: PredictedFailureRisk
@@ -121,5 +123,5 @@ tests:
           - exp_labels: { severity: warning, site: edge, kind: predictive, alert_id: AL-11, job: ai-predictor }
             exp_annotations:
               summary: "Wysokie ryzyko awarii ośrodka Edge w ciągu 10 minut"
-              description: "Ryzyko 70% (próg θ z karty modelu). Wskazówki w etykietach metryki feniks_failure_risk_driver."
+              description: "Ryzyko 70% przez co najmniej 1 min (powyżej progu θ z karty modelu). Sprawdź na D1 zaległość replikacji i wolne miejsce na WAL."
               runbook: "docs/06-backup-i-dr.md — RB-01 (przygotować przełączenie)"

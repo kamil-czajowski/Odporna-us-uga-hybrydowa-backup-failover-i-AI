@@ -127,6 +127,26 @@ jobs:
         if: steps.app.outputs.jest == 'true'
         run: python ci/sprawdz_pominiete.py "$RUNNER_TEMP/pytest-app.xml"
 
+  testy-ai:
+    name: Testy części AI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Instalacja zależności (ai/requirements-dev.txt, wersje przypięte)
+        run: python -m pip install -r ai/requirements-dev.txt
+      # Etykiety, przyczynowość cech, eksport danych, spójność modelu z kartą i progu AL-11,
+      # odmowa wczytania modelu o złej sumie SHA-256 (ai/tests)
+      - name: pytest (ai/tests)
+        run: python -m pytest ai/tests -ra --junitxml="$RUNNER_TEMP/pytest-ai.xml"
+      - name: Kontrola — w CI żaden test nie może zostać pominięty
+        run: python ci/sprawdz_pominiete.py "$RUNNER_TEMP/pytest-ai.xml"
+
   gitleaks:
     name: Sekrety (gitleaks)
     runs-on: ubuntu-24.04

@@ -16,11 +16,17 @@ TYPE ?= full
 SEED ?= 42
 S ?=
 ARGS ?=
+PLAN ?= S1 S7 S1 S1 S7 S1 S1 S1 S7 S1 S1 S1
+EVIDENCE ?=
+# Polecenia części AI w kontenerze ai-predictor (te same wersje bibliotek co w usłudze; sieć net-mgmt,
+# bo Prometheus nie ma portu na hoście). Kod z drzewa roboczego jest montowany w miejsce kodu z obrazu.
+AI_RUN = $(COMPOSE) run --rm --no-deps --user "$$(id -u):$$(id -g)" -e HOME=/tmp \
+  -v ./ai:/srv -v ./evidence:/evidence ai-predictor
 
-.PHONY: help init up down seed status backup failover restore chaos test
+.PHONY: help init up down seed status backup failover restore chaos test ai-collect ai-export ai-train ai-plot
 
 help: ## lista poleceń
-	@awk 'BEGIN { FS = ":.*## " } /^[a-z-]+:.*## / { printf "  make %-9s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk 'BEGIN { FS = ":.*## " } /^[a-z-]+:.*## / { printf "  make %-10s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 init: ## sekrety, lokalne CA i certyfikaty (scripts/init-secrets.sh; istniejących nie zmienia) i obrazy
 	scripts/init-secrets.sh
@@ -71,3 +77,19 @@ test: ## testy pytest: repozytorium (tests/) i aplikacja (app/tests)
 else \
 	  echo "testy aplikacji pominięte: brak zależności (python3 -m pip install -r app/requirements-dev.txt)"; \
 fi
+
+ai-collect: ## kampania przebiegów S1/S7 dla AI (US-39): make ai-collect [PLAN="S1 S7 …"]; potem eksport
+	ai/lab/campaign.sh "$(PLAN)" ai/lab/runs
+	$(MAKE) ai-export
+
+ai-export: ## eksport zakończonych przebiegów z Prometheusa do dane.json (US-39)
+	$(AI_RUN) python -m feniks_ai export --prometheus http://prometheus:9090 lab/runs
+
+ai-train: ## trening i ewaluacja B0 i M1 (US-40, US-41): model do ai/model, dowody do evidence/US-41/<czas>
+	mkdir -p evidence/US-41
+	$(AI_RUN) python -m feniks_ai train lab/runs --model model \
+	  --evidence /evidence/US-41/$${EVIDENCE:-$$(date -u +%Y-%m-%dT%H-%M-%SZ)}
+
+ai-plot: ## wykresy ryzyka: make ai-plot EVIDENCE=<czas z evidence/US-41> (Python z ai/requirements-dev.txt)
+	@[ -n "$(EVIDENCE)" ] || { echo "użycie: make ai-plot EVIDENCE=<katalog w evidence/US-41>" >&2; exit 2; }
+	cd ai && $(PYTHON) -m feniks_ai plot --evidence ../evidence/US-41/$(EVIDENCE)

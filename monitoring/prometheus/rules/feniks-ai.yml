@@ -1,7 +1,8 @@
 # Alert predykcyjny AI (US-42; dokument 07, rozdział 7; dokument 08, rozdział 9) i nadzór predyktora.
 #
-# Próg θ musi być równy progowi z karty modelu (ai/model/model-card.json, pole theta) —
-# sprawdza to test ai/tests/test_rules_theta.py. Po ponownym treningu: nowe θ tutaj i w karcie.
+# Próg θ NIE jest wpisany na sztywno: ai-predictor wystawia go z karty modelu jako
+# feniks_failure_risk_threshold (ai/model/model-card.json, pole theta). Dzięki temu po ponownym
+# treningu reguła nie wymaga zmiany. Zgodność θ modelu i karty sprawdza ai/tests/test_model_card.py.
 
 groups:
   - name: feniks-ai
@@ -9,12 +10,12 @@ groups:
       # AL-11 — wysokie ryzyko niedostępności Edge w horyzoncie 10 min. Alert doradczy:
       # o przełączeniu decyduje człowiek (dokument 08, rozdział 9).
       - alert: PredictedFailureRisk
-        expr: feniks_failure_risk{site="edge"} > 0.5
+        expr: feniks_failure_risk{site="edge"} > on (site) group_left feniks_failure_risk_threshold{site="edge"}
         for: 1m
         labels: { severity: warning, site: edge, kind: predictive, alert_id: AL-11 }
         annotations:
           summary: "Wysokie ryzyko awarii ośrodka Edge w ciągu 10 minut"
-          description: "Ryzyko {{ $value | humanizePercentage }} (próg θ z karty modelu). Wskazówki w etykietach metryki feniks_failure_risk_driver."
+          description: "Ryzyko {{ $value | humanizePercentage }} przez co najmniej 1 min (powyżej progu θ z karty modelu). Sprawdź na D1 zaległość replikacji i wolne miejsce na WAL."
           runbook: "docs/06-backup-i-dr.md — RB-01 (przygotować przełączenie)"
 
       # AL-16 — predyktor nie działa albo ocena jest nieświeża (alerty reaktywne działają dalej).

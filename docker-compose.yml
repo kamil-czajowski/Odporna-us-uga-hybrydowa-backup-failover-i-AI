@@ -457,6 +457,19 @@ services:
       net-dr-front: {}
       net-mgmt: {}
 
+  # ---------------------------------------------------------------- profil ai
+  ai-predictor:                     # C20 — ryzyko niedostępności Edge (US-42); tylko doradczo, AL-11
+    <<: *site-mgmt
+    build: { context: ./ai }
+    image: feniks/ai-predictor:dev
+    profiles: [ai]
+    deploy: *limits-ml
+    environment:
+      FENIKS_PROMETHEUS_URL: http://prometheus:9090
+      FENIKS_MODEL_DIR: /srv/model
+    networks:
+      net-mgmt: {}
+
 networks:
   net-client:                       # N01 — ruch użytkowników do bramy (port bramy na 127.0.0.1)
     ipam: { config: [{ subnet: 10.207.1.0/24 }] }
