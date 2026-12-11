@@ -7,7 +7,11 @@ Zmiany względem PoC-3 (nazwy metryk sprawdzone na działającym środowisku 11.
 - kod odpowiedzi aplikacji to etykieta `status` (nie `code`), bez ścieżki /metrics;
 - `repl_backlog` zamiast `pg_replication_lag_seconds`: przy przerwie łącza replika nic nie odbiera,
   więc jej opóźnienie w sekundach wynosi 0 — rośnie zaległość slotu dr_slot w Edge (bajty WAL);
-- `wal_free` dotyczy wolumenu /wal z nakładki S1 (chaos/compose.s1.yml).
+- `wal_free` dotyczy wolumenu /wal z nakładki S1 (chaos/compose.s1.yml);
+- bez `req_rate` (liczba żądań): w przebiegach laboratoryjnych nie ma ruchu użytkowników, więc metryka
+  liczy wyłącznie kontrole zdrowia (sondy blackbox, kontrole HAProxy, /metrics). Ich tempo zmieniało się
+  w chwili odcięcia łącza i model z 11.12.2026 oparł się niemal wyłącznie na tym artefakcie (ważność
+  permutacyjna). Wraca, gdy przebiegi dostaną ruch z loadgen (profil PERF-01).
 """
 
 from __future__ import annotations
@@ -20,7 +24,6 @@ METRICS: dict[str, tuple[str, str, str]] = {
                  "odsetek udanych sond Edge"),
     "probe_dur": ('avg_over_time(probe_duration_seconds{job="blackbox",target="edge"}[15s])', "s",
                   "czas sondy Edge"),
-    "req_rate": (f"sum(rate(http_requests_total{{{APP}}}[1m]))", "żąd./s", "liczba żądań"),
     "p95": (f"histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{{{APP}}}[1m])))",
             "s", "p95 czasu odpowiedzi"),
     "err_5xx": (f'(sum(rate(http_requests_total{{{APP},status=~"5.."}}[1m])) or vector(0))'

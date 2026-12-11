@@ -1,19 +1,19 @@
 {
   "karta": {
     "nazwa": "feniks-failure-risk",
-    "wersja": "lab-20261211.1554",
-    "data_treningu": "2026-12-11T15:54:35Z",
+    "wersja": "lab-20261211.1558",
+    "data_treningu": "2026-12-11T15:58:21Z",
     "przeznaczenie": "wczesne ostrzeganie o niedostępności ośrodka Edge w horyzoncie 10 min w laboratoryjnym środowisku FENIKS (alert doradczy AL-11)",
     "poza_zakresem": "automatyczne decyzje bez człowieka; inne systemy i produkcja bez ponownego treningu; awarie nagłe (S5) i logiczne (S6)",
     "algorytm": "HistGradientBoostingClassifier (scikit-learn) + kalibracja izotoniczna",
     "hiperparametry": {
-      "learning_rate": 0.05,
+      "learning_rate": 0.1,
       "max_depth": 3,
       "max_leaf_nodes": 15,
-      "l2_regularization": 0.0
+      "l2_regularization": 1.0
     },
-    "iteracje": 239,
-    "theta": 0.5,
+    "iteracje": 107,
+    "theta": 0.61,
     "horyzont_s": 600,
     "krok_s": 15,
     "dane": {
@@ -41,7 +41,6 @@
     "sygnaly": {
       "probe_ok": "avg_over_time(probe_success{job=\"blackbox\",target=\"edge\"}[15s])",
       "probe_dur": "avg_over_time(probe_duration_seconds{job=\"blackbox\",target=\"edge\"}[15s])",
-      "req_rate": "sum(rate(http_requests_total{site=\"edge\",path!=\"/metrics\"}[1m]))",
       "p95": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{site=\"edge\",path!=\"/metrics\"}[1m])))",
       "err_5xx": "(sum(rate(http_requests_total{site=\"edge\",path!=\"/metrics\",status=~\"5..\"}[1m])) or vector(0)) / sum(rate(http_requests_total{site=\"edge\",path!=\"/metrics\"}[1m]))",
       "mem": "max(process_resident_memory_bytes{job=\"app-primary\"})",
@@ -53,7 +52,7 @@
       "wal_size": "max(pg_wal_size_bytes{site=\"edge\"})",
       "wal_free": "max(node_filesystem_avail_bytes{site=\"edge\",mountpoint=\"/wal\"})"
     },
-    "liczba_cech": 95,
+    "liczba_cech": 88,
     "wyniki_test": {
       "B0": {
         "liczba_awarii": 2,
@@ -85,19 +84,19 @@
         "liczba_awarii": 2,
         "wykryte_awarie": 2,
         "czulosc_zdarzeniowa": 1.0,
-        "mediana_wyprzedzenia_s": 287.5,
-        "p25_wyprzedzenia_s": 258.75,
+        "mediana_wyprzedzenia_s": 280.0,
+        "p25_wyprzedzenia_s": 255.0,
         "wykryte_z_wyprzedzeniem_ponad_H": 0,
-        "mediana_wyprzedzenia_obcieta_do_H_s": 287.5,
+        "mediana_wyprzedzenia_obcieta_do_H_s": 280.0,
         "fa": 0,
         "godziny_bez_zblizajacej_sie_awarii": 0.625,
         "fa_24h": 0.0,
-        "precyzja_okien": 0.9791666666666666,
-        "czulosc_okien": 0.5875,
-        "f1_okien": 0.7343750000000001,
-        "tp": 47,
-        "fp": 1,
-        "fn": 33,
+        "precyzja_okien": 1.0,
+        "czulosc_okien": 0.5625,
+        "f1_okien": 0.72,
+        "tp": 45,
+        "fp": 0,
+        "fn": 35,
         "czulosc_zdarzeniowa_ci95": [
           0.15811388300841903,
           1.0
@@ -106,21 +105,21 @@
           0.0,
           141.6529710379751
         ],
-        "pr_auc": 0.7187386775362319
+        "pr_auc": 0.7458700992474284
       }
     },
     "walidacja": {
-      "pr_auc_oof": 1.0,
+      "pr_auc_oof": 0.7704962414712466,
       "prog": {
-        "theta": 0.5,
-        "f1": 0.7450980392156863,
-        "precyzja": 1.0,
-        "czulosc": 0.59375,
+        "theta": 0.61,
+        "f1": 0.6877470355731224,
+        "precyzja": 0.9354838709677419,
+        "czulosc": 0.54375,
         "fa": 0,
         "fa_24h": 0.0,
         "godziny_y0": 1.2541666666666667,
-        "czulosc_zdarzeniowa": 1.0,
-        "mediana_wyprzedzenia_s": 300.0,
+        "czulosc_zdarzeniowa": 0.75,
+        "mediana_wyprzedzenia_s": 315.0,
         "ograniczenie_fa_spelnione": true
       }
     },
@@ -131,12 +130,12 @@
         "spelnione": true
       },
       "mediana_wyprzedzenia_s": {
-        "wartosc": 287.5,
+        "wartosc": 280.0,
         "cel": ">= 300",
         "spelnione": false
       },
       "przewaga_nad_B0_s": {
-        "wartosc": 232.5,
+        "wartosc": 225.0,
         "cel": ">= 120",
         "spelnione": true
       },
@@ -146,15 +145,15 @@
         "spelnione": true
       },
       "precyzja_okien": {
-        "wartosc": 0.9791666666666666,
+        "wartosc": 1.0,
         "cel": ">= 0.7",
         "spelnione": true
       }
     },
-    "czas_oceny_ms": 6.873479035002674,
+    "czas_oceny_ms": 5.413988619993688,
     "integralnosc": {
       "plik": "feniks-failure-risk.joblib",
-      "sha256": "a8aea39b8d5ad0d68cc05c900c1d54b0aa2f6535599fb512c7cd78523660c645"
+      "sha256": "105c976c9fd500320722b86207a836840475d65dd89279f02d3220bc50759706"
     },
     "srodowisko": {
       "python": "3.13.18",
@@ -210,8 +209,8 @@
       "t_fail_s": 1320.0,
       "start_scenariusza_s": 900.263,
       "wykryta": true,
-      "wyprzedzenie_s": 345.0,
-      "pierwszy_alert_s": 975.0,
+      "wyprzedzenie_s": 330.0,
+      "pierwszy_alert_s": 990.0,
       "falszywe_alarmy": 0
     },
     {
@@ -245,7 +244,7 @@
         "max_leaf_nodes": 15,
         "l2_regularization": 0.0
       },
-      "pr_auc_oof": 1.0
+      "pr_auc_oof": 0.7672157396735472
     },
     {
       "params": {
@@ -254,7 +253,7 @@
         "max_leaf_nodes": 15,
         "l2_regularization": 1.0
       },
-      "pr_auc_oof": 1.0
+      "pr_auc_oof": 0.7694187520216641
     },
     {
       "params": {
@@ -263,7 +262,7 @@
         "max_leaf_nodes": 15,
         "l2_regularization": 0.0
       },
-      "pr_auc_oof": 1.0
+      "pr_auc_oof": 0.7672461259539334
     },
     {
       "params": {
@@ -272,7 +271,7 @@
         "max_leaf_nodes": 15,
         "l2_regularization": 1.0
       },
-      "pr_auc_oof": 1.0
+      "pr_auc_oof": 0.7694187520216641
     },
     {
       "params": {
@@ -281,7 +280,7 @@
         "max_leaf_nodes": 15,
         "l2_regularization": 0.0
       },
-      "pr_auc_oof": 1.0
+      "pr_auc_oof": 0.7662387900089901
     },
     {
       "params": {
@@ -290,7 +289,7 @@
         "max_leaf_nodes": 15,
         "l2_regularization": 1.0
       },
-      "pr_auc_oof": 1.0
+      "pr_auc_oof": 0.7704962414712466
     },
     {
       "params": {
@@ -299,7 +298,7 @@
         "max_leaf_nodes": 15,
         "l2_regularization": 0.0
       },
-      "pr_auc_oof": 1.0
+      "pr_auc_oof": 0.766258576316865
     },
     {
       "params": {
@@ -308,8 +307,8 @@
         "max_leaf_nodes": 15,
         "l2_regularization": 1.0
       },
-      "pr_auc_oof": 1.0
+      "pr_auc_oof": 0.7704962414712466
     }
   ],
-  "czas_s": 6.821447869000622
+  "czas_s": 4.9274291419988
 }

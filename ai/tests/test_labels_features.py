@@ -53,7 +53,7 @@ def test_features_are_causal():
         v[150:] = 1e6
     X2 = compute_features(future)
     np.testing.assert_array_equal(X[:150], X2[:150])
-    assert X.shape == (200, len(feature_names())) == (200, 13 * 7 + 4)
+    assert X.shape == (200, len(feature_names())) == (200, 12 * 7 + 4)
 
 
 def test_features_tolerate_missing_samples():

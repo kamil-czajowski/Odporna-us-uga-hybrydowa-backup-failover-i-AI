@@ -10,9 +10,9 @@ Projekt metody: [dokument 08](../docs/08-ai-ml.md); dowód wykonalności na dany
 
 | Ścieżka | Co to jest |
 |---|---|
-| `feniks_ai/signals.py` | 13 sygnałów modelu jako zapytania PromQL (te same w eksporcie i w predyktorze) |
+| `feniks_ai/signals.py` | 12 sygnałów modelu jako zapytania PromQL (te same w eksporcie i w predyktorze); bez `req_rate` — patrz komentarz w pliku |
 | `feniks_ai/dataset.py` | eksport przebiegu z Prometheusa do `dane.json` i odczyt zbioru danych (US-39) |
-| `feniks_ai/features.py` | etykiety z sond (T_fail, H = 10 min) i 95 cech okien 1/5/15 min |
+| `feniks_ai/features.py` | etykiety z sond (T_fail, H = 10 min) i 88 cech okien 1/5/15 min |
 | `feniks_ai/methods.py` | B0 (progi jak AL-12/AL-13 + wolne WAL + pamięć) i M1 (HistGradientBoosting, kalibracja, θ) |
 | `feniks_ai/train.py` | trening, ewaluacja na odłożonych przebiegach, model i karta modelu (US-40, US-41) |
 | `feniks_ai/report.py` | wykresy ryzyka do dowodów |

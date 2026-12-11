@@ -1,0 +1,14 @@
+PR-AUC bazowe (test, okna z wagą > 0): 1.000
+p95            spadek PR-AUC po permutacji grupy: 0.018
+repl_backlog   spadek PR-AUC po permutacji grupy: 0.004
+probe_ok       spadek PR-AUC po permutacji grupy: 0.000
+pg_conn        spadek PR-AUC po permutacji grupy: 0.000
+probe_dur      spadek PR-AUC po permutacji grupy: 0.000
+arch_fail      spadek PR-AUC po permutacji grupy: 0.000
+arch_age       spadek PR-AUC po permutacji grupy: 0.000
+braki_danych   spadek PR-AUC po permutacji grupy: 0.000
+cpu            spadek PR-AUC po permutacji grupy: 0.000
+err_5xx        spadek PR-AUC po permutacji grupy: 0.000
+mem            spadek PR-AUC po permutacji grupy: 0.000
+wal_free       spadek PR-AUC po permutacji grupy: 0.000
+wal_size       spadek PR-AUC po permutacji grupy: 0.000

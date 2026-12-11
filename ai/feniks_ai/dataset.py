@@ -31,7 +31,7 @@ class Run:
     t_tick: np.ndarray                  # czasy sond [s] od startu przebiegu
     probe_ok: np.ndarray                # wynik sondy Edge co 5 s (1/0; NaN = brak próbki)
     t_step: np.ndarray                  # czasy kroków 15 s [s]
-    metrics: dict[str, np.ndarray]      # 13 sygnałów na krokach 15 s
+    metrics: dict[str, np.ndarray]      # sygnały modelu (signals.METRIC_IDS) na krokach 15 s
     log: dict = field(default_factory=dict)
 
 

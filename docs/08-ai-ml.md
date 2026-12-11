@@ -72,7 +72,7 @@ Przebiegi normalne trwają 40 min i zawierają wyłącznie zdarzenia S7. Całoś
 - **Ruch** w przebiegach tworzy generator ze scenariusza (ok. 1 żądanie/s i zapis WAL), nie `loadgen` z profilem PERF-01.
 - **Bez danych syntetycznych.** W PoC-3 model uczył się na generatorze. Pomiar na żywym stosie pokazał, że sygnał „opóźnienie replikacji” zachowuje się inaczej niż w generatorze: przy przerwie łącza `pg_replication_lag_seconds` w DR wynosi 0, bo replika nic nie odbiera. W modelu zastąpiliśmy go zaległością slotu `dr_slot` w bajtach (rozdział 5). Generator trzeba dopasować do tych pomiarów, zanim rozszerzy zbiór — przenosimy to razem z testem symulacja–rzeczywistość do M5.
 
-Eksport (`make ai-export`) zapisuje dla każdego przebiegu plik `dane.json` (schemat `feniks-ai-dane/1`): sondę Edge co 5 s i 13 sygnałów co 15 s od zdarzenia `start` do `koniec` z logu wstrzyknięć. Zapytania PromQL są w [`ai/feniks_ai/signals.py`](../ai/feniks_ai/signals.py), wspólne dla eksportu i predyktora. Zbiór z sumami SHA-256: [`evidence/US-39/`](../evidence/US-39/).
+Eksport (`make ai-export`) zapisuje dla każdego przebiegu plik `dane.json` (schemat `feniks-ai-dane/1`): sondę Edge co 5 s i sygnały modelu co 15 s (w eksporcie z 11.12.2026 — 13, w tym `req_rate`, którego model M4 nie używa) od zdarzenia `start` do `koniec` z logu wstrzyknięć. Zapytania PromQL są w [`ai/feniks_ai/signals.py`](../ai/feniks_ai/signals.py), wspólne dla eksportu i predyktora. Zbiór z sumami SHA-256: [`evidence/US-39/`](../evidence/US-39/).
 
 ## 4. Etykietowanie
 
@@ -94,7 +94,7 @@ Rozdzielczość 15 s; okna 1, 5 i 15 min; wyłącznie ośrodek Edge.
 | Pamięć procesu | pamięć vs limit kontenera | szacowany czas do przekroczenia limitu |
 | Jakość danych | brakujące próbki w oknie | odsetek braków (w czasie degradacji eksporter potrafi nie odpowiadać — to też sygnał) |
 
-Łącznie ok. 70 cech. Braki pozostają jako NaN — HistGradientBoosting obsługuje je natywnie. Normalizacja nie jest potrzebna (modele drzewiaste).
+Łącznie ok. 70 cech (model M4: 88 cech z 12 sygnałów — 7 statystyk na sygnał i 4 cechy pochodne; zapytania w `ai/feniks_ai/signals.py`). Braki pozostają jako NaN — HistGradientBoosting obsługuje je natywnie. Normalizacja nie jest potrzebna (modele drzewiaste).
 
 ## 6. Metody
 
@@ -183,10 +183,31 @@ Tabela zostanie uzupełniona po ewaluacji (wersja wstępna — M4, końcowa — 
 
 **Wyniki wstępne z dowodu wykonalności (PoC-3, 23.11.2026) — tylko dane syntetyczne, tylko B0 i M1, nie wpisujemy ich do tabeli:** mediana wyprzedzenia M1 7,8 min wobec 1,6 min dla B0, czułość zdarzeniowa obu metod 18/18, 0 fałszywych alarmów w 14,8 h ruchu testowego. Szczegóły, ograniczenia i 14 odstępstw od tego dokumentu: [dokument 13, rozdział 5](13-dowod-wykonalnosci.md) i [`evidence/poc/PoC-3/wyniki.md`](../evidence/poc/PoC-3/wyniki.md).
 
+**Wyniki wstępne M4 (11.12.2026) — dane laboratoryjne, test na 3 odłożonych przebiegach (2 × S1, 1 × S7).** Model `lab-20261211.1558`, θ = 0,61; karta: [`ai/model/model-card.json`](../ai/model/model-card.json); dowody: [`evidence/US-41/2026-12-11T15-58Z/`](../evidence/US-41/2026-12-11T15-58Z/); dane: [`evidence/US-39/2026-12-11-kampania/`](../evidence/US-39/2026-12-11-kampania/).
+
 | Metoda | PR-AUC | Precyzja | Czułość (okna) | Czułość zdarzeniowa | Mediana wyprzedzenia | Fałszywe alarmy / 24 h |
 |---|---|---|---|---|---|---|
-| B0 — progi | n/d | — | — | — | — | — |
-| M1 — HistGradientBoosting | — | — | — | — | — | — |
+| B0 — progi | n/d | 1,00 (8/8) | 0,10 (8/80) | 2/2 (95% CI 0,16–1,00) | 0,9 min (50 i 60 s) | 0 w 0,62 h (95% CI 0–142) |
+| M1 — HistGradientBoosting | 0,75 | 1,00 (45/45) | 0,56 (45/80) | 2/2 (95% CI 0,16–1,00) | **4,7 min** (230 i 330 s) | 0 w 0,62 h (95% CI 0–142) |
+
+Kryteria NFR-06 dla M1: czułość zdarzeniowa ≥ 0,8 — spełnione (2/2); mediana wyprzedzenia ≥ 5 min — **niespełnione** (4,7 min); przewaga nad B0 ≥ 2 min — spełnione (3,75 min); fałszywe alarmy ≤ 2 / 24 h — 0 zaobserwowanych, ale 0,62 h ruchu nie wystarcza do potwierdzenia (rozdział 8); precyzja okien ≥ 0,7 — spełnione (1,00). Czas jednej oceny: 5 ms (CPU). Na walidacji (GroupKFold, 6 przebiegów) M1 wykrył 3 z 4 awarii przy θ = 0,61.
+
+Jak to czytać:
+
+- **M1 wykrywa prekursor, a nie zgaduje chwili awarii.** Ryzyko przekracza θ w ciągu 15–30 s po odcięciu łącza, a AL-11 odpala po `for: 1m`, czyli 75–90 s po odcięciu. B0 reaguje dopiero na objaw tuż przed awarią — w obu przebiegach testowych zadziałała wyłącznie reguła „wolne miejsce WAL < 10%”.
+- **Na czym opiera się model.** Permutacja całych grup cech (wszystkie cechy jednego sygnału naraz) na przebiegach testowych nie obniża PR-AUC o więcej niż 0,02 dla żadnej grupy — informację niosą jednocześnie zaległość slotu `dr_slot`, p95 i sygnały WAL ([`waznosc-grup-sygnalow.txt`](../evidence/US-41/2026-12-11T15-58Z/waznosc-grup-sygnalow.txt)).
+- **Wyprzedzenie ogranicza scenariusz, nie model.** Od odcięcia łącza do PANIC mija 5–7 min (294–534 s w kampanii), więc przy reakcji po ok. 75 s maksymalne wyprzedzenie to ok. 4–6 min. Cel 5 min wymaga dłuższych degradacji (plan dokumentu: 5–20 min) — w M5.
+- **Czułość okien 0,56** wynika z definicji etykiety: przy degradacji krótszej niż H część okien y = 1 przypada przed odcięciem łącza, kiedy nic jeszcze nie wskazuje awarii.
+- **Próba jest bardzo mała** (2 awarie testowe, 0,6 h ruchu bez awarii) — przedziały ufności są szerokie. To wynik wstępny M4, nie ocena jakości modelu.
+
+Zmiany w metodzie względem rozdziałów 4–7, wprowadzone przed ostatecznym treningiem:
+
+- **bez sygnału „liczba żądań”** (`req_rate`) — w przebiegach nie ma ruchu użytkowników, więc metryka liczyła tylko kontrole zdrowia, a ich tempo zmieniało się w chwili odcięcia łącza. Pierwszy model końcowy oparł się niemal wyłącznie na tym artefakcie (permutacja tej jednej grupy obniżała PR-AUC o 0,74), choć wyniki testu wyglądały dobrze. Wraca z ruchem z `loadgen`;
+- pominięty pierwszy przebieg S1 z 5-minutową fazą normalną (rozdział 3.3);
+- okna y = 1 sprzed pierwszego wstrzyknięcia mają wagę 0 w uczeniu, kalibracji i PR-AUC walidacji (etykiety i ewaluacja bez zmian) — bez tego model dawał stałe ryzyko 0,74–0,83 niezależnie od stanu systemu;
+- GroupKFold k = 4 zamiast 5 (6 przebiegów dev); przy remisie F1 wybieramy środek przedziału progów zamiast najniższego.
+
+Test był przy tym używany więcej niż raz — przy wykrywaniu artefaktów. Uczciwa ocena wymaga nowych przebiegów testowych, nieużytych przy tych decyzjach (M5).
 
 ## 11. Karta modelu (szablon)
 

@@ -8,7 +8,7 @@ Każdy przebieg startuje na świeżych wolumenach ośrodków (`docker compose rm
 bez przerwy. Katalog `przebiegi/<id>/` zawiera:
 
 - `wstrzykniecia.jsonl` — log scenariusza z `chaos/chaos.py` (schemat `feniks-chaos/1`);
-- `dane.json` — eksport z Prometheusa (schemat `feniks-ai-dane/1`): sonda Edge co 5 s i 13 sygnałów co 15 s
+- `dane.json` — eksport z Prometheusa (schemat `feniks-ai-dane/1`): sonda Edge co 5 s i 13 sygnałów co 15 s (model M4 używa 12 — bez `req_rate`, patrz `ai/feniks_ai/signals.py`)
   od zdarzenia `start` do `koniec`, wraz z treścią zapytań PromQL.
 
 Kolumny: *start scen.* — pierwsze wstrzyknięcie [s od startu]; *degradacja* — od odcięcia łącza do PANIC bazy
