@@ -1,0 +1,12 @@
+# Dashboardy jako kod (US-36): pliki JSON z monitoring/grafana/dashboards/, bez edycji w interfejsie.
+apiVersion: 1
+providers:
+  - name: feniks
+    folder: FENIKS
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards/feniks
+      foldersFromFilesStructure: false

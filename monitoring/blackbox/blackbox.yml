@@ -1,0 +1,17 @@
+# Moduły sond blackbox_exporter (C19, US-34). Dokument 07, rozdział 3: sondy HTTPS dostępności.
+# TLS z weryfikacją certyfikatu lokalnego CA i nazwy hosta (SAN: gateway, app-primary, app-standby).
+# Sukces tylko dla 2xx — 503 z /health/ready (replika, baza niezapisywalna) to sonda nieudana.
+modules:
+  https_2xx:
+    prober: http
+    timeout: 3s
+    http:
+      method: GET
+      valid_status_codes: [200]
+      fail_if_not_ssl: true
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      tls_config:
+        ca_file: /run/secrets/ca.crt
+        insecure_skip_verify: false
+        min_version: TLS12

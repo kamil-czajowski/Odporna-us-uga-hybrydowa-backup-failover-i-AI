@@ -1,0 +1,125 @@
+# Testy jednostkowe reguł alertów (test MON-01 dla reguł Must). Uruchomienie:
+#   tests/monitoring/check-monitoring.sh   (promtool z obrazu Prometheusa z docker-compose.yml)
+rule_files:
+  - ../rules/feniks-reaktywne.yml
+  - ../rules/feniks-ai.yml
+
+evaluation_interval: 5s
+
+tests:
+  # AL-02: Edge pada w 60. s; alert po 30 s ciągłej niedostępności, nie wcześniej.
+  - interval: 5s
+    input_series:
+      - series: 'probe_success{job="blackbox",target="edge",instance="https://app-primary:8443/health/ready"}'
+        values: '1x12 0x20'
+      - series: 'probe_success{job="blackbox",target="gateway",instance="https://gateway:443/health/ready"}'
+        values: '1x32'
+    alert_rule_test:
+      - eval_time: 80s
+        alertname: EdgeSiteDown
+        exp_alerts: []
+      - eval_time: 95s
+        alertname: EdgeSiteDown
+        exp_alerts:
+          - exp_labels: { severity: critical, site: edge, kind: reactive, alert_id: AL-02, job: blackbox,
+                          target: edge, instance: "https://app-primary:8443/health/ready" }
+            exp_annotations:
+              summary: "Ośrodek Edge niedostępny"
+              description: "/health/ready w Edge nie odpowiada 200 od co najmniej 30 s."
+              runbook: "docs/06-backup-i-dr.md — RB-01 (failover)"
+      - eval_time: 95s
+        alertname: ServiceDownViaGateway
+        exp_alerts: []
+
+  # AL-01: brama nie przepuszcza ruchu przez 15 s.
+  - interval: 5s
+    input_series:
+      - series: 'probe_success{job="blackbox",target="gateway",instance="g"}'
+        values: '1x4 0x10'
+    alert_rule_test:
+      - eval_time: 20s
+        alertname: ServiceDownViaGateway
+        exp_alerts: []
+      - eval_time: 50s
+        alertname: ServiceDownViaGateway
+        exp_alerts:
+          - exp_labels: { severity: critical, site: global, kind: reactive, alert_id: AL-01, job: blackbox,
+                          target: gateway, instance: g }
+            exp_annotations:
+              summary: "Usługa zamówień niedostępna przez bramę"
+              description: "Sonda g nie przechodzi od co najmniej 15 s. Sprawdź aktywny ośrodek (D1)."
+              runbook: "docs/06-backup-i-dr.md — RB-01"
+
+  # AL-04: przerwa łącza — replika ma opóźnienie 0 s, ale slot zatrzymuje coraz więcej WAL.
+  - interval: 15s
+    input_series:
+      - series: 'pg_replication_lag_seconds{site="dr"}'
+        values: '0x20'
+      - series: 'pg_replication_slots_pg_wal_lsn_diff{site="edge",slot_name="dr_slot"}'
+        values: '0x4 4000000+4000000x15'
+    alert_rule_test:
+      - eval_time: 90s
+        alertname: ReplicationLagHigh
+        exp_alerts: []
+      - eval_time: 240s
+        alertname: ReplicationLagHigh
+        exp_alerts:
+          - exp_labels: { severity: warning, site: dr, kind: reactive, alert_id: AL-04 }
+            exp_annotations:
+              summary: "Replika DR nie nadąża — RPO zagrożone"
+              description: "Opóźnienie replikacji > 30 s albo slot dr_slot zatrzymuje > 16 MiB WAL. Sprawdź tunel vpn-link."
+              runbook: "docs/06-backup-i-dr.md — replikacja"
+
+  # AL-07: bezczynna baza (wiek rośnie, brak błędów) — bez alarmu; wiek rośnie i są błędy — alarm.
+  - interval: 15s
+    input_series:
+      - series: 'pg_stat_archiver_last_archive_age{site="edge"}'
+        values: '400+15x60'
+      - series: 'pg_stat_archiver_failed_count{site="edge"}'
+        values: '0x30 1+1x30'
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: WalArchiveStale
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: WalArchiveStale
+        exp_alerts:
+          - exp_labels: { severity: critical, site: edge, kind: reactive, alert_id: AL-07 }
+            exp_annotations:
+              summary: "Archiwum WAL w S3 nieświeże — RPO odtworzenia zagrożone"
+              description: "Ostatni WAL zarchiwizowano 18m 40s temu, a archiwizacja zgłasza błędy."
+              runbook: "docs/06-backup-i-dr.md — kopie i archiwum WAL"
+
+  # AL-13: 10% odpowiedzi 5xx przez ponad 2 min.
+  - interval: 15s
+    input_series:
+      - series: 'http_requests_total{site="edge",status="200"}'
+        values: '0+90x20'
+      - series: 'http_requests_total{site="edge",status="503"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: HighErrorRate
+        exp_alerts:
+          - exp_labels: { severity: warning, site: edge, kind: baseline, alert_id: AL-13 }
+            exp_annotations:
+              summary: "Wysoki odsetek błędów 5xx w Edge (> 5%)"
+              description: "Odsetek 5xx = 10%."
+
+  # AL-11: ryzyko powyżej progu przez 1 min — alert; krótki skok (30 s) — bez alertu.
+  - interval: 15s
+    input_series:
+      - series: 'feniks_failure_risk{site="edge",job="ai-predictor"}'
+        values: '0.1x4 0.9 0.9 0.1x4 0.2 0.7x8'
+    alert_rule_test:
+      - eval_time: 135s
+        alertname: PredictedFailureRisk
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: PredictedFailureRisk
+        exp_alerts:
+          - exp_labels: { severity: warning, site: edge, kind: predictive, alert_id: AL-11, job: ai-predictor }
+            exp_annotations:
+              summary: "Wysokie ryzyko awarii ośrodka Edge w ciągu 10 minut"
+              description: "Ryzyko 70% (próg θ z karty modelu). Wskazówki w etykietach metryki feniks_failure_risk_driver."
+              runbook: "docs/06-backup-i-dr.md — RB-01 (przygotować przełączenie)"

@@ -333,14 +333,21 @@ services:
 
   # ------------------------------------------------------------------ profil monitoring
   # Usługi zadeklarowane z siecią, limitami i etykietami; konfiguracje (prometheus.yml, reguły,
-  # provisioning Grafany, config.alloy, moduły blackbox) dokłada AI/Monitoring: US-34, US-35, US-36.
+  # provisioning Grafany, config.alloy, moduły blackbox) — katalog monitoring/ (US-34, US-35, US-36).
 
   prometheus:                       # C12 — metryki, reguły alertów, odbiór remote-write (US-34)
     <<: *site-mgmt
     image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
     profiles: [monitoring]
     deploy: *limits-l
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d       # dokument 07, rozdział 9
+      - --web.enable-remote-write-receiver     # odbiór z agenta Alloy (F12)
     volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/rules:/etc/prometheus/rules:ro
       - prometheus-data:/prometheus
     networks:
       net-mgmt: {}
@@ -358,6 +365,8 @@ services:
     secrets:
       - grafana_admin_password
     volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards/feniks:ro
       - grafana-data:/var/lib/grafana
     ports:
       - "127.0.0.1:3000:3000"
@@ -372,6 +381,15 @@ services:
     # 384 MiB: przy 256 MiB zużycie dochodziło do 240–252 MiB (08–09.12.2026), a bez restartu
     # zabity przez brak pamięci agent sam nie wstanie
     deploy: *limits-ml
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+    secrets:
+      - { source: ca_crt, target: ca.crt }     # weryfikacja TLS /metrics usługi zamówień
     networks:
       net-edge-data: {}
       net-dr-data: {}
@@ -428,6 +446,11 @@ services:
     image: prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e
     profiles: [monitoring]
     deploy: *limits-xs
+    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    volumes:
+      - ./monitoring/blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    secrets:
+      - { source: ca_crt, target: ca.crt }
     networks:
       net-client: {}
       net-edge-dmz: {}

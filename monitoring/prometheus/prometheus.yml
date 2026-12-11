@@ -1,0 +1,84 @@
+# Prometheus — strefa monitoringu (C12, US-34). Dokument 07: rozdziały 2, 3 i 9.
+#
+# Dwa źródła danych:
+#   1. remote-write z agenta Alloy (US-35): metryki z ośrodków Edge i DR (aplikacje, postgres_exporter,
+#      node_exporter) — połączenia tylko wychodzące z ośrodków (granica TB6, przepływ F12);
+#   2. scrape w sieci net-mgmt (przepływ F13): sondy blackbox, metryki bramy, ai-predictor, Alloy
+#      i sam Prometheus. Do ośrodków Prometheus się nie łączy.
+#
+# Interwały (dokument 07, rozdział 9): sondy dostępności co 5 s (rozdzielczość pomiaru RTO i danych
+# dla AI), pozostałe metryki co 15 s, reguły co 5 s. Retencja 15 dni i odbiór remote-write ustawiają
+# flagi w docker-compose.yml.
+
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 5s
+  external_labels:
+    feniks_env: lab
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels: { site: mgmt }
+
+  # Sondy HTTPS z perspektywy klienta (C19). Etykieta `target` to nazwa celu z dokumentu 07:
+  #   gateway  — /health/ready przez bramę: brama → aplikacja → zapisywalna baza (cały łańcuch);
+  #   edge     — /health/ready bezpośrednio w Edge (definicja awarii: >= 3 kolejne nieudane sondy);
+  #   dr-ready — /health/ready w DR: 503, dopóki baza DR jest repliką; 200 po promocji;
+  #   dr-live  — /health/live w DR: proces usługi zapasowej żyje.
+  # Uwaga: dokument 07 przewidywał dla celu `gateway` zapytanie API z kluczem `orders:read`. Klucza
+  # tylko do odczytu nie ma (init-secrets.sh: loadgen, rpo-probe), a klucz z zapisem nie trafia do
+  # sondy (najmniejsze uprawnienia), więc sonda sprawdza /health/ready — ono samo testuje zapis do bazy.
+  - job_name: blackbox
+    scrape_interval: 5s
+    scrape_timeout: 4s
+    metrics_path: /probe
+    params:
+      module: [https_2xx]
+    static_configs:
+      - targets: ["https://gateway:443/health/ready"]
+        labels: { target: gateway, site: global }
+      - targets: ["https://app-primary:8443/health/ready"]
+        labels: { target: edge, site: edge }
+      - targets: ["https://app-standby:8443/health/ready"]
+        labels: { target: dr-ready, site: dr }
+      - targets: ["https://app-standby:8443/health/live"]
+        labels: { target: dr-live, site: dr }
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  - job_name: blackbox-exporter
+    static_configs:
+      - targets: ["blackbox:9115"]
+        labels: { site: mgmt }
+
+  # Brama HAProxy (C01): wbudowany eksporter Prometheusa na 8404 (gateway/haproxy.cfg, fe_metrics).
+  # Co 5 s — stan serwerów edge/dr to „aktywny ośrodek” na dashboardzie D1.
+  - job_name: gateway
+    scrape_interval: 5s
+    scrape_timeout: 4s
+    static_configs:
+      - targets: ["gateway:8404"]
+        labels: { site: global }
+
+  - job_name: alloy
+    static_configs:
+      - targets: ["alloy:12345"]
+        labels: { site: mgmt }
+
+  # ai-predictor (C20, US-42): feniks_failure_risk co 15 s (profil `ai`; bez niego cel jest `down`
+  # i odpala AL-16 PredictorDown — alerty reaktywne działają dalej).
+  - job_name: ai-predictor
+    static_configs:
+      - targets: ["ai-predictor:8000"]
+        labels: { site: mgmt }
