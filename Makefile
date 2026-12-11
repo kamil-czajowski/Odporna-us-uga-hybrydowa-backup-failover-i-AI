@@ -16,7 +16,7 @@ TYPE ?= full
 SEED ?= 42
 S ?=
 ARGS ?=
-PLAN ?= S1 S7 S1 S1 S7 S1 S1 S1 S7 S1 S1 S1
+PLAN ?= S7 S1 S1 S7 S1 S1 S7 S1 S1
 EVIDENCE ?=
 # Polecenia części AI w kontenerze ai-predictor (te same wersje bibliotek co w usłudze; sieć net-mgmt,
 # bo Prometheus nie ma portu na hoście). Kod z drzewa roboczego jest montowany w miejsce kodu z obrazu.

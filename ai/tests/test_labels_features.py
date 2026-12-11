@@ -72,3 +72,14 @@ def test_training_weights_drop_only_unpredictable_positives():
     assert (w[(t >= 900) & (t < 1200)] == 0).all()
     assert (w[t >= 1200] == 1).all() and (w[t < 900] == 1).all()
     assert (training_weights(t, y, None) == 1).all()  # S7 / brak logu wstrzyknięć
+
+
+def test_theta_tie_break_picks_middle_of_plateau():
+    from feniks_ai.methods import select_theta
+    t = np.arange(0, 1500, 15.0)
+    y = ((t >= 900) & (t < 1500)).astype(int)
+    data = {"r": {"t": t, "y": y, "t_fail": 1500.0}}
+    p = y.astype(float)                                # ryzyko 0/1 — F1 równe dla każdego θ
+    best, rows = select_theta({"r": p}, data)
+    assert len({round(r["f1"], 9) for r in rows}) == 1
+    assert abs(best["theta"] - 0.5) < 0.011

@@ -25,7 +25,7 @@ Projekt metody: [dokument 08](../docs/08-ai-ml.md); dowód wykonalności na dany
 
 ```bash
 make up                                   # stos z profilami core,monitoring (COMPOSE_PROFILES)
-COMPOSE_FILE=docker-compose.yml:chaos/compose.s1.yml make ai-collect   # ok. 3–4 h: 9 × S1, 3 × S7
+COMPOSE_FILE=docker-compose.yml:chaos/compose.s1.yml make ai-collect   # ok. 3,5 h: 6 × S1, 3 × S7
 make ai-export                            # dane.json dla zakończonych przebiegów (gdy kampania przerwana)
 make ai-train                             # model + karta do ai/model, dowody do evidence/US-41/<czas>
 make ai-plot EVIDENCE=<czas>              # wykresy ryzyka (Python z ai/requirements-dev.txt)

@@ -158,7 +158,8 @@ def calibrate(oof: np.ndarray, y: np.ndarray, w: np.ndarray | None = None) -> Is
 
 def select_theta(p_by_run: dict[str, np.ndarray], data: dict) -> tuple[dict, list[dict]]:
     """θ maksymalizuje F1 okien na walidacji przy ≤ 2 fałszywych alarmach / 24 h (dok. 08, §7).
-    Remis: mniej fałszywych alarmów, potem niższy próg."""
+    Remis: mniej fałszywych alarmów, potem środkowy z progów o tym samym wyniku — największy margines
+    w obie strony, gdy ryzyko po kalibracji ma mało poziomów (np. 0 i 1 przy rozdzielnych danych)."""
     rows = []
     for th in C.THETA_GRID:
         tp = fp = fn = n_fa = 0
@@ -188,8 +189,11 @@ def select_theta(p_by_run: dict[str, np.ndarray], data: dict) -> tuple[dict, lis
         })
     feasible = [r for r in rows if r["fa_24h"] <= C.FA_LIMIT_PER_24H]
     if feasible:
-        best = max(feasible, key=lambda r: (r["f1"], -r["fa_24h"], -r["theta"]))
+        top = max((r["f1"], -r["fa_24h"]) for r in feasible)
+        ties = [r for r in feasible if (r["f1"], -r["fa_24h"]) == top]
     else:   # ograniczenia nie da się spełnić — najmniej fałszywych alarmów, potem F1
-        best = min(rows, key=lambda r: (r["fa_24h"], -r["f1"], r["theta"]))
+        top = min((r["fa_24h"], -r["f1"]) for r in rows)
+        ties = [r for r in rows if (r["fa_24h"], -r["f1"]) == top]
+    best = ties[(len(ties) - 1) // 2]
     best = {**best, "ograniczenie_fa_spelnione": bool(feasible)}
     return best, rows

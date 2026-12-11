@@ -9,9 +9,10 @@
 # Użycie (z katalogu głównego repozytorium, po `make init`):
 #   ai/lab/campaign.sh "S1 S1 S7 S1 …" [katalog_przebiegów]
 # Parametry przebiegów (zmienne środowiskowe):
-#   PRZED_S (300)  — ruch normalny przed odcięciem łącza w S1 (okna 5 min mają historię)
+#   PRZED_S (900)  — ruch normalny przed odcięciem łącza w S1: co najmniej okno cech 15 min, inaczej
+#                     okna przed awarią mają niepełną historię (przy 300 s model uczył się artefaktu)
 #   DEGR_MIN, DEGR_MAX (300, 720) — czas od odcięcia łącza do awarii (skrócone względem 5–20 min,
-#                     żeby zmieścić kampanię w jednej nocy; zapisane w logu wstrzyknięć)
+#                     żeby zmieścić kampanię w jednym dniu; zapisane w logu wstrzyknięć)
 #   PO_S (120)     — obserwacja po awarii
 #   S7_CZAS_S (900) — czas przebiegu z samymi zdarzeniami niegroźnymi
 #   SEED0 (1000)   — ziarno pierwszego przebiegu; kolejne: SEED0 + numer
@@ -20,7 +21,7 @@ set -euo pipefail
 
 SCEN=${1:?użycie: ai/lab/campaign.sh \"S1 S7 …\" [katalog]}
 RUNS=${2:-ai/lab/runs}
-PRZED_S=${PRZED_S:-300}
+PRZED_S=${PRZED_S:-900}
 DEGR_MIN=${DEGR_MIN:-300}
 DEGR_MAX=${DEGR_MAX:-720}
 PO_S=${PO_S:-120}
