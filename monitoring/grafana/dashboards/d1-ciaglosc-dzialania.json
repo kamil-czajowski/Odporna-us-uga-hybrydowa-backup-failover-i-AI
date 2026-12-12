@@ -778,6 +778,229 @@
     },
     {
       "type": "row",
+      "title": "Przełączenie i zapisy kontrolne (RTO/RPO, rpo-probe)",
+      "id": 24,
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      }
+    },
+    {
+      "type": "state-timeline",
+      "title": "Ośrodek, który potwierdza zapisy kontrolne",
+      "id": 25,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "rpo-probe co 1 s zapisuje przez bramę POST /api/v1/heartbeat (US-44). EDGE / DR — ośrodek, który zatwierdził ostatni zapis; BRAK — zapis nieudany (przerwa w usłudze). Przejście EDGE → BRAK → DR to przełączenie RB-01; długość BRAK ≈ RTO.",
+      "gridPos": {
+        "h": 7,
+        "w": 10,
+        "x": 0,
+        "y": 14
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(max(feniks_probe_site{active=\"edge\"}) + 2 * max(feniks_probe_site{active=\"dr\"})) * max(feniks_probe_up)",
+          "legendFormat": "zapisy kontrolne",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "BRAK",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "EDGE",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "DR",
+                  "color": "orange"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "auto",
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": false
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Wiek ostatniego potwierdzonego zapisu",
+      "id": 26,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Sekundy od ostatniego zapisu kontrolnego zatwierdzonego przez bazę. Czerwona linia: cel RPO ≤ 30 s dla awarii Edge (NFR-02). W czasie przełączenia rośnie liniowo, po przełączeniu spada do ~1 s.",
+      "gridPos": {
+        "h": 7,
+        "w": 9,
+        "x": 10,
+        "y": 14
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "time() - feniks_probe_last_success_timestamp_seconds",
+          "legendFormat": "wiek zapisu",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "linear",
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "s",
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 30
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Nieudane zapisy kontrolne (15 min)",
+      "id": 27,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Liczba nieudanych prób rpo-probe w ostatnich 15 min — przy próbie co 1 s to w przybliżeniu czas niedostępności dla klienta w sekundach.",
+      "gridPos": {
+        "h": 7,
+        "w": 5,
+        "x": 19,
+        "y": 14
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(feniks_probe_attempts_total{result=\"error\"}[15m])) or vector(0)",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 60
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "type": "row",
       "title": "Ryzyko AI",
       "id": 13,
       "collapsed": false,
@@ -785,7 +1008,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 13
+        "y": 21
       },
       "panels": []
     },
@@ -802,7 +1025,7 @@
         "h": 8,
         "w": 16,
         "x": 0,
-        "y": 14
+        "y": 22
       },
       "targets": [
         {
@@ -901,7 +1124,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 14
+        "y": 22
       },
       "targets": [
         {
@@ -964,7 +1187,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 22
+        "y": 30
       },
       "panels": []
     },
@@ -981,7 +1204,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 23
+        "y": 31
       },
       "targets": [
         {
@@ -1052,7 +1275,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 23
+        "y": 31
       },
       "targets": [
         {
@@ -1136,7 +1359,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 23
+        "y": 31
       },
       "targets": [
         {
@@ -1204,7 +1427,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 30
+        "y": 38
       },
       "targets": [
         {
@@ -1275,7 +1498,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 30
+        "y": 38
       },
       "targets": [
         {
@@ -1328,7 +1551,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 37
+        "y": 45
       },
       "panels": []
     },
@@ -1344,7 +1567,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 38
+        "y": 46
       },
       "targets": [
         {

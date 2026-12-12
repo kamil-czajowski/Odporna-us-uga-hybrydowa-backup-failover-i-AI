@@ -12,6 +12,7 @@ from .config import Settings, load_settings
 from .db import make_pool
 from .health import read_only_handler
 from .health import router as health_router
+from .heartbeat import router as heartbeat_router
 from .metrics import MetricsMiddleware
 from .orders import router as orders_router
 
@@ -44,6 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(MetricsMiddleware)
     app.include_router(health_router)
     app.include_router(orders_router)
+    app.include_router(heartbeat_router)
     return app
 
 

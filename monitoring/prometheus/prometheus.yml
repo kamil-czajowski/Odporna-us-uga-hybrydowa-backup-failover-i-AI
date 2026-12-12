@@ -86,3 +86,12 @@ scrape_configs:
     static_configs:
       - targets: ["ai-predictor:8000"]
         labels: { site: mgmt }
+
+  # rpo-probe (C23, US-44): zapisy kontrolne przez bramę — ostatni potwierdzony zapis i ośrodek,
+  # który go przyjął (panel „Zapisy kontrolne” na D1). Profil `test`: bez niego cel jest `down`.
+  - job_name: rpo-probe
+    scrape_interval: 5s
+    scrape_timeout: 4s
+    static_configs:
+      - targets: ["rpo-probe:9101"]
+        labels: { site: client }
