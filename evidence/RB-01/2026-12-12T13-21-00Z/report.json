@@ -1,0 +1,26 @@
+{
+  "procedura": "RB-01",
+  "powod": "AL-02 EdgeSiteDown — test M5",
+  "operator": "matik",
+  "kroki_s": {
+    "odgrodzenie": 0.658,
+    "stan_repliki": 0.089,
+    "promocja": 0.291,
+    "dr_w_bramie": 3.327,
+    "test_dymny": 0.202
+  },
+  "T_decision": "2026-12-12T13:21:01.049Z",
+  "replika_przed_promocja": {
+    "odebrany_lsn": "0/100099C0",
+    "odtworzony_lsn": "0/100099C0",
+    "ostatnia_transakcja": "2026-12-12T13:20:25.608117+00:00"
+  },
+  "T_promoted": "2026-12-12T13:21:02.087Z",
+  "T_dr_up": "2026-12-12T13:21:05.434Z",
+  "T_smoke_ok": "2026-12-12T13:21:05.728Z",
+  "zamowienie_testowe": 200001,
+  "rto_techniczne_skrypt_s": 4.68,
+  "czas_calkowity_skryptu_s": 4.872,
+  "wynik": "przywrocono",
+  "po_przelaczeniu": "Edge odgrodzony (MAINT) — wraca wyłącznie jako replika (RB-04); kopie w DR i failback: US-27 (Should)"
+}

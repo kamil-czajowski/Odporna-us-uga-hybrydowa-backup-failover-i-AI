@@ -1,0 +1,4 @@
+2026-12-12 13:19:38.767 P00   INFO: verify command begin 2.60.1: --exec-id=1-7c323d12 --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-12 13:19:39.702 P00   INFO: verify command end: completed successfully (937ms)
+ Container feniks-backup-verifier-run-4321c3ea053f Creating 
+ Container feniks-backup-verifier-run-4321c3ea053f Created 
