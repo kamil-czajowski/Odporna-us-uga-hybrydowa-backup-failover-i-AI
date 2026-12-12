@@ -216,6 +216,21 @@ Pokazujemy z repozytorium (nie na żywo — każdy przebieg stawia świeże śro
   [06 §10](06-backup-i-dr.md#10-wyniki-pomiarów);
 - testy SEC: `evidence/SEC/<czas>/check-sec.txt`; usterki: [09 §9](09-plan-testow.md#9-lista-usterek-i-działań-korygujących).
 
+## 8. Próba generalna 12.12.2026 (cały scenariusz na jednym stosie)
+
+| Krok | Czas (UTC) | Wynik |
+|---|---|---|
+| `make demo` | 13:25:28–13:26:00 | 18 kontenerów, 5000 zamówień, złota suma zgodna |
+| M3: check-env, check-e2e | 13:26 | 75/75 PASS, 9/9 PASS |
+| S6 → `make restore XID=866` | 13:27:04 → 13:27:18 | walidacja ok, usługa po 7,2 s od decyzji, replika odbudowana, złota suma zgodna; ryzyko AI po PITR 0,31 (bez alarmu) |
+| S1 — odcięcie łącza | 13:43:01 | ryzyko AI 0,30 → 0,91 |
+| AL-11 firing | 13:44:48 | **3 min 50 s przed awarią** |
+| PANIC bazy Edge | 13:48:38 | 338 s po odcięciu; AL-01 firing 13:48:56, AL-02 13:49:18 |
+| `make failover` | 13:49:20 → 13:49:24 | 4,4 s, zamówienie testowe 201 w DR |
+| klient bez obsługi | 13:48:38 → 13:49:23 | ok. 44 s (40 nieudanych zapisów kontrolnych) |
+| RPO po S1 | — | 5 min 37 s, 340 utraconych zapisów kontrolnych (okres odcięcia łącza) |
+| SEC-09 | 13:50 | po `docker compose start app-primary` brama: `edge MAINT`, zapisy w DR |
+
 ## 8. Po pokazie
 
 Powrót do Edge (RB-04) to Should (US-61) i nie jest zautomatyzowany. Stos do kolejnego pokazu: `make demo` (wszystko)
