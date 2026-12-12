@@ -2,7 +2,7 @@
 # Wymagania hosta: Docker z Compose v2, Python 3.12+ (chaos/, scripts/), openssl, bash.
 # Katalog sekretów: FENIKS_SECRETS_DIR (domyślnie ./secrets; tworzy go scripts/init-secrets.sh); profile:
 # COMPOSE_PROFILES. Role PostgreSQL powstają przy inicjalizacji bazy (db/init/10-roles.sh), bucket — w make up.
-# Cele Should (verify, failback, test-dr, reset, rotate-secrets) przeniesiono do US-61 (ADR-012).
+# Cele Should (failback, reset, rotate-secrets) przeniesiono do US-61 (ADR-012); verify i test-dr doszły w M5.
 
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
@@ -18,20 +18,28 @@ S ?=
 ARGS ?=
 PLAN ?= S7 S1 S1 S7 S1 S1 S7 S1 S1
 EVIDENCE ?=
+REASON ?=
+XID ?=
+TARGET ?=
+INCIDENT ?=
+T ?=
+RUNS ?= 3
 # make demo (M3 + M4 na jednym stosie): nakładka S1, profile z AI i mało zamówień, żeby dane startowe
 # nie zajęły wolumenu WAL 192 MiB (pełne 200 000 zamówień to ok. 139 MB WAL — chaos/README.md).
 DEMO_COMPOSE_FILE := docker-compose.yml:chaos/compose.s1.yml
 DEMO_PROFILES := core,monitoring,ai
 DEMO_ORDERS ?= 5000
+# make demo-m5: standardowy stos (WAL na dysku, bez nakładki S1) z sondą zapisów kontrolnych rpo-probe
+DEMO_M5_PROFILES := core,monitoring,ai,test
 # Polecenia części AI w kontenerze ai-predictor (te same wersje bibliotek co w usłudze; sieć net-mgmt,
 # bo Prometheus nie ma portu na hoście). Kod z drzewa roboczego jest montowany w miejsce kodu z obrazu.
 AI_RUN = $(COMPOSE) run --rm --no-deps --user "$$(id -u):$$(id -g)" -e HOME=/tmp \
   -v ./ai:/srv -v ./evidence:/evidence ai-predictor
 
-.PHONY: help init up down seed status backup failover restore chaos test demo ai-collect ai-export ai-train ai-plot
+.PHONY: help init up down seed status backup failover restore verify test-dr test-sec dr-report chaos test demo demo-m5 ai-collect ai-export ai-train ai-plot
 
 help: ## lista poleceń
-	@awk 'BEGIN { FS = ":.*## " } /^[a-z-]+:.*## / { printf "  make %-10s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk 'BEGIN { FS = ":.*## " } /^[a-z0-9-]+:.*## / { printf "  make %-10s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 init: ## sekrety, lokalne CA i certyfikaty (scripts/init-secrets.sh; istniejących nie zmienia) i obrazy
 	scripts/init-secrets.sh
@@ -62,14 +70,29 @@ status: ## stan usług, bramy, replikacji i kopii
 backup: ## kopia na żądanie: make backup TYPE=full|diff
 	$(COMPOSE) exec -T backup-scheduler backup.sh $(TYPE)
 
-failover: ## RB-01 — skrypt failover: US-26 (M5)
-	@echo "make failover: skrypt RB-01 (odgrodzenie Edge, promocja repliki, weryfikacja) powstaje w US-26 (M5)." >&2
-	@echo "Procedura: docs/06-backup-i-dr.md, rozdział 6. Odgrodzenie w bramie już działa: scripts/gateway.sh maint edge" >&2
-	@exit 2
+failover: ## RB-01 — przełączenie Edge → DR po decyzji operatora: make failover REASON="AL-02 …"
+	@[ -n "$(REASON)" ] || { echo 'użycie: make failover REASON="powód, np. AL-02 EdgeSiteDown"' >&2; exit 2; }
+	$(PYTHON) scripts/failover.py --reason "$(REASON)"
 
-restore: ## RB-02 — odtworzenie PITR: US-23 (M5)
-	@echo "make restore: skrypt RB-02 (odtworzenie PITR) powstaje w US-23 (M5); procedura: docs/06-backup-i-dr.md." >&2
-	@exit 2
+restore: ## RB-02 — PITR: make restore XID=<xid z logu S6> [INCIDENT=<t_target>] albo TARGET="<czas UTC>"
+	@[ -n "$(XID)$(TARGET)" ] || { echo 'użycie: make restore XID=<xid> [INCIDENT="…"] albo make restore TARGET="…"' >&2; exit 2; }
+	$(PYTHON) scripts/restore.py $(if $(XID),--xid $(XID),--target "$(TARGET)") $(if $(INCIDENT),--incident "$(INCIDENT)")
+
+test-dr: ## DR-01/DR-02 z pomiarem RTO/RPO, świeże środowisko na przebieg: make test-dr T=DR-01 RUNS=3
+	@[ -n "$(T)" ] || { echo 'użycie: make test-dr T=DR-01|DR-02 [RUNS=3]' >&2; exit 2; }
+	$(PYTHON) scripts/dr_test.py $(T) --runs $(RUNS)
+
+test-sec: ## SEC-01, 02, 04, 10, 12 na żywo i SEC-06 (pytest); dowody w evidence/SEC/<czas>
+	@d=evidence/SEC/$$(date -u +%Y-%m-%dT%H-%M-%SZ); mkdir -p $$d; rc=0; \
+	tests/security/check-sec.sh $$d > $$d/check-sec.txt 2>&1 || rc=$$?; cat $$d/check-sec.txt; \
+	$(PYTHON) -m pytest tests/security -ra > $$d/sec06-pytest.txt 2>&1 || rc=$$?; tail -3 $$d/sec06-pytest.txt; \
+	(cd $$d && shasum -a 256 *.txt > SHA256SUMS); echo "Dowody: $$d"; exit $$rc
+
+dr-report: ## US-51 — statystyki RTO/RPO z evidence/DR-0*/ (tabela do dokumentu 06, wykres) → evidence/DR-analiza
+	$(PYTHON) scripts/dr_report.py
+
+verify: ## RB-05 — pgbackrest verify i test odtworzenia z walidacją danych (evidence/RB-05)
+	$(PYTHON) scripts/verify_backup.py
 
 chaos: ## scenariusz awarii: make chaos S=S1|S5|S6|S7 [ARGS="…"]
 	@[ -n "$(S)" ] || { echo "użycie: make chaos S=S1|S5|S6|S7 [ARGS=\"…\"]" >&2; exit 2; }
@@ -93,6 +116,18 @@ demo: ## M3+M4 na jednym stosie (docs/M3-M4-demo.md): USUWA wolumeny, nakładka 
 	@echo "Gotowe. W każdym terminalu demo ustaw najpierw:"
 	@echo "  export COMPOSE_FILE=$(DEMO_COMPOSE_FILE) COMPOSE_PROFILES=$(DEMO_PROFILES)"
 	@echo "S1 uruchamiaj po co najmniej 15 min (okno cech predyktora) — docs/M3-M4-demo.md"
+
+demo-m5: export COMPOSE_FILE := docker-compose.yml
+demo-m5: export COMPOSE_PROFILES := $(DEMO_M5_PROFILES)
+demo-m5: ## M5 — failover i PITR (docs/M5-demo.md): USUWA wolumeny, stos standardowy z rpo-probe i AI, pełny seed
+	$(COMPOSE) --profile '*' down -v --remove-orphans
+	-docker volume ls -q --filter label=feniks.pitr=true | xargs docker volume rm 2>/dev/null
+	$(MAKE) up
+	$(PYTHON) scripts/seed.py --seed $(SEED)
+	@echo
+	@echo "Gotowe. W każdym terminalu demo ustaw najpierw:"
+	@echo "  export COMPOSE_FILE=docker-compose.yml COMPOSE_PROFILES=$(DEMO_M5_PROFILES)"
+	@echo "Przełączenie: make chaos S=S5, potem make failover REASON=\"AL-02 …\" — docs/M5-demo.md"
 
 ai-collect: ## kampania przebiegów S1/S7 dla AI (US-39): make ai-collect [PLAN="S1 S7 …"]; potem eksport
 	ai/lab/campaign.sh "$(PLAN)" ai/lab/runs
