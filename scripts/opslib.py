@@ -217,6 +217,18 @@ def evidence_dir(test: str, stamp: str | None = None) -> Path:
     return d
 
 
+def archive_current_segment(tl: Timeline) -> None:
+    """`pg_switch_wal()` na bazie głównej i oczekiwanie, aż zamknięty segment trafi do archiwum S3."""
+    if not running("db-primary"):
+        tl.event("archiwizacja_segmentu", "pominiete", opis="db-primary nie działa")
+        return
+    seg = psql("db-primary", "select pg_walfile_name(pg_current_wal_lsn())")
+    psql("db-primary", "select pg_switch_wal()")
+    wait_for(lambda: (psql("db-primary", "select coalesce(last_archived_wal, '') from pg_stat_archiver") or "") >= seg,
+             timeout=120, interval=1, what=f"segment {seg} w archiwum")
+    tl.event("archiwizacja_segmentu", opis=f"segment {seg} zarchiwizowany")
+
+
 # ------------------------------------------------------------------ backup-verifier (RB-05, RB-02)
 
 class Verifier:

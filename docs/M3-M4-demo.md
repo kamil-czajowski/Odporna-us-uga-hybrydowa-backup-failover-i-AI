@@ -2,7 +2,8 @@
 
 > Pokaz M3 (środowisko i przepływ end-to-end) i M4 (analityka, alerty, AI) na **jednym** stosie, postawionym
 > jednym poleceniem `make demo`. Szczegóły M4 (oś czasu S1, liczby B0/M1, ograniczenia, pytania):
-> [M4-prezentacja.md](M4-prezentacja.md). Pełne wyniki M3 od zera: [`evidence/M3/`](../evidence/M3/2026-12-09T22-18-42Z/podsumowanie.md).
+> [M4-prezentacja.md](M4-prezentacja.md). **Pokaz M3 + M4 + M5 na tym samym stosie:** [M3-M4-M5-demo.md](M3-M4-M5-demo.md);
+> sam M5: [M5-demo.md](M5-demo.md). Pełne wyniki M3 od zera: [`evidence/M3/`](../evidence/M3/2026-12-09T22-18-42Z/podsumowanie.md).
 
 ## 1. Dlaczego jeden stos i czym różni się od przebiegu M3 z 09.12
 
@@ -13,7 +14,7 @@ w bramie i w łączu `vpn-link`. Demo S1 wymaga świeżej bazy z nakładką `cha
 | | przebieg M3 (09.12, `evidence/M3/`) | `make demo` |
 |---|---|---|
 | pliki Compose | `docker-compose.yml` | `docker-compose.yml` + `chaos/compose.s1.yml` |
-| profile | `core,monitoring` | `core,monitoring,ai` (z `ai-predictor`) |
+| profile | `core,monitoring` | `core,monitoring,ai,test` (z `ai-predictor` i sondą `rpo-probe` do M5) |
 | dane startowe | 200 000 zamówień | **5000 zamówień** (`DEMO_ORDERS`), ziarno 42, złota suma zgodna |
 | kontrole | check-env 75, INT-01 9, check-backup 37 | check-env 75/75 i INT-01 9/9 na żywo; check-backup tylko z dowodów |
 
@@ -21,7 +22,7 @@ Kolejność na spotkaniu: **najpierw M3, potem M4**. S1 kończy się awarią baz
 
 ## 2. Co gdzie stoi
 
-Po `make demo` działa 17 kontenerów projektu `feniks` (`docker compose ps`). Z hosta są dostępne tylko trzy porty, wszystkie na 127.0.0.1:
+Po `make demo` działa 18 kontenerów projektu `feniks` (`docker compose ps`). Z hosta są dostępne tylko trzy porty, wszystkie na 127.0.0.1:
 
 | Adres | Co | Dostęp |
 |---|---|---|
@@ -38,6 +39,7 @@ Prometheus, bazy i magazyn S3 nie mają portów na hoście (segmentacja według 
 | Cloud/DR | `app-standby`, `db-replica` (hot standby), `object-storage` (SeaweedFS, bucket z Object Lock), `pg-exporter-dr`, `node-exporter-dr` |
 | Globalne | `gateway` (HAProxy), `vpn-link` (Toxiproxy — jedyna ścieżka Edge ↔ DR) |
 | Monitoring i AI | `prometheus`, `grafana`, `alloy`, `blackbox`, `ai-predictor` |
+| Klient testowy (M5) | `rpo-probe` — zapis kontrolny przez bramę co 1 s (RTO/RPO) |
 
 ## 3. Przygotowanie (zacząć co najmniej 25 min przed S1)
 
@@ -57,7 +59,7 @@ W **każdym** terminalu, z którego pokazujesz, ustaw pliki Compose i profile. B
 nie widzą nakładki ani predyktora:
 
 ```bash
-export COMPOSE_FILE=docker-compose.yml:chaos/compose.s1.yml COMPOSE_PROFILES=core,monitoring,ai
+export COMPOSE_FILE=docker-compose.yml:chaos/compose.s1.yml COMPOSE_PROFILES=core,monitoring,ai,test
 ```
 
 Predyktor potrzebuje 15 min historii metryk. Przez pierwsze minuty po starcie ryzyko AI bywa przypadkowe i może

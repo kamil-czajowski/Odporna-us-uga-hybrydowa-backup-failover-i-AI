@@ -3,7 +3,7 @@
 > Odbiór M5: testy DR-01 (awaria Edge, failover) i DR-02 (uszkodzenie logiczne, PITR) z pomiarem RTO/RPO,
 > testy bezpieczeństwa Must i lista usterek. Wyniki i dowody: [06 §10](06-backup-i-dr.md#10-wyniki-pomiarów),
 > [09 §9](09-plan-testow.md#9-lista-usterek-i-działań-korygujących), katalogi `evidence/DR-01`, `DR-02`, `SEC`,
-> `DR-analiza`.
+> `DR-analiza`. Cały projekt (M3 + M4 + M5) na jednym stosie: [M3-M4-M5-demo.md](M3-M4-M5-demo.md).
 
 ## 1. Kto przełącza: operator czy automat
 
@@ -16,10 +16,10 @@ awarii Edge od przerwy łącza WAN, a pomyłka oznacza split-brain — dwie bazy
 |---|---|---|
 | monitoring | AL-11 (AI) ostrzega przed awarią; AL-01 ServiceDownViaGateway i AL-02 EdgeSiteDown — awaria trwa | 15–30 s po awarii |
 | operator | patrzy na D1 i alerty, decyduje: przełączamy | po alercie |
-| `make failover REASON="…"` | odgrodzenie Edge, promocja repliki DR, kontrola bramy, zamówienie testowe, raport | ok. 10–20 s |
+| `make failover REASON="…"` | odgrodzenie Edge, promocja repliki DR, kontrola bramy, zamówienie testowe, raport | ok. 5 s (próba 12.12: 4,7 s) |
 | brama HAProxy | sama kieruje ruch do `dr` (serwer zapasowy), gdy `edge` jest w MAINT, a `dr` zdrowy | automatycznie |
 
-## 2. Przygotowanie (ok. 5 min)
+## 2. Przygotowanie (ok. 2 min)
 
 ```bash
 make demo-m5
@@ -68,7 +68,8 @@ Przed pokazem: `make status` (replikacja `streaming`, brama `edge UP`, `dr UP`) 
    cat evidence/RB-01/*/report.json | tail -30
    ```
 
-   `rto_techniczne_skrypt_s` to czas od decyzji do zamówienia testowego.
+   `rto_techniczne_skrypt_s` to czas od decyzji do zamówienia testowego. W próbie 12.12.2026: awaria 13:20:26 UTC,
+   AL-02 firing po 34 s, przełączenie 4,7 s, klient bez obsługi łącznie ok. 39 s, żaden potwierdzony zapis nie zginął.
 5. **Brak split-brain (SEC-09)** — stary Edge wraca, ale nie dostaje ruchu:
 
    ```bash
@@ -83,10 +84,10 @@ groźniejsze niż przerwa. Skrypt nie promuje repliki i mówi dlaczego.
 
 ## 4. Pokaz 2 — uszkodzenie danych i PITR (DR-02, ok. 6 min)
 
-Po pokazie 1 Edge jest odgrodzony, więc przed PITR potrzebne jest świeże środowisko: `make demo-m5` (ok. 5 min),
-albo pokaż PITR jako pierwszy.
+Po pokazie 1 Edge jest odgrodzony, więc przed PITR potrzebne jest świeże środowisko: `make demo-m5` (ok. 2 min),
+albo — prościej — pokaż PITR jako pierwszy.
 
-1. Poczekaj, aż jest kopia pełna: `make status` (sekcja kopii) albo `make backup TYPE=full`.
+1. Kopia pełna powstaje sama zaraz po starcie (`make status`, sekcja kopii).
 2. **Uszkodzenie logiczne** — „błędny skrypt administratora” nadpisuje i usuwa część zamówień:
 
    ```bash

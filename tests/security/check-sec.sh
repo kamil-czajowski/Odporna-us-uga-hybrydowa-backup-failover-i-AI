@@ -166,10 +166,14 @@ for net in net-vpn-cloud net-dr-vault; do
     done
     expect_ok "SEC-12b kontrola pozytywna z $net: object-storage:8333 (S3) osiągalny" tcp_from_net "$net" object-storage 8333
 done
+# zwykłe HTTP na port S3: serwer TLS odpowiada wyłącznie „400 … HTTP request to an HTTPS server” (bez obsługi S3)
 resp=$(docker run --rm --network "${P}_net-dr-vault" --entrypoint bash "$DB_IMAGE" -c \
-    "exec 3<>/dev/tcp/object-storage/8333; printf 'GET / HTTP/1.1\r\nHost: object-storage\r\nConnection: close\r\n\r\n' >&3; timeout 3 head -c 64 <&3" 2>/dev/null | tr -d '\0\r' | head -1)
-[[ "$resp" == HTTP/1.* ]] && bad "SEC-12c zwykłe HTTP na 8333" "serwer odpowiedział: $resp" \
-    || ok "SEC-12c zwykłe HTTP na 8333 nie działa — S3 wyłącznie przez HTTPS"
+    "exec 3<>/dev/tcp/object-storage/8333; printf 'GET /$BUCKET HTTP/1.1\r\nHost: object-storage\r\nConnection: close\r\n\r\n' >&3; timeout 3 cat <&3" 2>/dev/null | tr -d '\0\r' | head -c 400)
+if [ -z "$resp" ] || [[ "$resp" == *"HTTP request to an HTTPS server"* ]]; then
+    ok "SEC-12c zwykłe HTTP na 8333 odrzucone przez warstwę TLS (${resp:+400, }bez obsługi S3) — S3 wyłącznie przez HTTPS"
+else
+    bad "SEC-12c zwykłe HTTP na 8333" "$(echo "$resp" | head -1)"
+fi
 
 # ------------------------------------------------------------------------------------------------
 printf '\nWYNIK testów SEC: %d PASS, %d FAIL, %d SKIP\n' "$pass" "$fail" "$skip"

@@ -27,7 +27,7 @@ RUNS ?= 3
 # make demo (M3 + M4 na jednym stosie): nakładka S1, profile z AI i mało zamówień, żeby dane startowe
 # nie zajęły wolumenu WAL 192 MiB (pełne 200 000 zamówień to ok. 139 MB WAL — chaos/README.md).
 DEMO_COMPOSE_FILE := docker-compose.yml:chaos/compose.s1.yml
-DEMO_PROFILES := core,monitoring,ai
+DEMO_PROFILES := core,monitoring,ai,test
 DEMO_ORDERS ?= 5000
 # make demo-m5: standardowy stos (WAL na dysku, bez nakładki S1) z sondą zapisów kontrolnych rpo-probe
 DEMO_M5_PROFILES := core,monitoring,ai,test
@@ -108,20 +108,23 @@ fi
 
 demo: export COMPOSE_FILE := $(DEMO_COMPOSE_FILE)
 demo: export COMPOSE_PROFILES := $(DEMO_PROFILES)
-demo: ## M3+M4 na jednym stosie (docs/M3-M4-demo.md): USUWA wolumeny, nakładka S1, core+monitoring+ai, mały seed
+demo: ## M3+M4+M5 na jednym stosie (docs/M3-M4-M5-demo.md): USUWA wolumeny, nakładka S1, AI, rpo-probe, mały seed
 	$(COMPOSE) --profile '*' down -v --remove-orphans
+	-docker volume ls -q --filter label=feniks.pitr=true | xargs docker volume rm 2>/dev/null
+	$(COMPOSE) build
 	$(MAKE) up
 	$(PYTHON) scripts/seed.py --seed $(SEED) --orders $(DEMO_ORDERS)
 	@echo
 	@echo "Gotowe. W każdym terminalu demo ustaw najpierw:"
 	@echo "  export COMPOSE_FILE=$(DEMO_COMPOSE_FILE) COMPOSE_PROFILES=$(DEMO_PROFILES)"
-	@echo "S1 uruchamiaj po co najmniej 15 min (okno cech predyktora) — docs/M3-M4-demo.md"
+	@echo "Kolejność: M3 → M5 PITR → M4 S1 (≥ 15 min od startu) → M5 failover — docs/M3-M4-M5-demo.md"
 
 demo-m5: export COMPOSE_FILE := docker-compose.yml
 demo-m5: export COMPOSE_PROFILES := $(DEMO_M5_PROFILES)
 demo-m5: ## M5 — failover i PITR (docs/M5-demo.md): USUWA wolumeny, stos standardowy z rpo-probe i AI, pełny seed
 	$(COMPOSE) --profile '*' down -v --remove-orphans
 	-docker volume ls -q --filter label=feniks.pitr=true | xargs docker volume rm 2>/dev/null
+	$(COMPOSE) build
 	$(MAKE) up
 	$(PYTHON) scripts/seed.py --seed $(SEED)
 	@echo

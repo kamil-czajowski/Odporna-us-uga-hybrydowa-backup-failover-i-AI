@@ -19,7 +19,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from opslib import OpsError, Timeline, Verifier, compose, evidence_dir, iso, write_sha256sums  # noqa: E402
+from opslib import (  # noqa: E402
+    OpsError,
+    Timeline,
+    Verifier,
+    archive_current_segment,
+    compose,
+    evidence_dir,
+    iso,
+    write_sha256sums,
+)
 
 
 def main() -> int:
@@ -32,6 +41,8 @@ def main() -> int:
     code = 0
     v = Verifier("feniks-backup-verifier-rb05")
     try:
+        # bieżący WAL do archiwum — odtworzenie ma objąć dane aż do chwili testu
+        archive_current_segment(tl)
         t0 = time.monotonic()
         r = compose("--profile", "backup-ops", "run", "--rm", "--no-deps", "backup-verifier", "verifier.sh", "verify",
                     check=False, timeout=900)

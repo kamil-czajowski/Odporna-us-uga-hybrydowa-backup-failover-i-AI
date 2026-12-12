@@ -38,6 +38,7 @@ from opslib import (  # noqa: E402
     Refused,
     Timeline,
     Verifier,
+    archive_current_segment,
     compose,
     evidence_dir,
     gateway_set,
@@ -68,17 +69,6 @@ def helper(cmd: str, *mounts: str, timeout: float = 600) -> None:
     for m in mounts:
         args += ["-v", m]
     run([*args, DB_IMAGE, "-c", cmd], timeout=timeout)
-
-
-def archive_current_segment(tl: Timeline) -> None:
-    if not running("db-primary"):
-        tl.event("archiwizacja_segmentu", "pominiete", opis="db-primary nie działa")
-        return
-    seg = psql("db-primary", "select pg_walfile_name(pg_current_wal_lsn())")
-    psql("db-primary", "select pg_switch_wal()")
-    wait_for(lambda: (psql("db-primary", "select coalesce(last_archived_wal, '') from pg_stat_archiver") or "") >= seg,
-             timeout=120, interval=1, what=f"segment {seg} w archiwum")
-    tl.event("archiwizacja_segmentu", opis=f"segment {seg} zarchiwizowany")
 
 
 def wait_db_primary_ready() -> None:
@@ -168,14 +158,29 @@ def restore(args: argparse.Namespace, out: Path) -> dict:
     compose("stop", "backup-scheduler", check=False, timeout=60)
     compose("kill", "app-primary", check=False, timeout=30)
     compose("stop", "-t", "30", "db-primary", check=False, timeout=90)
+    rel = PGDATA.removeprefix("/var/lib/postgresql/")
+    # nakładka S1 (chaos/compose.s1.yml): pg_wal to dowiązanie do tmpfs /pgwal/pg_wal (wolumen edge-wal);
+    # tmpfs żyje, dopóki montuje go jakiś kontener — tu node-exporter-edge
+    overlay = run(["docker", "run", "--rm", "--network", "none", "--entrypoint", "sh", "-v",
+                   f"{vol('edge-pgdata')}:/d:ro", DB_IMAGE, "-c", f"[ -L /d/{rel}/pg_wal ] && echo tak"],
+                  check=False).stdout.strip() == "tak"
+    report["nakladka_s1_wal_tmpfs"] = overlay
+    if overlay and not running("node-exporter-edge"):
+        raise OpsError("nakładka S1: node-exporter-edge nie działa — tmpfs z WAL zniknąłby między krokami")
+    wal = [f"{vol('edge-wal')}:/pgwal"] if overlay else []
     old = vol(f"edge-pgdata-przed-pitr-{stamp}")
     run(["docker", "volume", "create", "--label", "feniks.lab=true", "--label", "feniks.pitr=true", old])
-    helper("cp -a /from/. /to/", f"{vol('edge-pgdata')}:/from:ro", f"{old}:/to")
+    helper("cp -a /from/. /to/" + (" && cp -a /pgwal/pg_wal /to/pg_wal-z-tmpfs" if overlay else ""),
+           f"{vol('edge-pgdata')}:/from:ro", f"{old}:/to", *wal)
     # ustawienia celu odtworzenia dopisane przez pgbackrest restore usuwamy: pg_basebackup przeniósłby je
     # na nową replikę, która zatrzymałaby się na tym samym xid w nowej linii czasu
-    helper("find /to -mindepth 1 -delete && cp -a /from/. /to/ && "
-           f"sed -i '/^recovery_target/d' /to/{PGDATA.removeprefix('/var/lib/postgresql/')}/postgresql.auto.conf",
-           f"{vol('verifier-pgdata')}:/from:ro", f"{vol('edge-pgdata')}:/to")
+    swap = ("find /to -mindepth 1 -delete && cp -a /from/. /to/ && "
+            f"sed -i '/^recovery_target/d' /to/{rel}/postgresql.auto.conf")
+    if overlay:  # WAL odtworzonej bazy na tmpfs i dowiązanie jak po initdb z POSTGRES_INITDB_WALDIR
+        swap += (f" && find /pgwal/pg_wal -mindepth 1 -delete && cp -a /to/{rel}/pg_wal/. /pgwal/pg_wal/"
+                 f" && rm -rf /to/{rel}/pg_wal && ln -s /pgwal/pg_wal /to/{rel}/pg_wal"
+                 f" && chown -h postgres:postgres /to/{rel}/pg_wal")
+    helper(swap, f"{vol('verifier-pgdata')}:/from:ro", f"{vol('edge-pgdata')}:/to", *wal)
     tl.event("podmiana_wolumenu", stary_wolumen=old, opis=f"stary katalog zachowany w {old}")
     compose("up", "-d", "--no-deps", "db-primary", timeout=120)
     wait_db_primary_ready()
