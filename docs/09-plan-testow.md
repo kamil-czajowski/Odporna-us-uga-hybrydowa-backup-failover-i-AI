@@ -86,10 +86,12 @@ Priorytety według [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2):
 | SEC-06 | Blokada sekretów | SR-08 | auto | commit z fałszywym kluczem; test [`tests/security/test_sec06_gitleaks.py`](../tests/security/test_sec06_gitleaks.py), hook w [`.pre-commit-config.yaml`](../.pre-commit-config.yaml) | pre-commit i CI blokują | Security | M3 |
 | SEC-07 | Skan obrazów | SR-12 | auto | obraz testowy ze znaną podatnością krytyczną | pipeline zatrzymany | DevOps | M5 |
 | SEC-08 | Ekspozycja portów | SR-09, SR-12 | auto | nmap z sieci klienta i z interfejsu hosta innego niż loopback | z sieci klienta tylko 443 bramy; na hoście porty wyłącznie na 127.0.0.1 | Security | M5 |
-| SEC-09 | Brak split-brain | SR-11 | półauto | po DR-01 uruchomienie starego `db-primary` i `app-primary` | brak ruchu do Edge (MAINT), brak zapisów na starym primary | DevOps | M5 |
+| SEC-09 | Brak split-brain | SR-11 | półauto | po DR-01 uruchomienie starego `db-primary` i `app-primary` (automatycznie w każdym przebiegu [`scripts/dr_test.py`](../scripts/dr_test.py)) | brak ruchu do Edge (MAINT), brak zapisów na starym primary | DevOps | M5 |
 | SEC-10 | Poufność kopii | SR-06 | auto | pobranie obiektu kopii kluczem `pgbr-reader` i próba odczytu bez hasła szyfrowania | treść nieczytelna | Security | M3 |
 | SEC-11 | Tunel przenosi tylko TLS | SR-01 | półauto | przechwycenie ruchu w przestrzeni sieciowej `vpn-link` (tcpdump) | brak czytelnych danych SQL i S3 | Security | M5 |
 | SEC-12 | Izolacja API wewnętrznych magazynu kopii (T-22) | SR-05, SR-09 | auto | z `net-vpn-cloud` i `net-dr-vault`: połączenia z portami 8888, 9333, 8080, 18888, 19333 `object-storage`; zwykłe HTTP na 8333; regresja: `poc/poc2-kopie-s3/eksperyment-filer.sh` na konfiguracji docelowej | brak łączności z API wewnętrznymi; S3 wyłącznie przez HTTPS | Security | M3 |
+
+Testy SEC Must na żywym środowisku (SEC-01, SEC-02, SEC-04, SEC-10, SEC-12) uruchamia `make test-sec` ([`tests/security/check-sec.sh`](../tests/security/check-sec.sh), dowody w `evidence/SEC/<czas>`); SEC-06 — pytest, SEC-09 — w przebiegach DR-01.
 
 Testy SEC-02, SEC-04, SEC-10 i SEC-12 mają już wersje wstępne wykonane w dowodzie wykonalności 23.11.2026 (testy TLS-, SEG-, PRIV-, IMM-, IAM-, ENC- w [dokumencie 13](13-dowod-wykonalnosci.md)); w M3 przenosimy je do `tests/` i CI na docelowym środowisku.
 
@@ -145,4 +147,4 @@ Usterki prowadzimy jako GitHub Issues z etykietą `defect`; poniższa tabela jes
 | ID | Data | Test | Opis | Ważność | Właściciel | Działanie korygujące | Status | Data zamknięcia | Dowód weryfikacji |
 |---|---|---|---|---|---|---|---|---|---|
 | D-01 | 23.11.2026 | PoC-2 (S3-SEG-01) | SeaweedFS w trybie `weed server` wystawia nieuwierzytelnione API filera, mastera i wolumenów na adresie kontenera; przez filer można usunąć wersję kopii chronioną Object Lock (T-22) | krytyczna | Security | wewnętrzne API związane z 127.0.0.1, na zewnątrz tylko S3 przez HTTPS (ADR-011); test SEC-12 | zamknięta w PoC; do przeniesienia do M3 | 23.11.2026 | `evidence/poc/PoC-2/2026-11-23-ustalenie-filer/`, PoC-2 S3-SEG-01 |
-| D-02 | | | | | | | | | |
+| D-02 | 12.12.2026 | M4 (próba `make demo`) | W nakładce S1 (`chaos/compose.s1.yml`) katalog `pg_wal` bazy Edge leży na wolumenie tmpfs: każde zatrzymanie kontenerów lub Dockera kasuje WAL i `db-primary` kończy się PANIC „could not locate a valid checkpoint record” | średnia (tylko środowisko pokazu S1; obejście: `make demo` od nowa) | DevOps | ostrzeżenie w [M3-M4-demo.md](M3-M4-demo.md); M5 pokazujemy na standardowym stosie `make demo-m5` (WAL na dysku) | obejście | | ponowny `make demo` 12.12.2026 13:32 |

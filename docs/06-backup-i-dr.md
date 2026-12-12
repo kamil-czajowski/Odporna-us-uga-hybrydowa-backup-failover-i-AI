@@ -99,6 +99,8 @@ Każdy runbook ma odpowiednik w Makefile i loguje kroki z czasem, operatorem i w
 
 ### RB-01 Przełączenie awaryjne Edge → DR (`make failover`)
 
+Implementacja: [`scripts/failover.py`](../scripts/failover.py) (US-26) — kroki 1–6 i raport `evidence/RB-01/<czas>/` (`report.json`, `timeline.jsonl`, `SHA256SUMS`); kroki 7 (RTO/RPO z `rpo-probe`) i SEC-09 wykonuje sterownik testu [`scripts/dr_test.py`](../scripts/dr_test.py). Kod wyjścia 2 = odmowa (replika niegotowa albo odgrodzenie nieskuteczne — blokada split-brain). Po promocji skrypt przełącza archiwizację WAL w DR na klucz `pgbr-writer-dr`. Pokaz: [M5-demo.md](M5-demo.md).
+
 - **Wyzwalacz:** alert AL-02 EdgeSiteDown lub AL-01, potwierdzony przez operatora. W eksploatacji przełączamy, jeśli przyczyny nie da się usunąć w ciągu 2 min (np. restart kontenera nie pomaga); w testach przełączamy od razu po alercie.
 - **Warunki wstępne:** replika działa (`pg_up` w DR = 1), opóźnienie replikacji przed awarią w normie, operator ma dostęp do hosta.
 
@@ -130,6 +132,8 @@ Cel: niedostępność ≤ 60 s, RPO = 0.
 
 ### RB-02 Odtworzenie do punktu w czasie, PITR (`make restore TARGET="…"`)
 
+Implementacja: [`scripts/restore.py`](../scripts/restore.py) (US-23). Cel podajemy jako `XID=<xid>` (dokładniej: `--type=xid --target-exclusive`, odtworzenie tuż przed szkodliwą transakcją z logu S6) albo `TARGET="<czas UTC>"`; `INCIDENT="<czas>"` włącza kontrolę braku zmian po incydencie. Odtworzenie wykonuje jednorazowy kontener `backup-verifier` (profil `backup-ops`, strefa kopii N09, klucz `pgbr-reader`) do wolumenu `verifier-pgdata`; stary katalog bazy Edge zostaje w wolumenie `feniks_edge-pgdata-przed-pitr-<czas>` (etykieta `feniks.pitr=true`). Przy niezgodnej walidacji (krok 6) skrypt nie podmienia bazy, a bramy zostają w MAINT.
+
 - **Wyzwalacz:** wykryte uszkodzenie logiczne (zgłoszenie, nietypowy spadek liczności, log audytu).
 
 | Krok | Działanie |
@@ -141,7 +145,7 @@ Cel: niedostępność ≤ 60 s, RPO = 0.
 | 5 | Odtworzenie do nowego wolumenu: `pgbackrest --stanza=feniks --type=time --target="<T_target>" --target-action=promote restore` (klucz tylko do odczytu `pgbr-reader`) |
 | 6 | Start instancji i weryfikacja: `pg_amcheck`, złota suma kontrolna, liczności, brak zmian po `T_target` |
 | 7 | Podmiana wolumenu `db-primary` (stary zachowany do analizy), start `app-primary`, zdjęcie MAINT — `T_restored` |
-| 8 | Odbudowa repliki DR z nowego primary (pgBackRest `--type=standby`), nowa kopia pełna, raport |
+| 8 | Odbudowa repliki DR z nowego primary (`pg_basebackup` przez tunel, jak przy pierwszym starcie repliki), nowa kopia pełna, raport |
 
 Transakcje zatwierdzone między `T_target` a wstrzymaniem zapisów nie wracają automatycznie — ich listę z logu audytu przekazujemy do ręcznej weryfikacji. To świadomy koszt PITR, raportowany w każdym teście DR-02.
 
@@ -162,7 +166,7 @@ Cel: ≤ 60 min, RPO ≤ 5 min (`archive_timeout` + czas przesłania segmentu).
 
 ### RB-05 Weryfikacja kopii na żądanie (`make verify`)
 
-`pgbackrest verify` oraz pełny test odtworzenia jak w `backup-verifier`, z raportem w `evidence/`.
+`pgbackrest verify` oraz pełny test odtworzenia ostatniej kopii w jednorazowym kontenerze `backup-verifier` z walidacją: złota suma (`seed.py --verify`), liczności, `pg_amcheck --heapallindexed`. Implementacja: [`scripts/verify_backup.py`](../scripts/verify_backup.py), raport w `evidence/RB-05/<czas>/`.
 
 ## 7. Zapobieganie split-brain
 
