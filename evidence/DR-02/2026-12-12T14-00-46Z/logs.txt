@@ -1,0 +1,1033 @@
+db-replica-1   | 2026-12-12T14:02:42.696585129Z [replica-start] klonowanie bazy głównej przez tunel: host=edge-db.vpn port=15432 user=replicator sslmode=verify-full sslrootcert=/run/feniks/ca.crt passfile=/run/feniks/replicator.pgpass application_name=db-replica
+db-replica-1   | 2026-12-12T14:02:42.719758712Z pg_basebackup: initiating base backup, waiting for checkpoint to complete
+db-replica-1   | 2026-12-12T14:02:42.735027546Z pg_basebackup: checkpoint completed
+db-replica-1   | 2026-12-12T14:02:42.735041129Z pg_basebackup: write-ahead log start point: 0/15000028 on timeline 2
+db-replica-1   | 2026-12-12T14:02:42.735043046Z pg_basebackup: starting background WAL receiver
+db-replica-1   | 2026-12-12T14:02:45.008009630Z pg_basebackup: write-ahead log end point: 0/15002640
+db-replica-1   | 2026-12-12T14:02:45.008018589Z pg_basebackup: waiting for background process to finish streaming ...
+db-replica-1   | 2026-12-12T14:02:45.009938464Z pg_basebackup: syncing data to disk ...
+db-replica-1   | 2026-12-12T14:02:45.053694422Z pg_basebackup: renaming backup_manifest.tmp to backup_manifest
+db-replica-1   | 2026-12-12T14:02:45.054322589Z pg_basebackup: base backup completed
+db-replica-1   | 2026-12-12T14:02:45.054841880Z [replica-start] klon gotowy
+db-replica-1   | 2026-12-12T14:02:45.065530672Z 2026-12-12 14:02:45.065 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+db-replica-1   | 2026-12-12T14:02:45.065579339Z 2026-12-12 14:02:45.065 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-replica-1   | 2026-12-12T14:02:45.065581630Z 2026-12-12 14:02:45.065 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-replica-1   | 2026-12-12T14:02:45.066718089Z 2026-12-12 14:02:45.066 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-replica-1   | 2026-12-12T14:02:45.068684589Z 2026-12-12 14:02:45.068 UTC [58] LOG:  database system was interrupted; last known up at 2026-12-12 14:02:42 UTC
+db-replica-1   | 2026-12-12T14:02:45.094011130Z 2026-12-12 14:02:45.093 P00   INFO: archive-get command begin 2.60.1: [00000003.history, pg_wal/RECOVERYHISTORY] --exec-id=60-eff46c6b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-replica-1   | 2026-12-12T14:02:45.096429505Z 2026-12-12 14:02:45.096 P00   INFO: unable to find 00000003.history in the archive
+db-replica-1   | 2026-12-12T14:02:45.096432255Z 2026-12-12 14:02:45.096 P00   INFO: archive-get command end: completed successfully (4ms)
+db-replica-1   | 2026-12-12T14:02:45.096875172Z 2026-12-12 14:02:45.096 UTC [58] LOG:  starting backup recovery with redo LSN 0/15000028, checkpoint LSN 0/15000080, on timeline ID 2
+db-replica-1   | 2026-12-12T14:02:45.099287047Z 2026-12-12 14:02:45.099 P00   INFO: archive-get command begin 2.60.1: [00000002.history, pg_wal/RECOVERYHISTORY] --exec-id=62-f002b565 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-replica-1   | 2026-12-12T14:02:45.101778589Z 2026-12-12 14:02:45.101 P00   INFO: found 00000002.history in the repo1: 18-1 archive
+db-replica-1   | 2026-12-12T14:02:45.101781922Z 2026-12-12 14:02:45.101 P00   INFO: archive-get command end: completed successfully (3ms)
+db-replica-1   | 2026-12-12T14:02:45.102261172Z 2026-12-12 14:02:45.102 UTC [58] LOG:  restored log file "00000002.history" from archive
+db-replica-1   | 2026-12-12T14:02:45.105804339Z 2026-12-12 14:02:45.105 P00   INFO: archive-get command begin 2.60.1: [000000020000000000000015, pg_wal/RECOVERYXLOG] --exec-id=64-66ad92db --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-replica-1   | 2026-12-12T14:02:45.111374505Z 2026-12-12 14:02:45.111 P00   INFO: found 000000020000000000000015 in the repo1: 18-1 archive
+app-primary-1  | 2026-12-12T14:01:05.396807917Z INFO:     Started server process [1]
+app-primary-1  | 2026-12-12T14:01:05.397026126Z INFO:     Waiting for application startup.
+app-primary-1  | 2026-12-12T14:01:05.400397334Z INFO:     Application startup complete.
+app-primary-1  | 2026-12-12T14:01:05.400767626Z INFO:     Uvicorn running on https://0.0.0.0:8443 (Press CTRL+C to quit)
+app-primary-1  | 2026-12-12T14:01:05.406597667Z error connecting in 'pool-1': connection failed: connection to server at "10.207.4.5", port 5432 failed: Connection refused
+app-primary-1  | 2026-12-12T14:01:05.406605626Z 	Is the server running on that host and accepting TCP/IP connections?
+db-replica-1   | 2026-12-12T14:02:45.111381422Z 2026-12-12 14:02:45.111 P00   INFO: archive-get command end: completed successfully (7ms)
+db-replica-1   | 2026-12-12T14:02:45.111935797Z 2026-12-12 14:02:45.111 UTC [58] LOG:  restored log file "000000020000000000000015" from archive
+db-replica-1   | 2026-12-12T14:02:45.117105755Z 2026-12-12 14:02:45.117 UTC [58] LOG:  entering standby mode
+db-replica-1   | 2026-12-12T14:02:45.118513630Z 2026-12-12 14:02:45.118 UTC [58] LOG:  redo starts at 0/15000028
+db-replica-1   | 2026-12-12T14:02:45.121356589Z 2026-12-12 14:02:45.121 P00   INFO: archive-get command begin 2.60.1: [000000020000000000000016, pg_wal/RECOVERYXLOG] --exec-id=66-15e5ca62 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-replica-1   | 2026-12-12T14:02:45.126789130Z 2026-12-12 14:02:45.126 P00   INFO: found 000000020000000000000016 in the repo1: 18-1 archive
+db-replica-1   | 2026-12-12T14:02:45.126794922Z 2026-12-12 14:02:45.126 P00   INFO: archive-get command end: completed successfully (6ms)
+app-primary-1  | 2026-12-12T14:01:06.331356626Z error connecting in 'pool-1': connection failed: connection to server at "10.207.4.5", port 5432 failed: Connection refused
+app-primary-1  | 2026-12-12T14:01:06.331360668Z 	Is the server running on that host and accepting TCP/IP connections?
+app-primary-1  | 2026-12-12T14:01:07.333563627Z error connecting in 'pool-1': connection failed: connection to server at "10.207.4.5", port 5432 failed: Connection refused
+app-primary-1  | 2026-12-12T14:01:07.333576210Z 	Is the server running on that host and accepting TCP/IP connections?
+app-primary-1  | 2026-12-12T14:01:08.184225294Z error connecting in 'pool-1': connection failed: connection to server at "10.207.4.5", port 5432 failed: Connection refused
+app-primary-1  | 2026-12-12T14:01:08.184273669Z 	Is the server running on that host and accepting TCP/IP connections?
+app-primary-1  | 2026-12-12T14:01:08.402507210Z error connecting in 'pool-1': connection failed: connection to server at "10.207.4.5", port 5432 failed: Connection refused
+db-replica-1   | 2026-12-12T14:02:45.127354214Z 2026-12-12 14:02:45.127 UTC [58] LOG:  restored log file "000000020000000000000016" from archive
+app-primary-1  | 2026-12-12T14:01:08.402534835Z 	Is the server running on that host and accepting TCP/IP connections?
+app-primary-1  | 2026-12-12T14:01:08.835120961Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1502.13, "scope": null, "client": null}
+db-replica-1   | 2026-12-12T14:02:45.135754339Z 2026-12-12 14:02:45.135 P00   INFO: archive-get command begin 2.60.1: [000000020000000000000017, pg_wal/RECOVERYXLOG] --exec-id=68-39319e81 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-replica-1   | 2026-12-12T14:02:45.142439130Z 2026-12-12 14:02:45.142 P00   INFO: found 000000020000000000000017 in the repo1: 18-1 archive
+db-replica-1   | 2026-12-12T14:02:45.142445547Z 2026-12-12 14:02:45.142 P00   INFO: archive-get command end: completed successfully (8ms)
+app-primary-1  | 2026-12-12T14:01:10.839745795Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.19, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:12.847403004Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.47, "scope": null, "client": null}
+db-replica-1   | 2026-12-12T14:02:45.143029464Z 2026-12-12 14:02:45.142 UTC [58] LOG:  restored log file "000000020000000000000017" from archive
+db-replica-1   | 2026-12-12T14:02:45.150259630Z 2026-12-12 14:02:45.150 P00   INFO: archive-get command begin 2.60.1: [000000020000000000000018, pg_wal/RECOVERYXLOG] --exec-id=70-3ef9252b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-replica-1   | 2026-12-12T14:02:45.152832964Z 2026-12-12 14:02:45.152 P00   INFO: unable to find 000000020000000000000018 in the archive
+db-replica-1   | 2026-12-12T14:02:45.152837755Z 2026-12-12 14:02:45.152 P00   INFO: archive-get command end: completed successfully (3ms)
+db-replica-1   | 2026-12-12T14:02:45.153787380Z 2026-12-12 14:02:45.153 UTC [58] LOG:  completed backup recovery with redo LSN 0/15000028 and end LSN 0/15002640
+db-replica-1   | 2026-12-12T14:02:45.153792880Z 2026-12-12 14:02:45.153 UTC [58] LOG:  consistent recovery state reached at 0/15002640
+db-replica-1   | 2026-12-12T14:02:45.153836422Z 2026-12-12 14:02:45.153 UTC [1] LOG:  database system is ready to accept read-only connections
+db-replica-1   | 2026-12-12T14:02:45.156417380Z 2026-12-12 14:02:45.156 P00   INFO: archive-get command begin 2.60.1: [000000020000000000000018, pg_wal/RECOVERYXLOG] --exec-id=72-8ce924b7 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-replica-1   | 2026-12-12T14:02:45.158647922Z 2026-12-12 14:02:45.158 P00   INFO: unable to find 000000020000000000000018 in the archive
+db-replica-1   | 2026-12-12T14:02:45.158652047Z 2026-12-12 14:02:45.158 P00   INFO: archive-get command end: completed successfully (3ms)
+db-replica-1   | 2026-12-12T14:02:45.164760214Z 2026-12-12 14:02:45.164 UTC [73] LOG:  started streaming WAL from primary at 0/18000000 on timeline 2
+db-replica-1   | 2026-12-12T14:02:45.185138797Z 2026-12-12 14:02:45.185 UTC [74] [unknown]@[unknown] 10.207.8.5 LOG:  connection received: host=10.207.8.5 port=60776
+db-replica-1   | 2026-12-12T14:02:45.188725464Z 2026-12-12 14:02:45.188 UTC [74] app_rw@orders 10.207.8.5 LOG:  connection authenticated: identity="app_rw" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:10)
+db-replica-1   | 2026-12-12T14:02:45.188736714Z 2026-12-12 14:02:45.188 UTC [74] app_rw@orders 10.207.8.5 LOG:  connection authorized: user=app_rw database=orders application_name=feniks-app-dr SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-replica-1   | 2026-12-12T14:02:46.145840339Z 2026-12-12 14:02:46.145 UTC [75] [unknown]@[unknown] 10.207.8.5 LOG:  connection received: host=10.207.8.5 port=60780
+db-replica-1   | 2026-12-12T14:02:46.152136214Z 2026-12-12 14:02:46.152 UTC [75] app_rw@orders 10.207.8.5 LOG:  connection authenticated: identity="app_rw" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:10)
+db-replica-1   | 2026-12-12T14:02:46.152150172Z 2026-12-12 14:02:46.152 UTC [75] app_rw@orders 10.207.8.5 LOG:  connection authorized: user=app_rw database=orders application_name=feniks-app-dr SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-replica-1   | 2026-12-12T14:02:46.580760714Z 2026-12-12 14:02:46.580 UTC [76] [unknown]@[unknown] 10.207.8.5 LOG:  connection received: host=10.207.8.5 port=60794
+db-replica-1   | 2026-12-12T14:02:46.588401798Z 2026-12-12 14:02:46.588 UTC [76] app_rw@orders 10.207.8.5 LOG:  connection authenticated: identity="app_rw" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:10)
+db-replica-1   | 2026-12-12T14:02:46.588440089Z 2026-12-12 14:02:46.588 UTC [76] app_rw@orders 10.207.8.5 LOG:  connection authorized: user=app_rw database=orders application_name=feniks-app-dr SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-replica-1   | 2026-12-12T14:02:46.741385339Z 2026-12-12 14:02:46.741 UTC [83] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=55286
+gateway-1      | 2026-12-12T14:01:05.269813876Z [NOTICE]   (1) : Initializing new worker (8)
+gateway-1      | 2026-12-12T14:01:05.296361334Z [NOTICE]   (8) : config: Can't open global server state file '/var/lib/haproxy/server-state': No such file or directory
+gateway-1      | 2026-12-12T14:01:05.317502584Z [NOTICE]   (8) : [/usr/local/etc/haproxy/haproxy.cfg:61] : 'server be_orders/dr' : could not resolve address 'app-standby', disabling server.
+gateway-1      | 2026-12-12T14:01:05.328830667Z [NOTICE]   (1) : Loading success.
+gateway-1      | 2026-12-12T14:01:05.329482459Z [WARNING]  (8) : Health check for server be_orders/edge failed, reason: Layer4 connection problem, info: "Connection refused", check duration: 0ms, status: 0/2 DOWN.
+gateway-1      | 2026-12-12T14:01:05.329487167Z [WARNING]  (8) : Server be_orders/edge is DOWN. 0 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue.
+gateway-1      | 2026-12-12T14:01:05.329488126Z [ALERT]    (8) : backend 'be_orders' has no server available!
+gateway-1      | 2026-12-12T14:01:05.329491334Z Health check for server be_orders/edge failed, reason: Layer4 connection problem, info: "Connection refused", check duration: 0ms, status: 0/2 DOWN.
+gateway-1      | 2026-12-12T14:01:05.329492334Z Server be_orders/edge is DOWN. 0 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue.
+gateway-1      | 2026-12-12T14:01:05.329493042Z backend be_orders has no server available!
+gateway-1      | 2026-12-12T14:01:06.062390751Z 10.207.1.4:34038 [12/Dec/2026:14:01:06.061] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 1/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:06.331083584Z [WARNING]  (8) : be_orders/dr: IP changed from '(none)' to '10.207.7.4' by 'docker/dns'.
+gateway-1      | 2026-12-12T14:01:06.331094209Z [WARNING]  (8) : Backup Server be_orders/dr ('app-standby') is UP/READY (resolves again).
+gateway-1      | 2026-12-12T14:01:06.331095209Z [WARNING]  (8) : Server be_orders/dr administratively READY thanks to valid DNS answer.
+gateway-1      | 2026-12-12T14:01:06.331091251Z be_orders/dr: IP changed from '(none)' to '10.207.7.4' by 'docker/dns'.
+gateway-1      | 2026-12-12T14:01:06.331098084Z Backup Server be_orders/dr ('app-standby') is UP/READY (resolves again).
+gateway-1      | 2026-12-12T14:01:06.331098834Z Server be_orders/dr administratively READY thanks to valid DNS answer.
+gateway-1      | 2026-12-12T14:01:08.835053419Z [WARNING]  (8) : Health check for server be_orders/edge failed, reason: Layer7 wrong status, code: 503, info: "Service Unavailable", check duration: 1503ms, status: 0/2 DOWN.
+gateway-1      | 2026-12-12T14:01:08.835060669Z Health check for server be_orders/edge failed, reason: Layer7 wrong status, code: 503, info: "Service Unavailable", check duration: 1503ms, status: 0/2 DOWN.
+gateway-1      | 2026-12-12T14:01:09.810979753Z [WARNING]  (8) : Health check for backup server be_orders/dr failed, reason: Layer7 wrong status, code: 503, info: "Service Unavailable", check duration: 1505ms, status: 0/2 DOWN.
+gateway-1      | 2026-12-12T14:01:09.810985878Z Health check for backup server be_orders/dr failed, reason: Layer7 wrong status, code: 503, info: "Service Unavailable", check duration: 1505ms, status: 0/2 DOWN.
+gateway-1      | 2026-12-12T14:01:09.811035086Z Backup Server be_orders/dr is DOWN. 0 active and 0 backup servers left. 2 sessions active, 0 requeued, 0 remaining in queue.
+gateway-1      | 2026-12-12T14:01:09.811036086Z [WARNING]  (8) : Backup Server be_orders/dr is DOWN. 0 active and 0 backup servers left. 2 sessions active, 0 requeued, 0 remaining in queue.
+gateway-1      | 2026-12-12T14:01:09.811054461Z [ALERT]    (8) : backend 'be_orders' has no server available!
+gateway-1      | 2026-12-12T14:01:09.811036544Z backend be_orders has no server available!
+gateway-1      | 2026-12-12T14:01:09.860845003Z 10.207.1.4:34048 [12/Dec/2026:14:01:09.066] fe_https~ be_orders/dr 0/0/2/792/794 503 210 - - ---- 2/2/1/1/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:09.861030336Z 10.207.1.4:34040 [12/Dec/2026:14:01:07.061] fe_https~ be_orders/dr 0/0/1/2798/2799 503 210 - - ---- 1/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:10.066228545Z 10.207.1.4:34054 [12/Dec/2026:14:01:10.065] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 1/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:10.839670420Z [WARNING]  (8) : Health check for server be_orders/edge succeeded, reason: Layer7 check passed, code: 200, check duration: 2ms, status: 1/2 DOWN.
+gateway-1      | 2026-12-12T14:01:10.839670795Z Health check for server be_orders/edge succeeded, reason: Layer7 check passed, code: 200, check duration: 2ms, status: 1/2 DOWN.
+gateway-1      | 2026-12-12T14:01:11.068269128Z 10.207.1.4:34060 [12/Dec/2026:14:01:11.067] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 1/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:12.066988337Z 10.207.1.4:34072 [12/Dec/2026:14:01:12.065] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:12.826152338Z 10.207.1.2:39988 [12/Dec/2026:14:01:12.825] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:01:12.847246254Z Health check for server be_orders/edge succeeded, reason: Layer7 check passed, code: 200, check duration: 4ms, status: 3/3 UP.
+gateway-1      | 2026-12-12T14:01:12.847275338Z [WARNING]  (8) : Health check for server be_orders/edge succeeded, reason: Layer7 check passed, code: 200, check duration: 4ms, status: 3/3 UP.
+gateway-1      | 2026-12-12T14:01:12.847298629Z Server be_orders/edge is UP. 1 active and 0 backup servers online. 0 sessions requeued, 0 total in queue.
+gateway-1      | 2026-12-12T14:01:12.847309046Z [WARNING]  (8) : Server be_orders/edge is UP. 1 active and 0 backup servers online. 0 sessions requeued, 0 total in queue.
+gateway-1      | 2026-12-12T14:01:13.123039463Z 10.207.1.4:34074 [12/Dec/2026:14:01:13.067] fe_https~ be_orders/edge 0/0/2/52/54 201 230 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:14.074426171Z 10.207.1.4:34078 [12/Dec/2026:14:01:14.068] fe_https~ be_orders/edge 0/0/1/4/5 201 230 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:15.072698089Z 10.207.1.4:45424 [12/Dec/2026:14:01:15.066] fe_https~ be_orders/edge 0/0/2/3/5 201 230 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:16.071453297Z 10.207.1.4:45428 [12/Dec/2026:14:01:16.065] fe_https~ be_orders/edge 0/0/1/5/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:17.072822798Z 10.207.1.4:45444 [12/Dec/2026:14:01:17.065] fe_https~ be_orders/edge 0/0/1/5/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:17.824040548Z 10.207.1.2:42786 [12/Dec/2026:14:01:17.822] fe_https~ be_orders/edge 0/0/0/1/1 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:01:18.069306923Z 10.207.1.4:45460 [12/Dec/2026:14:01:18.065] fe_https~ be_orders/edge 0/0/1/2/3 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:19.070088924Z 10.207.1.4:45474 [12/Dec/2026:14:01:19.067] fe_https~ be_orders/edge 0/0/1/1/2 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:20.071323049Z 10.207.1.4:45490 [12/Dec/2026:14:01:20.066] fe_https~ be_orders/edge 0/0/1/3/4 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:21.093893550Z 10.207.1.4:45494 [12/Dec/2026:14:01:21.074] fe_https~ be_orders/edge 0/0/2/17/19 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:22.078889425Z 10.207.1.4:45510 [12/Dec/2026:14:01:22.068] fe_https~ be_orders/edge 0/0/1/9/10 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:22.827528967Z 10.207.1.2:42800 [12/Dec/2026:14:01:22.824] fe_https~ be_orders/edge 0/0/0/2/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:01:23.077348009Z 10.207.1.4:45514 [12/Dec/2026:14:01:23.071] fe_https~ be_orders/edge 0/0/1/4/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:24.078794718Z 10.207.1.4:45516 [12/Dec/2026:14:01:24.073] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:25.085199677Z 10.207.1.4:45388 [12/Dec/2026:14:01:25.067] fe_https~ be_orders/edge 0/0/2/15/17 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:26.075465136Z 10.207.1.4:45400 [12/Dec/2026:14:01:26.068] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:27.090308386Z 10.207.1.4:45416 [12/Dec/2026:14:01:27.069] fe_https~ be_orders/edge 0/0/1/19/20 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:27.829681220Z 10.207.1.2:52282 [12/Dec/2026:14:01:27.827] fe_https~ be_orders/edge 0/0/0/2/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:01:28.072652428Z 10.207.1.4:45426 [12/Dec/2026:14:01:28.066] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:29.068091720Z 10.207.1.4:45438 [12/Dec/2026:14:01:29.065] fe_https~ be_orders/edge 0/0/1/1/2 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:30.075813679Z 10.207.1.4:45442 [12/Dec/2026:14:01:30.067] fe_https~ be_orders/edge 0/0/3/4/7 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:31.097354638Z 10.207.1.4:45458 [12/Dec/2026:14:01:31.073] fe_https~ be_orders/edge 0/0/2/21/23 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:32.082019430Z 10.207.1.4:45474 [12/Dec/2026:14:01:32.067] fe_https~ be_orders/edge 0/0/2/12/14 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:32.828644014Z 10.207.1.2:52286 [12/Dec/2026:14:01:32.825] fe_https~ be_orders/edge 0/0/0/2/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:01:33.098468250Z 10.207.1.4:45478 [12/Dec/2026:14:01:33.073] fe_https~ be_orders/edge 0/0/2/22/24 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:34.079754333Z 10.207.1.4:45494 [12/Dec/2026:14:01:34.068] fe_https~ be_orders/edge 0/0/2/8/10 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:35.111052917Z 10.207.1.4:42772 [12/Dec/2026:14:01:35.068] fe_https~ be_orders/edge 0/0/1/40/41 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:36.086823376Z 10.207.1.4:42788 [12/Dec/2026:14:01:36.067] fe_https~ be_orders/edge 0/0/2/16/18 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:37.073349001Z 10.207.1.4:42794 [12/Dec/2026:14:01:37.065] fe_https~ be_orders/edge 0/0/1/6/7 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:37.825139585Z 10.207.1.2:38376 [12/Dec/2026:14:01:37.823] fe_https~ be_orders/edge 0/0/0/1/1 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:01:38.075932335Z 10.207.1.4:42810 [12/Dec/2026:14:01:38.069] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:39.082263836Z 10.207.1.4:42814 [12/Dec/2026:14:01:39.076] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:40.075529211Z 10.207.1.4:42822 [12/Dec/2026:14:01:40.069] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:41.076651170Z 10.207.1.4:42828 [12/Dec/2026:14:01:41.070] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:42.086986171Z 10.207.1.4:42832 [12/Dec/2026:14:01:42.079] fe_https~ be_orders/edge 0/0/3/3/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:42.832501004Z 10.207.1.2:38386 [12/Dec/2026:14:01:42.829] fe_https~ be_orders/edge 0/0/0/2/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:01:43.074485463Z 10.207.1.4:42834 [12/Dec/2026:14:01:43.068] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:44.073372171Z 10.207.1.4:42836 [12/Dec/2026:14:01:44.067] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:45.074454922Z 10.207.1.4:39110 [12/Dec/2026:14:01:45.068] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:46.076889131Z 10.207.1.4:39126 [12/Dec/2026:14:01:46.070] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:47.078143340Z 10.207.1.4:39136 [12/Dec/2026:14:01:47.072] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:47.826233965Z 10.207.1.2:52164 [12/Dec/2026:14:01:47.823] fe_https~ be_orders/edge 0/0/0/2/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:01:48.074705340Z 10.207.1.4:39144 [12/Dec/2026:14:01:48.068] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:49.082087049Z 10.207.1.4:39156 [12/Dec/2026:14:01:49.076] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:50.075522341Z 10.207.1.4:39160 [12/Dec/2026:14:01:50.069] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:51.072977675Z 10.207.1.4:39176 [12/Dec/2026:14:01:51.067] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:52.075061800Z 10.207.1.4:39186 [12/Dec/2026:14:01:52.068] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:52.828733384Z 10.207.1.2:52168 [12/Dec/2026:14:01:52.826] fe_https~ be_orders/edge 0/0/0/2/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:01:53.099920384Z 10.207.1.4:39194 [12/Dec/2026:14:01:53.074] fe_https~ be_orders/edge 0/0/1/23/24 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:54.080746801Z 10.207.1.4:39196 [12/Dec/2026:14:01:54.074] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:55.082637427Z 10.207.1.4:41466 [12/Dec/2026:14:01:55.077] fe_https~ be_orders/edge 0/0/1/4/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:56.084379469Z 10.207.1.4:41478 [12/Dec/2026:14:01:56.077] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:57.076517511Z 10.207.1.4:41492 [12/Dec/2026:14:01:57.071] fe_https~ be_orders/edge 0/0/1/4/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:57.829182845Z 10.207.1.2:46838 [12/Dec/2026:14:01:57.826] fe_https~ be_orders/edge 0/0/0/1/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:01:58.075708970Z 10.207.1.4:41502 [12/Dec/2026:14:01:58.070] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:01:59.075830470Z 10.207.1.4:41504 [12/Dec/2026:14:01:59.071] fe_https~ be_orders/edge 0/0/1/2/3 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:00.075236596Z 10.207.1.4:41510 [12/Dec/2026:14:02:00.068] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:01.071098346Z 10.207.1.4:41520 [12/Dec/2026:14:02:01.066] fe_https~ be_orders/edge 0/0/1/3/4 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:02.073503388Z 10.207.1.4:41528 [12/Dec/2026:14:02:02.067] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:02.827991472Z 10.207.1.2:46848 [12/Dec/2026:14:02:02.825] fe_https~ be_orders/edge 0/0/0/2/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:02:03.076919000Z 10.207.1.4:41542 [12/Dec/2026:14:02:03.071] fe_https~ be_orders/edge 0/0/1/3/4 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:04.079090792Z 10.207.1.4:41554 [12/Dec/2026:14:02:04.073] fe_https~ be_orders/edge 0/0/1/3/4 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:05.078794709Z 10.207.1.4:58516 [12/Dec/2026:14:02:05.071] fe_https~ be_orders/edge 0/0/2/5/7 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:06.078708001Z 10.207.1.4:58522 [12/Dec/2026:14:02:06.072] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:07.069713751Z 10.207.1.4:58526 [12/Dec/2026:14:02:07.066] fe_https~ be_orders/edge 0/0/1/2/3 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:07.823196585Z 10.207.1.2:53450 [12/Dec/2026:14:02:07.821] fe_https~ be_orders/edge 0/0/0/1/1 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:02:08.070242127Z 10.207.1.4:58530 [12/Dec/2026:14:02:08.066] fe_https~ be_orders/edge 0/0/1/2/3 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:09.075283086Z 10.207.1.4:58532 [12/Dec/2026:14:02:09.070] fe_https~ be_orders/edge 0/0/2/2/4 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:10.071702420Z 10.207.1.4:58540 [12/Dec/2026:14:02:10.066] fe_https~ be_orders/edge 0/0/1/3/4 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:11.076773170Z 10.207.1.4:58552 [12/Dec/2026:14:02:11.070] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:12.081101837Z 10.207.1.4:58564 [12/Dec/2026:14:02:12.075] fe_https~ be_orders/edge 0/0/1/4/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:12.826932671Z 10.207.1.2:53458 [12/Dec/2026:14:02:12.824] fe_https~ be_orders/edge 0/0/0/2/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:02:13.076329838Z 10.207.1.4:58566 [12/Dec/2026:14:02:13.070] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:14.080388713Z 10.207.1.4:58568 [12/Dec/2026:14:02:14.075] fe_https~ be_orders/edge 0/0/1/4/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:15.078583547Z 10.207.1.4:55604 [12/Dec/2026:14:02:15.072] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:16.079728297Z 10.207.1.4:55606 [12/Dec/2026:14:02:16.074] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:17.076473798Z 10.207.1.4:55608 [12/Dec/2026:14:02:17.069] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:17.830438965Z 10.207.1.2:59024 [12/Dec/2026:14:02:17.827] fe_https~ be_orders/edge 0/0/0/2/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:02:18.095142215Z 10.207.1.4:55614 [12/Dec/2026:14:02:18.075] fe_https~ be_orders/edge 0/0/2/16/18 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:19.078934966Z 10.207.1.4:55630 [12/Dec/2026:14:02:19.072] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:20.075888216Z 10.207.1.4:55642 [12/Dec/2026:14:02:20.068] fe_https~ be_orders/edge 0/0/3/3/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:21.071607716Z 10.207.1.4:55658 [12/Dec/2026:14:02:21.064] fe_https~ be_orders/edge 0/0/1/5/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:22.076817300Z 10.207.1.4:55666 [12/Dec/2026:14:02:22.073] fe_https~ be_orders/edge 0/0/1/2/3 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:22.835963301Z 10.207.1.2:59026 [12/Dec/2026:14:02:22.832] fe_https~ be_orders/edge 0/0/0/3/3 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:02:23.084951342Z 10.207.1.4:55680 [12/Dec/2026:14:02:23.078] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:24.072971718Z 10.207.1.4:55684 [12/Dec/2026:14:02:24.067] fe_https~ be_orders/edge 0/0/1/3/4 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:25.083414427Z 10.207.1.4:59864 [12/Dec/2026:14:02:25.076] fe_https~ be_orders/edge 0/0/3/3/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:26.073738802Z 10.207.1.4:59872 [12/Dec/2026:14:02:26.067] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:27.075852678Z 10.207.1.4:59884 [12/Dec/2026:14:02:27.068] fe_https~ be_orders/edge 0/0/2/4/6 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:27.832352303Z 10.207.1.2:35636 [12/Dec/2026:14:02:27.828] fe_https~ be_orders/edge 1/0/0/2/3 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:02:28.080659345Z 10.207.1.4:59894 [12/Dec/2026:14:02:28.074] fe_https~ be_orders/edge 0/0/1/4/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:29.073882887Z 10.207.1.4:59908 [12/Dec/2026:14:02:29.069] fe_https~ be_orders/edge 0/0/1/2/3 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:30.073440471Z 10.207.1.4:59918 [12/Dec/2026:14:02:30.067] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:31.081335138Z 10.207.1.4:59930 [12/Dec/2026:14:02:31.075] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:32.078520972Z 10.207.1.4:59944 [12/Dec/2026:14:02:32.072] fe_https~ be_orders/edge 0/0/2/3/5 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:32.828244930Z 10.207.1.2:35646 [12/Dec/2026:14:02:32.824] fe_https~ be_orders/edge 0/0/0/3/3 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:02:32.956659472Z Server be_orders/edge is going DOWN for maintenance. 0 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue.
+gateway-1      | 2026-12-12T14:02:32.956716722Z backend be_orders has no server available!
+gateway-1      | 2026-12-12T14:02:32.956667014Z [WARNING]  (8) : Server be_orders/edge is going DOWN for maintenance. 0 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue.
+gateway-1      | 2026-12-12T14:02:32.956743347Z [ALERT]    (8) : backend 'be_orders' has no server available!
+gateway-1      | 2026-12-12T14:02:33.067559416Z 10.207.1.4:59958 [12/Dec/2026:14:02:33.066] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:33.223211875Z Backup Server be_orders/dr was DOWN and now enters maintenance.
+gateway-1      | 2026-12-12T14:02:33.223220500Z [WARNING]  (8) : Backup Server be_orders/dr was DOWN and now enters maintenance.
+gateway-1      | 2026-12-12T14:02:34.066059833Z 10.207.1.4:59964 [12/Dec/2026:14:02:34.065] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:35.067412125Z 10.207.1.4:42808 [12/Dec/2026:14:02:35.066] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:36.069001834Z 10.207.1.4:42812 [12/Dec/2026:14:02:36.068] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:37.066314918Z 10.207.1.4:42828 [12/Dec/2026:14:02:37.065] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:37.823832377Z 10.207.1.2:43450 [12/Dec/2026:14:02:37.822] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:02:38.066570544Z 10.207.1.4:42838 [12/Dec/2026:14:02:38.065] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:39.067320461Z 10.207.1.4:42848 [12/Dec/2026:14:02:39.065] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:40.067392795Z 10.207.1.4:42850 [12/Dec/2026:14:02:40.066] fe_https~ be_orders/<NOSRV> 0/-1/-1/-1/0 503 202 - - SC-- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:40.411618503Z Server be_orders/edge is UP/READY (leaving forced maintenance).
+gateway-1      | 2026-12-12T14:02:40.411658878Z [WARNING]  (8) : Server be_orders/edge is UP/READY (leaving forced maintenance).
+gateway-1      | 2026-12-12T14:02:41.214578337Z Health check for server be_orders/edge succeeded, reason: Layer7 check passed, code: 200, check duration: 4ms, status: 3/3 UP.
+gateway-1      | 2026-12-12T14:02:41.214618003Z [WARNING]  (8) : Health check for server be_orders/edge succeeded, reason: Layer7 check passed, code: 200, check duration: 4ms, status: 3/3 UP.
+gateway-1      | 2026-12-12T14:02:41.891107129Z 10.207.1.1:62180 [12/Dec/2026:14:02:40.865] fe_https~ be_orders/edge 0/0/1008/17/1025 201 370 - - ---- 3/2/1/0/1 0/0 "POST /api/v1/orders HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:42.074520921Z 10.207.1.4:42858 [12/Dec/2026:14:02:41.065] fe_https~ be_orders/edge 0/0/1005/3/1008 201 231 - - ---- 2/1/0/0/1 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:42.078081462Z 10.207.1.4:42860 [12/Dec/2026:14:02:42.075] fe_https~ be_orders/edge 0/0/1/1/2 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:42.824579921Z 10.207.1.2:43460 [12/Dec/2026:14:02:42.822] fe_https~ be_orders/edge 0/0/0/1/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:02:42.893679671Z Backup Server be_orders/dr is UP/READY (leaving forced maintenance).
+gateway-1      | 2026-12-12T14:02:42.893686338Z [WARNING]  (8) : Backup Server be_orders/dr is UP/READY (leaving forced maintenance).
+gateway-1      | 2026-12-12T14:02:43.102940838Z 10.207.1.4:42868 [12/Dec/2026:14:02:43.076] fe_https~ be_orders/edge 0/0/1/25/26 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:44.094445796Z 10.207.1.4:42878 [12/Dec/2026:14:02:44.083] fe_https~ be_orders/edge 0/0/1/9/10 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:44.137979046Z [WARNING]  (8) : Health check for backup server be_orders/dr failed, reason: Layer7 wrong status, code: 503, info: "Service Unavailable", check duration: 2ms, status: 0/2 DOWN.
+gateway-1      | 2026-12-12T14:02:44.137981463Z Health check for backup server be_orders/dr failed, reason: Layer7 wrong status, code: 503, info: "Service Unavailable", check duration: 2ms, status: 0/2 DOWN.
+gateway-1      | 2026-12-12T14:02:44.138065421Z Backup Server be_orders/dr is DOWN. 1 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue.
+gateway-1      | 2026-12-12T14:02:44.138068838Z [WARNING]  (8) : Backup Server be_orders/dr is DOWN. 1 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue.
+gateway-1      | 2026-12-12T14:02:45.080042422Z 10.207.1.4:37706 [12/Dec/2026:14:02:45.075] fe_https~ be_orders/edge 0/0/2/2/4 201 231 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:46.087015339Z 10.207.1.4:37708 [12/Dec/2026:14:02:46.080] fe_https~ be_orders/edge 0/0/2/4/6 201 232 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:47.090171381Z 10.207.1.4:37712 [12/Dec/2026:14:02:47.081] fe_https~ be_orders/edge 0/0/3/5/8 201 232 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:47.834418132Z 10.207.1.2:59572 [12/Dec/2026:14:02:47.831] fe_https~ be_orders/edge 0/0/0/2/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:02:48.083817340Z 10.207.1.4:37720 [12/Dec/2026:14:02:48.077] fe_https~ be_orders/edge 0/0/2/4/6 201 232 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:49.082960341Z 10.207.1.4:37724 [12/Dec/2026:14:02:49.077] fe_https~ be_orders/edge 0/0/2/3/5 201 232 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:50.082051174Z 10.207.1.4:37726 [12/Dec/2026:14:02:50.077] fe_https~ be_orders/edge 0/0/1/3/4 201 232 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:51.085400216Z 10.207.1.4:37740 [12/Dec/2026:14:02:51.079] fe_https~ be_orders/edge 0/0/2/3/5 201 232 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:52.084381259Z 10.207.1.4:37748 [12/Dec/2026:14:02:52.078] fe_https~ be_orders/edge 0/0/2/3/5 201 232 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+gateway-1      | 2026-12-12T14:02:52.836649842Z 10.207.1.2:59578 [12/Dec/2026:14:02:52.833] fe_https~ be_orders/edge 1/0/0/1/2 200 142 - - ---- 2/1/0/0/0 0/0 "GET https://gateway/health/ready HTTP/2.0"
+gateway-1      | 2026-12-12T14:02:53.094386009Z 10.207.1.4:37754 [12/Dec/2026:14:02:53.088] fe_https~ be_orders/edge 0/0/2/3/5 201 232 - - ---- 2/1/0/0/0 0/0 "POST /api/v1/heartbeat HTTP/1.1"
+app-standby-1  | 2026-12-12T14:01:06.111291126Z INFO:     Started server process [1]
+app-standby-1  | 2026-12-12T14:01:06.111325668Z INFO:     Waiting for application startup.
+app-standby-1  | 2026-12-12T14:01:06.112850501Z INFO:     Application startup complete.
+app-standby-1  | 2026-12-12T14:01:06.113055168Z INFO:     Uvicorn running on https://0.0.0.0:8443 (Press CTRL+C to quit)
+app-standby-1  | 2026-12-12T14:01:06.117917043Z error connecting in 'pool-1': connection failed: connection to server at "10.207.8.6", port 5432 failed: Connection refused
+app-standby-1  | 2026-12-12T14:01:06.118052959Z 	Is the server running on that host and accepting TCP/IP connections?
+app-standby-1  | 2026-12-12T14:01:07.066122918Z error connecting in 'pool-1': connection failed: connection to server at "10.207.8.6", port 5432 failed: Connection refused
+app-standby-1  | 2026-12-12T14:01:07.066128501Z 	Is the server running on that host and accepting TCP/IP connections?
+app-standby-1  | 2026-12-12T14:01:07.203375668Z error connecting in 'pool-1': connection failed: connection to server at "10.207.8.6", port 5432 failed: Connection refused
+app-standby-1  | 2026-12-12T14:01:07.203382252Z 	Is the server running on that host and accepting TCP/IP connections?
+app-standby-1  | 2026-12-12T14:01:07.994323085Z error connecting in 'pool-1': connection failed: connection to server at "10.207.8.6", port 5432 failed: Connection refused
+app-standby-1  | 2026-12-12T14:01:07.994352377Z 	Is the server running on that host and accepting TCP/IP connections?
+app-standby-1  | 2026-12-12T14:01:09.375360378Z error connecting in 'pool-1': connection failed: connection to server at "10.207.8.6", port 5432 failed: Connection refused
+app-standby-1  | 2026-12-12T14:01:09.375366711Z 	Is the server running on that host and accepting TCP/IP connections?
+app-standby-1  | 2026-12-12T14:01:09.811077628Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1502.6, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:09.860878294Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 503, "duration_ms": 791.4, "scope": "probe:write", "client": "rpo-probe"}
+app-standby-1  | 2026-12-12T14:01:09.861027586Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 503, "duration_ms": 2797.68, "scope": "probe:write", "client": "rpo-probe"}
+app-standby-1  | 2026-12-12T14:01:11.817970337Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.15, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:13.324523088Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.37, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:13.825239921Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.08, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:15.834376964Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 0.81, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:17.842792215Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.12, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:18.322805340Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 0.66, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:19.849632758Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.53, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:21.854280592Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 0.97, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:23.327848426Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 2.12, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:23.858071051Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 0.55, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:25.864314219Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.41, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:27.869463678Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.46, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:28.326217053Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.39, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:29.878137096Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.65, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:31.884670597Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.14, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:33.325083750Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.28, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:33.894945750Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.18, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:35.902962126Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.86, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:37.906282127Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 0.8, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:38.333023794Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.73, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:39.919625211Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.48, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:41.933335795Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.35, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:43.327578254Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.3, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:43.951268630Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.38, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:45.962167172Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.67, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:47.966314090Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.07, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:48.323199840Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.05, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:49.981698549Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.1, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:13.123100546Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 51.75, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:13.778094130Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.12, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:14.074462963Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.76, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:14.854543797Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.27, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:15.072745880Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.58, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:16.071582089Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 4.31, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:16.860407839Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.73, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:17.072794715Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 4.54, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:17.824086965Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.65, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:18.069293090Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 1.66, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:18.777052090Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.62, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:18.863125132Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.5, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:19.070063591Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 1.33, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:20.071320299Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.29, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:20.872414175Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.68, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:51.992666467Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.49, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:21.093874466Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 16.82, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:22.078883175Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 8.93, "scope": "probe:write", "client": "rpo-probe"}
+app-standby-1  | 2026-12-12T14:01:53.327661676Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.4, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:54.002219051Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.43, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:56.012223594Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.95, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:58.018876845Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.38, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:01:58.327694220Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.09, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:00.028064846Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.85, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:22.827570009Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.58, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:22.886915801Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.36, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:23.077405634Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.0, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:23.777157218Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.51, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:24.078878801Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.92, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:24.894345885Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.29, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:25.085228677Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 14.69, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:26.075498344Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.81, "scope": "probe:write", "client": "rpo-probe"}
+app-standby-1  | 2026-12-12T14:02:02.038726472Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.31, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:03.327726833Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.37, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:04.046029333Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.46, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:06.052562668Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.35, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:08.060663794Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.04, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:08.324707877Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.26, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:10.068240878Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.27, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:12.078015337Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.21, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:13.325709546Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.46, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:26.899006928Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.48, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:27.090351053Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 18.96, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:27.829709886Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.09, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:28.072827970Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.86, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:28.776427387Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.54, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:28.902419554Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.84, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:29.068090470Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 1.17, "scope": "probe:write", "client": "rpo-probe"}
+app-standby-1  | 2026-12-12T14:02:14.081948130Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 0.98, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:16.085710797Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.05, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:18.091108465Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 0.63, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:18.328153757Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.61, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:20.096770966Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.31, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:22.099970592Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 0.62, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:23.332588884Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.54, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:24.104744301Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.23, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:26.113969511Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.22, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:30.075838846Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.58, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:30.918353138Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.44, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:31.097394555Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 20.8, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:32.082089805Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 11.36, "scope": "probe:write", "client": "rpo-probe"}
+app-standby-1  | 2026-12-12T14:02:28.122467678Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.47, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:28.334196762Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.56, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:30.127839137Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.2, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:32.133352972Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.48, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:33.322151041Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 0.91, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:38.322414377Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.15, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:43.324051879Z discarding closed connection: <psycopg.AsyncConnection [BAD] at 0xffffaa058350>
+app-standby-1  | 2026-12-12T14:02:43.324328963Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.87, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:32.828692847Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.49, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:43.325174796Z error connecting in 'pool-1': connection failed: connection to server at "10.207.8.6", port 5432 failed: Connection refused
+app-primary-1  | 2026-12-12T14:01:32.926834139Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.14, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:33.098490000Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 21.93, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:33.781393875Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.18, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:43.325178546Z 	Is the server running on that host and accepting TCP/IP connections?
+app-standby-1  | 2026-12-12T14:02:44.137780880Z discarding closed connection: <psycopg.AsyncConnection [BAD] at 0xffffaa070ec0>
+app-standby-1  | 2026-12-12T14:02:44.138070296Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.12, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:44.138914755Z error connecting in 'pool-1': connection failed: connection to server at "10.207.8.6", port 5432 failed: Connection refused
+app-standby-1  | 2026-12-12T14:02:44.138918963Z 	Is the server running on that host and accepting TCP/IP connections?
+app-standby-1  | 2026-12-12T14:02:44.411484297Z error connecting in 'pool-1': connection failed: connection to server at "10.207.8.6", port 5432 failed: Connection refused
+app-standby-1  | 2026-12-12T14:02:44.411496755Z 	Is the server running on that host and accepting TCP/IP connections?
+app-standby-1  | 2026-12-12T14:02:46.143059006Z discarding closed connection: <psycopg.AsyncConnection [BAD] at 0xffffaa0656a0>
+app-primary-1  | 2026-12-12T14:01:34.079782125Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 8.3, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:34.930396750Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.83, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:35.111087251Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 40.03, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:36.086955626Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 15.65, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:36.936362626Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.87, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:37.073340210Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 6.39, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:37.825182335Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.6, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:38.076042710Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.1, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:38.782420461Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.72, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:38.942995752Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.19, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:46.143478839Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.49, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:48.151310132Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 2.68, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:48.324894590Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.56, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:50.158526424Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 2.05, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:52.163717134Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.51, "scope": null, "client": null}
+app-standby-1  | 2026-12-12T14:02:53.326737384Z {"method": "GET", "path": "/health/ready", "status": 503, "duration_ms": 1.47, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:39.082278544Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.05, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:40.075599711Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.9, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:40.962652712Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.72, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:41.076713253Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.47, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:42.087088421Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.31, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:42.832602629Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.43, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:42.973119713Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.88, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:43.074507546Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.44, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:43.776988421Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.55, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:44.073405796Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.69, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:44.987260047Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.28, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:45.074479839Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.11, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:46.076945964Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.52, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:46.995826340Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.35, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:47.078171340Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.65, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:47.826294715Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.1, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:48.074763257Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.08, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:48.779494840Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.12, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:49.002647215Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.32, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:49.082121966Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.02, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:50.075552091Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.93, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:51.014292508Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.14, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:51.073010425Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.62, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:52.075161467Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.21, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:52.828849342Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.39, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:53.026303092Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.93, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:53.100018967Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 22.9, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:53.784537093Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.31, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:54.080891843Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.36, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:55.035572677Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.84, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:55.082641052Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.32, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:56.084484677Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.57, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:57.047531678Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.62, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:57.076520636Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.14, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:57.829268678Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.27, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:58.075755803Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.88, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:01:58.784912220Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.34, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:59.052359887Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.99, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:01:59.075830554Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.06, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:00.075339096Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.16, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:01.062325513Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.17, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:01.071156013Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.28, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:02.073592055Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.05, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:02.828057139Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.08, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:03.074338125Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.6, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:03.076903375Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.14, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:03.786115250Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.35, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:04.079240042Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.76, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:05.078883209Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 4.2, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:05.081131626Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.75, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:06.078767334Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.71, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:07.069730710Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 1.57, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:07.086471751Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.69, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:07.823227210Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.5, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:08.070226877Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.13, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:08.776610002Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.58, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:09.075321461Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.46, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:09.091456336Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.09, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:10.071792545Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.74, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:11.076846045Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.32, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:11.107706962Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.14, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:12.081237837Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.71, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:12.827049588Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.42, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:13.076447421Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.81, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:13.119524046Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.17, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:13.780466505Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.25, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:14.080421338Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.83, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:15.078555630Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.06, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:15.127403297Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.8, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:16.079774047Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.61, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:17.076612298Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.57, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:17.143438381Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.58, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:17.830533382Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.58, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:18.095127923Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 16.2, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:18.785088674Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.45, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:19.078977757Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.41, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:19.160174424Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.94, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:20.076017466Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.36, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:21.071612300Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 4.97, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:21.167849883Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.73, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:22.076826967Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 1.42, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:22.836025551Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.77, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:23.085047009Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.22, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:23.172984134Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.05, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:23.778913051Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.11, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:24.073006843Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.73, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:25.083453718Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.0, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:25.181181927Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.58, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:26.073769636Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.44, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:27.075920844Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.67, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:27.192642511Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.55, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:27.832418220Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.36, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:28.080719928Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.17, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:28.779231053Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.1, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:29.073897387Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.1, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:29.200910845Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.21, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:30.073493804Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 3.1, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:31.081372638Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.82, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:31.207423763Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.17, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:32.078560513Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.93, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:32.828443180Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 2.11, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:33.777097083Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.86, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:41.045363628Z INFO:     Started server process [1]
+app-primary-1  | 2026-12-12T14:02:41.045378253Z INFO:     Waiting for application startup.
+app-primary-1  | 2026-12-12T14:02:41.103144045Z INFO:     Application startup complete.
+app-primary-1  | 2026-12-12T14:02:41.103350962Z INFO:     Uvicorn running on https://0.0.0.0:8443 (Press CTRL+C to quit)
+app-primary-1  | 2026-12-12T14:02:41.214696045Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 2.31, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:41.891182295Z {"method": "POST", "path": "/api/v1/orders", "status": 201, "duration_ms": 15.39, "scope": "orders:write", "client": "loadgen"}
+app-primary-1  | 2026-12-12T14:02:42.074521379Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.32, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:42.078053796Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 1.16, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:42.824600588Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.82, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:43.102996004Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 24.35, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:43.218508254Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.56, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:43.780703838Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.45, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:44.094429838Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 8.69, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:45.080113172Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 1.92, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:45.222965214Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.71, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:46.087100881Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.74, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:47.090174090Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 4.39, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:47.231063923Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.53, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:47.834482840Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.18, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:48.083855840Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.91, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:48.780499590Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.25, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:49.082994841Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.76, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:49.244940466Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.22, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:50.082076216Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.2, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:51.085421216Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.37, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:51.256432633Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.15, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:52.084373967Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.3, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:52.836691884Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.13, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:53.094421717Z {"method": "POST", "path": "/api/v1/heartbeat", "status": 201, "duration_ms": 2.86, "scope": "probe:write", "client": "rpo-probe"}
+app-primary-1  | 2026-12-12T14:02:53.265939051Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 1.75, "scope": null, "client": null}
+app-primary-1  | 2026-12-12T14:02:53.776386968Z {"method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 0.71, "scope": null, "client": null}
+db-primary-1   | 2026-12-12T14:01:04.677859084Z The files belonging to this database system will be owned by user "postgres".
+db-primary-1   | 2026-12-12T14:01:04.677876167Z This user must also own the server process.
+db-primary-1   | 2026-12-12T14:01:04.677877417Z 
+db-primary-1   | 2026-12-12T14:01:04.677878084Z The database cluster will be initialized with locale "en_US.utf8".
+db-primary-1   | 2026-12-12T14:01:04.677878792Z The default database encoding has accordingly been set to "UTF8".
+db-primary-1   | 2026-12-12T14:01:04.677880667Z The default text search configuration will be set to "english".
+db-primary-1   | 2026-12-12T14:01:04.677881459Z 
+db-primary-1   | 2026-12-12T14:01:04.677882417Z Data page checksums are enabled.
+db-primary-1   | 2026-12-12T14:01:04.677884750Z 
+db-primary-1   | 2026-12-12T14:01:04.677885375Z fixing permissions on existing directory /var/lib/postgresql/18/docker ... ok
+db-primary-1   | 2026-12-12T14:01:04.681613375Z creating subdirectories ... ok
+db-primary-1   | 2026-12-12T14:01:04.681617584Z selecting dynamic shared memory implementation ... posix
+db-primary-1   | 2026-12-12T14:01:04.688211084Z selecting default "max_connections" ... 100
+db-primary-1   | 2026-12-12T14:01:04.697845584Z selecting default "shared_buffers" ... 128MB
+db-primary-1   | 2026-12-12T14:01:04.702586042Z selecting default time zone ... Etc/UTC
+db-primary-1   | 2026-12-12T14:01:04.702849542Z creating configuration files ... ok
+db-primary-1   | 2026-12-12T14:01:04.754122500Z running bootstrap script ... ok
+db-primary-1   | 2026-12-12T14:01:04.911406459Z performing post-bootstrap initialization ... ok
+db-primary-1   | 2026-12-12T14:01:05.035131125Z syncing data to disk ... ok
+db-primary-1   | 2026-12-12T14:01:05.035137209Z 
+db-primary-1   | 2026-12-12T14:01:05.035138125Z 
+db-primary-1   | 2026-12-12T14:01:05.035138834Z Success. You can now start the database server using:
+db-primary-1   | 2026-12-12T14:01:05.035139459Z 
+db-primary-1   | 2026-12-12T14:01:05.035140125Z     pg_ctl -D /var/lib/postgresql/18/docker -l logfile start
+db-primary-1   | 2026-12-12T14:01:05.035140750Z 
+db-primary-1   | 2026-12-12T14:01:05.035150334Z initdb: warning: enabling "trust" authentication for local connections
+db-primary-1   | 2026-12-12T14:01:05.035157584Z initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+db-primary-1   | 2026-12-12T14:01:05.057187292Z waiting for server to start....2026-12-12 14:01:05.057 UTC [85] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+db-primary-1   | 2026-12-12T14:01:05.057784876Z 2026-12-12 14:01:05.057 UTC [85] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-primary-1   | 2026-12-12T14:01:05.060002501Z 2026-12-12 14:01:05.059 UTC [91] LOG:  database system was shut down at 2026-12-12 14:01:04 UTC
+db-primary-1   | 2026-12-12T14:01:05.062289001Z 2026-12-12 14:01:05.062 UTC [85] LOG:  database system is ready to accept connections
+db-primary-1   | 2026-12-12T14:01:05.146141376Z  done
+db-primary-1   | 2026-12-12T14:01:05.146151251Z server started
+db-primary-1   | 2026-12-12T14:01:05.165097584Z 2026-12-12 14:01:05.165 UTC [98] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:05.165685626Z 2026-12-12 14:01:05.165 UTC [98] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:05.165859792Z 2026-12-12 14:01:05.165 UTC [98] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:01:05.183539751Z 2026-12-12 14:01:05.183 UTC [100] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:05.183986626Z 2026-12-12 14:01:05.183 UTC [100] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:05.184268334Z 2026-12-12 14:01:05.183 UTC [100] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:01:05.213070001Z CREATE DATABASE
+db-primary-1   | 2026-12-12T14:01:05.213184917Z 
+db-primary-1   | 2026-12-12T14:01:05.213749542Z 
+db-primary-1   | 2026-12-12T14:01:05.213754626Z /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/10-roles.sh
+db-primary-1   | 2026-12-12T14:01:05.231766459Z 2026-12-12 14:01:05.231 UTC [104] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:05.232064667Z 2026-12-12 14:01:05.231 UTC [104] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:05.232067834Z 2026-12-12 14:01:05.231 UTC [104] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:01:05.245703751Z 2026-12-12 14:01:05.245 UTC [113] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:05.245957167Z 2026-12-12 14:01:05.245 UTC [113] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:05.245959042Z 2026-12-12 14:01:05.245 UTC [113] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:01:05.247673834Z 10-roles.sh: role app_rw, replicator, monitoring, dr_operator (hasła SCRAM-SHA-256)
+db-primary-1   | 2026-12-12T14:01:05.247913501Z 
+db-primary-1   | 2026-12-12T14:01:05.247918292Z /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/20-schema.sql
+db-primary-1   | 2026-12-12T14:01:05.257701251Z 2026-12-12 14:01:05.257 UTC [115] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:05.257955667Z 2026-12-12 14:01:05.257 UTC [115] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:05.257957251Z 2026-12-12 14:01:05.257 UTC [115] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:01:05.260540042Z CREATE TABLE
+db-primary-1   | 2026-12-12T14:01:05.261472959Z CREATE TABLE
+db-primary-1   | 2026-12-12T14:01:05.263013751Z CREATE TABLE
+db-primary-1   | 2026-12-12T14:01:05.263702126Z CREATE INDEX
+db-primary-1   | 2026-12-12T14:01:05.264304792Z CREATE INDEX
+db-primary-1   | 2026-12-12T14:01:05.266089292Z CREATE TABLE
+db-primary-1   | 2026-12-12T14:01:05.267683084Z 
+db-primary-1   | 2026-12-12T14:01:05.267688251Z 
+db-primary-1   | 2026-12-12T14:01:05.267689001Z /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/21-api-keys.sql
+db-primary-1   | 2026-12-12T14:01:05.280917751Z 2026-12-12 14:01:05.279 UTC [117] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:05.280929501Z 2026-12-12 14:01:05.280 UTC [117] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:05.280931417Z 2026-12-12 14:01:05.280 UTC [117] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:01:05.283300792Z CREATE TABLE
+db-primary-1   | 2026-12-12T14:01:05.284563334Z REVOKE
+db-primary-1   | 2026-12-12T14:01:05.284978876Z REVOKE
+db-primary-1   | 2026-12-12T14:01:05.285494542Z GRANT
+db-primary-1   | 2026-12-12T14:01:05.287449959Z 
+db-primary-1   | 2026-12-12T14:01:05.287453292Z 
+db-primary-1   | 2026-12-12T14:01:05.287453959Z /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/22-api-keys.sh
+db-primary-1   | 2026-12-12T14:01:05.306095542Z 2026-12-12 14:01:05.306 UTC [122] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:05.306459667Z 2026-12-12 14:01:05.306 UTC [122] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:05.306463292Z 2026-12-12 14:01:05.306 UTC [122] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:01:05.308227042Z [22-api-keys] klucz klienta loadgen dodany (zakresy: orders:read,orders:write)
+db-primary-1   | 2026-12-12T14:01:05.325328459Z 2026-12-12 14:01:05.324 UTC [125] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:05.325336376Z 2026-12-12 14:01:05.324 UTC [125] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:05.325337667Z 2026-12-12 14:01:05.324 UTC [125] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:01:05.326755751Z [22-api-keys] klucz klienta rpo-probe dodany (zakresy: probe:write)
+db-primary-1   | 2026-12-12T14:01:05.326768084Z [22-api-keys] gotowe: dodane 2, bez zmian 0, pominięte linie 0
+db-primary-1   | 2026-12-12T14:01:05.327080542Z 
+db-primary-1   | 2026-12-12T14:01:05.327085542Z /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/23-heartbeats.sql
+db-primary-1   | 2026-12-12T14:01:05.337963792Z 2026-12-12 14:01:05.337 UTC [127] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:05.338192167Z 2026-12-12 14:01:05.338 UTC [127] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:05.338195626Z 2026-12-12 14:01:05.338 UTC [127] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:01:05.340702084Z CREATE TABLE
+db-primary-1   | 2026-12-12T14:01:05.341002584Z 
+db-primary-1   | 2026-12-12T14:01:05.341005251Z 
+db-primary-1   | 2026-12-12T14:01:05.341006084Z /usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/30-replication.sql
+db-primary-1   | 2026-12-12T14:01:05.350896417Z 2026-12-12 14:01:05.350 UTC [129] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:05.351247876Z 2026-12-12 14:01:05.351 UTC [129] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:05.351250042Z 2026-12-12 14:01:05.351 UTC [129] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:01:05.359307917Z  pg_create_physical_replication_slot 
+db-primary-1   | 2026-12-12T14:01:05.359310792Z -------------------------------------
+db-primary-1   | 2026-12-12T14:01:05.359311542Z  (dr_slot,0/1773EA0)
+db-primary-1   | 2026-12-12T14:01:05.359312167Z (1 row)
+db-primary-1   | 2026-12-12T14:01:05.359312792Z 
+db-primary-1   | 2026-12-12T14:01:05.359313376Z 
+db-primary-1   | 2026-12-12T14:01:05.359314126Z 
+db-primary-1   | 2026-12-12T14:01:05.359314709Z /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/README.md
+db-primary-1   | 2026-12-12T14:01:05.359315376Z 
+db-primary-1   | 2026-12-12T14:01:05.359315959Z waiting for server to shut down....2026-12-12 14:01:05.359 UTC [85] LOG:  received fast shutdown request
+db-primary-1   | 2026-12-12T14:01:05.360434459Z 2026-12-12 14:01:05.360 UTC [85] LOG:  aborting any active transactions
+db-primary-1   | 2026-12-12T14:01:05.361482334Z 2026-12-12 14:01:05.361 UTC [85] LOG:  background worker "logical replication launcher" (PID 95) exited with exit code 1
+db-primary-1   | 2026-12-12T14:01:05.361707001Z 2026-12-12 14:01:05.361 UTC [89] LOG:  shutting down
+db-primary-1   | 2026-12-12T14:01:05.364527501Z 2026-12-12 14:01:05.364 UTC [89] LOG:  checkpoint starting: shutdown immediate
+db-primary-1   | 2026-12-12T14:01:05.366775126Z 2026-12-12 14:01:05.366 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=132-7f8d6d75 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:05.376974751Z 2026-12-12 14:01:05.376 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1   | 2026-12-12T14:01:05.376983376Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1   | 2026-12-12T14:01:05.376984501Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1   | 2026-12-12T14:01:05.376985417Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1   | 2026-12-12T14:01:05.376989001Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1   | 2026-12-12T14:01:05.376989751Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1   | 2026-12-12T14:01:05.376990542Z                                     HINT: has a stanza-create been performed?
+db-primary-1   | 2026-12-12T14:01:05.376991209Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1   | 2026-12-12T14:01:05.376991917Z 2026-12-12 14:01:05.376 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1   | 2026-12-12T14:01:05.378316251Z 2026-12-12 14:01:05.378 UTC [94] LOG:  archive command failed with exit code 103
+db-primary-1   | 2026-12-12T14:01:05.378325042Z 2026-12-12 14:01:05.378 UTC [94] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1   | 2026-12-12T14:01:05.434777001Z 2026-12-12 14:01:05.434 UTC [89] LOG:  checkpoint complete: wrote 1002 buffers (6.1%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.014 s, sync=0.045 s, total=0.072 s; sync files=351, longest=0.002 s, average=0.001 s; distance=8752 kB, estimate=8752 kB; lsn=0/2000028, redo lsn=0/2000028
+db-primary-1   | 2026-12-12T14:01:05.437899917Z 2026-12-12 14:01:05.437 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=134-57b199d2 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:05.442562709Z 2026-12-12 14:01:05.442 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1   | 2026-12-12T14:01:05.442566667Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1   | 2026-12-12T14:01:05.442567626Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1   | 2026-12-12T14:01:05.442568376Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1   | 2026-12-12T14:01:05.442569084Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1   | 2026-12-12T14:01:05.442569751Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1   | 2026-12-12T14:01:05.442570417Z                                     HINT: has a stanza-create been performed?
+db-primary-1   | 2026-12-12T14:01:05.442571126Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1   | 2026-12-12T14:01:05.442607584Z 2026-12-12 14:01:05.442 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1   | 2026-12-12T14:01:05.443158126Z 2026-12-12 14:01:05.443 UTC [94] LOG:  archive command failed with exit code 103
+db-primary-1   | 2026-12-12T14:01:05.443159917Z 2026-12-12 14:01:05.443 UTC [94] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1   | 2026-12-12T14:01:06.446650293Z .2026-12-12 14:01:06.446 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=136-2f3b8594 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:06.451789543Z 2026-12-12 14:01:06.451 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1   | 2026-12-12T14:01:06.451795501Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1   | 2026-12-12T14:01:06.451796626Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1   | 2026-12-12T14:01:06.451797459Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1   | 2026-12-12T14:01:06.451798209Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1   | 2026-12-12T14:01:06.451798959Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1   | 2026-12-12T14:01:06.451799668Z                                     HINT: has a stanza-create been performed?
+db-primary-1   | 2026-12-12T14:01:06.451800334Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1   | 2026-12-12T14:01:06.451801043Z 2026-12-12 14:01:06.451 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1   | 2026-12-12T14:01:06.452347876Z 2026-12-12 14:01:06.452 UTC [94] LOG:  archive command failed with exit code 103
+db-primary-1   | 2026-12-12T14:01:06.452350418Z 2026-12-12 14:01:06.452 UTC [94] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1   | 2026-12-12T14:01:06.452351293Z 2026-12-12 14:01:06.452 UTC [94] WARNING:  archiving write-ahead log file "000000010000000000000001" failed too many times, will try again later
+db-primary-1   | 2026-12-12T14:01:06.455177626Z 2026-12-12 14:01:06.455 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=138-c8a768dc --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:06.459591126Z 2026-12-12 14:01:06.459 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1   | 2026-12-12T14:01:06.459596751Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1   | 2026-12-12T14:01:06.459597668Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1   | 2026-12-12T14:01:06.459598460Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1   | 2026-12-12T14:01:06.459599168Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1   | 2026-12-12T14:01:06.459599835Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1   | 2026-12-12T14:01:06.459600585Z                                     HINT: has a stanza-create been performed?
+db-primary-1   | 2026-12-12T14:01:06.459601210Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1   | 2026-12-12T14:01:06.459601876Z 2026-12-12 14:01:06.459 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1   | 2026-12-12T14:01:06.460085876Z 2026-12-12 14:01:06.460 UTC [94] LOG:  archive command failed with exit code 103
+db-primary-1   | 2026-12-12T14:01:06.460088835Z 2026-12-12 14:01:06.460 UTC [94] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1   | 2026-12-12T14:01:07.463192252Z .2026-12-12 14:01:07.463 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=146-655e0173 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:07.468109585Z 2026-12-12 14:01:07.468 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1   | 2026-12-12T14:01:07.468118918Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1   | 2026-12-12T14:01:07.468120127Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1   | 2026-12-12T14:01:07.468120960Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1   | 2026-12-12T14:01:07.468121668Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1   | 2026-12-12T14:01:07.468122377Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1   | 2026-12-12T14:01:07.468127460Z                                     HINT: has a stanza-create been performed?
+db-primary-1   | 2026-12-12T14:01:07.468128210Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1   | 2026-12-12T14:01:07.468128918Z 2026-12-12 14:01:07.468 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1   | 2026-12-12T14:01:07.468674418Z 2026-12-12 14:01:07.468 UTC [94] LOG:  archive command failed with exit code 103
+db-primary-1   | 2026-12-12T14:01:07.468678002Z 2026-12-12 14:01:07.468 UTC [94] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1   | 2026-12-12T14:01:08.486127669Z .2026-12-12 14:01:08.485 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=148-c7b39975 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:08.495746127Z 2026-12-12 14:01:08.495 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1   | 2026-12-12T14:01:08.495760085Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1   | 2026-12-12T14:01:08.495761794Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1   | 2026-12-12T14:01:08.495763002Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1   | 2026-12-12T14:01:08.495764085Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1   | 2026-12-12T14:01:08.495765169Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1   | 2026-12-12T14:01:08.495766210Z                                     HINT: has a stanza-create been performed?
+db-primary-1   | 2026-12-12T14:01:08.495767335Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1   | 2026-12-12T14:01:08.495768502Z 2026-12-12 14:01:08.495 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1   | 2026-12-12T14:01:08.497005044Z 2026-12-12 14:01:08.496 UTC [94] LOG:  archive command failed with exit code 103
+db-primary-1   | 2026-12-12T14:01:08.497012127Z 2026-12-12 14:01:08.496 UTC [94] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1   | 2026-12-12T14:01:08.497013794Z 2026-12-12 14:01:08.496 UTC [94] WARNING:  archiving write-ahead log file "000000010000000000000001" failed too many times, will try again later
+db-primary-1   | 2026-12-12T14:01:08.509448044Z 2026-12-12 14:01:08.509 UTC [85] LOG:  database system is shut down
+db-primary-1   | 2026-12-12T14:01:08.584978002Z  done
+db-primary-1   | 2026-12-12T14:01:08.585001211Z server stopped
+db-primary-1   | 2026-12-12T14:01:08.585924294Z 
+db-primary-1   | 2026-12-12T14:01:08.585931461Z PostgreSQL init process complete; ready for start up.
+db-primary-1   | 2026-12-12T14:01:08.585933086Z 
+db-primary-1   | 2026-12-12T14:01:08.600743794Z 2026-12-12 14:01:08.600 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+db-primary-1   | 2026-12-12T14:01:08.600877627Z 2026-12-12 14:01:08.600 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-primary-1   | 2026-12-12T14:01:08.600879919Z 2026-12-12 14:01:08.600 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-primary-1   | 2026-12-12T14:01:08.601748669Z 2026-12-12 14:01:08.601 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-primary-1   | 2026-12-12T14:01:08.603577669Z 2026-12-12 14:01:08.603 UTC [155] LOG:  database system was shut down at 2026-12-12 14:01:05 UTC
+db-primary-1   | 2026-12-12T14:01:08.605896836Z 2026-12-12 14:01:08.605 UTC [1] LOG:  database system is ready to accept connections
+db-primary-1   | 2026-12-12T14:01:08.610954461Z 2026-12-12 14:01:08.610 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=161-db846031 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:08.617716752Z 2026-12-12 14:01:08.617 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1   | 2026-12-12T14:01:08.617721127Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1   | 2026-12-12T14:01:08.617722377Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1   | 2026-12-12T14:01:08.617723419Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1   | 2026-12-12T14:01:08.617724461Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1   | 2026-12-12T14:01:08.617725419Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1   | 2026-12-12T14:01:08.617726461Z                                     HINT: has a stanza-create been performed?
+db-primary-1   | 2026-12-12T14:01:08.617727419Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1   | 2026-12-12T14:01:08.617728461Z 2026-12-12 14:01:08.617 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1   | 2026-12-12T14:01:08.618370377Z 2026-12-12 14:01:08.618 UTC [158] LOG:  archive command failed with exit code 103
+db-primary-1   | 2026-12-12T14:01:08.618378127Z 2026-12-12 14:01:08.618 UTC [158] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1   | 2026-12-12T14:01:08.677139086Z 2026-12-12 14:01:08.677 UTC [168] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=38986
+db-primary-1   | 2026-12-12T14:01:09.547747878Z 2026-12-12 14:01:09.547 UTC [169] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=59826
+db-primary-1   | 2026-12-12T14:01:09.553079753Z 2026-12-12 14:01:09.552 UTC [169] replicator@[unknown] 10.207.5.10 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:9)
+db-primary-1   | 2026-12-12T14:01:09.553087503Z 2026-12-12 14:01:09.552 UTC [169] replicator@[unknown] 10.207.5.10 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:01:09.553473919Z 2026-12-12 14:01:09.553 UTC [169] replicator@[unknown] 10.207.5.10 LOG:  received replication command: SHOW data_directory_mode
+db-primary-1   | 2026-12-12T14:01:09.553497878Z 2026-12-12 14:01:09.553 UTC [169] replicator@[unknown] 10.207.5.10 STATEMENT:  SHOW data_directory_mode
+db-primary-1   | 2026-12-12T14:01:09.553613294Z 2026-12-12 14:01:09.553 UTC [169] replicator@[unknown] 10.207.5.10 LOG:  received replication command: SHOW wal_segment_size
+db-primary-1   | 2026-12-12T14:01:09.553615711Z 2026-12-12 14:01:09.553 UTC [169] replicator@[unknown] 10.207.5.10 STATEMENT:  SHOW wal_segment_size
+db-primary-1   | 2026-12-12T14:01:09.553791294Z 2026-12-12 14:01:09.553 UTC [169] replicator@[unknown] 10.207.5.10 LOG:  received replication command: IDENTIFY_SYSTEM
+db-primary-1   | 2026-12-12T14:01:09.553794836Z 2026-12-12 14:01:09.553 UTC [169] replicator@[unknown] 10.207.5.10 STATEMENT:  IDENTIFY_SYSTEM
+db-primary-1   | 2026-12-12T14:01:09.554043128Z 2026-12-12 14:01:09.553 UTC [169] replicator@[unknown] 10.207.5.10 LOG:  received replication command: BASE_BACKUP ( LABEL 'pg_basebackup base backup',  PROGRESS,  CHECKPOINT 'fast',  WAIT 0,  MANIFEST 'yes',  TARGET 'client')
+db-primary-1   | 2026-12-12T14:01:09.554045878Z 2026-12-12 14:01:09.553 UTC [169] replicator@[unknown] 10.207.5.10 STATEMENT:  BASE_BACKUP ( LABEL 'pg_basebackup base backup',  PROGRESS,  CHECKPOINT 'fast',  WAIT 0,  MANIFEST 'yes',  TARGET 'client')
+db-primary-1   | 2026-12-12T14:01:09.559964503Z 2026-12-12 14:01:09.559 UTC [153] LOG:  checkpoint starting: immediate force wait
+db-primary-1   | 2026-12-12T14:01:09.572025753Z 2026-12-12 14:01:09.571 UTC [153] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.001 s, total=0.013 s; sync files=2, longest=0.001 s, average=0.001 s; distance=16384 kB, estimate=16384 kB; lsn=0/3000080, redo lsn=0/3000028
+db-primary-1   | 2026-12-12T14:01:09.575458294Z 2026-12-12 14:01:09.575 UTC [170] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=59836
+db-primary-1   | 2026-12-12T14:01:09.578727919Z 2026-12-12 14:01:09.578 UTC [170] replicator@[unknown] 10.207.5.10 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:9)
+db-primary-1   | 2026-12-12T14:01:09.578731753Z 2026-12-12 14:01:09.578 UTC [170] replicator@[unknown] 10.207.5.10 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:01:09.578926836Z 2026-12-12 14:01:09.578 UTC [170] replicator@[unknown] 10.207.5.10 LOG:  received replication command: SHOW data_directory_mode
+db-primary-1   | 2026-12-12T14:01:09.578928711Z 2026-12-12 14:01:09.578 UTC [170] replicator@[unknown] 10.207.5.10 STATEMENT:  SHOW data_directory_mode
+db-primary-1   | 2026-12-12T14:01:09.579709669Z 2026-12-12 14:01:09.579 UTC [170] replicator@[unknown] 10.207.5.10 LOG:  received replication command: IDENTIFY_SYSTEM
+db-primary-1   | 2026-12-12T14:01:09.579713128Z 2026-12-12 14:01:09.579 UTC [170] replicator@[unknown] 10.207.5.10 STATEMENT:  IDENTIFY_SYSTEM
+db-primary-1   | 2026-12-12T14:01:09.579891794Z 2026-12-12 14:01:09.579 UTC [170] replicator@[unknown] 10.207.5.10 LOG:  received replication command: START_REPLICATION SLOT "dr_slot" 0/3000000 TIMELINE 1
+db-primary-1   | 2026-12-12T14:01:09.579894378Z 2026-12-12 14:01:09.579 UTC [170] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/3000000 TIMELINE 1
+db-primary-1   | 2026-12-12T14:01:09.579895378Z 2026-12-12 14:01:09.579 UTC [170] replicator@[unknown] 10.207.5.10 LOG:  acquired physical replication slot "dr_slot"
+db-primary-1   | 2026-12-12T14:01:09.579896336Z 2026-12-12 14:01:09.579 UTC [170] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/3000000 TIMELINE 1
+db-primary-1   | 2026-12-12T14:01:09.616360294Z 2026-12-12 14:01:09.616 UTC [170] replicator@[unknown] 10.207.5.10 LOG:  released physical replication slot "dr_slot"
+db-primary-1   | 2026-12-12T14:01:09.616367086Z 2026-12-12 14:01:09.616 UTC [170] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/3000000 TIMELINE 1
+db-primary-1   | 2026-12-12T14:01:09.622024128Z 2026-12-12 14:01:09.621 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=172-32cd328f --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:09.628369836Z 2026-12-12 14:01:09.628 P00  ERROR: [103]: unable to find a valid repository:
+db-primary-1   | 2026-12-12T14:01:09.628376294Z                                     repo1: [FileMissingError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+db-primary-1   | 2026-12-12T14:01:09.628377128Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info' for read
+db-primary-1   | 2026-12-12T14:01:09.628377919Z                                     FileMissingError: unable to open missing file '/feniks/archive/feniks/archive.info.copy' for read
+db-primary-1   | 2026-12-12T14:01:09.628378586Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+db-primary-1   | 2026-12-12T14:01:09.628379211Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+db-primary-1   | 2026-12-12T14:01:09.628379878Z                                     HINT: has a stanza-create been performed?
+db-primary-1   | 2026-12-12T14:01:09.628383544Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+db-primary-1   | 2026-12-12T14:01:09.628384294Z 2026-12-12 14:01:09.628 P00   INFO: archive-push command end: aborted with exception [103]
+db-primary-1   | 2026-12-12T14:01:09.628991419Z 2026-12-12 14:01:09.628 UTC [158] LOG:  archive command failed with exit code 103
+db-primary-1   | 2026-12-12T14:01:09.628994336Z 2026-12-12 14:01:09.628 UTC [158] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/000000010000000000000001
+db-primary-1   | 2026-12-12T14:01:09.749071711Z 2026-12-12 14:01:09.749 UTC [173] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:09.749339253Z 2026-12-12 14:01:09.749 UTC [173] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:09.749342628Z 2026-12-12 14:01:09.749 UTC [173] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:01:09.757048419Z 2026-12-12 14:01:09.756 UTC [174] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:09.757304919Z 2026-12-12 14:01:09.757 UTC [174] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:09.757307669Z 2026-12-12 14:01:09.757 UTC [174] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+db-primary-1   | 2026-12-12T14:01:09.782484794Z 2026-12-12 14:01:09.782 UTC [175] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=59848
+db-primary-1   | 2026-12-12T14:01:09.785840169Z 2026-12-12 14:01:09.785 UTC [175] replicator@[unknown] 10.207.5.10 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:9)
+db-primary-1   | 2026-12-12T14:01:09.785843336Z 2026-12-12 14:01:09.785 UTC [175] replicator@[unknown] 10.207.5.10 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:01:09.786082711Z 2026-12-12 14:01:09.786 UTC [175] replicator@[unknown] 10.207.5.10 LOG:  received replication command: IDENTIFY_SYSTEM
+db-primary-1   | 2026-12-12T14:01:09.786084378Z 2026-12-12 14:01:09.786 UTC [175] replicator@[unknown] 10.207.5.10 STATEMENT:  IDENTIFY_SYSTEM
+db-primary-1   | 2026-12-12T14:01:09.786194003Z 2026-12-12 14:01:09.786 UTC [175] replicator@[unknown] 10.207.5.10 LOG:  received replication command: START_REPLICATION SLOT "dr_slot" 0/4000000 TIMELINE 1
+db-primary-1   | 2026-12-12T14:01:09.786195753Z 2026-12-12 14:01:09.786 UTC [175] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/4000000 TIMELINE 1
+db-primary-1   | 2026-12-12T14:01:09.786196461Z 2026-12-12 14:01:09.786 UTC [175] replicator@[unknown] 10.207.5.10 LOG:  acquired physical replication slot "dr_slot"
+db-primary-1   | 2026-12-12T14:01:09.786197211Z 2026-12-12 14:01:09.786 UTC [175] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/4000000 TIMELINE 1
+db-primary-1   | 2026-12-12T14:01:09.997702211Z 2026-12-12 14:01:09.997 UTC [176] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:09.998013670Z 2026-12-12 14:01:09.997 UTC [176] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:09.998016336Z 2026-12-12 14:01:09.997 UTC [176] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+db-primary-1   | 2026-12-12T14:01:10.019422295Z 2026-12-12 14:01:10.019 UTC [153] LOG:  checkpoint starting: immediate force wait
+db-primary-1   | 2026-12-12T14:01:10.035185545Z 2026-12-12 14:01:10.035 UTC [153] LOG:  checkpoint complete: wrote 1 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.016 s; sync files=1, longest=0.001 s, average=0.001 s; distance=32768 kB, estimate=32768 kB; lsn=0/5000080, redo lsn=0/5000028
+db-primary-1   | 2026-12-12T14:01:10.539594711Z 2026-12-12 14:01:10.539 UTC [177] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=35780
+db-primary-1   | 2026-12-12T14:01:10.548018753Z 2026-12-12 14:01:10.547 UTC [177] app_rw@orders 10.207.4.3 LOG:  connection authenticated: identity="app_rw" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:11)
+db-primary-1   | 2026-12-12T14:01:10.548035503Z 2026-12-12 14:01:10.547 UTC [177] app_rw@orders 10.207.4.3 LOG:  connection authorized: user=app_rw database=orders application_name=feniks-app-edge SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:01:10.636541961Z 2026-12-12 14:01:10.636 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000001] --compress-type=zst --exec-id=179-0e0bf236 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:10.705269628Z 2026-12-12 14:01:10.705 P00   INFO: pushed WAL file '000000010000000000000001' to the archive
+db-primary-1   | 2026-12-12T14:01:10.705277503Z 2026-12-12 14:01:10.705 P00   INFO: archive-push command end: completed successfully (71ms)
+db-primary-1   | 2026-12-12T14:01:10.709046628Z 2026-12-12 14:01:10.708 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000002] --compress-type=zst --exec-id=181-d95f7a9a --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:10.725091712Z 2026-12-12 14:01:10.725 P00   INFO: pushed WAL file '000000010000000000000002' to the archive
+db-primary-1   | 2026-12-12T14:01:10.725097462Z 2026-12-12 14:01:10.725 P00   INFO: archive-push command end: completed successfully (18ms)
+db-primary-1   | 2026-12-12T14:01:10.728316920Z 2026-12-12 14:01:10.728 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000003] --compress-type=zst --exec-id=183-5a90081f --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:10.743368003Z 2026-12-12 14:01:10.743 P00   INFO: pushed WAL file '000000010000000000000003' to the archive
+db-primary-1   | 2026-12-12T14:01:10.743371712Z 2026-12-12 14:01:10.743 P00   INFO: archive-push command end: completed successfully (16ms)
+db-primary-1   | 2026-12-12T14:01:10.746585212Z 2026-12-12 14:01:10.746 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000003.00000028.backup] --compress-type=zst --exec-id=185-9ad8a0c2 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:10.750622462Z 2026-12-12 14:01:10.750 P00   INFO: pushed WAL file '000000010000000000000003.00000028.backup' to the archive
+db-primary-1   | 2026-12-12T14:01:10.750625420Z 2026-12-12 14:01:10.750 P00   INFO: archive-push command end: completed successfully (5ms)
+db-primary-1   | 2026-12-12T14:01:10.753404962Z 2026-12-12 14:01:10.753 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000004] --compress-type=zst --exec-id=187-93545a1a --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:10.767018795Z 2026-12-12 14:01:10.766 P00   INFO: pushed WAL file '000000010000000000000004' to the archive
+db-primary-1   | 2026-12-12T14:01:10.767022587Z 2026-12-12 14:01:10.766 P00   INFO: archive-push command end: completed successfully (14ms)
+db-primary-1   | 2026-12-12T14:01:11.379792170Z 2026-12-12 14:01:11.379 UTC [188] [unknown]@[unknown] 10.207.4.4 LOG:  connection received: host=10.207.4.4 port=32886
+db-primary-1   | 2026-12-12T14:01:11.379863337Z 2026-12-12 14:01:11.379 UTC [189] [unknown]@[unknown] 10.207.4.4 LOG:  connection received: host=10.207.4.4 port=32892
+db-primary-1   | 2026-12-12T14:01:11.381487587Z 2026-12-12 14:01:11.381 UTC [188] monitoring@postgres 10.207.4.4 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+db-primary-1   | 2026-12-12T14:01:11.381489920Z 2026-12-12 14:01:11.381 UTC [188] monitoring@postgres 10.207.4.4 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:01:11.381926545Z 2026-12-12 14:01:11.381 UTC [189] monitoring@postgres 10.207.4.4 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+db-primary-1   | 2026-12-12T14:01:11.381929462Z 2026-12-12 14:01:11.381 UTC [189] monitoring@postgres 10.207.4.4 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:01:11.877268129Z 2026-12-12 14:01:11.877 UTC [190] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=35792
+db-primary-1   | 2026-12-12T14:01:11.882888587Z 2026-12-12 14:01:11.882 UTC [190] app_rw@orders 10.207.4.3 LOG:  connection authenticated: identity="app_rw" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:11)
+db-primary-1   | 2026-12-12T14:01:11.882897920Z 2026-12-12 14:01:11.882 UTC [190] app_rw@orders 10.207.4.3 LOG:  connection authorized: user=app_rw database=orders application_name=feniks-app-edge SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:01:12.311083087Z 2026-12-12 14:01:12.310 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000005] --compress-type=zst --exec-id=192-17205851 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:12.330162754Z 2026-12-12 14:01:12.330 P00   INFO: pushed WAL file '000000010000000000000005' to the archive
+db-primary-1   | 2026-12-12T14:01:12.330167796Z 2026-12-12 14:01:12.330 P00   INFO: archive-push command end: completed successfully (22ms)
+db-primary-1   | 2026-12-12T14:01:12.333648587Z 2026-12-12 14:01:12.333 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000005.00000028.backup] --compress-type=zst --exec-id=194-5ec71f00 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:12.337534504Z 2026-12-12 14:01:12.337 P00   INFO: pushed WAL file '000000010000000000000005.00000028.backup' to the archive
+db-primary-1   | 2026-12-12T14:01:12.337537462Z 2026-12-12 14:01:12.337 P00   INFO: archive-push command end: completed successfully (5ms)
+db-primary-1   | 2026-12-12T14:01:14.362280922Z 2026-12-12 14:01:14.362 UTC [201] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:14.362623463Z 2026-12-12 14:01:14.362 UTC [201] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:14.362627213Z 2026-12-12 14:01:14.362 UTC [201] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:01:14.508876713Z 2026-12-12 14:01:14.508 UTC [208] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:14.509164922Z 2026-12-12 14:01:14.509 UTC [208] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:14.509167338Z 2026-12-12 14:01:14.509 UTC [208] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:01:15.573873214Z 2026-12-12 14:01:15.573 UTC [215] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:15.574178756Z 2026-12-12 14:01:15.574 UTC [215] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:15.574182672Z 2026-12-12 14:01:15.574 UTC [215] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:01:15.747646172Z 2026-12-12 14:01:15.747 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000006] --compress-type=zst --exec-id=217-9889a9a4 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:15.883845131Z 2026-12-12 14:01:15.883 P00   INFO: pushed WAL file '000000010000000000000006' to the archive
+db-primary-1   | 2026-12-12T14:01:15.883867714Z 2026-12-12 14:01:15.883 P00   INFO: archive-push command end: completed successfully (137ms)
+db-primary-1   | 2026-12-12T14:01:15.959633131Z 2026-12-12 14:01:15.959 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000007] --compress-type=zst --exec-id=219-63ba34ef --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:16.152419464Z 2026-12-12 14:01:16.152 P00   INFO: pushed WAL file '000000010000000000000007' to the archive
+db-primary-1   | 2026-12-12T14:01:16.152428131Z 2026-12-12 14:01:16.152 P00   INFO: archive-push command end: completed successfully (194ms)
+db-primary-1   | 2026-12-12T14:01:16.190886714Z 2026-12-12 14:01:16.190 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000008] --compress-type=zst --exec-id=221-428c39f2 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:16.304237548Z 2026-12-12 14:01:16.304 P00   INFO: pushed WAL file '000000010000000000000008' to the archive
+db-primary-1   | 2026-12-12T14:01:16.304250381Z 2026-12-12 14:01:16.304 P00   INFO: archive-push command end: completed successfully (115ms)
+db-primary-1   | 2026-12-12T14:01:16.699928923Z 2026-12-12 14:01:16.699 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000009] --compress-type=zst --exec-id=223-a503e5a4 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:16.814892339Z 2026-12-12 14:01:16.814 P00   INFO: pushed WAL file '000000010000000000000009' to the archive
+db-primary-1   | 2026-12-12T14:01:16.814905006Z 2026-12-12 14:01:16.814 P00   INFO: archive-push command end: completed successfully (116ms)
+db-primary-1   | 2026-12-12T14:01:16.866971381Z 2026-12-12 14:01:16.866 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000A] --compress-type=zst --exec-id=225-240d5179 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:16.992622215Z 2026-12-12 14:01:16.992 P00   INFO: pushed WAL file '00000001000000000000000A' to the archive
+db-primary-1   | 2026-12-12T14:01:16.992630048Z 2026-12-12 14:01:16.992 P00   INFO: archive-push command end: completed successfully (127ms)
+db-primary-1   | 2026-12-12T14:01:17.043709340Z 2026-12-12 14:01:17.043 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000B] --compress-type=zst --exec-id=227-ed177b23 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:17.189655715Z 2026-12-12 14:01:17.189 P00   INFO: pushed WAL file '00000001000000000000000B' to the archive
+db-primary-1   | 2026-12-12T14:01:17.189662840Z 2026-12-12 14:01:17.189 P00   INFO: archive-push command end: completed successfully (147ms)
+db-primary-1   | 2026-12-12T14:01:17.197832215Z 2026-12-12 14:01:17.197 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000C] --compress-type=zst --exec-id=229-6f1a8211 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:17.312207215Z 2026-12-12 14:01:17.312 P00   INFO: pushed WAL file '00000001000000000000000C' to the archive
+db-primary-1   | 2026-12-12T14:01:17.312216381Z 2026-12-12 14:01:17.312 P00   INFO: archive-push command end: completed successfully (116ms)
+db-primary-1   | 2026-12-12T14:01:17.573955923Z 2026-12-12 14:01:17.573 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000D] --compress-type=zst --exec-id=231-697ebeea --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:01:17.679519340Z 2026-12-12 14:01:17.679 P00   INFO: pushed WAL file '00000001000000000000000D' to the archive
+db-primary-1   | 2026-12-12T14:01:17.679527257Z 2026-12-12 14:01:17.679 P00   INFO: archive-push command end: completed successfully (107ms)
+db-primary-1   | 2026-12-12T14:01:19.831834341Z 2026-12-12 14:01:19.831 UTC [238] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:01:19.832223633Z 2026-12-12 14:01:19.832 UTC [238] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:01:19.832226841Z 2026-12-12 14:01:19.832 UTC [238] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:01:26.382272094Z 2026-12-12 14:01:26.382 UTC [239] [unknown]@[unknown] 10.207.4.4 LOG:  connection received: host=10.207.4.4 port=43382
+db-primary-1   | 2026-12-12T14:01:26.385954886Z 2026-12-12 14:01:26.385 UTC [239] monitoring@postgres 10.207.4.4 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+db-primary-1   | 2026-12-12T14:01:26.385970886Z 2026-12-12 14:01:26.385 UTC [239] monitoring@postgres 10.207.4.4 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:01:38.700916836Z 2026-12-12 14:01:38.700 UTC [247] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49318
+db-primary-1   | 2026-12-12T14:01:41.386185920Z 2026-12-12 14:01:41.386 UTC [248] [unknown]@[unknown] 10.207.4.4 LOG:  connection received: host=10.207.4.4 port=49002
+db-primary-1   | 2026-12-12T14:01:41.389946420Z 2026-12-12 14:01:41.389 UTC [248] monitoring@postgres 10.207.4.4 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+db-primary-1   | 2026-12-12T14:01:41.389982379Z 2026-12-12 14:01:41.389 UTC [248] monitoring@postgres 10.207.4.4 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:01:56.384671177Z 2026-12-12 14:01:56.384 UTC [250] [unknown]@[unknown] 10.207.4.4 LOG:  connection received: host=10.207.4.4 port=43056
+db-primary-1   | 2026-12-12T14:01:56.388181302Z 2026-12-12 14:01:56.388 UTC [250] monitoring@postgres 10.207.4.4 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+db-primary-1   | 2026-12-12T14:01:56.388200261Z 2026-12-12 14:01:56.388 UTC [250] monitoring@postgres 10.207.4.4 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:02:08.740874669Z 2026-12-12 14:02:08.740 UTC [258] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=34190
+db-primary-1   | 2026-12-12T14:02:11.382717170Z 2026-12-12 14:02:11.382 UTC [259] [unknown]@[unknown] 10.207.4.4 LOG:  connection received: host=10.207.4.4 port=43282
+db-primary-1   | 2026-12-12T14:02:11.386102712Z 2026-12-12 14:02:11.386 UTC [259] monitoring@postgres 10.207.4.4 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+db-primary-1   | 2026-12-12T14:02:11.386118920Z 2026-12-12 14:02:11.386 UTC [259] monitoring@postgres 10.207.4.4 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:02:17.369324131Z 2026-12-12 14:02:17.369 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000E] --compress-type=zst --exec-id=261-30bbe717 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:02:17.433070506Z 2026-12-12 14:02:17.432 P00   INFO: pushed WAL file '00000001000000000000000E' to the archive
+db-primary-1   | 2026-12-12T14:02:17.433083256Z 2026-12-12 14:02:17.433 P00   INFO: archive-push command end: completed successfully (68ms)
+db-primary-1   | 2026-12-12T14:02:20.779631883Z 2026-12-12 14:02:20.779 UTC [268] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:20.780148466Z 2026-12-12 14:02:20.780 UTC [268] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:20.780157050Z 2026-12-12 14:02:20.780 UTC [268] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:02:20.823084966Z 2026-12-12 14:02:20.823 UTC [276] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:20.823350883Z 2026-12-12 14:02:20.823 UTC [276] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:20.823353550Z 2026-12-12 14:02:20.823 UTC [276] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:02:20.928365883Z 2026-12-12 14:02:20.928 UTC [283] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:20.928645133Z 2026-12-12 14:02:20.928 UTC [283] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:20.928647425Z 2026-12-12 14:02:20.928 UTC [283] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:02:21.224070175Z 2026-12-12 14:02:21.224 UTC [292] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:21.224347133Z 2026-12-12 14:02:21.224 UTC [292] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:21.224353967Z 2026-12-12 14:02:21.224 UTC [292] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:02:21.285413758Z 2026-12-12 14:02:21.285 UTC [300] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:21.285674592Z 2026-12-12 14:02:21.285 UTC [300] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:21.285678175Z 2026-12-12 14:02:21.285 UTC [300] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:02:21.589612883Z 2026-12-12 14:02:21.589 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000001000000000000000F] --compress-type=zst --exec-id=302-2e6aa8fb --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:02:21.701243675Z 2026-12-12 14:02:21.701 P00   INFO: pushed WAL file '00000001000000000000000F' to the archive
+db-primary-1   | 2026-12-12T14:02:21.701252175Z 2026-12-12 14:02:21.701 P00   INFO: archive-push command end: completed successfully (113ms)
+db-primary-1   | 2026-12-12T14:02:22.329788092Z 2026-12-12 14:02:22.329 UTC [309] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:22.330240300Z 2026-12-12 14:02:22.330 UTC [309] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:22.330246300Z 2026-12-12 14:02:22.330 UTC [309] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:02:26.382272136Z 2026-12-12 14:02:26.382 UTC [314] [unknown]@[unknown] 10.207.4.4 LOG:  connection received: host=10.207.4.4 port=44724
+db-primary-1   | 2026-12-12T14:02:26.385395552Z 2026-12-12 14:02:26.385 UTC [314] monitoring@postgres 10.207.4.4 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+db-primary-1   | 2026-12-12T14:02:26.385422969Z 2026-12-12 14:02:26.385 UTC [314] monitoring@postgres 10.207.4.4 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:02:33.713679750Z 2026-12-12 14:02:33.713 UTC [322] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:33.714058000Z 2026-12-12 14:02:33.714 UTC [322] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:33.714062250Z 2026-12-12 14:02:33.714 UTC [322] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:02:33.805228208Z 2026-12-12 14:02:33.805 UTC [329] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:33.805496417Z 2026-12-12 14:02:33.805 UTC [329] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:33.805498917Z 2026-12-12 14:02:33.805 UTC [329] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:02:33.814927292Z 2026-12-12 14:02:33.814 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000010000000000000010] --compress-type=zst --exec-id=331-c619724c --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:02:33.869158208Z 2026-12-12 14:02:33.869 P00   INFO: pushed WAL file '000000010000000000000010' to the archive
+db-primary-1   | 2026-12-12T14:02:33.869167625Z 2026-12-12 14:02:33.869 P00   INFO: archive-push command end: completed successfully (56ms)
+db-primary-1   | 2026-12-12T14:02:33.901658750Z 2026-12-12 14:02:33.901 UTC [338] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:33.901919000Z 2026-12-12 14:02:33.901 UTC [338] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:33.901922708Z 2026-12-12 14:02:33.901 UTC [338] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:02:37.912020794Z 2026-12-12 14:02:37.911 UTC [190] app_rw@orders 10.207.4.3 LOG:  SSL error: unexpected eof while reading
+db-primary-1   | 2026-12-12T14:02:37.912044627Z 2026-12-12 14:02:37.911 UTC [190] app_rw@orders 10.207.4.3 LOG:  could not receive data from client: Connection reset by peer
+db-primary-1   | 2026-12-12T14:02:37.912126877Z 2026-12-12 14:02:37.912 UTC [177] app_rw@orders 10.207.4.3 LOG:  SSL error: unexpected eof while reading
+db-primary-1   | 2026-12-12T14:02:37.913493502Z 2026-12-12 14:02:37.912 UTC [177] app_rw@orders 10.207.4.3 LOG:  could not receive data from client: Connection reset by peer
+db-primary-1   | 2026-12-12T14:02:38.116880544Z 2026-12-12 14:02:38.116 UTC [1] LOG:  received fast shutdown request
+db-primary-1   | 2026-12-12T14:02:38.117845335Z 2026-12-12 14:02:38.117 UTC [1] LOG:  aborting any active transactions
+db-primary-1   | 2026-12-12T14:02:38.118047502Z 2026-12-12 14:02:38.117 UTC [189] monitoring@postgres 10.207.4.4 FATAL:  terminating connection due to administrator command
+db-primary-1   | 2026-12-12T14:02:38.119331210Z 2026-12-12 14:02:38.119 UTC [1] LOG:  background worker "logical replication launcher" (PID 159) exited with exit code 1
+db-primary-1   | 2026-12-12T14:02:38.119729877Z 2026-12-12 14:02:38.119 UTC [153] LOG:  shutting down
+db-primary-1   | 2026-12-12T14:02:38.131008710Z 2026-12-12 14:02:38.130 UTC [153] LOG:  checkpoint starting: shutdown immediate
+db-primary-1   | 2026-12-12T14:02:38.245961585Z 2026-12-12 14:02:38.245 UTC [153] LOG:  checkpoint complete: wrote 13506 buffers (82.4%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 16 recycled; write=0.074 s, sync=0.016 s, total=0.116 s; sync files=77, longest=0.014 s, average=0.001 s; distance=196608 kB, estimate=196608 kB; lsn=0/11000028, redo lsn=0/11000028
+db-primary-1   | 2026-12-12T14:02:38.246062752Z 2026-12-12 14:02:38.246 UTC [175] replicator@[unknown] 10.207.5.10 LOG:  released physical replication slot "dr_slot"
+db-primary-1   | 2026-12-12T14:02:38.263858002Z 2026-12-12 14:02:38.263 UTC [1] LOG:  database system is shut down
+db-primary-1   | 2026-12-12T14:02:39.705295919Z 
+db-primary-1   | 2026-12-12T14:02:39.705313961Z PostgreSQL Database directory appears to contain a database; Skipping initialization
+db-primary-1   | 2026-12-12T14:02:39.705316336Z 
+db-primary-1   | 2026-12-12T14:02:39.719758253Z 2026-12-12 14:02:39.719 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+db-primary-1   | 2026-12-12T14:02:39.719802169Z 2026-12-12 14:02:39.719 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-primary-1   | 2026-12-12T14:02:39.719805169Z 2026-12-12 14:02:39.719 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-primary-1   | 2026-12-12T14:02:39.720991753Z 2026-12-12 14:02:39.720 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+db-primary-1   | 2026-12-12T14:02:39.723486669Z 2026-12-12 14:02:39.723 UTC [64] LOG:  database system was shut down at 2026-12-12 14:02:37 UTC
+db-primary-1   | 2026-12-12T14:02:39.725102544Z 2026-12-12 14:02:39.725 UTC [1] LOG:  database system is ready to accept connections
+db-primary-1   | 2026-12-12T14:02:39.764395711Z 2026-12-12 14:02:39.764 UTC [75] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:39.764757586Z 2026-12-12 14:02:39.764 UTC [75] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:39.764762378Z 2026-12-12 14:02:39.764 UTC [75] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:02:40.026667336Z 2026-12-12 14:02:40.026 UTC [97] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:40.027057086Z 2026-12-12 14:02:40.027 UTC [97] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:40.027061461Z 2026-12-12 14:02:40.027 UTC [97] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:02:40.349126545Z 2026-12-12 14:02:40.349 UTC [98] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:40.349418503Z 2026-12-12 14:02:40.349 UTC [98] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:40.349424461Z 2026-12-12 14:02:40.349 UTC [98] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:02:40.354200545Z 2026-12-12 14:02:40.354 UTC [99] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:40.354425086Z 2026-12-12 14:02:40.354 UTC [99] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:40.354428253Z 2026-12-12 14:02:40.354 UTC [99] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+db-primary-1   | 2026-12-12T14:02:40.753365503Z 2026-12-12 14:02:40.753 UTC [106] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:40.753635545Z 2026-12-12 14:02:40.753 UTC [106] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:40.753640295Z 2026-12-12 14:02:40.753 UTC [106] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:02:40.845417212Z 2026-12-12 14:02:40.845 UTC [113] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:40.845677545Z 2026-12-12 14:02:40.845 UTC [113] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:40.845680462Z 2026-12-12 14:02:40.845 UTC [113] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql
+db-primary-1   | 2026-12-12T14:02:41.109452253Z 2026-12-12 14:02:41.109 UTC [114] [unknown]@[unknown] 10.207.4.5 LOG:  connection received: host=10.207.4.5 port=43292
+db-primary-1   | 2026-12-12T14:02:41.114346378Z 2026-12-12 14:02:41.114 UTC [114] app_rw@orders 10.207.4.5 LOG:  connection authenticated: identity="app_rw" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:11)
+db-primary-1   | 2026-12-12T14:02:41.114349962Z 2026-12-12 14:02:41.114 UTC [114] app_rw@orders 10.207.4.5 LOG:  connection authorized: user=app_rw database=orders application_name=feniks-app-edge SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:02:41.392380670Z 2026-12-12 14:02:41.392 UTC [115] [unknown]@[unknown] 10.207.4.4 LOG:  connection received: host=10.207.4.4 port=40774
+db-primary-1   | 2026-12-12T14:02:41.396169920Z 2026-12-12 14:02:41.396 UTC [115] monitoring@postgres 10.207.4.4 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+db-primary-1   | 2026-12-12T14:02:41.396184420Z 2026-12-12 14:02:41.396 UTC [115] monitoring@postgres 10.207.4.4 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:02:41.691605712Z 2026-12-12 14:02:41.691 UTC [121] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=55460
+db-primary-1   | 2026-12-12T14:02:42.025177462Z 2026-12-12 14:02:42.025 UTC [128] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:42.025569379Z 2026-12-12 14:02:42.025 UTC [128] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:42.025577587Z 2026-12-12 14:02:42.025 UTC [128] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:02:42.713605712Z 2026-12-12 14:02:42.713 UTC [129] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=58206
+db-primary-1   | 2026-12-12T14:02:42.719011046Z 2026-12-12 14:02:42.718 UTC [129] replicator@[unknown] 10.207.5.10 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:9)
+db-primary-1   | 2026-12-12T14:02:42.719022462Z 2026-12-12 14:02:42.718 UTC [129] replicator@[unknown] 10.207.5.10 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:02:42.719276587Z 2026-12-12 14:02:42.719 UTC [129] replicator@[unknown] 10.207.5.10 LOG:  received replication command: SHOW data_directory_mode
+db-primary-1   | 2026-12-12T14:02:42.719280629Z 2026-12-12 14:02:42.719 UTC [129] replicator@[unknown] 10.207.5.10 STATEMENT:  SHOW data_directory_mode
+db-primary-1   | 2026-12-12T14:02:42.719459671Z 2026-12-12 14:02:42.719 UTC [129] replicator@[unknown] 10.207.5.10 LOG:  received replication command: SHOW wal_segment_size
+db-primary-1   | 2026-12-12T14:02:42.719462254Z 2026-12-12 14:02:42.719 UTC [129] replicator@[unknown] 10.207.5.10 STATEMENT:  SHOW wal_segment_size
+db-primary-1   | 2026-12-12T14:02:42.719667796Z 2026-12-12 14:02:42.719 UTC [129] replicator@[unknown] 10.207.5.10 LOG:  received replication command: IDENTIFY_SYSTEM
+db-primary-1   | 2026-12-12T14:02:42.719670087Z 2026-12-12 14:02:42.719 UTC [129] replicator@[unknown] 10.207.5.10 STATEMENT:  IDENTIFY_SYSTEM
+db-primary-1   | 2026-12-12T14:02:42.719818671Z 2026-12-12 14:02:42.719 UTC [129] replicator@[unknown] 10.207.5.10 LOG:  received replication command: BASE_BACKUP ( LABEL 'pg_basebackup base backup',  PROGRESS,  CHECKPOINT 'fast',  WAIT 0,  MANIFEST 'yes',  TARGET 'client')
+db-primary-1   | 2026-12-12T14:02:42.719822796Z 2026-12-12 14:02:42.719 UTC [129] replicator@[unknown] 10.207.5.10 STATEMENT:  BASE_BACKUP ( LABEL 'pg_basebackup base backup',  PROGRESS,  CHECKPOINT 'fast',  WAIT 0,  MANIFEST 'yes',  TARGET 'client')
+db-primary-1   | 2026-12-12T14:02:42.724624046Z 2026-12-12 14:02:42.724 UTC [62] LOG:  checkpoint starting: immediate force wait
+db-primary-1   | 2026-12-12T14:02:42.727716546Z 2026-12-12 14:02:42.727 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000020000000000000014] --compress-type=zst --exec-id=131-1942f08a --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:02:42.731660379Z 2026-12-12 14:02:42.731 UTC [62] LOG:  checkpoint complete: wrote 16 buffers (0.1%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.003 s, total=0.008 s; sync files=16, longest=0.002 s, average=0.001 s; distance=12184 kB, estimate=12184 kB; lsn=0/15000080, redo lsn=0/15000028
+db-primary-1   | 2026-12-12T14:02:42.736687962Z 2026-12-12 14:02:42.736 UTC [132] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=58216
+db-primary-1   | 2026-12-12T14:02:42.740346462Z 2026-12-12 14:02:42.740 UTC [132] replicator@[unknown] 10.207.5.10 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:9)
+db-primary-1   | 2026-12-12T14:02:42.740353754Z 2026-12-12 14:02:42.740 UTC [132] replicator@[unknown] 10.207.5.10 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:02:42.740569504Z 2026-12-12 14:02:42.740 UTC [132] replicator@[unknown] 10.207.5.10 LOG:  received replication command: SHOW data_directory_mode
+db-primary-1   | 2026-12-12T14:02:42.740571921Z 2026-12-12 14:02:42.740 UTC [132] replicator@[unknown] 10.207.5.10 STATEMENT:  SHOW data_directory_mode
+db-primary-1   | 2026-12-12T14:02:42.741671129Z 2026-12-12 14:02:42.741 UTC [132] replicator@[unknown] 10.207.5.10 LOG:  received replication command: IDENTIFY_SYSTEM
+db-primary-1   | 2026-12-12T14:02:42.741686754Z 2026-12-12 14:02:42.741 UTC [132] replicator@[unknown] 10.207.5.10 STATEMENT:  IDENTIFY_SYSTEM
+db-primary-1   | 2026-12-12T14:02:42.742111921Z 2026-12-12 14:02:42.742 UTC [132] replicator@[unknown] 10.207.5.10 LOG:  received replication command: TIMELINE_HISTORY 2
+db-primary-1   | 2026-12-12T14:02:42.742122337Z 2026-12-12 14:02:42.742 UTC [132] replicator@[unknown] 10.207.5.10 STATEMENT:  TIMELINE_HISTORY 2
+db-primary-1   | 2026-12-12T14:02:42.742479671Z 2026-12-12 14:02:42.742 UTC [132] replicator@[unknown] 10.207.5.10 LOG:  received replication command: START_REPLICATION SLOT "dr_slot" 0/15000000 TIMELINE 2
+db-primary-1   | 2026-12-12T14:02:42.742490837Z 2026-12-12 14:02:42.742 UTC [132] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/15000000 TIMELINE 2
+db-primary-1   | 2026-12-12T14:02:42.742496587Z 2026-12-12 14:02:42.742 UTC [132] replicator@[unknown] 10.207.5.10 LOG:  acquired physical replication slot "dr_slot"
+db-primary-1   | 2026-12-12T14:02:42.742497962Z 2026-12-12 14:02:42.742 UTC [132] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/15000000 TIMELINE 2
+db-primary-1   | 2026-12-12T14:02:42.767343546Z 2026-12-12 14:02:42.766 P00   INFO: pushed WAL file '000000020000000000000014' to the archive
+db-primary-1   | 2026-12-12T14:02:42.767350671Z 2026-12-12 14:02:42.766 P00   INFO: archive-push command end: completed successfully (40ms)
+db-primary-1   | 2026-12-12T14:02:42.800033754Z 2026-12-12 14:02:42.799 UTC [139] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:42.800329213Z 2026-12-12 14:02:42.800 UTC [139] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:42.800333546Z 2026-12-12 14:02:42.800 UTC [139] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+db-primary-1   | 2026-12-12T14:02:43.109731046Z 2026-12-12 14:02:43.109 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000020000000000000015] --compress-type=zst --exec-id=141-b7d3254b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:02:43.125967379Z 2026-12-12 14:02:43.125 P00   INFO: pushed WAL file '000000020000000000000015' to the archive
+db-primary-1   | 2026-12-12T14:02:43.125974421Z 2026-12-12 14:02:43.125 P00   INFO: archive-push command end: completed successfully (17ms)
+db-primary-1   | 2026-12-12T14:02:43.129626338Z 2026-12-12 14:02:43.129 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000020000000000000015.00000028.backup] --compress-type=zst --exec-id=143-918518cc --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:02:43.136331838Z 2026-12-12 14:02:43.136 P00   INFO: pushed WAL file '000000020000000000000015.00000028.backup' to the archive
+db-primary-1   | 2026-12-12T14:02:43.136353546Z 2026-12-12 14:02:43.136 P00   INFO: archive-push command end: completed successfully (8ms)
+db-primary-1   | 2026-12-12T14:02:43.152003046Z 2026-12-12 14:02:43.151 UTC [144] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:43.152336713Z 2026-12-12 14:02:43.152 UTC [144] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:43.152344754Z 2026-12-12 14:02:43.152 UTC [144] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres
+db-primary-1   | 2026-12-12T14:02:43.156143796Z 2026-12-12 14:02:43.156 UTC [62] LOG:  checkpoint starting: immediate force wait
+db-primary-1   | 2026-12-12T14:02:43.163171629Z 2026-12-12 14:02:43.163 UTC [62] LOG:  checkpoint complete: wrote 2 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 1 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.008 s; sync files=3, longest=0.001 s, average=0.001 s; distance=16384 kB, estimate=16384 kB; lsn=0/16000080, redo lsn=0/16000028
+db-primary-1   | 2026-12-12T14:02:43.163310838Z 2026-12-12 14:02:43.163 UTC [144] postgres@postgres [local] LOG:  restore point "pgBackRest Archive Check" created at 0/16000160
+db-primary-1   | 2026-12-12T14:02:43.163314213Z 2026-12-12 14:02:43.163 UTC [144] postgres@postgres [local] STATEMENT:  select pg_catalog.pg_create_restore_point('pgBackRest Archive Check')::text
+db-primary-1   | 2026-12-12T14:02:43.170436004Z 2026-12-12 14:02:43.170 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000020000000000000016] --compress-type=zst --exec-id=146-25467a58 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:02:43.185220463Z 2026-12-12 14:02:43.185 P00   INFO: pushed WAL file '000000020000000000000016' to the archive
+db-primary-1   | 2026-12-12T14:02:43.185234171Z 2026-12-12 14:02:43.185 P00   INFO: archive-push command end: completed successfully (16ms)
+db-primary-1   | 2026-12-12T14:02:44.989062089Z 2026-12-12 14:02:44.988 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000020000000000000017] --compress-type=zst --exec-id=148-5411b604 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:02:45.008197880Z 2026-12-12 14:02:45.008 UTC [132] replicator@[unknown] 10.207.5.10 LOG:  released physical replication slot "dr_slot"
+db-primary-1   | 2026-12-12T14:02:45.008212922Z 2026-12-12 14:02:45.008 UTC [132] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/15000000 TIMELINE 2
+db-primary-1   | 2026-12-12T14:02:45.009149005Z 2026-12-12 14:02:45.009 P00   INFO: pushed WAL file '000000020000000000000017' to the archive
+db-primary-1   | 2026-12-12T14:02:45.009157714Z 2026-12-12 14:02:45.009 P00   INFO: archive-push command end: completed successfully (22ms)
+db-primary-1   | 2026-12-12T14:02:45.013229589Z 2026-12-12 14:02:45.013 P00   INFO: archive-push command begin 2.60.1: [pg_wal/000000020000000000000016.00000028.backup] --compress-type=zst --exec-id=150-423c29cc --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+db-primary-1   | 2026-12-12T14:02:45.018027464Z 2026-12-12 14:02:45.017 P00   INFO: pushed WAL file '000000020000000000000016.00000028.backup' to the archive
+db-primary-1   | 2026-12-12T14:02:45.018034172Z 2026-12-12 14:02:45.017 P00   INFO: archive-push command end: completed successfully (6ms)
+db-primary-1   | 2026-12-12T14:02:45.160760505Z 2026-12-12 14:02:45.160 UTC [151] [unknown]@[unknown] 10.207.5.10 LOG:  connection received: host=10.207.5.10 port=49302
+db-primary-1   | 2026-12-12T14:02:45.164333630Z 2026-12-12 14:02:45.164 UTC [151] replicator@[unknown] 10.207.5.10 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:9)
+db-primary-1   | 2026-12-12T14:02:45.164337839Z 2026-12-12 14:02:45.164 UTC [151] replicator@[unknown] 10.207.5.10 LOG:  replication connection authorized: user=replicator application_name=db-replica SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+db-primary-1   | 2026-12-12T14:02:45.164561964Z 2026-12-12 14:02:45.164 UTC [151] replicator@[unknown] 10.207.5.10 LOG:  received replication command: IDENTIFY_SYSTEM
+db-primary-1   | 2026-12-12T14:02:45.164568255Z 2026-12-12 14:02:45.164 UTC [151] replicator@[unknown] 10.207.5.10 STATEMENT:  IDENTIFY_SYSTEM
+db-primary-1   | 2026-12-12T14:02:45.164664422Z 2026-12-12 14:02:45.164 UTC [151] replicator@[unknown] 10.207.5.10 LOG:  received replication command: START_REPLICATION SLOT "dr_slot" 0/18000000 TIMELINE 2
+db-primary-1   | 2026-12-12T14:02:45.164666464Z 2026-12-12 14:02:45.164 UTC [151] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/18000000 TIMELINE 2
+db-primary-1   | 2026-12-12T14:02:45.164667255Z 2026-12-12 14:02:45.164 UTC [151] replicator@[unknown] 10.207.5.10 LOG:  acquired physical replication slot "dr_slot"
+db-primary-1   | 2026-12-12T14:02:45.164667964Z 2026-12-12 14:02:45.164 UTC [151] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/18000000 TIMELINE 2
+db-primary-1   | 2026-12-12T14:02:53.783743384Z 2026-12-12 14:02:53.783 UTC [158] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+db-primary-1   | 2026-12-12T14:02:53.784049551Z 2026-12-12 14:02:53.784 UTC [158] postgres@orders [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+db-primary-1   | 2026-12-12T14:02:53.784052884Z 2026-12-12 14:02:53.784 UTC [158] postgres@orders [local] LOG:  connection authorized: user=postgres database=orders application_name=psql

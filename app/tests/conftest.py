@@ -28,6 +28,7 @@ from feniks_app.main import create_app
 DB_INIT = Path(__file__).resolve().parents[2] / "db" / "init"
 SCHEMA = DB_INIT / "20-schema.sql"
 API_KEYS_SCHEMA = DB_INIT / "21-api-keys.sql"
+HEARTBEATS_SCHEMA = DB_INIT / "23-heartbeats.sql"
 PRIMARY_PORT, STANDBY_PORT = 55432, 55433
 APP_PASSWORD = "test-app-rw-password"
 API_KEY = secrets.token_hex(32)  # format jak api_key_loadgen: 32 losowe bajty jako 64 znaki hex
@@ -125,6 +126,7 @@ def cluster():
         c.start(primary, PRIMARY_PORT)
         c.psql(PRIMARY_PORT, "CREATE DATABASE orders")
         c.psql(PRIMARY_PORT, SCHEMA.read_text(), db="orders")
+        c.psql(PRIMARY_PORT, HEARTBEATS_SCHEMA.read_text(), db="orders")
         c.psql(PRIMARY_PORT, ROLES_SQL, db="orders")  # po schemacie: GRANT ... ON ALL TABLES
         # Po rolach, jak 21-api-keys.sql po 10-roles.* — domyślne uprawnienia app_rw już działają.
         c.psql(PRIMARY_PORT, API_KEYS_SCHEMA.read_text(), db="orders")

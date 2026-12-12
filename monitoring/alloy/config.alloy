@@ -1,0 +1,53 @@
+// Grafana Alloy — jeden agent metryk dla obu ośrodków (C16, US-35; ADR-012: osobny agent DR — Won't).
+// Dokument 07, rozdział 2: agent zbiera metryki w ośrodkach i wysyła je NA ZEWNĄTRZ do strefy
+// monitoringu (remote-write, przepływ F12, granica TB6). Do ośrodków nie prowadzą połączenia
+// przychodzące z monitoringu. Sieci agenta: net-edge-data, net-dr-data (zbieranie), net-mgmt (wysyłka).
+//
+// Każdy szereg dostaje etykiety `site` (edge | dr) i `job` (nazwa usługi) — według nich filtrują
+// reguły alertów (AL-*), dashboard D1 i cechy modelu AI (ai/feniks_ai/signals.py).
+
+// ---------------------------------------------------------------- usługa zamówień (/metrics po TLS)
+prometheus.scrape "app" {
+  targets = [
+    {"__address__" = "app-primary:8443", "site" = "edge", "job" = "app-primary"},
+    {"__address__" = "app-standby:8443", "site" = "dr", "job" = "app-standby"},
+  ]
+  scheme          = "https"
+  metrics_path    = "/metrics"
+  scrape_interval = "15s"
+  tls_config {
+    ca_file = "/run/secrets/ca.crt"
+  }
+  forward_to = [prometheus.remote_write.monitoring.receiver]
+}
+
+// ---------------------------------------------------------------- bazy danych (postgres_exporter)
+prometheus.scrape "postgres" {
+  targets = [
+    {"__address__" = "pg-exporter-edge:9187", "site" = "edge", "job" = "pg-exporter-edge"},
+    {"__address__" = "pg-exporter-dr:9187", "site" = "dr", "job" = "pg-exporter-dr"},
+  ]
+  scrape_interval = "15s"
+  forward_to      = [prometheus.remote_write.monitoring.receiver]
+}
+
+// ---------------------------------------------------------------- wolumeny (node_exporter)
+// W scenariuszu S1 (chaos/compose.s1.yml) node-exporter-edge widzi wolumen WAL jako /wal.
+prometheus.scrape "node" {
+  targets = [
+    {"__address__" = "node-exporter-edge:9100", "site" = "edge", "job" = "node-exporter-edge"},
+    {"__address__" = "node-exporter-dr:9100", "site" = "dr", "job" = "node-exporter-dr"},
+  ]
+  scrape_interval = "15s"
+  forward_to      = [prometheus.remote_write.monitoring.receiver]
+}
+
+// ---------------------------------------------------------------- wysyłka do Prometheusa
+prometheus.remote_write "monitoring" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+  external_labels = {
+    "agent" = "alloy",
+  }
+}

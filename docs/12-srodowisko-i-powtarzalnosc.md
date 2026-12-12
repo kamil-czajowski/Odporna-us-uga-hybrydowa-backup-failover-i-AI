@@ -83,20 +83,25 @@ Nic nie konfigurujemy ręcznie w interfejsach — każda zmiana trafia do repozy
 | `make seed` | ładuje dane syntetyczne (ziarno 42) i zapisuje złotą sumę kontrolną |
 | `make status` | stan ośrodków, replikacji, ostatnich kopii i testu odtworzenia |
 | `make backup TYPE=full` | kopia na żądanie (`full` lub `diff`) |
-| `make verify` | RB-05: `pgbackrest verify` i test odtworzenia |
+| `make verify` | RB-05: `pgbackrest verify` i test odtworzenia w `backup-verifier` z walidacją danych |
 | `make failover REASON="…"` | RB-01 — przełączenie awaryjne |
 | `make switchover` | RB-01P — przełączenie planowe |
-| `make restore TARGET="…"` | RB-02 (PITR); bez `TARGET` — RB-03 |
+| `make restore XID=<xid> [INCIDENT="…"]` albo `TARGET="…"` | RB-02 (PITR) z walidacją i podmianą bazy Edge; RB-03 — Should |
 | `make failback` | RB-04 — planowy powrót do Edge |
 | `make chaos S=S1` | scenariusz awarii S1, S5, S6 lub S7 (S2–S4 — Won't) z logiem wstrzyknięć; opcje scenariusza w `ARGS` |
 | `make test` | testy pytest (FUN i automatyczne SEC) |
-| `make test-dr T=DR-01 N=5` | seria testów DR z raportami w `evidence/` |
+| `make test-dr T=DR-01 RUNS=5` | seria testów DR-01 lub DR-02 (każdy przebieg na świeżym środowisku z `rpo-probe`) z raportami w `evidence/` |
+| `make test-sec` | testy SEC Must na żywym środowisku i SEC-06 → `evidence/SEC/<czas>` |
+| `make dr-report` | statystyki RTO/RPO z przebiegów DR (min, mediana, p90, maks.) → `evidence/DR-analiza/<czas>` |
+| `make demo` / `make demo-m5` | środowisko pokazu M3+M4 (nakładka S1) / M5 (failover, PITR) — [M3-M4-demo.md](M3-M4-demo.md), [M5-demo.md](M5-demo.md) |
 | `make ai-collect RUNS=24`, `make ai-train`, `make ai-eval` | zbieranie danych, trening i ewaluacja modelu |
 | `make reset` | powrót do stanu startowego (nowe wolumeny i dane) |
 | `make rotate-secrets` | rotacja haseł i kluczy |
 | `make clean` | usunięcie kontenerów, wolumenów i danych tymczasowych (sekrety zostają) |
 
 **Stan 09.12.2026.** Działają `init`, `up`, `down`, `seed`, `status`, `backup`, `chaos` i `test` (US-19, Must); `make help` wypisuje listę. `make up` uruchamia profile `core` i `monitoring` (zmienna `COMPOSE_PROFILES`; profil `ai` dołączy z zadaniami AI). `failover` i `restore` istnieją, ale do czasu skryptów US-26 i US-23 (M5) tylko wypisują, który runbook dokumentu 06 wykonać ręcznie, i kończą się kodem 2. `verify`, `failback`, `test-dr`, `reset` i `rotate-secrets` to Should (US-61), `switchover` (RB-01P) — Won't według ADR-012; cele AI i `clean` są planowane.
+
+**Stan 12.12.2026 (M5).** `failover` (US-26) i `restore` (US-23) wykonują runbooki RB-01 i RB-02 (dokument 06, §6). Doszły `verify` (RB-05), `test-dr` (DR-01, DR-02 z pomiarem RTO/RPO, US-45), `test-sec` (US-32), `dr-report` (US-51) i `demo-m5`. Profil `test` uruchamia sondę `rpo-probe`, profil `backup-ops` — jednorazowy kontener `backup-verifier`. `failback`, `reset` i `rotate-secrets` pozostają Should (US-61).
 
 Pierwsze uruchomienie na czystej maszynie:
 

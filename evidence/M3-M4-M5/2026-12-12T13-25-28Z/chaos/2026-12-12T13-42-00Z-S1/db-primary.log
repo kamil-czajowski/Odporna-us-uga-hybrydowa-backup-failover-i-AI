@@ -1,0 +1,660 @@
+2026-12-12T13:42:00.861059971Z 2026-12-12 13:42:00.860 UTC [534] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:00.861346346Z 2026-12-12 13:42:00.861 UTC [534] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:00.861351096Z 2026-12-12 13:42:00.861 UTC [534] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:00.901793096Z 2026-12-12 13:42:00.901 UTC [548] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:00.902062596Z 2026-12-12 13:42:00.902 UTC [548] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:00.902070346Z 2026-12-12 13:42:00.902 UTC [548] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:00.941484096Z 2026-12-12 13:42:00.941 UTC [555] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:00.941735971Z 2026-12-12 13:42:00.941 UTC [555] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:00.941739596Z 2026-12-12 13:42:00.941 UTC [555] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:01.042886346Z 2026-12-12 13:42:01.042 UTC [562] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:01.043143638Z 2026-12-12 13:42:01.043 UTC [562] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:01.043147430Z 2026-12-12 13:42:01.043 UTC [562] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:01.090548305Z 2026-12-12 13:42:01.090 UTC [582] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:01.090939513Z 2026-12-12 13:42:01.090 UTC [582] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:01.090946638Z 2026-12-12 13:42:01.090 UTC [582] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:01.182890638Z 2026-12-12 13:42:01.182 UTC [609] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:01.182934721Z 2026-12-12 13:42:01.182 UTC [610] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:01.183183721Z 2026-12-12 13:42:01.183 UTC [609] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:01.183199596Z 2026-12-12 13:42:01.183 UTC [609] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:42:01.183216930Z 2026-12-12 13:42:01.183 UTC [610] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:01.183219596Z 2026-12-12 13:42:01.183 UTC [610] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:01.342893721Z 2026-12-12 13:42:01.342 UTC [611] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=37572
+2026-12-12T13:42:01.344802680Z 2026-12-12 13:42:01.344 UTC [611] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:42:01.344813305Z 2026-12-12 13:42:01.344 UTC [611] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:42:02.753170597Z 2026-12-12 13:42:02.752 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000002000000000000001A] --compress-type=zst --exec-id=613-095d25d6 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-12T13:42:02.783006472Z 2026-12-12 13:42:02.782 P00   INFO: pushed WAL file '00000002000000000000001A' to the archive
+2026-12-12T13:42:02.783018014Z 2026-12-12 13:42:02.782 P00   INFO: archive-push command end: completed successfully (32ms)
+2026-12-12T13:42:06.222923001Z 2026-12-12 13:42:06.222 UTC [633] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:06.223336584Z 2026-12-12 13:42:06.223 UTC [633] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:06.223343501Z 2026-12-12 13:42:06.223 UTC [633] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:06.256950209Z 2026-12-12 13:42:06.256 UTC [640] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:06.257240834Z 2026-12-12 13:42:06.257 UTC [640] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:06.257248251Z 2026-12-12 13:42:06.257 UTC [640] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:42:11.196936545Z 2026-12-12 13:42:11.196 UTC [660] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:11.197443212Z 2026-12-12 13:42:11.197 UTC [660] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:11.197449545Z 2026-12-12 13:42:11.197 UTC [660] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:11.299636129Z 2026-12-12 13:42:11.299 UTC [667] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:11.299995087Z 2026-12-12 13:42:11.299 UTC [667] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:11.299999754Z 2026-12-12 13:42:11.299 UTC [667] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:42:15.471664256Z 2026-12-12 13:42:15.471 UTC [675] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=39520
+2026-12-12T13:42:16.232332131Z 2026-12-12 13:42:16.232 UTC [695] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:16.232681964Z 2026-12-12 13:42:16.232 UTC [695] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:16.232687714Z 2026-12-12 13:42:16.232 UTC [695] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:16.343517756Z 2026-12-12 13:42:16.343 UTC [702] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=40504
+2026-12-12T13:42:16.345257798Z 2026-12-12 13:42:16.345 UTC [702] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:42:16.345262923Z 2026-12-12 13:42:16.345 UTC [702] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:42:16.350197423Z 2026-12-12 13:42:16.350 UTC [703] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:16.350466964Z 2026-12-12 13:42:16.350 UTC [703] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:16.350471131Z 2026-12-12 13:42:16.350 UTC [703] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:42:21.229040717Z 2026-12-12 13:42:21.228 UTC [723] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:21.229460383Z 2026-12-12 13:42:21.229 UTC [723] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:21.229470758Z 2026-12-12 13:42:21.229 UTC [723] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:21.406907508Z 2026-12-12 13:42:21.406 UTC [730] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:21.407430342Z 2026-12-12 13:42:21.407 UTC [730] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:21.407443008Z 2026-12-12 13:42:21.407 UTC [730] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:42:26.234007927Z 2026-12-12 13:42:26.233 UTC [750] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:26.234600177Z 2026-12-12 13:42:26.234 UTC [750] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:26.234605886Z 2026-12-12 13:42:26.234 UTC [750] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:26.462175386Z 2026-12-12 13:42:26.462 UTC [757] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:26.462523136Z 2026-12-12 13:42:26.462 UTC [757] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:26.462527802Z 2026-12-12 13:42:26.462 UTC [757] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:42:31.254963680Z 2026-12-12 13:42:31.254 UTC [777] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:31.255321763Z 2026-12-12 13:42:31.255 UTC [777] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:31.255327430Z 2026-12-12 13:42:31.255 UTC [777] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:31.344222096Z 2026-12-12 13:42:31.344 UTC [778] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=33240
+2026-12-12T13:42:31.346195221Z 2026-12-12 13:42:31.346 UTC [778] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:42:31.346199721Z 2026-12-12 13:42:31.346 UTC [778] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:42:31.520257513Z 2026-12-12 13:42:31.520 UTC [785] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:31.520683638Z 2026-12-12 13:42:31.520 UTC [785] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:31.520687805Z 2026-12-12 13:42:31.520 UTC [785] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:42:36.248216834Z 2026-12-12 13:42:36.248 UTC [806] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:36.248532126Z 2026-12-12 13:42:36.248 UTC [806] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:36.248537418Z 2026-12-12 13:42:36.248 UTC [806] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:36.576865668Z 2026-12-12 13:42:36.576 UTC [813] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:36.577177793Z 2026-12-12 13:42:36.577 UTC [813] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:36.577187793Z 2026-12-12 13:42:36.577 UTC [813] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:42:41.243080545Z 2026-12-12 13:42:41.243 UTC [833] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:41.243459004Z 2026-12-12 13:42:41.243 UTC [833] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:41.243484129Z 2026-12-12 13:42:41.243 UTC [833] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:41.649769045Z 2026-12-12 13:42:41.649 UTC [840] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:41.650060170Z 2026-12-12 13:42:41.650 UTC [840] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:41.650066337Z 2026-12-12 13:42:41.650 UTC [840] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:42:42.704619879Z 2026-12-12 13:42:42.704 UTC [66] LOG:  checkpoint starting: wal
+2026-12-12T13:42:42.712826671Z 2026-12-12 13:42:42.712 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000002000000000000001B] --compress-type=zst --exec-id=842-26aa726b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-12T13:42:42.782579254Z 2026-12-12 13:42:42.782 P00   INFO: pushed WAL file '00000002000000000000001B' to the archive
+2026-12-12T13:42:42.782592546Z 2026-12-12 13:42:42.782 P00   INFO: archive-push command end: completed successfully (73ms)
+2026-12-12T13:42:45.504942672Z 2026-12-12 13:42:45.504 UTC [849] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=60918
+2026-12-12T13:42:46.265056714Z 2026-12-12 13:42:46.264 UTC [869] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:46.265341256Z 2026-12-12 13:42:46.265 UTC [869] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:46.265346256Z 2026-12-12 13:42:46.265 UTC [869] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:46.342500589Z 2026-12-12 13:42:46.342 UTC [870] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=39012
+2026-12-12T13:42:46.344225256Z 2026-12-12 13:42:46.344 UTC [870] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:42:46.344231256Z 2026-12-12 13:42:46.344 UTC [870] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:42:46.701780464Z 2026-12-12 13:42:46.701 UTC [877] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:46.702085589Z 2026-12-12 13:42:46.702 UTC [877] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:46.702091214Z 2026-12-12 13:42:46.702 UTC [877] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:42:51.245917550Z 2026-12-12 13:42:51.245 UTC [897] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:51.246191842Z 2026-12-12 13:42:51.246 UTC [897] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:51.246194717Z 2026-12-12 13:42:51.246 UTC [897] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:51.759344925Z 2026-12-12 13:42:51.759 UTC [904] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:51.759719092Z 2026-12-12 13:42:51.759 UTC [904] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:51.759725217Z 2026-12-12 13:42:51.759 UTC [904] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:42:56.255136302Z 2026-12-12 13:42:56.255 UTC [925] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:56.255438719Z 2026-12-12 13:42:56.255 UTC [925] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:56.255443802Z 2026-12-12 13:42:56.255 UTC [925] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:42:56.833217719Z 2026-12-12 13:42:56.833 UTC [932] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:42:56.833601344Z 2026-12-12 13:42:56.833 UTC [932] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:42:56.833607594Z 2026-12-12 13:42:56.833 UTC [932] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:43:00.824032263Z 2026-12-12 13:43:00.823 UTC [952] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:00.824390971Z 2026-12-12 13:43:00.824 UTC [952] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:00.824397013Z 2026-12-12 13:43:00.824 UTC [952] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:00.883321180Z 2026-12-12 13:43:00.883 UTC [148] replicator@[unknown] 10.207.5.10 LOG:  SSL error: unexpected eof while reading
+2026-12-12T13:43:00.883330263Z 2026-12-12 13:43:00.883 UTC [148] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/9000000 TIMELINE 2
+2026-12-12T13:43:00.883332138Z 2026-12-12 13:43:00.883 UTC [148] replicator@[unknown] 10.207.5.10 LOG:  could not receive data from client: Connection reset by peer
+2026-12-12T13:43:00.883335513Z 2026-12-12 13:43:00.883 UTC [148] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/9000000 TIMELINE 2
+2026-12-12T13:43:00.883336930Z 2026-12-12 13:43:00.883 UTC [148] replicator@[unknown] 10.207.5.10 LOG:  unexpected EOF on standby connection
+2026-12-12T13:43:00.883338221Z 2026-12-12 13:43:00.883 UTC [148] replicator@[unknown] 10.207.5.10 STATEMENT:  START_REPLICATION SLOT "dr_slot" 0/9000000 TIMELINE 2
+2026-12-12T13:43:00.883338930Z 2026-12-12 13:43:00.883 UTC [148] replicator@[unknown] 10.207.5.10 LOG:  released physical replication slot "dr_slot"
+2026-12-12T13:43:01.286313388Z 2026-12-12 13:43:01.286 UTC [972] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:01.286673513Z 2026-12-12 13:43:01.286 UTC [972] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:01.286677055Z 2026-12-12 13:43:01.286 UTC [972] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:01.342675388Z 2026-12-12 13:43:01.342 UTC [973] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=44282
+2026-12-12T13:43:01.344820430Z 2026-12-12 13:43:01.344 UTC [973] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:43:01.344841388Z 2026-12-12 13:43:01.344 UTC [973] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:43:01.902858055Z 2026-12-12 13:43:01.902 UTC [980] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:01.903277847Z 2026-12-12 13:43:01.903 UTC [980] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:01.903284055Z 2026-12-12 13:43:01.903 UTC [980] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:43:06.292281001Z 2026-12-12 13:43:06.292 UTC [1000] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:06.292659168Z 2026-12-12 13:43:06.292 UTC [1000] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:06.292664709Z 2026-12-12 13:43:06.292 UTC [1000] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:06.985213751Z 2026-12-12 13:43:06.985 UTC [1007] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:06.985491710Z 2026-12-12 13:43:06.985 UTC [1007] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:06.985502501Z 2026-12-12 13:43:06.985 UTC [1007] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:43:11.286361629Z 2026-12-12 13:43:11.286 UTC [1027] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:11.286627337Z 2026-12-12 13:43:11.286 UTC [1027] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:11.286631129Z 2026-12-12 13:43:11.286 UTC [1027] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:12.045441587Z 2026-12-12 13:43:12.045 UTC [1034] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:12.045741004Z 2026-12-12 13:43:12.045 UTC [1034] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:12.045745212Z 2026-12-12 13:43:12.045 UTC [1034] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:43:12.701327671Z 2026-12-12 13:43:12.701 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000002000000000000001C] --compress-type=zst --exec-id=1037-9d39cef0 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-12T13:43:15.539397964Z 2026-12-12 13:43:15.539 UTC [1044] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=49636
+2026-12-12T13:43:16.305704839Z 2026-12-12 13:43:16.305 UTC [1064] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:16.306224173Z 2026-12-12 13:43:16.306 UTC [1064] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:16.306230006Z 2026-12-12 13:43:16.306 UTC [1064] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:16.342315881Z 2026-12-12 13:43:16.342 UTC [1065] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=49290
+2026-12-12T13:43:16.344298339Z 2026-12-12 13:43:16.344 UTC [1065] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:43:16.344308881Z 2026-12-12 13:43:16.344 UTC [1065] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:43:17.118015965Z 2026-12-12 13:43:17.117 UTC [1072] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:17.118323090Z 2026-12-12 13:43:17.118 UTC [1072] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:17.118334715Z 2026-12-12 13:43:17.118 UTC [1072] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:43:21.303957967Z 2026-12-12 13:43:21.303 UTC [1092] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:21.304276633Z 2026-12-12 13:43:21.304 UTC [1092] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:21.304280425Z 2026-12-12 13:43:21.304 UTC [1092] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:22.190319800Z 2026-12-12 13:43:22.190 UTC [1099] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:22.190614550Z 2026-12-12 13:43:22.190 UTC [1099] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:22.190619050Z 2026-12-12 13:43:22.190 UTC [1099] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:43:26.302172094Z 2026-12-12 13:43:26.302 UTC [1119] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:26.302523636Z 2026-12-12 13:43:26.302 UTC [1119] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:26.302530427Z 2026-12-12 13:43:26.302 UTC [1119] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:27.260172719Z 2026-12-12 13:43:27.260 UTC [1126] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:27.260524469Z 2026-12-12 13:43:27.260 UTC [1126] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:27.260532553Z 2026-12-12 13:43:27.260 UTC [1126] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:43:31.306435930Z 2026-12-12 13:43:31.306 UTC [1146] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:31.306790513Z 2026-12-12 13:43:31.306 UTC [1146] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:31.306795846Z 2026-12-12 13:43:31.306 UTC [1146] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:31.342729930Z 2026-12-12 13:43:31.342 UTC [1147] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=34432
+2026-12-12T13:43:31.344889888Z 2026-12-12 13:43:31.344 UTC [1147] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:43:31.344905805Z 2026-12-12 13:43:31.344 UTC [1147] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:43:32.326678930Z 2026-12-12 13:43:32.326 UTC [1154] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:32.326997305Z 2026-12-12 13:43:32.326 UTC [1154] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:32.327013472Z 2026-12-12 13:43:32.326 UTC [1154] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:43:36.314436835Z 2026-12-12 13:43:36.314 UTC [1175] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:36.314808793Z 2026-12-12 13:43:36.314 UTC [1175] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:36.314813918Z 2026-12-12 13:43:36.314 UTC [1175] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:37.422616377Z 2026-12-12 13:43:37.422 UTC [1182] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:37.423002877Z 2026-12-12 13:43:37.422 UTC [1182] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:37.423011085Z 2026-12-12 13:43:37.422 UTC [1182] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:43:40.243326670Z 2026-12-12 13:43:40.243 UTC [66] LOG:  checkpoint complete: wrote 2292 buffers (14.0%), wrote 9 SLRU buffers; 0 WAL file(s) added, 0 removed, 2 recycled; write=57.517 s, sync=0.017 s, total=57.540 s; sync files=60, longest=0.008 s, average=0.001 s; distance=32768 kB, estimate=32768 kB; lsn=0/1DCCFB08, redo lsn=0/1C0001E0
+2026-12-12T13:43:41.320136087Z 2026-12-12 13:43:41.320 UTC [1202] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:41.320490087Z 2026-12-12 13:43:41.320 UTC [1202] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:41.320494004Z 2026-12-12 13:43:41.320 UTC [1202] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:42.491230379Z 2026-12-12 13:43:42.491 UTC [1209] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:42.491604254Z 2026-12-12 13:43:42.491 UTC [1209] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:42.491608837Z 2026-12-12 13:43:42.491 UTC [1209] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:43:45.579112131Z 2026-12-12 13:43:45.579 UTC [1216] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=38878
+2026-12-12T13:43:46.324517339Z 2026-12-12 13:43:46.324 UTC [1236] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:46.324895589Z 2026-12-12 13:43:46.324 UTC [1236] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:46.324905339Z 2026-12-12 13:43:46.324 UTC [1236] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:46.342287589Z 2026-12-12 13:43:46.342 UTC [1237] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=49786
+2026-12-12T13:43:46.344247506Z 2026-12-12 13:43:46.344 UTC [1237] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:43:46.344254339Z 2026-12-12 13:43:46.344 UTC [1237] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:43:47.534195215Z 2026-12-12 13:43:47.534 UTC [1244] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:47.534495007Z 2026-12-12 13:43:47.534 UTC [1244] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:47.534500132Z 2026-12-12 13:43:47.534 UTC [1244] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:43:50.360148716Z 2026-12-12 13:43:50.359 UTC [66] LOG:  checkpoint starting: wal
+2026-12-12T13:43:51.310993008Z 2026-12-12 13:43:51.310 UTC [1264] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:51.311316675Z 2026-12-12 13:43:51.311 UTC [1264] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:51.311322008Z 2026-12-12 13:43:51.311 UTC [1264] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:52.612938134Z 2026-12-12 13:43:52.612 UTC [1272] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:52.613288884Z 2026-12-12 13:43:52.613 UTC [1272] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:52.613292717Z 2026-12-12 13:43:52.613 UTC [1272] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:43:56.350295636Z 2026-12-12 13:43:56.350 UTC [1292] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:56.350639802Z 2026-12-12 13:43:56.350 UTC [1292] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:56.350645636Z 2026-12-12 13:43:56.350 UTC [1292] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:43:57.669746511Z 2026-12-12 13:43:57.669 UTC [1299] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:43:57.670029136Z 2026-12-12 13:43:57.669 UTC [1299] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:43:57.670037928Z 2026-12-12 13:43:57.669 UTC [1299] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:44:01.342906055Z 2026-12-12 13:44:01.342 UTC [1315] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=55654
+2026-12-12T13:44:01.345286763Z 2026-12-12 13:44:01.345 UTC [1315] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:44:01.345296346Z 2026-12-12 13:44:01.345 UTC [1315] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:44:01.357729638Z 2026-12-12 13:44:01.357 UTC [1320] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:01.358104388Z 2026-12-12 13:44:01.358 UTC [1320] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:01.358109555Z 2026-12-12 13:44:01.358 UTC [1320] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:44:02.748576430Z 2026-12-12 13:44:02.748 UTC [1327] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:02.748854639Z 2026-12-12 13:44:02.748 UTC [1327] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:02.748858680Z 2026-12-12 13:44:02.748 UTC [1327] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:44:06.347173835Z 2026-12-12 13:44:06.347 UTC [1347] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:06.347561501Z 2026-12-12 13:44:06.347 UTC [1347] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:06.347568543Z 2026-12-12 13:44:06.347 UTC [1347] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:44:07.805076377Z 2026-12-12 13:44:07.805 UTC [1354] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:07.805391085Z 2026-12-12 13:44:07.805 UTC [1354] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:07.805396252Z 2026-12-12 13:44:07.805 UTC [1354] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:44:11.346291337Z 2026-12-12 13:44:11.346 UTC [1374] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:11.346591545Z 2026-12-12 13:44:11.346 UTC [1374] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:11.346598337Z 2026-12-12 13:44:11.346 UTC [1374] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:44:13.080510213Z 2026-12-12 13:44:13.080 UTC [1382] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:13.080845129Z 2026-12-12 13:44:13.080 UTC [1382] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:13.080850713Z 2026-12-12 13:44:13.080 UTC [1382] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:44:15.623725714Z 2026-12-12 13:44:15.623 UTC [1389] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=52064
+2026-12-12T13:44:16.343098714Z 2026-12-12 13:44:16.343 UTC [1409] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=58840
+2026-12-12T13:44:16.345848131Z 2026-12-12 13:44:16.345 UTC [1409] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:44:16.345864839Z 2026-12-12 13:44:16.345 UTC [1409] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:44:16.349222173Z 2026-12-12 13:44:16.349 UTC [1410] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:16.349464964Z 2026-12-12 13:44:16.349 UTC [1410] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:16.349470548Z 2026-12-12 13:44:16.349 UTC [1410] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:44:18.161108757Z 2026-12-12 13:44:18.161 UTC [1417] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:18.161552923Z 2026-12-12 13:44:18.161 UTC [1417] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:18.161561882Z 2026-12-12 13:44:18.161 UTC [1417] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:44:21.372251217Z 2026-12-12 13:44:21.372 UTC [1437] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:21.372636508Z 2026-12-12 13:44:21.372 UTC [1437] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:21.372642342Z 2026-12-12 13:44:21.372 UTC [1437] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:44:23.209707926Z 2026-12-12 13:44:23.209 UTC [1444] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:23.210001551Z 2026-12-12 13:44:23.209 UTC [1444] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:23.210012593Z 2026-12-12 13:44:23.209 UTC [1444] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:44:26.368889136Z 2026-12-12 13:44:26.368 UTC [1464] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:26.369239511Z 2026-12-12 13:44:26.369 UTC [1464] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:26.369248511Z 2026-12-12 13:44:26.369 UTC [1464] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:44:28.284692845Z 2026-12-12 13:44:28.284 UTC [1471] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:28.285023845Z 2026-12-12 13:44:28.284 UTC [1471] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:28.285028220Z 2026-12-12 13:44:28.284 UTC [1471] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:44:31.345684263Z 2026-12-12 13:44:31.345 UTC [1472] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=54172
+2026-12-12T13:44:31.349909888Z 2026-12-12 13:44:31.349 UTC [1472] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:44:31.349935305Z 2026-12-12 13:44:31.349 UTC [1472] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:44:31.388693388Z 2026-12-12 13:44:31.388 UTC [1492] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:31.388978513Z 2026-12-12 13:44:31.388 UTC [1492] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:31.388981346Z 2026-12-12 13:44:31.388 UTC [1492] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:44:33.359750875Z 2026-12-12 13:44:33.359 UTC [1500] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:33.360168083Z 2026-12-12 13:44:33.360 UTC [1500] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:33.360175666Z 2026-12-12 13:44:33.360 UTC [1500] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:44:36.384621835Z 2026-12-12 13:44:36.384 UTC [1520] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:36.384869001Z 2026-12-12 13:44:36.384 UTC [1520] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:36.384873210Z 2026-12-12 13:44:36.384 UTC [1520] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:44:38.436446377Z 2026-12-12 13:44:38.436 UTC [1527] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:38.436913044Z 2026-12-12 13:44:38.436 UTC [1527] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:38.436931961Z 2026-12-12 13:44:38.436 UTC [1527] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:44:41.389988837Z 2026-12-12 13:44:41.389 UTC [1547] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:41.390380962Z 2026-12-12 13:44:41.390 UTC [1547] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:41.390387837Z 2026-12-12 13:44:41.390 UTC [1547] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:44:43.516451880Z 2026-12-12 13:44:43.516 UTC [1554] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:43.516851505Z 2026-12-12 13:44:43.516 UTC [1554] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:43.516860880Z 2026-12-12 13:44:43.516 UTC [1554] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:44:45.662470922Z 2026-12-12 13:44:45.662 UTC [1561] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=43540
+2026-12-12T13:44:45.886987464Z 2026-12-12 13:44:45.886 UTC [66] LOG:  checkpoint complete: wrote 2942 buffers (18.0%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=55.507 s, sync=0.014 s, total=55.527 s; sync files=10, longest=0.009 s, average=0.002 s; distance=32768 kB, estimate=32768 kB; lsn=0/1FCD70B8, redo lsn=0/1E000340
+2026-12-12T13:44:46.346379048Z 2026-12-12 13:44:46.346 UTC [1562] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=38812
+2026-12-12T13:44:46.349956548Z 2026-12-12 13:44:46.349 UTC [1562] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:44:46.349988881Z 2026-12-12 13:44:46.349 UTC [1562] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:44:46.391506881Z 2026-12-12 13:44:46.391 UTC [1582] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:46.391872131Z 2026-12-12 13:44:46.391 UTC [1582] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:46.391878423Z 2026-12-12 13:44:46.391 UTC [1582] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:44:48.561922215Z 2026-12-12 13:44:48.561 UTC [1589] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:48.562186924Z 2026-12-12 13:44:48.562 UTC [1589] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:48.562191965Z 2026-12-12 13:44:48.562 UTC [1589] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:44:51.403452967Z 2026-12-12 13:44:51.403 UTC [1609] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:51.403777883Z 2026-12-12 13:44:51.403 UTC [1609] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:51.403783092Z 2026-12-12 13:44:51.403 UTC [1609] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:44:53.171333509Z 2026-12-12 13:44:53.171 UTC [66] LOG:  checkpoint starting: wal
+2026-12-12T13:44:53.648868384Z 2026-12-12 13:44:53.648 UTC [1617] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:53.649155634Z 2026-12-12 13:44:53.649 UTC [1617] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:53.649159926Z 2026-12-12 13:44:53.649 UTC [1617] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:44:56.410783094Z 2026-12-12 13:44:56.410 UTC [1637] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:56.411156927Z 2026-12-12 13:44:56.411 UTC [1637] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:56.411170344Z 2026-12-12 13:44:56.411 UTC [1637] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:44:58.727619387Z 2026-12-12 13:44:58.727 UTC [1644] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:44:58.727923595Z 2026-12-12 13:44:58.727 UTC [1644] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:44:58.727929304Z 2026-12-12 13:44:58.727 UTC [1644] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:45:01.343594680Z 2026-12-12 13:45:01.343 UTC [1645] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=56092
+2026-12-12T13:45:01.348198180Z 2026-12-12 13:45:01.348 UTC [1645] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:45:01.348217055Z 2026-12-12 13:45:01.348 UTC [1645] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:45:01.399833055Z 2026-12-12 13:45:01.399 UTC [1665] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:01.400084096Z 2026-12-12 13:45:01.400 UTC [1665] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:01.400093430Z 2026-12-12 13:45:01.400 UTC [1665] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:45:03.803773125Z 2026-12-12 13:45:03.803 UTC [1672] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:03.804087000Z 2026-12-12 13:45:03.804 UTC [1672] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:03.804091083Z 2026-12-12 13:45:03.804 UTC [1672] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:45:06.428261293Z 2026-12-12 13:45:06.428 UTC [1692] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:06.428590543Z 2026-12-12 13:45:06.428 UTC [1692] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:06.428594835Z 2026-12-12 13:45:06.428 UTC [1692] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:45:08.877528836Z 2026-12-12 13:45:08.877 UTC [1699] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:08.877915086Z 2026-12-12 13:45:08.877 UTC [1699] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:08.877922169Z 2026-12-12 13:45:08.877 UTC [1699] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:45:11.430305045Z 2026-12-12 13:45:11.430 UTC [1719] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:11.430692045Z 2026-12-12 13:45:11.430 UTC [1719] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:11.430697504Z 2026-12-12 13:45:11.430 UTC [1719] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:45:12.707477338Z 2026-12-12 13:45:12.707 P00  ERROR: [103]: unable to find a valid repository:
+2026-12-12T13:45:12.707521713Z                                     repo1: [HostConnectError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+2026-12-12T13:45:12.707524254Z                                     HostConnectError: unable to connect to 'dr-s3.vpn:18333 (10.207.5.10)': [111] Connection refused
+2026-12-12T13:45:12.707525629Z                                         [HostConnectError] on 12 retries from 108-60000ms: unable to connect to 'dr-s3.vpn:18333 (10.207.5.10)': [111] Connection refused
+2026-12-12T13:45:12.707527004Z                                     HostConnectError: unable to connect to 'dr-s3.vpn:18333 (10.207.5.10)': [111] Connection refused
+2026-12-12T13:45:12.707528129Z                                         [HostConnectError] on 12 retries from 100-60002ms: unable to connect to 'dr-s3.vpn:18333 (10.207.5.10)': [111] Connection refused
+2026-12-12T13:45:12.707529296Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+2026-12-12T13:45:12.707530338Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+2026-12-12T13:45:12.707531463Z                                     HINT: has a stanza-create been performed?
+2026-12-12T13:45:12.707550838Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-12T13:45:12.707552338Z 2026-12-12 13:45:12.707 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-12T13:45:12.709761171Z 2026-12-12 13:45:12.709 UTC [71] LOG:  archive command failed with exit code 103
+2026-12-12T13:45:12.709784379Z 2026-12-12 13:45:12.709 UTC [71] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/00000002000000000000001C
+2026-12-12T13:45:13.720005255Z 2026-12-12 13:45:13.719 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000002000000000000001C] --compress-type=zst --exec-id=1722-8c12ee10 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-12T13:45:13.963492130Z 2026-12-12 13:45:13.963 UTC [1729] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:13.963867838Z 2026-12-12 13:45:13.963 UTC [1729] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:13.963876838Z 2026-12-12 13:45:13.963 UTC [1729] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:45:15.695995922Z 2026-12-12 13:45:15.695 UTC [1736] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=56966
+2026-12-12T13:45:16.342533089Z 2026-12-12 13:45:16.342 UTC [1737] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=54802
+2026-12-12T13:45:16.345004339Z 2026-12-12 13:45:16.344 UTC [1737] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:45:16.345013798Z 2026-12-12 13:45:16.344 UTC [1737] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:45:16.423924131Z 2026-12-12 13:45:16.423 UTC [1757] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:16.424251548Z 2026-12-12 13:45:16.424 UTC [1757] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:16.424255631Z 2026-12-12 13:45:16.424 UTC [1757] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:45:19.039519507Z 2026-12-12 13:45:19.039 UTC [1764] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:19.039947841Z 2026-12-12 13:45:19.039 UTC [1764] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:19.039972466Z 2026-12-12 13:45:19.039 UTC [1764] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:45:21.457690467Z 2026-12-12 13:45:21.457 UTC [1784] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:21.458066592Z 2026-12-12 13:45:21.458 UTC [1784] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:21.458070967Z 2026-12-12 13:45:21.458 UTC [1784] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:45:24.103459385Z 2026-12-12 13:45:24.103 UTC [1791] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:24.103800260Z 2026-12-12 13:45:24.103 UTC [1791] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:24.103806426Z 2026-12-12 13:45:24.103 UTC [1791] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:45:26.455940844Z 2026-12-12 13:45:26.455 UTC [1811] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:26.456251052Z 2026-12-12 13:45:26.456 UTC [1811] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:26.456257927Z 2026-12-12 13:45:26.456 UTC [1811] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:45:28.588311845Z 2026-12-12 13:45:28.588 UTC [66] LOG:  checkpoint complete: wrote 3017 buffers (18.4%), wrote 4 SLRU buffers; 1 WAL file(s) added, 0 removed, 0 recycled; write=35.397 s, sync=0.008 s, total=35.417 s; sync files=13, longest=0.003 s, average=0.001 s; distance=32767 kB, estimate=32768 kB; lsn=0/21CD42E0, redo lsn=0/20000300
+2026-12-12T13:45:29.143185179Z 2026-12-12 13:45:29.143 UTC [1819] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:29.143489095Z 2026-12-12 13:45:29.143 UTC [1819] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:29.143496554Z 2026-12-12 13:45:29.143 UTC [1819] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:45:31.350390680Z 2026-12-12 13:45:31.350 UTC [1820] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=41152
+2026-12-12T13:45:31.354237180Z 2026-12-12 13:45:31.354 UTC [1820] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:45:31.354274555Z 2026-12-12 13:45:31.354 UTC [1820] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:45:31.459205596Z 2026-12-12 13:45:31.459 UTC [1840] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:31.459522930Z 2026-12-12 13:45:31.459 UTC [1840] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:31.459531680Z 2026-12-12 13:45:31.459 UTC [1840] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:45:34.222099584Z 2026-12-12 13:45:34.222 UTC [1848] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:34.222543542Z 2026-12-12 13:45:34.222 UTC [1848] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:34.222548792Z 2026-12-12 13:45:34.222 UTC [1848] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:45:36.206598709Z 2026-12-12 13:45:36.206 UTC [66] LOG:  checkpoint starting: wal
+2026-12-12T13:45:36.467450876Z 2026-12-12 13:45:36.467 UTC [1868] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:36.467720668Z 2026-12-12 13:45:36.467 UTC [1868] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:36.467724918Z 2026-12-12 13:45:36.467 UTC [1868] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:45:39.296788586Z 2026-12-12 13:45:39.296 UTC [1875] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:39.297183086Z 2026-12-12 13:45:39.297 UTC [1875] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:39.297190128Z 2026-12-12 13:45:39.297 UTC [1875] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:45:41.486327670Z 2026-12-12 13:45:41.486 UTC [1895] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:41.486630754Z 2026-12-12 13:45:41.486 UTC [1895] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:41.486634962Z 2026-12-12 13:45:41.486 UTC [1895] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:45:44.372917463Z 2026-12-12 13:45:44.372 UTC [1902] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:44.373217172Z 2026-12-12 13:45:44.373 UTC [1902] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:44.373223463Z 2026-12-12 13:45:44.373 UTC [1902] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:45:45.724484797Z 2026-12-12 13:45:45.724 UTC [1909] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=47402
+2026-12-12T13:45:46.344663006Z 2026-12-12 13:45:46.344 UTC [1910] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=32926
+2026-12-12T13:45:46.347217631Z 2026-12-12 13:45:46.347 UTC [1910] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:45:46.347241464Z 2026-12-12 13:45:46.347 UTC [1910] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:45:46.479820339Z 2026-12-12 13:45:46.479 UTC [1930] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:46.480048089Z 2026-12-12 13:45:46.480 UTC [1930] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:46.480051089Z 2026-12-12 13:45:46.480 UTC [1930] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:45:49.417722216Z 2026-12-12 13:45:49.417 UTC [1937] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:49.418070882Z 2026-12-12 13:45:49.417 UTC [1937] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:49.418080966Z 2026-12-12 13:45:49.417 UTC [1937] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:45:51.495805508Z 2026-12-12 13:45:51.495 UTC [1957] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:51.496119675Z 2026-12-12 13:45:51.496 UTC [1957] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:51.496124842Z 2026-12-12 13:45:51.496 UTC [1957] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:45:54.487022093Z 2026-12-12 13:45:54.486 UTC [1965] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:54.487367052Z 2026-12-12 13:45:54.487 UTC [1965] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:54.487372302Z 2026-12-12 13:45:54.487 UTC [1965] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:45:56.503865761Z 2026-12-12 13:45:56.503 UTC [1985] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:56.504140052Z 2026-12-12 13:45:56.504 UTC [1985] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:56.504142844Z 2026-12-12 13:45:56.504 UTC [1985] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:45:59.561430012Z 2026-12-12 13:45:59.561 UTC [1992] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:45:59.561823054Z 2026-12-12 13:45:59.561 UTC [1992] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:45:59.561828971Z 2026-12-12 13:45:59.561 UTC [1992] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:46:01.346280430Z 2026-12-12 13:46:01.346 UTC [1993] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=42948
+2026-12-12T13:46:01.350540555Z 2026-12-12 13:46:01.350 UTC [1993] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:46:01.350569680Z 2026-12-12 13:46:01.350 UTC [1993] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:46:01.509032472Z 2026-12-12 13:46:01.508 UTC [2013] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:01.509277513Z 2026-12-12 13:46:01.509 UTC [2013] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:01.509283597Z 2026-12-12 13:46:01.509 UTC [2013] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:46:04.634606250Z 2026-12-12 13:46:04.634 UTC [2020] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:04.635029834Z 2026-12-12 13:46:04.634 UTC [2020] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:04.635038334Z 2026-12-12 13:46:04.634 UTC [2020] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:46:06.526406876Z 2026-12-12 13:46:06.526 UTC [2040] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:06.526797710Z 2026-12-12 13:46:06.526 UTC [2040] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:06.526805710Z 2026-12-12 13:46:06.526 UTC [2040] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:46:09.711880253Z 2026-12-12 13:46:09.711 UTC [2047] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:09.712239169Z 2026-12-12 13:46:09.712 UTC [2047] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:09.712243378Z 2026-12-12 13:46:09.712 UTC [2047] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:46:11.506037462Z 2026-12-12 13:46:11.505 UTC [2067] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:11.506386129Z 2026-12-12 13:46:11.506 UTC [2067] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:11.506391379Z 2026-12-12 13:46:11.506 UTC [2067] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:46:14.792864505Z 2026-12-12 13:46:14.792 UTC [2075] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:14.793280839Z 2026-12-12 13:46:14.793 UTC [2075] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:14.793300964Z 2026-12-12 13:46:14.793 UTC [2075] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:46:15.753210256Z 2026-12-12 13:46:15.753 UTC [2082] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=43776
+2026-12-12T13:46:16.343762298Z 2026-12-12 13:46:16.343 UTC [2083] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=49046
+2026-12-12T13:46:16.347029714Z 2026-12-12 13:46:16.346 UTC [2083] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:46:16.347055298Z 2026-12-12 13:46:16.346 UTC [2083] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:46:16.531647881Z 2026-12-12 13:46:16.531 UTC [2103] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:16.532010381Z 2026-12-12 13:46:16.531 UTC [2103] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:16.532015048Z 2026-12-12 13:46:16.531 UTC [2103] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:46:19.874823508Z 2026-12-12 13:46:19.874 UTC [2110] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:19.875155091Z 2026-12-12 13:46:19.875 UTC [2110] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:19.875158633Z 2026-12-12 13:46:19.875 UTC [2110] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:46:21.507429175Z 2026-12-12 13:46:21.507 UTC [2130] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:21.507749217Z 2026-12-12 13:46:21.507 UTC [2130] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:21.507778633Z 2026-12-12 13:46:21.507 UTC [2130] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:46:24.921578427Z 2026-12-12 13:46:24.921 UTC [2137] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:24.921972968Z 2026-12-12 13:46:24.921 UTC [2137] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:24.921983010Z 2026-12-12 13:46:24.921 UTC [2137] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:46:26.514620011Z 2026-12-12 13:46:26.514 UTC [2157] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:26.514923719Z 2026-12-12 13:46:26.514 UTC [2157] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:26.514933011Z 2026-12-12 13:46:26.514 UTC [2157] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:46:29.431316179Z 2026-12-12 13:46:29.431 UTC [66] LOG:  checkpoint complete: wrote 2316 buffers (14.1%), wrote 4 SLRU buffers; 1 WAL file(s) added, 0 removed, 0 recycled; write=53.212 s, sync=0.003 s, total=53.225 s; sync files=10, longest=0.002 s, average=0.001 s; distance=32767 kB, estimate=32768 kB; lsn=0/23CCEEF8, redo lsn=0/220001D0
+2026-12-12T13:46:29.991685054Z 2026-12-12 13:46:29.991 UTC [2164] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:29.991983471Z 2026-12-12 13:46:29.991 UTC [2164] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:29.991990096Z 2026-12-12 13:46:29.991 UTC [2164] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:46:31.345246221Z 2026-12-12 13:46:31.345 UTC [2165] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=38026
+2026-12-12T13:46:31.348087721Z 2026-12-12 13:46:31.347 UTC [2165] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:46:31.348109971Z 2026-12-12 13:46:31.348 UTC [2165] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:46:31.538669430Z 2026-12-12 13:46:31.538 UTC [2185] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:31.539012222Z 2026-12-12 13:46:31.538 UTC [2185] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:31.539019388Z 2026-12-12 13:46:31.538 UTC [2185] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:46:35.040233126Z 2026-12-12 13:46:35.040 UTC [2193] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:35.040656042Z 2026-12-12 13:46:35.040 UTC [2193] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:35.040660792Z 2026-12-12 13:46:35.040 UTC [2193] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:46:36.541759460Z 2026-12-12 13:46:36.541 UTC [2213] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:36.542016126Z 2026-12-12 13:46:36.541 UTC [2213] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:36.542021460Z 2026-12-12 13:46:36.541 UTC [2213] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:46:38.661134002Z 2026-12-12 13:46:38.660 UTC [66] LOG:  checkpoint starting: wal
+2026-12-12T13:46:40.120574003Z 2026-12-12 13:46:40.120 UTC [2220] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:40.120924628Z 2026-12-12 13:46:40.120 UTC [2220] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:40.120941086Z 2026-12-12 13:46:40.120 UTC [2220] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:46:41.540660254Z 2026-12-12 13:46:41.540 UTC [2240] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:41.541001337Z 2026-12-12 13:46:41.540 UTC [2240] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:41.541007545Z 2026-12-12 13:46:41.540 UTC [2240] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:46:45.193496672Z 2026-12-12 13:46:45.193 UTC [2247] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:45.193891839Z 2026-12-12 13:46:45.193 UTC [2247] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:45.193913672Z 2026-12-12 13:46:45.193 UTC [2247] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:46:45.783067214Z 2026-12-12 13:46:45.782 UTC [2254] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=32888
+2026-12-12T13:46:46.344789714Z 2026-12-12 13:46:46.344 UTC [2255] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=53008
+2026-12-12T13:46:46.348048298Z 2026-12-12 13:46:46.347 UTC [2255] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:46:46.348068464Z 2026-12-12 13:46:46.347 UTC [2255] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:46:46.554730714Z 2026-12-12 13:46:46.554 UTC [2275] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:46.555031423Z 2026-12-12 13:46:46.554 UTC [2275] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:46.555037381Z 2026-12-12 13:46:46.554 UTC [2275] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:46:50.270240924Z 2026-12-12 13:46:50.270 UTC [2282] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:50.270553091Z 2026-12-12 13:46:50.270 UTC [2282] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:50.270559799Z 2026-12-12 13:46:50.270 UTC [2282] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:46:51.553039383Z 2026-12-12 13:46:51.552 UTC [2302] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:51.553337925Z 2026-12-12 13:46:51.553 UTC [2302] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:51.553342008Z 2026-12-12 13:46:51.553 UTC [2302] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:46:55.358105885Z 2026-12-12 13:46:55.358 UTC [2310] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:55.358435260Z 2026-12-12 13:46:55.358 UTC [2310] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:55.358440135Z 2026-12-12 13:46:55.358 UTC [2310] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:46:56.562121636Z 2026-12-12 13:46:56.562 UTC [2330] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:46:56.562463011Z 2026-12-12 13:46:56.562 UTC [2330] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:46:56.562467844Z 2026-12-12 13:46:56.562 UTC [2330] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:47:00.432208429Z 2026-12-12 13:47:00.432 UTC [2337] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:00.432617804Z 2026-12-12 13:47:00.432 UTC [2337] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:00.432630263Z 2026-12-12 13:47:00.432 UTC [2337] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:47:01.347656096Z 2026-12-12 13:47:01.347 UTC [2338] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=58648
+2026-12-12T13:47:01.351355096Z 2026-12-12 13:47:01.351 UTC [2338] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:47:01.351381471Z 2026-12-12 13:47:01.351 UTC [2338] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:47:01.574789097Z 2026-12-12 13:47:01.574 UTC [2358] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:01.575111513Z 2026-12-12 13:47:01.575 UTC [2358] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:01.575117013Z 2026-12-12 13:47:01.575 UTC [2358] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:47:05.502301959Z 2026-12-12 13:47:05.502 UTC [2365] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:05.502593001Z 2026-12-12 13:47:05.502 UTC [2365] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:05.502608084Z 2026-12-12 13:47:05.502 UTC [2365] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:47:06.555739460Z 2026-12-12 13:47:06.555 UTC [2385] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:06.556064168Z 2026-12-12 13:47:06.555 UTC [2385] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:06.556067418Z 2026-12-12 13:47:06.555 UTC [2385] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:47:10.580597753Z 2026-12-12 13:47:10.580 UTC [2392] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:10.581028212Z 2026-12-12 13:47:10.580 UTC [2392] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:10.581038337Z 2026-12-12 13:47:10.580 UTC [2392] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:47:11.581234920Z 2026-12-12 13:47:11.581 UTC [2412] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:11.581605462Z 2026-12-12 13:47:11.581 UTC [2412] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:11.581609837Z 2026-12-12 13:47:11.581 UTC [2412] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:47:13.722888880Z 2026-12-12 13:47:13.722 P00  ERROR: [103]: unable to find a valid repository:
+2026-12-12T13:47:13.722933796Z                                     repo1: [HostConnectError] unable to load info file '/feniks/archive/feniks/archive.info' or '/feniks/archive/feniks/archive.info.copy':
+2026-12-12T13:47:13.722939005Z                                     HostConnectError: unable to connect to 'dr-s3.vpn:18333 (10.207.5.10)': [111] Connection refused
+2026-12-12T13:47:13.722940630Z                                         [HostConnectError] on 12 retries from 106-60000ms: unable to connect to 'dr-s3.vpn:18333 (10.207.5.10)': [111] Connection refused
+2026-12-12T13:47:13.722941963Z                                     HostConnectError: unable to connect to 'dr-s3.vpn:18333 (10.207.5.10)': [111] Connection refused
+2026-12-12T13:47:13.722943088Z                                         [HostConnectError] on 12 retries from 102-60001ms: unable to connect to 'dr-s3.vpn:18333 (10.207.5.10)': [111] Connection refused
+2026-12-12T13:47:13.722944255Z                                     HINT: archive.info cannot be opened but is required to push/get WAL segments.
+2026-12-12T13:47:13.722945380Z                                     HINT: is archive_command configured correctly in postgresql.conf?
+2026-12-12T13:47:13.722946505Z                                     HINT: has a stanza-create been performed?
+2026-12-12T13:47:13.722947546Z                                     HINT: use --no-archive-check to disable archive checks during backup if you have an alternate archiving scheme.
+2026-12-12T13:47:13.722965130Z 2026-12-12 13:47:13.722 P00   INFO: archive-push command end: aborted with exception [103]
+2026-12-12T13:47:13.725180588Z 2026-12-12 13:47:13.725 UTC [71] LOG:  archive command failed with exit code 103
+2026-12-12T13:47:13.725206338Z 2026-12-12 13:47:13.725 UTC [71] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/00000002000000000000001C
+2026-12-12T13:47:14.731884339Z 2026-12-12 13:47:14.731 P00   INFO: archive-push command begin 2.60.1: [pg_wal/00000002000000000000001C] --compress-type=zst --exec-id=2415-eb1f3e4b --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-12T13:47:15.654211506Z 2026-12-12 13:47:15.654 UTC [2422] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:15.654577964Z 2026-12-12 13:47:15.654 UTC [2422] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:15.654583506Z 2026-12-12 13:47:15.654 UTC [2422] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:47:15.811114297Z 2026-12-12 13:47:15.811 UTC [2429] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=56890
+2026-12-12T13:47:16.342696923Z 2026-12-12 13:47:16.342 UTC [2430] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=51390
+2026-12-12T13:47:16.344924881Z 2026-12-12 13:47:16.344 UTC [2430] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:47:16.344931673Z 2026-12-12 13:47:16.344 UTC [2430] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:47:16.580423298Z 2026-12-12 13:47:16.580 UTC [2450] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:16.580764089Z 2026-12-12 13:47:16.580 UTC [2450] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:16.580773381Z 2026-12-12 13:47:16.580 UTC [2450] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:47:20.727308175Z 2026-12-12 13:47:20.727 UTC [2457] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:20.727754550Z 2026-12-12 13:47:20.727 UTC [2457] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:20.727763383Z 2026-12-12 13:47:20.727 UTC [2457] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:47:21.589334342Z 2026-12-12 13:47:21.589 UTC [2477] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:21.589647758Z 2026-12-12 13:47:21.589 UTC [2477] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:21.589653758Z 2026-12-12 13:47:21.589 UTC [2477] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:47:25.803494219Z 2026-12-12 13:47:25.803 UTC [2484] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:25.803807010Z 2026-12-12 13:47:25.803 UTC [2484] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:25.803813094Z 2026-12-12 13:47:25.803 UTC [2484] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:47:26.600741178Z 2026-12-12 13:47:26.600 UTC [2504] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:26.601108261Z 2026-12-12 13:47:26.601 UTC [2504] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:26.601113219Z 2026-12-12 13:47:26.601 UTC [2504] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:47:30.885632513Z 2026-12-12 13:47:30.885 UTC [2511] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:30.885967388Z 2026-12-12 13:47:30.885 UTC [2511] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:30.885974305Z 2026-12-12 13:47:30.885 UTC [2511] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:47:31.345739555Z 2026-12-12 13:47:31.345 UTC [2512] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=48878
+2026-12-12T13:47:31.349993013Z 2026-12-12 13:47:31.349 UTC [2512] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:47:31.350021638Z 2026-12-12 13:47:31.349 UTC [2512] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:47:31.614132847Z 2026-12-12 13:47:31.614 UTC [2532] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:31.614470930Z 2026-12-12 13:47:31.614 UTC [2532] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:31.614476930Z 2026-12-12 13:47:31.614 UTC [2532] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:47:35.962195918Z 2026-12-12 13:47:35.962 UTC [2540] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:35.962616709Z 2026-12-12 13:47:35.962 UTC [2540] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:35.962627959Z 2026-12-12 13:47:35.962 UTC [2540] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:47:36.594937126Z 2026-12-12 13:47:36.594 UTC [2560] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:36.595328626Z 2026-12-12 13:47:36.595 UTC [2560] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:36.595333418Z 2026-12-12 13:47:36.595 UTC [2560] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:47:41.039275295Z 2026-12-12 13:47:41.039 UTC [2567] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:41.039652837Z 2026-12-12 13:47:41.039 UTC [2567] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:41.039657670Z 2026-12-12 13:47:41.039 UTC [2567] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:47:41.629327754Z 2026-12-12 13:47:41.629 UTC [2587] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:41.629651879Z 2026-12-12 13:47:41.629 UTC [2587] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:41.629657170Z 2026-12-12 13:47:41.629 UTC [2587] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:47:45.841229797Z 2026-12-12 13:47:45.841 UTC [2594] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=55858
+2026-12-12T13:47:46.111720756Z 2026-12-12 13:47:46.111 UTC [2601] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:46.112055673Z 2026-12-12 13:47:46.112 UTC [2601] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:46.112065464Z 2026-12-12 13:47:46.112 UTC [2601] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:47:46.343591756Z 2026-12-12 13:47:46.343 UTC [2602] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=53780
+2026-12-12T13:47:46.346671423Z 2026-12-12 13:47:46.346 UTC [2602] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:47:46.346702798Z 2026-12-12 13:47:46.346 UTC [2602] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:47:46.639510673Z 2026-12-12 13:47:46.639 UTC [2622] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:46.639872839Z 2026-12-12 13:47:46.639 UTC [2622] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:46.639891923Z 2026-12-12 13:47:46.639 UTC [2622] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:47:51.174175717Z 2026-12-12 13:47:51.174 UTC [2629] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:51.174482008Z 2026-12-12 13:47:51.174 UTC [2629] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:51.174486425Z 2026-12-12 13:47:51.174 UTC [2629] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:47:51.622345092Z 2026-12-12 13:47:51.622 UTC [2649] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:51.622626383Z 2026-12-12 13:47:51.622 UTC [2649] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:51.622631008Z 2026-12-12 13:47:51.622 UTC [2649] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:47:56.227460886Z 2026-12-12 13:47:56.227 UTC [2657] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:56.227777219Z 2026-12-12 13:47:56.227 UTC [2657] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:56.227784886Z 2026-12-12 13:47:56.227 UTC [2657] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:47:56.658171761Z 2026-12-12 13:47:56.658 UTC [2677] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:47:56.658522844Z 2026-12-12 13:47:56.658 UTC [2677] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:47:56.658527511Z 2026-12-12 13:47:56.658 UTC [2677] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:48:01.271664971Z 2026-12-12 13:48:01.271 UTC [2684] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:01.271956971Z 2026-12-12 13:48:01.271 UTC [2684] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:01.271962721Z 2026-12-12 13:48:01.271 UTC [2684] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:48:01.343077680Z 2026-12-12 13:48:01.343 UTC [2685] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=35154
+2026-12-12T13:48:01.344969971Z 2026-12-12 13:48:01.344 UTC [2685] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:48:01.344974471Z 2026-12-12 13:48:01.344 UTC [2685] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:48:01.669682388Z 2026-12-12 13:48:01.669 UTC [2705] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:01.669953888Z 2026-12-12 13:48:01.669 UTC [2705] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:01.669960555Z 2026-12-12 13:48:01.669 UTC [2705] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:48:06.329145376Z 2026-12-12 13:48:06.328 UTC [2712] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:06.329414001Z 2026-12-12 13:48:06.329 UTC [2712] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:06.329436501Z 2026-12-12 13:48:06.329 UTC [2712] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:48:06.675003376Z 2026-12-12 13:48:06.674 UTC [2732] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:06.675315001Z 2026-12-12 13:48:06.675 UTC [2732] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:06.675318043Z 2026-12-12 13:48:06.675 UTC [2732] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:48:11.401973337Z 2026-12-12 13:48:11.401 UTC [2739] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:11.402280837Z 2026-12-12 13:48:11.402 UTC [2739] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:11.402285420Z 2026-12-12 13:48:11.402 UTC [2739] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:48:11.673182504Z 2026-12-12 13:48:11.673 UTC [2759] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:11.673542295Z 2026-12-12 13:48:11.673 UTC [2759] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:11.673548879Z 2026-12-12 13:48:11.673 UTC [2759] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:48:12.879164421Z 2026-12-12 13:48:12.879 UTC [66] LOG:  checkpoint complete: wrote 3139 buffers (19.2%), wrote 3 SLRU buffers; 1 WAL file(s) added, 0 removed, 0 recycled; write=94.196 s, sync=0.011 s, total=94.219 s; sync files=13, longest=0.005 s, average=0.001 s; distance=32768 kB, estimate=32768 kB; lsn=0/25D89130, redo lsn=0/24000318
+2026-12-12T13:48:13.076598046Z 2026-12-12 13:48:13.076 UTC [66] LOG:  checkpoint starting: wal
+2026-12-12T13:48:15.871409797Z 2026-12-12 13:48:15.871 UTC [2767] [unknown]@[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=45584
+2026-12-12T13:48:16.346186714Z 2026-12-12 13:48:16.346 UTC [2768] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=48786
+2026-12-12T13:48:16.349221214Z 2026-12-12 13:48:16.349 UTC [2768] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:48:16.349241381Z 2026-12-12 13:48:16.349 UTC [2768] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:48:16.456399048Z 2026-12-12 13:48:16.456 UTC [2775] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:16.456655839Z 2026-12-12 13:48:16.456 UTC [2775] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:16.456659423Z 2026-12-12 13:48:16.456 UTC [2775] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:48:16.687305464Z 2026-12-12 13:48:16.687 UTC [2795] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:16.687610089Z 2026-12-12 13:48:16.687 UTC [2795] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:16.687616881Z 2026-12-12 13:48:16.687 UTC [2795] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:48:21.509108883Z 2026-12-12 13:48:21.509 UTC [2802] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:21.509390217Z 2026-12-12 13:48:21.509 UTC [2802] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:21.509396592Z 2026-12-12 13:48:21.509 UTC [2802] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:48:21.689813883Z 2026-12-12 13:48:21.689 UTC [2822] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:21.690164175Z 2026-12-12 13:48:21.690 UTC [2822] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:21.690170383Z 2026-12-12 13:48:21.690 UTC [2822] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:48:26.578079677Z 2026-12-12 13:48:26.577 UTC [2829] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:26.578363677Z 2026-12-12 13:48:26.578 UTC [2829] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:26.578381511Z 2026-12-12 13:48:26.578 UTC [2829] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:48:26.677021844Z 2026-12-12 13:48:26.676 UTC [2849] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:26.677259178Z 2026-12-12 13:48:26.677 UTC [2849] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:26.677263386Z 2026-12-12 13:48:26.677 UTC [2849] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:48:31.344724763Z 2026-12-12 13:48:31.344 UTC [2850] [unknown]@[unknown] 10.207.4.3 LOG:  connection received: host=10.207.4.3 port=54242
+2026-12-12T13:48:31.347786638Z 2026-12-12 13:48:31.347 UTC [2850] monitoring@postgres 10.207.4.3 LOG:  connection authenticated: identity="monitoring" method=scram-sha-256 (/etc/postgresql/pg_hba.conf:12)
+2026-12-12T13:48:31.347810805Z 2026-12-12 13:48:31.347 UTC [2850] monitoring@postgres 10.207.4.3 LOG:  connection authorized: user=monitoring database=postgres SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-12T13:48:31.634807555Z 2026-12-12 13:48:31.634 UTC [2857] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:31.635084180Z 2026-12-12 13:48:31.635 UTC [2857] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:31.635110680Z 2026-12-12 13:48:31.635 UTC [2857] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:48:31.680231138Z 2026-12-12 13:48:31.680 UTC [2877] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:31.680514722Z 2026-12-12 13:48:31.680 UTC [2877] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:31.680518722Z 2026-12-12 13:48:31.680 UTC [2877] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:48:36.692828960Z 2026-12-12 13:48:36.692 UTC [2905] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:36.693175876Z 2026-12-12 13:48:36.693 UTC [2905] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:36.693197960Z 2026-12-12 13:48:36.693 UTC [2905] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=feniks-chaos-generator
+2026-12-12T13:48:36.695722293Z 2026-12-12 13:48:36.695 UTC [2906] [unknown]@[unknown] [local] LOG:  connection received: host=[local]
+2026-12-12T13:48:36.695952293Z 2026-12-12 13:48:36.695 UTC [2906] postgres@postgres [local] LOG:  connection authenticated: identity="postgres" method=peer (/etc/postgresql/pg_hba.conf:4)
+2026-12-12T13:48:36.695956501Z 2026-12-12 13:48:36.695 UTC [2906] postgres@postgres [local] LOG:  connection authorized: user=postgres database=postgres application_name=psql
+2026-12-12T13:48:38.657492211Z 2026-12-12 13:48:38.657 UTC [2905] postgres@postgres [local] PANIC:  could not write to file "pg_wal/xlogtemp.2905": No space left on device
+2026-12-12T13:48:38.657533336Z 2026-12-12 13:48:38.657 UTC [2905] postgres@postgres [local] CONTEXT:  PL/pgSQL function feniks_chaos.generuj_wal(double precision,double precision,bigint,bigint) line 26 at COMMIT
+2026-12-12T13:48:38.657536044Z 2026-12-12 13:48:38.657 UTC [2905] postgres@postgres [local] STATEMENT:  CALL feniks_chaos.generuj_wal(566499.2, 5.0);
+2026-12-12T13:48:38.667422836Z 2026-12-12 13:48:38.660 UTC [1] LOG:  client backend (PID 2905) was terminated by signal 6: Aborted
+2026-12-12T13:48:38.667482711Z 2026-12-12 13:48:38.660 UTC [1] DETAIL:  Failed process was running: CALL feniks_chaos.generuj_wal(566499.2, 5.0);
+2026-12-12T13:48:38.667487794Z 2026-12-12 13:48:38.660 UTC [1] LOG:  terminating any other active server processes
+2026-12-12T13:48:38.668662961Z 2026-12-12 13:48:38.667 UTC [71] FATAL:  archive command was terminated by signal 3: Quit
+2026-12-12T13:48:38.668707627Z 2026-12-12 13:48:38.667 UTC [71] DETAIL:  The failed archive command was: pgbackrest --stanza=feniks archive-push pg_wal/00000002000000000000001C
+2026-12-12T13:48:38.672806419Z 2026-12-12 13:48:38.672 UTC [1] LOG:  all server processes terminated; reinitializing
+2026-12-12T13:48:38.697014502Z 2026-12-12 13:48:38.696 UTC [2910] LOG:  database system was interrupted; last known up at 2026-12-12 13:48:12 UTC
+2026-12-12T13:48:38.726474044Z 2026-12-12 13:48:38.726 UTC [2910] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-12T13:48:38.727927086Z 2026-12-12 13:48:38.727 UTC [2910] LOG:  redo starts at 0/24000318
+2026-12-12T13:48:38.769870794Z 2026-12-12 13:48:38.769 UTC [2910] LOG:  redo done at 0/26FFFE40 system usage: CPU: user: 0.02 s, system: 0.02 s, elapsed: 0.04 s
+2026-12-12T13:48:38.784279794Z 2026-12-12 13:48:38.784 UTC [2910] FATAL:  could not write to file "pg_wal/xlogtemp.2910": No space left on device
+2026-12-12T13:48:38.786353877Z 2026-12-12 13:48:38.786 UTC [1] LOG:  startup process (PID 2910) exited with exit code 1
+2026-12-12T13:48:38.786377669Z 2026-12-12 13:48:38.786 UTC [1] LOG:  terminating any other active server processes
+2026-12-12T13:48:38.786675961Z 2026-12-12 13:48:38.786 UTC [1] LOG:  shutting down due to startup process failure
+2026-12-12T13:48:38.790697711Z 2026-12-12 13:48:38.790 UTC [1] LOG:  database system is shut down

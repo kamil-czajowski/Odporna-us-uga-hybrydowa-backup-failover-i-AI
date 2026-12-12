@@ -1,0 +1,6 @@
+[2026-12-12T13:23:22.292Z] [S6] przebieg 2026-12-12T13-23-22Z-S6, ziarno 592451539 — log: /Users/matik/Documents/studia/iot-ot/Odporna-us-uga-hybrydowa-backup-failover-i-AI/evidence/DR-02/2026-12-12T13-21-46Z/chaos/2026-12-12T13-23-22Z-S6/wstrzykniecia.jsonl
+[2026-12-12T13:23:22.897Z] [S6] uszkadzam zamówienia: nadpisanie 25006, usunięcie 16021
+[2026-12-12T13:23:24.222Z] [S6] koniec: uszkodzenie — dane uszkodzone; odtworzenie: RB-02 (PITR) do t_target (katalog: /Users/matik/Documents/studia/iot-ot/Odporna-us-uga-hybrydowa-backup-failover-i-AI/evidence/DR-02/2026-12-12T13-21-46Z/chaos/2026-12-12T13-23-22Z-S6)
+[2026-12-12T13:23:24.222Z] [S6]   przywracanie: RB-02 (US-23): make restore TARGET="2026-12-12T13:23:22.937192Z" — pgbackrest --stanza=feniks --type=time --target="2026-12-12T13:23:22.937192Z" --target-action=promote restore
+[2026-12-12T13:23:24.222Z] [S6]   przywracanie: dokładniej, bez zależności od zegara: --type=xid --target=866 --target-exclusive (zatrzymanie tuż przed transakcją S6) albo --type=lsn --target=0/F000528
+[2026-12-12T13:23:24.222Z] [S6]   przywracanie: laboratorium bez kopii: docker compose --profile '*' down -v, make up, make seed (US-13) — sam make seed na zmienionych danych tylko wykryje niezgodność złotej sumy

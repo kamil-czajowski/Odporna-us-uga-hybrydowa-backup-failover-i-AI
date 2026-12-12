@@ -1,0 +1,26 @@
+{
+  "procedura": "RB-01",
+  "powod": "DR-01 przebieg 1: AL-02 EdgeSiteDown",
+  "operator": "sterownik dr_test.py",
+  "kroki_s": {
+    "odgrodzenie": 0.659,
+    "stan_repliki": 0.095,
+    "promocja": 0.292,
+    "dr_w_bramie": 3.372,
+    "test_dymny": 0.207
+  },
+  "T_decision": "2026-12-12T13:54:21.589Z",
+  "replika_przed_promocja": {
+    "odebrany_lsn": "0/F0004E0",
+    "odtworzony_lsn": "0/F0004E0",
+    "ostatnia_transakcja": "2026-12-12T13:53:43.587843+00:00"
+  },
+  "T_promoted": "2026-12-12T13:54:22.634Z",
+  "T_dr_up": "2026-12-12T13:54:26.016Z",
+  "T_smoke_ok": "2026-12-12T13:54:26.315Z",
+  "zamowienie_testowe": 200001,
+  "rto_techniczne_skrypt_s": 4.726,
+  "czas_calkowity_skryptu_s": 4.917,
+  "wynik": "przywrocono",
+  "po_przelaczeniu": "Edge odgrodzony (MAINT) — wraca wyłącznie jako replika (RB-04); kopie w DR i failback: US-27 (Should)"
+}

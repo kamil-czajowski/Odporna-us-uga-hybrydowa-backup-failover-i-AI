@@ -1,0 +1,48 @@
+[verifier] pgbackrest restore --type=xid --target=866 --target-exclusive --target-action=promote
+2026-12-12 13:27:08.820 P00   INFO: restore command begin 2.60.1: --exec-id=27-ccb310ab --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks --target=866 --target-action=promote --target-exclusive --type=xid
+2026-12-12 13:27:08.832 P00   INFO: repo1: restore backup set 20261212-132555F, recovery will start at 2026-12-12 13:25:55
+2026-12-12 13:27:08.832 P00   WARN: contents of directory link 'pg_wal' will be restored in a directory at the same location
+2026-12-12 13:27:08.832 P00   WARN: unknown group 'root' in backup manifest mapped to current group
+2026-12-12 13:27:09.514 P00   INFO: write updated /var/lib/postgresql/18/docker/postgresql.auto.conf
+2026-12-12 13:27:09.517 P00   INFO: restore global/pg_control (performed last to ensure aborted restores cannot be started)
+2026-12-12 13:27:09.517 P00   INFO: restore size = 30.6MB, file total = 1299
+2026-12-12 13:27:09.517 P00   INFO: restore command end: completed successfully (700ms)
+[verifier] start PostgreSQL z odtworzonego katalogu
+2026-12-12 13:27:09.561 P00   INFO: archive-get command begin 2.60.1: [00000002.history, pg_wal/RECOVERYHISTORY] --exec-id=53-cde8e248 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-12 13:27:09.564 P00   INFO: unable to find 00000002.history in the archive
+2026-12-12 13:27:09.564 P00   INFO: archive-get command end: completed successfully (4ms)
+2026-12-12 13:27:09.567 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000005, pg_wal/RECOVERYXLOG] --exec-id=55-d27f12df --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-12 13:27:09.575 P00   INFO: found 000000010000000000000005 in the repo1: 18-1 archive
+2026-12-12 13:27:09.575 P00   INFO: archive-get command end: completed successfully (9ms)
+2026-12-12 13:27:09.586 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000006, pg_wal/RECOVERYXLOG] --exec-id=57-641f874d --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-12 13:27:09.597 P00   INFO: found 000000010000000000000006 in the repo1: 18-1 archive
+2026-12-12 13:27:09.597 P00   INFO: archive-get command end: completed successfully (12ms)
+2026-12-12 13:27:09.618 P00   INFO: archive-get command begin 2.60.1: [000000010000000000000007, pg_wal/RECOVERYXLOG] --exec-id=59-ddd4f6db --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-12 13:27:09.627 P00   INFO: found 000000010000000000000007 in the repo1: 18-1 archive
+2026-12-12 13:27:09.627 P00   INFO: archive-get command end: completed successfully (10ms)
+2026-12-12 13:27:09.638 P00   INFO: archive-get command begin 2.60.1: [00000002.history, pg_wal/RECOVERYHISTORY] --exec-id=61-e04c9e19 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-12 13:27:09.641 P00   INFO: unable to find 00000002.history in the archive
+2026-12-12 13:27:09.641 P00   INFO: archive-get command end: completed successfully (4ms)
+2026-12-12 13:27:09.655 P00   INFO: archive-get command begin 2.60.1: [00000001.history, pg_wal/RECOVERYHISTORY] --exec-id=63-f9bf54dd --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-12 13:27:09.658 P00   INFO: unable to find 00000001.history in the archive
+2026-12-12 13:27:09.658 P00   INFO: archive-get command end: completed successfully (4ms)
+2026-12-12 13:27:09.532 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-12 13:27:09.533 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-12 13:27:09.536 UTC [51] LOG:  database system was interrupted; last known up at 2026-12-12 13:25:55 UTC
+2026-12-12 13:27:09.565 UTC [51] LOG:  starting backup recovery with redo LSN 0/5000028, checkpoint LSN 0/5000080, on timeline ID 1
+2026-12-12 13:27:09.576 UTC [51] LOG:  restored log file "000000010000000000000005" from archive
+2026-12-12 13:27:09.582 UTC [51] LOG:  starting point-in-time recovery to XID 866
+2026-12-12 13:27:09.583 UTC [51] LOG:  redo starts at 0/5000028
+2026-12-12 13:27:09.598 UTC [51] LOG:  restored log file "000000010000000000000006" from archive
+2026-12-12 13:27:09.605 UTC [51] LOG:  completed backup recovery with redo LSN 0/5000028 and end LSN 0/5000120
+2026-12-12 13:27:09.605 UTC [51] LOG:  consistent recovery state reached at 0/5000120
+2026-12-12 13:27:09.605 UTC [1] LOG:  database system is ready to accept read-only connections
+2026-12-12 13:27:09.628 UTC [51] LOG:  restored log file "000000010000000000000007" from archive
+2026-12-12 13:27:09.634 UTC [51] LOG:  recovery stopping before commit of transaction 866, time 2026-12-12 13:27:04.329754+00
+2026-12-12 13:27:09.634 UTC [51] LOG:  redo done at 0/7213D48 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.05 s
+2026-12-12 13:27:09.634 UTC [51] LOG:  last completed transaction was at log time 2026-12-12 13:27:03.816098+00
+2026-12-12 13:27:09.641 UTC [51] LOG:  selected new timeline ID: 2
+2026-12-12 13:27:09.659 UTC [51] LOG:  archive recovery complete
+2026-12-12 13:27:09.659 UTC [49] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-12-12 13:27:09.670 UTC [49] LOG:  checkpoint complete: wrote 489 buffers (6.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 2 recycled; write=0.004 s, sync=0.005 s, total=0.011 s; sync files=79, longest=0.003 s, average=0.001 s; distance=34895 kB, estimate=34895 kB; lsn=0/7213D48, redo lsn=0/7213D48
+2026-12-12 13:27:09.671 UTC [1] LOG:  database system is ready to accept connections

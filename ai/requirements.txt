@@ -1,0 +1,6 @@
+# Część AI (ai/feniks_ai, ai-predictor) — wersje przypięte (jak w PoC-3; dokument 12, rozdział 3).
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+prometheus-client==0.26.0
