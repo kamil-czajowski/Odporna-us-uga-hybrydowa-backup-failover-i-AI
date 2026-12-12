@@ -1,0 +1,53 @@
+{
+  "procedura": "RB-02",
+  "operator": "sterownik dr_test.py",
+  "kroki_s": {
+    "wstrzymanie_zapisow": 0.701,
+    "archiwizacja_segmentu": 0.359,
+    "odtworzenie": 4.915,
+    "walidacja": 0.991,
+    "podmiana_i_start": 7.632,
+    "odbudowa_repliki": 1.019,
+    "kopia_pelna": 1.905
+  },
+  "cel": {
+    "typ": "xid",
+    "xid": "863",
+    "exclusive": true
+  },
+  "T_decision": "2026-12-12T14:04:40.351Z",
+  "T_restored_copy": "2026-12-12T14:04:46.393Z",
+  "walidacja": {
+    "zlota_suma": {
+      "zgodna": true,
+      "wyjscie": [
+        "Baza ma już dane syntetyczne (seed_info: ziarno 42, klienci 2000, produkty 500, zamówienia 200000, pozycje 593244, załadowane 2026-12-12T14:03:23.140733+00:00) — nic nie dopisuję.",
+        "Złota suma policzona z bazy w 0.4 s — zgodna z seed_info.",
+        "złota suma kontrolna: acae3e380763962be279e86e67b88eafc781d54295f397073bbe5c58a76c08cd"
+      ]
+    },
+    "licznosci": {
+      "customers": 2000,
+      "products": 500,
+      "orders": 200000,
+      "order_items": 593244,
+      "heartbeats": 70
+    },
+    "pg_amcheck": {
+      "zgodny": true,
+      "wyjscie": ""
+    },
+    "wynik": "ok",
+    "brak_zmian_po_incydencie": {
+      "incydent": "2026-12-12T14:04:29.299333Z",
+      "ostatnia_zmiana_zamowien": "2026-11-30 23:59:59+00",
+      "ostatni_zapis_kontrolny": "2026-12-12 14:04:29.439397+00",
+      "zgodny": true
+    }
+  },
+  "nakladka_s1_wal_tmpfs": false,
+  "T_service": "2026-12-12T14:04:55.116Z",
+  "linia_czasu": "2",
+  "rto_techniczne_skrypt_s": 14.765,
+  "wynik": "przywrocono"
+}

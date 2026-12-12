@@ -218,14 +218,20 @@ Szczegółowe kroki i kryteria zaliczenia: [09. Plan testów](09-plan-testow.md)
 
 ## 10. Wyniki pomiarów
 
-Tabela zostanie uzupełniona po kampanii testów (odbiór M5).
+Pierwsza seria kampanii: 12.12.2026, `make test-dr` (każdy przebieg na świeżym środowisku: `down -v`, `make up`, `make seed` — 200 000 zamówień, `rpo-probe` co 1 s). Statystyki: `make dr-report` → [`evidence/DR-analiza/2026-12-12T14-05-20Z/podsumowanie.md`](../evidence/DR-analiza/2026-12-12T14-05-20Z/podsumowanie.md) (min, mediana, p90, maks., wykres `rto.svg`).
 
 | Test | Przebiegi | RTO całkowite (mediana / maks.) | RTO techniczne (mediana / maks.) | RPO (mediana / maks.) | Utracone zapisy (maks.) | Cel | Wynik |
 |---|---|---|---|---|---|---|---|
-| DR-01 | 0/3 (docelowo 5) | — | — | — | — | ≤ 5 min / ≤ 60 s / ≤ 30 s | do wykonania |
-| DR-02 | 0/3 (docelowo 5) | — | — | — | — | ≤ 30 min / ≤ 5 min | do wykonania |
+| DR-01 | 3/3 (docelowo 5) | 42,7 s / 43,5 s | 5,1 s / 5,3 s | 0 s / 0 s | 0 | ≤ 5 min / ≤ 60 s / ≤ 30 s | **zaliczony** (SEC-09 3/3) |
+| DR-02 | 3/3 (docelowo 5) | 24,5 s / 26,1 s | 13,2 s / 15,2 s | 0 s / 0 s | 0 (odrzucone po incydencie: 11) | ≤ 30 min / ≤ 5 min | **zaliczony** (złota suma 3/3) |
 | DR-03 | 0/1 | — | — | — | — | ≤ 60 min / ≤ 5 min | do wykonania |
 | DR-05 | 0/2 | — | — | — | — | RPO = 0 | do wykonania |
+
+Uwagi do pomiarów:
+
+- **DR-01:** RTO całkowite to w ~87% czas wykrycia (TTD 34–38 s: reguła AL-02 `for: 30s` plus interwał sondy blackbox); decyzję w teście sterownik podejmuje od razu po AL-02, więc w eksploatacji dochodzi czas reakcji operatora (L-04). Procedura RB-01 od decyzji do zamówienia testowego trwa 4–5 s. RPO = 0, bo replikacja przez tunel bez opóźnienia nadąża (opóźnienie repliki < 1 s); w trzech przebiegach SEC-09 — stary Edge uruchomiony ponownie nie dostał ruchu ani zapisów.
+- **DR-02:** wykrycie uszkodzenia logicznego modelujemy stałym opóźnieniem 10 s (`--wykrycie-s`); RTO techniczne obejmuje odtworzenie z S3, walidację (złota suma, `pg_amcheck`) i podmianę bazy — 9–15 s dla bazy ok. 200 MB. Odbudowa repliki i kopia pełna po PITR wykonują się po przywróceniu usługi (poza RTO). „Odrzucone po incydencie” to zapisy kontrolne zatwierdzone po `T_target` — PITR je świadomie cofa.
+- **Awaria z S1 (próba M3+M4+M5, [`evidence/M3-M4-M5/`](../evidence/M3-M4-M5/2026-12-12T13-25-28Z/podsumowanie.md)):** failover 4,4 s, ale RPO 5 min 37 s — replika nie dostawała WAL od odcięcia łącza. Cel RPO ≤ 30 s dotyczy nagłej awarii (A1); przy degradacji łącza chroni ostrzeżenie AL-11 (3 min 50 s przed awarią) i reakcja operatora.
 
 **Pomiary wstępne z dowodu wykonalności (23.11.2026) — nie zastępują testów DR.** Na uproszczonym środowisku (bez bramy i aplikacji, mała baza) PoC-1 zmierzył promocję repliki 0,17 s i pierwszy zapis 0,32 s po awarii, bez utraconych potwierdzonych zapisów (3 przebiegi, zapis co 100 ms, opóźnienie WAN 20 ms). PoC-2 odtworzył bazę 12 MB do chwili sprzed incydentu S6 w 1,1 s z identyczną sumą kontrolną. Czasy nie obejmują wykrycia awarii ani decyzji operatora. Szczegóły: [dokument 13](13-dowod-wykonalnosci.md).
 

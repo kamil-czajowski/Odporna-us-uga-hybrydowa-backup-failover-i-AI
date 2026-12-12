@@ -1,0 +1,43 @@
+[
+  {
+    "__name__": "ALERTS",
+    "alert_id": "AL-16",
+    "alertname": "PredictorDown",
+    "alertstate": "pending",
+    "instance": "ai-predictor:8000",
+    "job": "ai-predictor",
+    "kind": "reactive",
+    "severity": "warning",
+    "site": "mgmt",
+    "od": "2026-12-12T14:01:25.635Z",
+    "do": "2026-12-12T14:02:50.635Z"
+  },
+  {
+    "__name__": "ALERTS",
+    "alert_id": "AL-01",
+    "alertname": "ServiceDownViaGateway",
+    "alertstate": "pending",
+    "instance": "https://gateway:443/health/ready",
+    "job": "blackbox",
+    "kind": "reactive",
+    "severity": "critical",
+    "site": "global",
+    "target": "gateway",
+    "od": "2026-12-12T14:02:40.635Z",
+    "do": "2026-12-12T14:02:40.635Z"
+  },
+  {
+    "__name__": "ALERTS",
+    "alert_id": "AL-02",
+    "alertname": "EdgeSiteDown",
+    "alertstate": "pending",
+    "instance": "https://app-primary:8443/health/ready",
+    "job": "blackbox",
+    "kind": "reactive",
+    "severity": "critical",
+    "site": "edge",
+    "target": "edge",
+    "od": "2026-12-12T14:02:40.635Z",
+    "do": "2026-12-12T14:02:40.635Z"
+  }
+]

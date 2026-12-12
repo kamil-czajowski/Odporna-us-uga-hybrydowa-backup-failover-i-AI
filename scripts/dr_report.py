@@ -46,9 +46,10 @@ def fmt(v: float | None, unit: str = "s") -> str:
 
 def load(test: str) -> list[dict]:
     out = []
-    for p in sorted((ROOT / "evidence" / test).glob("*/report.json")):
+    for i, p in enumerate(sorted((ROOT / "evidence" / test).glob("*/report.json")), 1):
         rep = json.loads(p.read_text())
         rep["_dir"] = str(p.parent.relative_to(ROOT))
+        rep["przebieg_w_serii"], rep["przebieg"] = rep.get("przebieg"), i  # numeracja kolejna po dacie
         out.append(rep)
     return out
 
