@@ -18,12 +18,17 @@ S ?=
 ARGS ?=
 PLAN ?= S7 S1 S1 S7 S1 S1 S7 S1 S1
 EVIDENCE ?=
+# make demo (M3 + M4 na jednym stosie): nakładka S1, profile z AI i mało zamówień, żeby dane startowe
+# nie zajęły wolumenu WAL 192 MiB (pełne 200 000 zamówień to ok. 139 MB WAL — chaos/README.md).
+DEMO_COMPOSE_FILE := docker-compose.yml:chaos/compose.s1.yml
+DEMO_PROFILES := core,monitoring,ai
+DEMO_ORDERS ?= 5000
 # Polecenia części AI w kontenerze ai-predictor (te same wersje bibliotek co w usłudze; sieć net-mgmt,
 # bo Prometheus nie ma portu na hoście). Kod z drzewa roboczego jest montowany w miejsce kodu z obrazu.
 AI_RUN = $(COMPOSE) run --rm --no-deps --user "$$(id -u):$$(id -g)" -e HOME=/tmp \
   -v ./ai:/srv -v ./evidence:/evidence ai-predictor
 
-.PHONY: help init up down seed status backup failover restore chaos test ai-collect ai-export ai-train ai-plot
+.PHONY: help init up down seed status backup failover restore chaos test demo ai-collect ai-export ai-train ai-plot
 
 help: ## lista poleceń
 	@awk 'BEGIN { FS = ":.*## " } /^[a-z-]+:.*## / { printf "  make %-10s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -77,6 +82,17 @@ test: ## testy pytest: repozytorium (tests/) i aplikacja (app/tests)
 else \
 	  echo "testy aplikacji pominięte: brak zależności (python3 -m pip install -r app/requirements-dev.txt)"; \
 fi
+
+demo: export COMPOSE_FILE := $(DEMO_COMPOSE_FILE)
+demo: export COMPOSE_PROFILES := $(DEMO_PROFILES)
+demo: ## M3+M4 na jednym stosie (docs/M3-M4-demo.md): USUWA wolumeny, nakładka S1, core+monitoring+ai, mały seed
+	$(COMPOSE) --profile '*' down -v --remove-orphans
+	$(MAKE) up
+	$(PYTHON) scripts/seed.py --seed $(SEED) --orders $(DEMO_ORDERS)
+	@echo
+	@echo "Gotowe. W każdym terminalu demo ustaw najpierw:"
+	@echo "  export COMPOSE_FILE=$(DEMO_COMPOSE_FILE) COMPOSE_PROFILES=$(DEMO_PROFILES)"
+	@echo "S1 uruchamiaj po co najmniej 15 min (okno cech predyktora) — docs/M3-M4-demo.md"
 
 ai-collect: ## kampania przebiegów S1/S7 dla AI (US-39): make ai-collect [PLAN="S1 S7 …"]; potem eksport
 	ai/lab/campaign.sh "$(PLAN)" ai/lab/runs

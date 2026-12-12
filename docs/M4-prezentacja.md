@@ -23,6 +23,9 @@ samego scenariusza) i wykresy ryzyka z [`evidence/US-41/2026-12-11T15-58Z/`](../
 S1 doprowadza do awarii tylko na świeżym środowisku z nakładką WAL 192 MiB, a predyktor potrzebuje 15 min historii
 metryk (okno cech). Dlatego stos startujemy wcześniej, a S1 uruchamiamy z krótką fazą „przed”.
 
+**Pokaz M3 i M4 na jednym stosie:** `make demo` (nakładka S1, profile z AI, 5000 zamówień zamiast 200 000) —
+instrukcja i scenariusz M3 w [M3-M4-demo.md](M3-M4-demo.md). Poniżej wariant tylko dla M4, bez danych startowych.
+
 ```bash
 git switch m4-monitoring-ai                             # gałąź z paczki; po przeglądzie i scaleniu: main
 make init                                               # sekrety, CA, obrazy (w tym feniks/ai-predictor)
