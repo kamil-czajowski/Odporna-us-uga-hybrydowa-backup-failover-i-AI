@@ -9,7 +9,11 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 export FENIKS_SECRETS_DIR ?= ./secrets
-export COMPOSE_PROFILES ?= core,monitoring
+# Tryb stosu: make demo / make demo-m5 zapisują w .env pliki i profile Compose (docker compose czyta .env
+# sam), więc po restarcie Dockera albo w nowym terminalu `docker compose …` i `make …` trafiają w ten sam
+# stos bez ręcznego export. Zmienne środowiskowe mają pierwszeństwo przed .env (np. w scripts/dr_test.py).
+STACK_ENV_PROFILES := $(shell [ -f .env ] && sed -n 's/^COMPOSE_PROFILES=//p' .env)
+export COMPOSE_PROFILES ?= $(or $(STACK_ENV_PROFILES),core,monitoring)
 COMPOSE := docker compose
 PYTHON ?= python3
 TYPE ?= full
@@ -24,6 +28,8 @@ TARGET ?=
 INCIDENT ?=
 T ?=
 RUNS ?= 3
+# $(call stack-env,cel): zapisuje .env z COMPOSE_FILE i COMPOSE_PROFILES bieżącego celu (demo, demo-m5)
+stack-env = @printf '\# Wygenerowane przez make %s — tryb stosu dla docker compose i make (usuń, by wrócić do domyślnego)\nCOMPOSE_FILE=%s\nCOMPOSE_PROFILES=%s\n' '$(1)' "$$COMPOSE_FILE" "$$COMPOSE_PROFILES" > .env
 # make demo (M3 + M4 na jednym stosie): nakładka S1, profile z AI i mało zamówień, żeby dane startowe
 # nie zajęły wolumenu WAL 192 MiB (pełne 200 000 zamówień to ok. 139 MB WAL — chaos/README.md).
 DEMO_COMPOSE_FILE := docker-compose.yml:chaos/compose.s1.yml
@@ -36,7 +42,7 @@ DEMO_M5_PROFILES := core,monitoring,ai,test
 AI_RUN = $(COMPOSE) run --rm --no-deps --user "$$(id -u):$$(id -g)" -e HOME=/tmp \
   -v ./ai:/srv -v ./evidence:/evidence ai-predictor
 
-.PHONY: help init up down seed status backup failover restore verify test-dr test-sec dr-report chaos test demo demo-m5 ai-collect ai-export ai-train ai-plot
+.PHONY: help init up down stop start seed status backup failover restore verify test-dr test-sec dr-report chaos test demo demo-m5 ai-collect ai-export ai-train ai-plot
 
 help: ## lista poleceń
 	@awk 'BEGIN { FS = ":.*## " } /^[a-z0-9-]+:.*## / { printf "  make %-10s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -60,6 +66,12 @@ up: ## magazyn kopii i bucket z Object Lock, potem pozostałe usługi; czeka na 
 
 down: ## zatrzymuje i usuwa kontenery (wolumeny z danymi zostają)
 	$(COMPOSE) down --remove-orphans
+
+stop: ## zatrzymuje stos bez usuwania kontenerów (także demo z WAL na tmpfs — kopia WAL zostaje na dysku)
+	$(COMPOSE) stop
+
+start: ## uruchamia zatrzymany stos (np. po restarcie Dockera) i czeka na gotowość
+	$(COMPOSE) up -d --no-recreate --wait --wait-timeout 300
 
 seed: ## dane syntetyczne (ziarno SEED=42) i złota suma kontrolna
 	$(PYTHON) scripts/seed.py --seed $(SEED)
@@ -109,27 +121,28 @@ fi
 demo: export COMPOSE_FILE := $(DEMO_COMPOSE_FILE)
 demo: export COMPOSE_PROFILES := $(DEMO_PROFILES)
 demo: ## M3+M4+M5 na jednym stosie (docs/M3-M4-M5-demo.md): USUWA wolumeny, nakładka S1, AI, rpo-probe, mały seed
+	$(call stack-env,demo)
 	$(COMPOSE) --profile '*' down -v --remove-orphans
 	-docker volume ls -q --filter label=feniks.pitr=true | xargs docker volume rm 2>/dev/null
 	$(COMPOSE) build
 	$(MAKE) up
 	$(PYTHON) scripts/seed.py --seed $(SEED) --orders $(DEMO_ORDERS)
 	@echo
-	@echo "Gotowe. W każdym terminalu demo ustaw najpierw:"
-	@echo "  export COMPOSE_FILE=$(DEMO_COMPOSE_FILE) COMPOSE_PROFILES=$(DEMO_PROFILES)"
+	@echo "Gotowe. Pliki i profile Compose są w .env — make … i docker compose … działają bez export."
+	@echo "Wyłączanie i włączanie: zamknij/otwórz Docker Desktop albo make stop / make start (docs/M3-M4-M5-demo.md)."
 	@echo "Kolejność: M3 → M5 PITR → M4 S1 (≥ 15 min od startu) → M5 failover — docs/M3-M4-M5-demo.md"
 
 demo-m5: export COMPOSE_FILE := docker-compose.yml
 demo-m5: export COMPOSE_PROFILES := $(DEMO_M5_PROFILES)
 demo-m5: ## M5 — failover i PITR (docs/M5-demo.md): USUWA wolumeny, stos standardowy z rpo-probe i AI, pełny seed
+	$(call stack-env,demo-m5)
 	$(COMPOSE) --profile '*' down -v --remove-orphans
 	-docker volume ls -q --filter label=feniks.pitr=true | xargs docker volume rm 2>/dev/null
 	$(COMPOSE) build
 	$(MAKE) up
 	$(PYTHON) scripts/seed.py --seed $(SEED)
 	@echo
-	@echo "Gotowe. W każdym terminalu demo ustaw najpierw:"
-	@echo "  export COMPOSE_FILE=docker-compose.yml COMPOSE_PROFILES=$(DEMO_M5_PROFILES)"
+	@echo "Gotowe. Pliki i profile Compose są w .env — make … i docker compose … działają bez export."
 	@echo "Przełączenie: make chaos S=S5, potem make failover REASON=\"AL-02 …\" — docs/M5-demo.md"
 
 ai-collect: ## kampania przebiegów S1/S7 dla AI (US-39): make ai-collect [PLAN="S1 S7 …"]; potem eksport

@@ -4,12 +4,16 @@
 # montuje — a bez plików WAL baza nie wstaje: „PANIC: could not locate a valid checkpoint record”.
 #
 # Ten skrypt opakowuje feniks-entrypoint.sh:
-#   * przy zatrzymaniu (docker stop / zamknięcie Dockera) — po wyjściu serwera kopiuje pg_wal z tmpfs
-#     na zwykły wolumen edge-wal-kopia;
+#   * przy zatrzymaniu (docker stop, make stop, zamknięcie Dockera) przekazuje sygnał serwerowi i gdy
+#     tylko pg_control pokaże „shut down” (punkt kontrolny zamknięcia zapisany — WAL już się nie zmieni),
+#     kopiuje pg_wal z tmpfs na zwykły wolumen edge-wal-kopia. Nie czeka na wyjście serwera: po punkcie
+#     kontrolnym archiwizator próbuje jeszcze wysłać ostatni segment przez tunel, który Docker właśnie
+#     zatrzymuje, i serwer potrafi nie zdążyć przed SIGKILL (tak było 13.12.2026). Po wyjściu serwera
+#     kopia jest odświeżana;
 #   * przy starcie — jeśli tmpfs jest pusty, a kopia istnieje, przywraca z niej pg_wal. Kopię usuwa
 #     przy każdym starcie, więc użyta może być tylko kopia z ostatniego zatrzymania (nigdy starsza
 #     od plików danych).
-# Nie pomoże po twardym zabiciu całego Dockera (bez zatrzymania kontenerów) — wtedy kopii nie ma.
+# Nie pomoże po twardym zabiciu (docker kill, awaria hosta) — wtedy kopii nie ma.
 set -uo pipefail
 
 WAL=/pgwal/pg_wal
@@ -17,8 +21,22 @@ KOPIA=/pgwal-kopia/pg_wal
 PGDATA_DIR=${PGDATA:-/var/lib/postgresql/18/docker}
 
 log() { echo "wal-tmpfs: $*" >&2; }
-utracony=0   # WAL przepadł bez kopii — wtedy po wyjściu serwera nie zapisujemy „kopii” pustego katalogu
 
+zapisz_kopie() {
+    rm -rf "$KOPIA.tmp"
+    if cp -a "$WAL" "$KOPIA.tmp" && rm -rf "$KOPIA" && mv "$KOPIA.tmp" "$KOPIA"; then
+        log "$1 — kopia pg_wal zapisana w $KOPIA ($(du -sh "$KOPIA" | cut -f1))"
+    else
+        log "$1 — nie udało się zapisać kopii pg_wal"
+        rm -rf "$KOPIA.tmp"
+    fi
+}
+
+klaster_zamkniety() {
+    pg_controldata "$PGDATA_DIR" 2>/dev/null | grep -q '^Database cluster state: *shut down$'
+}
+
+utracony=0   # WAL przepadł bez kopii — wtedy nie zapisujemy „kopii” pustego katalogu
 if [ -z "$(ls -A "$WAL" 2>/dev/null)" ]; then
     if [ -d "$KOPIA" ]; then
         log "tmpfs z WAL jest pusty (restart Dockera?) — przywracam pg_wal z kopii z ostatniego zatrzymania"
@@ -33,22 +51,29 @@ rm -rf "$KOPIA" "$KOPIA.tmp"
 
 feniks-entrypoint.sh "$@" &
 child=$!
+zatrzymanie=0
 # PID 1 dostaje sygnał zatrzymania (STOPSIGNAL obrazu: SIGINT = fast shutdown) — przekazujemy serwerowi.
-trap 'kill -INT "$child" 2>/dev/null' INT
-trap 'kill -TERM "$child" 2>/dev/null' TERM
-trap 'kill -QUIT "$child" 2>/dev/null' QUIT
+for sig in INT TERM QUIT; do
+    # shellcheck disable=SC2064
+    trap "zatrzymanie=1; kill -$sig \"\$child\" 2>/dev/null" "$sig"
+done
+
+zapisana=0
 while kill -0 "$child" 2>/dev/null; do
-    wait "$child"
+    if [ "$zatrzymanie" = 0 ]; then
+        wait "$child"          # przerywa go sygnał zatrzymania (trap) albo wyjście serwera
+    else
+        if [ "$zapisana" = 0 ] && [ "$utracony" = 0 ] && klaster_zamkniety; then
+            zapisz_kopie "punkt kontrolny zamknięcia zapisany"
+            zapisana=1
+        fi
+        sleep 0.2
+    fi
 done
 wait "$child"
 rc=$?
 
 if [ "$utracony" = 0 ] && [ -d "$WAL" ]; then
-    if cp -a "$WAL" "$KOPIA.tmp" && mv "$KOPIA.tmp" "$KOPIA"; then
-        log "serwer zakończony (kod $rc) — kopia pg_wal zapisana w $KOPIA ($(du -sh "$KOPIA" | cut -f1))"
-    else
-        log "nie udało się zapisać kopii pg_wal"
-        rm -rf "$KOPIA.tmp"
-    fi
+    zapisz_kopie "serwer zakończony (kod $rc)"
 fi
 exit "$rc"

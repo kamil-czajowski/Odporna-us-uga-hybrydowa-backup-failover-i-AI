@@ -80,6 +80,7 @@ Nic nie konfigurujemy ręcznie w interfejsach — każda zmiana trafia do repozy
 |---|---|
 | `make init` | generuje sekrety (`secrets/`) oraz lokalne CA i certyfikaty usług — `scripts/init-secrets.sh`; tworzy tylko brakujące pliki |
 | `make up` / `make down` | uruchamia / zatrzymuje profile `core`, `monitoring` i `ai`; po starcie `object-storage` `make up` zakłada bucket kopii (`storage/create-bucket.sh`, idempotentny) |
+| `make stop` / `make start` | zatrzymuje stos bez usuwania kontenerów / uruchamia go ponownie i czeka na gotowość (np. po restarcie Dockera). Pliki i profile Compose bierze z `.env`, który zapisują `make demo` i `make demo-m5` |
 | `make seed` | ładuje dane syntetyczne (ziarno 42) i zapisuje złotą sumę kontrolną |
 | `make status` | stan ośrodków, replikacji, ostatnich kopii i testu odtworzenia |
 | `make backup TYPE=full` | kopia na żądanie (`full` lub `diff`) |

@@ -26,11 +26,9 @@ make demo-m5
 ```
 
 Polecenie **usuwa wolumeny** (świeże środowisko), stawia standardowy stos (WAL na dysku, bez nakładki S1) z profilami
-`core,monitoring,ai,test` i ładuje pełne dane (200 000 zamówień). W każdym terminalu pokazu ustaw potem:
-
-```bash
-export COMPOSE_FILE=docker-compose.yml COMPOSE_PROFILES=core,monitoring,ai,test
-```
+`core,monitoring,ai,test` i ładuje pełne dane (200 000 zamówień). Pliki i profile Compose zapisuje w `.env`, więc
+`make …` i `docker compose …` działają w każdym terminalu bez `export`. Stos można zatrzymać i uruchomić ponownie:
+`make stop` / `make start` (albo zamknięcie i otwarcie Docker Desktop, potem `make start`).
 
 Nowość względem M3/M4 — usługa **`rpo-probe`** (profil `test`): co 1 s zapisuje przez bramę
 `POST /api/v1/heartbeat` i zapamiętuje, który ośrodek zatwierdził zapis. Z jej logu liczymy RTO i RPO.

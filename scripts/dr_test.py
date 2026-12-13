@@ -66,6 +66,10 @@ GOALS = {
 # --------------------------------------------------------------------------- środowisko
 
 def reset_env(tl: Timeline) -> None:
+    # tryb stosu dla późniejszych `make …` / `docker compose …` (jak w make demo-m5, Makefile)
+    (ROOT / ".env").write_text("# Wygenerowane przez scripts/dr_test.py — tryb stosu dla docker compose i make\n"
+                               f"COMPOSE_FILE={os.environ['COMPOSE_FILE']}\n"
+                               f"COMPOSE_PROFILES={os.environ['COMPOSE_PROFILES']}\n")
     compose("--profile", "*", "down", "-v", "--remove-orphans", timeout=300)
     for v in run(["docker", "volume", "ls", "-q", "--filter", "label=feniks.pitr=true"]).stdout.split():
         run(["docker", "volume", "rm", v], check=False)
