@@ -55,8 +55,11 @@ Otwórz:
 Stan przed pokazem na D1: aktywny ośrodek **EDGE**, sondy zielone, ryzyko AI ok. 0,31 (poniżej θ = 0,61), w wierszu
 „Przełączenie i zapisy kontrolne” pasek **EDGE**, tabela alertów pusta.
 
-**Nie zatrzymuj Dockera ani stosu** między `make demo` a końcem pokazu — WAL bazy Edge leży na tmpfs i po restarcie
-baza nie wstanie (usterka D-02). Gdyby tak się stało: znowu `make demo` i 15 min czekania.
+WAL bazy Edge leży na tmpfs, który znika przy restarcie Dockera. Przy zatrzymaniu `db-primary` kopiuje pg_wal na
+zwykły wolumen `edge-wal-kopia` i przy starcie z pustym tmpfs przywraca go ([db/scripts/wal-tmpfs-entrypoint.sh](../db/scripts/wal-tmpfs-entrypoint.sh),
+usterka D-02), więc zwykłe zamknięcie i ponowne uruchomienie Dockera Desktop jest bezpieczne. Po restarcie ryzyko AI
+i tak potrzebuje ok. 15 min historii metryk, więc przed S1 odczekaj. Kopii nie będzie po twardym zabiciu Dockera
+(awaria hosta, `docker kill`) — wtedy `make demo` od nowa.
 
 ## 3. M3 — środowisko i przepływ end-to-end (5–7 min)
 
