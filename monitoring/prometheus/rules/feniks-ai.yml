@@ -1,0 +1,32 @@
+# Alert predykcyjny AI (US-42; dokument 07, rozdział 7; dokument 08, rozdział 9) i nadzór predyktora.
+#
+# Próg θ NIE jest wpisany na sztywno: ai-predictor wystawia go z karty modelu jako
+# feniks_failure_risk_threshold (ai/model/model-card.json, pole theta). Dzięki temu po ponownym
+# treningu reguła nie wymaga zmiany. Zgodność θ modelu i karty sprawdza ai/tests/test_model_card.py.
+
+groups:
+  - name: feniks-ai
+    rules:
+      # AL-11 — wysokie ryzyko niedostępności Edge w horyzoncie 10 min. Alert doradczy:
+      # o przełączeniu decyduje człowiek (dokument 08, rozdział 9).
+      - alert: PredictedFailureRisk
+        expr: feniks_failure_risk{site="edge"} > on (site) group_left feniks_failure_risk_threshold{site="edge"}
+        for: 1m
+        labels: { severity: warning, site: edge, kind: predictive, alert_id: AL-11 }
+        annotations:
+          summary: "Wysokie ryzyko awarii ośrodka Edge w ciągu 10 minut"
+          description: "Ryzyko {{ $value | humanizePercentage }} przez co najmniej 1 min (powyżej progu θ z karty modelu). Sprawdź na D1 zaległość replikacji i wolne miejsce na WAL."
+          runbook: "docs/06-backup-i-dr.md — RB-01 (przygotować przełączenie)"
+
+      # AL-16 — predyktor nie działa albo ocena jest nieświeża (alerty reaktywne działają dalej).
+      # Poziom Should (US-67) — dodany razem z predyktorem, bo bez niego AL-11 milkłby bez śladu.
+      - alert: PredictorDown
+        expr: |
+          up{job="ai-predictor"} == 0
+          or
+          time() - feniks_predictor_last_run_timestamp_seconds > 60
+        for: 2m
+        labels: { severity: warning, site: mgmt, kind: reactive, alert_id: AL-16 }
+        annotations:
+          summary: "ai-predictor nie ocenia ryzyka"
+          description: "Brak oceny ryzyka od ponad 60 s albo usługa niedostępna. Alerty reaktywne działają niezależnie."

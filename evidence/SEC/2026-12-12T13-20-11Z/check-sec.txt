@@ -1,0 +1,50 @@
+
+== SEC-01. Uwierzytelnianie API i ścieżki wewnętrzne (SR-02, SR-03)
+PASS  SEC-01a POST /api/v1/orders bez klucza → 401
+PASS  SEC-01b losowy klucz → 401
+PASS  SEC-01c kontrola pozytywna: klucz loadgen → 200
+PASS  SEC-01d /metrics przez bramę → 404 (zablokowane)
+PASS  SEC-01d /docs przez bramę → 404 (zablokowane)
+PASS  SEC-01d /lab/status przez bramę → 404 (zablokowane)
+PASS  SEC-01d /redoc przez bramę → 404 (zablokowane)
+PASS  SEC-01e kontrola pozytywna: /health/ready przez bramę → 200
+PASS  SEC-01f bez lokalnego CA klient odrzuca certyfikat bramy (TLS weryfikowany)
+SKIP  SEC-01g klucz orders:read na POST → 403 — wymuszanie zakresów to US-60 (Should, ADR-012)
+
+== SEC-02. Klucz zapisu nie zniszczy kopii (SR-04, SR-05)
+PASS  SEC-02a pgbr-writer-edge zapisuje obiekt (wersja 670f7bcb95579100f65bebff55373809)
+PASS  SEC-02b nadpisanie tworzy nową wersję — poprzednia dostępna (2 wersje)
+PASS  SEC-02c usunięcie wersji kluczem writer → odmowa
+PASS  SEC-02d usunięcie bez wersji → tylko znacznik usunięcia (2 wersje zostają)
+PASS  SEC-02e wersja manifestu kopii pgBackRest (feniks/backup/feniks/20261212-131831F/backup.manifest) — usunięcie kluczem writer → odmowa
+PASS  SEC-02f kontrola: klucz pgbr-reader nie usuwa nawet bez wersji
+      odtwarzalność kopii po tych próbach: make verify (RB-05)
+
+== SEC-04. Ochrona replikacji (SR-01, SR-03)
+PASS  SEC-04a replikacja z nieuprawnionego kontenera w net-edge-data (poprawne hasło, TLS) → odrzucona przez pg_hba
+PASS  SEC-04b replikacja bez TLS przez tunel (sslmode=disable) → odrzucona (tylko hostssl)
+PASS  SEC-04c verify-full z nazwą spoza certyfikatu (adres 10.207.6.10 zamiast edge-db.vpn) → odrzucona
+PASS  SEC-04d kontrola pozytywna: replikacja z db-replica przez tunel, verify-full (edge-db.vpn)
+
+== SEC-10. Poufność kopii (SR-06)
+PASS  SEC-10a manifest kopii pobrany kluczem pgbr-reader: koperta szyfru Salted__, bez jawnego tekstu
+PASS  SEC-10b segment WAL w archiwum zaszyfrowany (feniks/archive/feniks/18-1/0000000100000000/000000010000000000000001-e3faf38e04126df5c26917015e072429ea9f05a8.zst)
+PASS  SEC-10c kontrola: pgbackrest z hasłem odszyfrowuje ten sam manifest
+PASS  SEC-10d z błędnym hasłem szyfrowania repozytorium nie da się odczytać
+
+== SEC-12. Izolacja API wewnętrznych magazynu kopii (SR-05, SR-09; T-22, ADR-011)
+PASS  SEC-12a z net-vpn-cloud: object-storage:8888 nieosiągalny
+PASS  SEC-12a z net-vpn-cloud: object-storage:9333 nieosiągalny
+PASS  SEC-12a z net-vpn-cloud: object-storage:8080 nieosiągalny
+PASS  SEC-12a z net-vpn-cloud: object-storage:18888 nieosiągalny
+PASS  SEC-12a z net-vpn-cloud: object-storage:19333 nieosiągalny
+PASS  SEC-12b kontrola pozytywna z net-vpn-cloud: object-storage:8333 (S3) osiągalny
+PASS  SEC-12a z net-dr-vault: object-storage:8888 nieosiągalny
+PASS  SEC-12a z net-dr-vault: object-storage:9333 nieosiągalny
+PASS  SEC-12a z net-dr-vault: object-storage:8080 nieosiągalny
+PASS  SEC-12a z net-dr-vault: object-storage:18888 nieosiągalny
+PASS  SEC-12a z net-dr-vault: object-storage:19333 nieosiągalny
+PASS  SEC-12b kontrola pozytywna z net-dr-vault: object-storage:8333 (S3) osiągalny
+PASS  SEC-12c zwykłe HTTP na 8333 odrzucone przez warstwę TLS (400, bez obsługi S3) — S3 wyłącznie przez HTTPS
+
+WYNIK testów SEC: 36 PASS, 0 FAIL, 1 SKIP

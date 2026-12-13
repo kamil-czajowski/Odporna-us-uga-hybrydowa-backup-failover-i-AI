@@ -99,6 +99,8 @@ Każdy runbook ma odpowiednik w Makefile i loguje kroki z czasem, operatorem i w
 
 ### RB-01 Przełączenie awaryjne Edge → DR (`make failover`)
 
+Implementacja: [`scripts/failover.py`](../scripts/failover.py) (US-26) — kroki 1–6 i raport `evidence/RB-01/<czas>/` (`report.json`, `timeline.jsonl`, `SHA256SUMS`); kroki 7 (RTO/RPO z `rpo-probe`) i SEC-09 wykonuje sterownik testu [`scripts/dr_test.py`](../scripts/dr_test.py). Kod wyjścia 2 = odmowa (replika niegotowa albo odgrodzenie nieskuteczne — blokada split-brain). Po promocji skrypt przełącza archiwizację WAL w DR na klucz `pgbr-writer-dr`. Pokaz: [M5-demo.md](M5-demo.md).
+
 - **Wyzwalacz:** alert AL-02 EdgeSiteDown lub AL-01, potwierdzony przez operatora. W eksploatacji przełączamy, jeśli przyczyny nie da się usunąć w ciągu 2 min (np. restart kontenera nie pomaga); w testach przełączamy od razu po alercie.
 - **Warunki wstępne:** replika działa (`pg_up` w DR = 1), opóźnienie replikacji przed awarią w normie, operator ma dostęp do hosta.
 
@@ -130,6 +132,8 @@ Cel: niedostępność ≤ 60 s, RPO = 0.
 
 ### RB-02 Odtworzenie do punktu w czasie, PITR (`make restore TARGET="…"`)
 
+Implementacja: [`scripts/restore.py`](../scripts/restore.py) (US-23). Cel podajemy jako `XID=<xid>` (dokładniej: `--type=xid --target-exclusive`, odtworzenie tuż przed szkodliwą transakcją z logu S6) albo `TARGET="<czas UTC>"`; `INCIDENT="<czas>"` włącza kontrolę braku zmian po incydencie. Odtworzenie wykonuje jednorazowy kontener `backup-verifier` (profil `backup-ops`, strefa kopii N09, klucz `pgbr-reader`) do wolumenu `verifier-pgdata`; stary katalog bazy Edge zostaje w wolumenie `feniks_edge-pgdata-przed-pitr-<czas>` (etykieta `feniks.pitr=true`). Przy niezgodnej walidacji (krok 6) skrypt nie podmienia bazy, a bramy zostają w MAINT.
+
 - **Wyzwalacz:** wykryte uszkodzenie logiczne (zgłoszenie, nietypowy spadek liczności, log audytu).
 
 | Krok | Działanie |
@@ -141,7 +145,7 @@ Cel: niedostępność ≤ 60 s, RPO = 0.
 | 5 | Odtworzenie do nowego wolumenu: `pgbackrest --stanza=feniks --type=time --target="<T_target>" --target-action=promote restore` (klucz tylko do odczytu `pgbr-reader`) |
 | 6 | Start instancji i weryfikacja: `pg_amcheck`, złota suma kontrolna, liczności, brak zmian po `T_target` |
 | 7 | Podmiana wolumenu `db-primary` (stary zachowany do analizy), start `app-primary`, zdjęcie MAINT — `T_restored` |
-| 8 | Odbudowa repliki DR z nowego primary (pgBackRest `--type=standby`), nowa kopia pełna, raport |
+| 8 | Odbudowa repliki DR z nowego primary (`pg_basebackup` przez tunel, jak przy pierwszym starcie repliki), nowa kopia pełna, raport |
 
 Transakcje zatwierdzone między `T_target` a wstrzymaniem zapisów nie wracają automatycznie — ich listę z logu audytu przekazujemy do ręcznej weryfikacji. To świadomy koszt PITR, raportowany w każdym teście DR-02.
 
@@ -162,7 +166,7 @@ Cel: ≤ 60 min, RPO ≤ 5 min (`archive_timeout` + czas przesłania segmentu).
 
 ### RB-05 Weryfikacja kopii na żądanie (`make verify`)
 
-`pgbackrest verify` oraz pełny test odtworzenia jak w `backup-verifier`, z raportem w `evidence/`.
+`pgbackrest verify` oraz pełny test odtworzenia ostatniej kopii w jednorazowym kontenerze `backup-verifier` z walidacją: złota suma (`seed.py --verify`), liczności, `pg_amcheck --heapallindexed`. Implementacja: [`scripts/verify_backup.py`](../scripts/verify_backup.py), raport w `evidence/RB-05/<czas>/`.
 
 ## 7. Zapobieganie split-brain
 
@@ -214,14 +218,20 @@ Szczegółowe kroki i kryteria zaliczenia: [09. Plan testów](09-plan-testow.md)
 
 ## 10. Wyniki pomiarów
 
-Tabela zostanie uzupełniona po kampanii testów (odbiór M5).
+Pierwsza seria kampanii: 12.12.2026, `make test-dr` (każdy przebieg na świeżym środowisku: `down -v`, `make up`, `make seed` — 200 000 zamówień, `rpo-probe` co 1 s). Statystyki: `make dr-report` → [`evidence/DR-analiza/2026-12-12T14-05-20Z/podsumowanie.md`](../evidence/DR-analiza/2026-12-12T14-05-20Z/podsumowanie.md) (min, mediana, p90, maks., wykres `rto.svg`).
 
 | Test | Przebiegi | RTO całkowite (mediana / maks.) | RTO techniczne (mediana / maks.) | RPO (mediana / maks.) | Utracone zapisy (maks.) | Cel | Wynik |
 |---|---|---|---|---|---|---|---|
-| DR-01 | 0/3 (docelowo 5) | — | — | — | — | ≤ 5 min / ≤ 60 s / ≤ 30 s | do wykonania |
-| DR-02 | 0/3 (docelowo 5) | — | — | — | — | ≤ 30 min / ≤ 5 min | do wykonania |
+| DR-01 | 3/3 (docelowo 5) | 42,7 s / 43,5 s | 5,1 s / 5,3 s | 0 s / 0 s | 0 | ≤ 5 min / ≤ 60 s / ≤ 30 s | **zaliczony** (SEC-09 3/3) |
+| DR-02 | 3/3 (docelowo 5) | 24,5 s / 26,1 s | 13,2 s / 15,2 s | 0 s / 0 s | 0 (odrzucone po incydencie: 11) | ≤ 30 min / ≤ 5 min | **zaliczony** (złota suma 3/3) |
 | DR-03 | 0/1 | — | — | — | — | ≤ 60 min / ≤ 5 min | do wykonania |
 | DR-05 | 0/2 | — | — | — | — | RPO = 0 | do wykonania |
+
+Uwagi do pomiarów:
+
+- **DR-01:** RTO całkowite to w ~87% czas wykrycia (TTD 34–38 s: reguła AL-02 `for: 30s` plus interwał sondy blackbox); decyzję w teście sterownik podejmuje od razu po AL-02, więc w eksploatacji dochodzi czas reakcji operatora (L-04). Procedura RB-01 od decyzji do zamówienia testowego trwa 4–5 s. RPO = 0, bo replikacja przez tunel bez opóźnienia nadąża (opóźnienie repliki < 1 s); w trzech przebiegach SEC-09 — stary Edge uruchomiony ponownie nie dostał ruchu ani zapisów.
+- **DR-02:** wykrycie uszkodzenia logicznego modelujemy stałym opóźnieniem 10 s (`--wykrycie-s`); RTO techniczne obejmuje odtworzenie z S3, walidację (złota suma, `pg_amcheck`) i podmianę bazy — 9–15 s dla bazy ok. 200 MB. Odbudowa repliki i kopia pełna po PITR wykonują się po przywróceniu usługi (poza RTO). „Odrzucone po incydencie” to zapisy kontrolne zatwierdzone po `T_target` — PITR je świadomie cofa.
+- **Awaria z S1 (próba M3+M4+M5, [`evidence/M3-M4-M5/`](../evidence/M3-M4-M5/2026-12-12T13-25-28Z/podsumowanie.md)):** failover 4,4 s, ale RPO 5 min 37 s — replika nie dostawała WAL od odcięcia łącza. Cel RPO ≤ 30 s dotyczy nagłej awarii (A1); przy degradacji łącza chroni ostrzeżenie AL-11 (3 min 50 s przed awarią) i reakcja operatora.
 
 **Pomiary wstępne z dowodu wykonalności (23.11.2026) — nie zastępują testów DR.** Na uproszczonym środowisku (bez bramy i aplikacji, mała baza) PoC-1 zmierzył promocję repliki 0,17 s i pierwszy zapis 0,32 s po awarii, bez utraconych potwierdzonych zapisów (3 przebiegi, zapis co 100 ms, opóźnienie WAN 20 ms). PoC-2 odtworzył bazę 12 MB do chwili sprzed incydentu S6 w 1,1 s z identyczną sumą kontrolną. Czasy nie obejmują wykrycia awarii ani decyzji operatora. Szczegóły: [dokument 13](13-dowod-wykonalnosci.md).
 

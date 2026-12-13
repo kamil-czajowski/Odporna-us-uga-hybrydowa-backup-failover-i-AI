@@ -1,0 +1,26 @@
+{
+  "procedura": "RB-01",
+  "powod": "AL-02 EdgeSiteDown po S1 — baza Edge PANIC",
+  "operator": "matik",
+  "kroki_s": {
+    "odgrodzenie": 0.911,
+    "stan_repliki": 0.103,
+    "promocja": 0.308,
+    "dr_w_bramie": 2.764,
+    "test_dymny": 0.225
+  },
+  "T_decision": "2026-12-12T13:49:20.082Z",
+  "replika_przed_promocja": {
+    "odebrany_lsn": "0/1C740BB8",
+    "odtworzony_lsn": "0/1C740BB8",
+    "ostatnia_transakcja": "2026-12-12T13:43:00.88116+00:00"
+  },
+  "T_promoted": "2026-12-12T13:49:21.405Z",
+  "T_dr_up": "2026-12-12T13:49:24.173Z",
+  "T_smoke_ok": "2026-12-12T13:49:24.497Z",
+  "zamowienie_testowe": 5035,
+  "rto_techniczne_skrypt_s": 4.416,
+  "czas_calkowity_skryptu_s": 4.626,
+  "wynik": "przywrocono",
+  "po_przelaczeniu": "Edge odgrodzony (MAINT) — wraca wyłącznie jako replika (RB-04); kopie w DR i failback: US-27 (Should)"
+}

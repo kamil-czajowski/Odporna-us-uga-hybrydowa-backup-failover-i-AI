@@ -47,6 +47,9 @@ x-site-global: &site-global
 x-site-mgmt: &site-mgmt
   labels: { feniks.lab: "true", feniks.site: mgmt }
   logging: *logging
+x-site-client: &site-client
+  labels: { feniks.lab: "true", feniks.site: client }
+  logging: *logging
 
 # Limity dobrane do laptopa z ≥ 6 GB pamięci dla Dockera (docs/12, rozdział 1) i do zużycia
 # zmierzonego na uruchomionym środowisku (07–08.12.2026); suma dla core + monitoring ok. 3,9 GiB (alloy 384 MiB od 09.12.2026).
@@ -333,14 +336,21 @@ services:
 
   # ------------------------------------------------------------------ profil monitoring
   # Usługi zadeklarowane z siecią, limitami i etykietami; konfiguracje (prometheus.yml, reguły,
-  # provisioning Grafany, config.alloy, moduły blackbox) dokłada AI/Monitoring: US-34, US-35, US-36.
+  # provisioning Grafany, config.alloy, moduły blackbox) — katalog monitoring/ (US-34, US-35, US-36).
 
   prometheus:                       # C12 — metryki, reguły alertów, odbiór remote-write (US-34)
     <<: *site-mgmt
     image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
     profiles: [monitoring]
     deploy: *limits-l
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d       # dokument 07, rozdział 9
+      - --web.enable-remote-write-receiver     # odbiór z agenta Alloy (F12)
     volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/rules:/etc/prometheus/rules:ro
       - prometheus-data:/prometheus
     networks:
       net-mgmt: {}
@@ -358,6 +368,8 @@ services:
     secrets:
       - grafana_admin_password
     volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards/feniks:ro
       - grafana-data:/var/lib/grafana
     ports:
       - "127.0.0.1:3000:3000"
@@ -372,6 +384,15 @@ services:
     # 384 MiB: przy 256 MiB zużycie dochodziło do 240–252 MiB (08–09.12.2026), a bez restartu
     # zabity przez brak pamięci agent sam nie wstanie
     deploy: *limits-ml
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+    secrets:
+      - { source: ca_crt, target: ca.crt }     # weryfikacja TLS /metrics usługi zamówień
     networks:
       net-edge-data: {}
       net-dr-data: {}
@@ -428,10 +449,72 @@ services:
     image: prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e
     profiles: [monitoring]
     deploy: *limits-xs
+    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    volumes:
+      - ./monitoring/blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+    secrets:
+      - { source: ca_crt, target: ca.crt }
     networks:
       net-client: {}
       net-edge-dmz: {}
       net-dr-front: {}
+      net-mgmt: {}
+
+  # ---------------------------------------------------------------- profil ai
+  backup-verifier:                  # C10 — weryfikacja kopii i test odtworzenia na żądanie (US-24, US-23)
+    <<: [*site-dr, *db-image]
+    profiles: [backup-ops]          # `docker compose run` z make verify i make restore
+    deploy: *limits-l
+    shm_size: 128mb
+    command: ["verifier.sh"]
+    volumes:
+      - ./db/config/pgbackrest-verifier.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ./db/config/postgresql-verifier.conf:/etc/postgresql/postgresql.conf:ro
+      - ./db/config/pg_hba-verifier.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./db/scripts/verifier.sh:/usr/local/bin/verifier.sh:ro
+      - verifier-pgdata:/var/lib/postgresql
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - { source: pgbr_reader_key, target: s3_key }
+      - { source: pgbr_reader_secret, target: s3_key_secret }
+      - repo_cipher_pass
+    networks:
+      net-dr-vault: {}              # F09: tylko S3 w strefie kopii, bez dostępu do baz
+
+  # ------------------------------------------------------------------ profil test: klienci syntetyczni
+
+  rpo-probe:                        # C23 — zapisy kontrolne przez bramę, pomiar RTO/RPO (US-44)
+    <<: *site-client
+    build: ./app                    # ten sam obraz co usługa (Python); kod sondy z probe/
+    image: feniks/app:dev
+    profiles: [test]
+    deploy: *limits-xs
+    command: ["python", "/srv/probe/rpo_probe.py"]
+    environment:
+      FENIKS_PROBE_URL: https://gateway/api/v1/heartbeat
+      FENIKS_PROBE_INTERVAL: "1"
+      FENIKS_PROBE_TIMEOUT: "2"
+    volumes:
+      - ./probe:/srv/probe:ro
+    secrets:
+      - { source: ca_crt, target: ca.crt }
+      - api_key_rpo_probe
+    depends_on:
+      gateway: { condition: service_started }
+    networks:
+      net-client: {}                # F02: sonda → brama (jak klient)
+      net-mgmt: {}                  # metryki :9101 dla Prometheusa
+
+  ai-predictor:                     # C20 — ryzyko niedostępności Edge (US-42); tylko doradczo, AL-11
+    <<: *site-mgmt
+    build: { context: ./ai }
+    image: feniks/ai-predictor:dev
+    profiles: [ai]
+    deploy: *limits-ml
+    environment:
+      FENIKS_PROMETHEUS_URL: http://prometheus:9090
+      FENIKS_MODEL_DIR: /srv/model
+    networks:
       net-mgmt: {}
 
 networks:
@@ -470,6 +553,7 @@ networks:
 
 volumes:
   gateway-state: {}
+  verifier-pgdata: {}               # backup-verifier: katalog odtworzonej kopii (RB-05, RB-02)
   edge-pgdata: {}
   edge-pgsocket: {}                 # gniazdo db-primary dla pgBackRest w backup-scheduler
   dr-pgdata: {}
@@ -505,6 +589,7 @@ secrets:
   # Klucze API klientów (US-12, docs/05, rozdział 3): baza dostaje tylko skróty SHA-256;
   # same klucze (api_key_loadgen, api_key_rpo_probe) dostaną usługi loadgen i rpo-probe
   api_key_hashes: { file: "${FENIKS_SECRETS_DIR:-./secrets}/api_key_hashes" }
+  api_key_rpo_probe: { file: "${FENIKS_SECRETS_DIR:-./secrets}/api_key_rpo_probe" }
   # Tożsamości S3 i klucze pgBackRest (docs/05, rozdział 2; US-21)
   s3_identities: { file: "${FENIKS_SECRETS_DIR:-./secrets}/s3_identities.json" }
   pgbr_writer_edge_key: { file: "${FENIKS_SECRETS_DIR:-./secrets}/pgbr_writer_edge_key" }

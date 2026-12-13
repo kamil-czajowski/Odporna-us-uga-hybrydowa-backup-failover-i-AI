@@ -1,0 +1,54 @@
+[
+  {
+    "__name__": "ALERTS",
+    "alert_id": "AL-16",
+    "alertname": "PredictorDown",
+    "alertstate": "pending",
+    "instance": "ai-predictor:8000",
+    "job": "ai-predictor",
+    "kind": "reactive",
+    "severity": "warning",
+    "site": "mgmt",
+    "od": "2026-12-12T13:22:22.225Z",
+    "do": "2026-12-12T13:23:57.225Z"
+  },
+  {
+    "__name__": "ALERTS",
+    "alert_id": "AL-12",
+    "alertname": "HighLatency",
+    "alertstate": "pending",
+    "kind": "baseline",
+    "severity": "warning",
+    "site": "edge",
+    "od": "2026-12-12T13:22:32.225Z",
+    "do": "2026-12-12T13:22:42.225Z"
+  },
+  {
+    "__name__": "ALERTS",
+    "alert_id": "AL-01",
+    "alertname": "ServiceDownViaGateway",
+    "alertstate": "pending",
+    "instance": "https://gateway:443/health/ready",
+    "job": "blackbox",
+    "kind": "reactive",
+    "severity": "critical",
+    "site": "global",
+    "target": "gateway",
+    "od": "2026-12-12T13:23:42.225Z",
+    "do": "2026-12-12T13:23:47.225Z"
+  },
+  {
+    "__name__": "ALERTS",
+    "alert_id": "AL-02",
+    "alertname": "EdgeSiteDown",
+    "alertstate": "pending",
+    "instance": "https://app-primary:8443/health/ready",
+    "job": "blackbox",
+    "kind": "reactive",
+    "severity": "critical",
+    "site": "edge",
+    "target": "edge",
+    "od": "2026-12-12T13:23:47.225Z",
+    "do": "2026-12-12T13:23:47.225Z"
+  }
+]

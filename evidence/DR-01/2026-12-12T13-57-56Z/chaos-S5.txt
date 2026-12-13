@@ -1,0 +1,5 @@
+[2026-12-12T13:59:31.690Z] [S5] przebieg 2026-12-12T13-59-31Z-S5, ziarno 434984527 — log: /Users/matik/Documents/studia/iot-ot/Odporna-us-uga-hybrydowa-backup-failover-i-AI/evidence/DR-01/2026-12-12T13-57-56Z/chaos/2026-12-12T13-59-31Z-S5/wstrzykniecia.jsonl
+[2026-12-12T13:59:31.897Z] [S5] docker kill --signal KILL feniks-app-primary-1 feniks-db-primary-1
+[2026-12-12T13:59:35.245Z] [S5] koniec: awaria — stan awarii pozostaje do decyzji operatora (DR-01: przełączenie RB-01) (katalog: /Users/matik/Documents/studia/iot-ot/Odporna-us-uga-hybrydowa-backup-failover-i-AI/evidence/DR-01/2026-12-12T13-57-56Z/chaos/2026-12-12T13-59-31Z-S5)
+[2026-12-12T13:59:35.245Z] [S5]   przywracanie: DR-01 (docelowo): make failover REASON="S5" — RB-01, US-26; po przełączeniu Edge wraca wyłącznie jako replika (RB-04), więc NIE uruchamiaj ponownie starego db-primary
+[2026-12-12T13:59:35.245Z] [S5]   przywracanie: laboratorium bez przełączenia: docker compose up -d app-primary db-primary (ten sam wolumen; PostgreSQL odtworzy się po awarii, replika połączy się ponownie)

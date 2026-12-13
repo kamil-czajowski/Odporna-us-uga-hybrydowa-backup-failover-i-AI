@@ -1,0 +1,13 @@
+[2026-12-12T13:23:35.121Z] [RB-02] wstrzymanie_zapisow: ok — oba serwery w MAINT — klienci dostają 503
+[2026-12-12T13:23:35.191Z] [RB-02] dowody: ok — log db-primary zapisany; stary wolumen zostanie skopiowany przed podmianą
+[2026-12-12T13:23:35.191Z] [RB-02] cel: ok
+[2026-12-12T13:23:35.580Z] [RB-02] archiwizacja_segmentu: ok — segment 000000010000000000000010 zarchiwizowany
+[2026-12-12T13:23:38.134Z] [RB-02] odtworzenie: ok — pgbackrest restore --type=xid --target=866 --target-exclusive --target-action=promote do verifier-pgdata
+[2026-12-12T13:23:39.140Z] [RB-02] walidacja: ok
+[2026-12-12T13:23:41.200Z] [RB-02] podmiana_wolumenu: ok — stary katalog zachowany w feniks_edge-pgdata-przed-pitr-20261212T132334Z
+[2026-12-12T13:23:41.734Z] [RB-02] historia_linii_czasu: ok
+[2026-12-12T13:23:43.860Z] [RB-02] usluga_dziala: ok — Edge z odtworzonymi danymi; zamówienie testowe 201
+[2026-12-12T13:23:45.068Z] [RB-02] odbudowa_repliki: ok — db-replica sklonowana z nowej bazy głównej, streaming
+[2026-12-12T13:23:47.058Z] [RB-02] kopia_pelna: ok
+[2026-12-12T13:23:47.059Z] [RB-02] koniec: ok — RTO techniczne (skrypt) 9.418 s
+RB-02: przywrocono — /Users/matik/Documents/studia/iot-ot/Odporna-us-uga-hybrydowa-backup-failover-i-AI/evidence/DR-02/2026-12-12T13-21-46Z/rb02/report.json

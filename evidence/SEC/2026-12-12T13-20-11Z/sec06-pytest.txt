@@ -1,0 +1,13 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.15.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/matik/Documents/studia/iot-ot/Odporna-us-uga-hybrydowa-backup-failover-i-AI
+collected 5 items
+
+tests/security/test_sec06_gitleaks.py .ssss                              [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/security/test_sec06_gitleaks.py:105: brak gitleaks (PATH albo zmienna GITLEAKS)
+SKIPPED [1] tests/security/test_sec06_gitleaks.py:111: brak gitleaks (PATH albo zmienna GITLEAKS)
+SKIPPED [1] tests/security/test_sec06_gitleaks.py:123: brak gitleaks (PATH albo zmienna GITLEAKS)
+SKIPPED [1] tests/security/test_sec06_gitleaks.py:137: brak gitleaks (PATH albo zmienna GITLEAKS)
+========================= 1 passed, 4 skipped in 0.02s =========================

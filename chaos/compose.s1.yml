@@ -27,8 +27,15 @@ services:
       POSTGRES_INITDB_WALDIR: /pgwal/pg_wal
     command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf",
               "-c", "max_wal_size=64MB", "-c", "min_wal_size=32MB"]
+    # Tmpfs znika przy restarcie Dockera — bez pg_wal baza nie wstaje (PANIC: could not locate a valid
+    # checkpoint record). Opakowanie entrypointu przy zatrzymaniu kopiuje pg_wal na zwykły wolumen
+    # edge-wal-kopia, a przy starcie z pustym tmpfs przywraca go (sprawdzone 13.12.2026).
+    entrypoint: ["wal-tmpfs-entrypoint.sh"]
+    stop_grace_period: 30s        # wyłączenie serwera + kopia do 192 MiB
     volumes:
       - edge-wal:/pgwal
+      - edge-wal-kopia:/pgwal-kopia
+      - ./db/scripts/wal-tmpfs-entrypoint.sh:/usr/local/bin/wal-tmpfs-entrypoint.sh:ro
 
   # Drugi użytkownik wolumenu (tylko do odczytu): tmpfs zostaje zamontowany po awarii bazy, więc
   # pliki WAL da się obejrzeć, a eksporter udostępnia node_filesystem_avail_bytes{mountpoint="/wal"}
@@ -53,3 +60,4 @@ volumes:
       type: tmpfs
       device: tmpfs
       o: "size=192m"
+  edge-wal-kopia: {}              # kopia pg_wal z ostatniego zatrzymania db-primary (zwykły dysk)

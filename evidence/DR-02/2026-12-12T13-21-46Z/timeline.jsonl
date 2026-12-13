@@ -1,0 +1,5 @@
+{"czas": "2026-12-12T13:22:21.811Z", "procedura": "DR-02/1", "krok": "srodowisko", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "down -v, make up, make seed w 24 s"}
+{"czas": "2026-12-12T13:23:22.224Z", "procedura": "DR-02/1", "krok": "rozgrzewka", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "70 potwierdzonych zapisów kontrolnych przed awarią"}
+{"czas": "2026-12-12T13:23:24.232Z", "procedura": "DR-02/1", "krok": "awaria", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "S6: uszkodzenie zamówień, xid 866", "T_fail": "2026-12-12T13:23:22.937Z"}
+{"czas": "2026-12-12T13:23:47.067Z", "procedura": "DR-02/1", "krok": "odtworzenie", "wynik": "ok", "operator": "sterownik dr_test.py", "kod": 0}
+{"czas": "2026-12-12T13:23:59.848Z", "procedura": "DR-02/1", "krok": "pomiar", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "RTO całk. 24.461 s, RPO (sprzed incydentu) 0.0 s, utracone 0, odrzucone po incydencie 11"}

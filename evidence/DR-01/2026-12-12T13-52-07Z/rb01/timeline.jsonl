@@ -1,0 +1,8 @@
+{"czas": "2026-12-12T13:54:21.589Z", "procedura": "RB-01", "krok": "decyzja", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "powód: DR-01 przebieg 1: AL-02 EdgeSiteDown", "T_decision": "2026-12-12T13:54:21.589Z"}
+{"czas": "2026-12-12T13:54:22.248Z", "procedura": "RB-01", "krok": "odgrodzenie", "wynik": "ok", "operator": "sterownik dr_test.py", "brama": {"edge": "MAINT", "dr": "DOWN"}, "zatrzymane": [], "nadal_dzialaja": [], "opis": "edge MAINT w bramie, usługi Edge zatrzymane"}
+{"czas": "2026-12-12T13:54:22.343Z", "procedura": "RB-01", "krok": "stan_repliki", "wynik": "ok", "operator": "sterownik dr_test.py", "odebrany_lsn": "0/F0004E0", "odtworzony_lsn": "0/F0004E0", "ostatnia_transakcja": "2026-12-12T13:53:43.587843+00:00"}
+{"czas": "2026-12-12T13:54:22.634Z", "procedura": "RB-01", "krok": "promocja", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "pg_promote(true, 60) jako dr_operator", "T_promoted": "2026-12-12T13:54:22.634Z"}
+{"czas": "2026-12-12T13:54:22.736Z", "procedura": "RB-01", "krok": "klucz_archiwizacji", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "archive-push w DR kluczem pgbr-writer-dr"}
+{"czas": "2026-12-12T13:54:26.108Z", "procedura": "RB-01", "krok": "dr_w_bramie", "wynik": "ok", "operator": "sterownik dr_test.py", "brama": {"edge": "MAINT", "dr": "UP"}, "T_dr_up": "2026-12-12T13:54:26.016Z"}
+{"czas": "2026-12-12T13:54:26.315Z", "procedura": "RB-01", "krok": "test_dymny", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "POST /api/v1/orders przez bramę: 201, zamówienie 200001"}
+{"czas": "2026-12-12T13:54:26.316Z", "procedura": "RB-01", "krok": "koniec", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "usługa w DR; RTO techniczne (skrypt) 4.726 s"}

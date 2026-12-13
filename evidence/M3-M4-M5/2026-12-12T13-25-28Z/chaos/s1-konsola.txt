@@ -1,0 +1,12 @@
+python3 chaos/chaos.py S1 --seed 2000 --przed-s 60 --degradacja-s 300 420
+[2026-12-12T13:42:00.753Z] [S1] przebieg 2026-12-12T13-42-00Z-S1, ziarno 2000 — log: /Users/matik/Documents/studia/iot-ot/Odporna-us-uga-hybrydowa-backup-failover-i-AI/chaos/runs/2026-12-12T13-42-00Z-S1/wstrzykniecia.jsonl
+[2026-12-12T13:42:01.144Z] [S1] ruch zapisu: tempo bazowe 308 KiB/s; odcięcie łącza za 60 s
+[2026-12-12T13:43:00.885Z] [S1] łącze WAN odcięte (dr-s3, edge-pg); planowana degradacja 372 s
+[2026-12-12T13:45:16.740Z] [S1] wolne miejsce WAL < 50% (96.0 MiB)
+[2026-12-12T13:46:32.163Z] [S1] wolne miejsce WAL < 25% (48.0 MiB)
+[2026-12-12T13:48:16.777Z] [S1] wolne miejsce WAL < 10% (16.0 MiB)
+[2026-12-12T13:48:38.910Z] [S1] AWARIA: PANIC po 337.8 s od odcięcia łącza — 2026-12-12 13:48:38.657 UTC [2905] postgres@postgres [local] PANIC:  could not write to file "pg_wal/xlogtemp.2905": No 
+[2026-12-12T13:51:38.730Z] [S1] koniec: awaria — S1 zakończony awarią bazy (PANIC, wolumen WAL pełny); stan awarii do decyzji operatora (katalog: /Users/matik/Documents/studia/iot-ot/Odporna-us-uga-hybrydowa-backup-failover-i-AI/chaos/runs/2026-12-12T13-42-00Z-S1)
+[2026-12-12T13:51:38.730Z] [S1]   przywracanie: łącze: python3 chaos/chaos.py przywroc-lacze — samo przywrócenie łącza nie naprawi bazy po PANIC (wolumen WAL pełny); replika może wtedy dociągnąć WAL dopiero po starcie bazy
+[2026-12-12T13:51:38.730Z] [S1]   przywracanie: laboratorium (zalecane): docker compose -f docker-compose.yml -f chaos/compose.s1.yml --profile '*' down -v — usuwa kontenery i wolumeny, także tmpfs z WAL; potem świeże środowisko i tests/infra/lab/bootstrap.sh
+[2026-12-12T13:51:38.730Z] [S1]   przywracanie: DR (docelowo): make failover REASON="S1" — RB-01; RPO obejmuje WAL niewysłany od odcięcia łącza

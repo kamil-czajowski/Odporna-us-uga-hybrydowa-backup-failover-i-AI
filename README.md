@@ -40,6 +40,21 @@ Kryterium M3: działające środowisko i pierwszy przepływ end-to-end (infrastr
 | Testy na działającym środowisku | [`tests/infra/check-env.sh`](tests/infra/check-env.sh), [`tests/infra/check-backup.sh`](tests/infra/check-backup.sh), [`tests/infra/check-e2e.sh`](tests/infra/check-e2e.sh) (INT-01); dowody w [`evidence/`](evidence/) |
 | CI: ruff, pytest, walidacja Compose, gitleaks | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 
+## Przegląd M5 — gdzie co jest
+
+Kryterium M5: testy odbiorcze DR-01 (failover) i DR-02 (PITR) z pomiarem RTO/RPO, testy bezpieczeństwa Must, lista usterek.
+
+| Element | Gdzie |
+|---|---|
+| Przełączenie półautomatyczne Edge → DR (ADR-006): `make failover REASON="…"` | [`scripts/failover.py`](scripts/failover.py), [06 §6 RB-01](docs/06-backup-i-dr.md#6-procedury-runbooki) |
+| Odtworzenie PITR z walidacją i podmianą bazy: `make restore XID=…` | [`scripts/restore.py`](scripts/restore.py), `backup-verifier` w [`docker-compose.yml`](docker-compose.yml) |
+| Weryfikacja kopii: `make verify` | [`scripts/verify_backup.py`](scripts/verify_backup.py) |
+| Zapisy kontrolne do RTO/RPO: `POST /api/v1/heartbeat`, sonda `rpo-probe` (profil `test`) | [`app/feniks_app/heartbeat.py`](app/feniks_app/heartbeat.py), [`probe/rpo_probe.py`](probe/rpo_probe.py), D1 — wiersz „Przełączenie i zapisy kontrolne” |
+| Testy DR-01/DR-02 i statystyki: `make test-dr`, `make dr-report` | [`scripts/dr_test.py`](scripts/dr_test.py), [`scripts/dr_report.py`](scripts/dr_report.py), wyniki: [06 §10](docs/06-backup-i-dr.md#10-wyniki-pomiarów), [`evidence/DR-01`](evidence/DR-01), [`evidence/DR-02`](evidence/DR-02), [`evidence/DR-analiza`](evidence/DR-analiza) |
+| Testy SEC na żywo: `make test-sec` | [`tests/security/check-sec.sh`](tests/security/check-sec.sh), [`evidence/SEC`](evidence/SEC) |
+| Lista usterek | [09 §9](docs/09-plan-testow.md#9-lista-usterek-i-działań-korygujących) |
+| Pokaz: sam M5 (`make demo-m5`) / całość M3+M4+M5 (`make demo`) | [M5-demo.md](docs/M5-demo.md), [M3-M4-M5-demo.md](docs/M3-M4-M5-demo.md) |
+
 ## Dowód wykonalności — wyniki z 23.11.2026
 
 | PoC | Element | Wynik |

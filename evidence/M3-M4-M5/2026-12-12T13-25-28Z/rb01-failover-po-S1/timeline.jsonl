@@ -1,0 +1,8 @@
+{"czas": "2026-12-12T13:49:20.082Z", "procedura": "RB-01", "krok": "decyzja", "wynik": "ok", "operator": "matik", "opis": "powód: AL-02 EdgeSiteDown po S1 — baza Edge PANIC", "T_decision": "2026-12-12T13:49:20.082Z"}
+{"czas": "2026-12-12T13:49:20.993Z", "procedura": "RB-01", "krok": "odgrodzenie", "wynik": "ok", "operator": "matik", "brama": {"edge": "MAINT", "dr": "DOWN"}, "zatrzymane": ["app-primary"], "nadal_dzialaja": [], "opis": "edge MAINT w bramie, usługi Edge zatrzymane"}
+{"czas": "2026-12-12T13:49:21.096Z", "procedura": "RB-01", "krok": "stan_repliki", "wynik": "ok", "operator": "matik", "odebrany_lsn": "0/1C740BB8", "odtworzony_lsn": "0/1C740BB8", "ostatnia_transakcja": "2026-12-12T13:43:00.88116+00:00"}
+{"czas": "2026-12-12T13:49:21.405Z", "procedura": "RB-01", "krok": "promocja", "wynik": "ok", "operator": "matik", "opis": "pg_promote(true, 60) jako dr_operator", "T_promoted": "2026-12-12T13:49:21.405Z"}
+{"czas": "2026-12-12T13:49:21.508Z", "procedura": "RB-01", "krok": "klucz_archiwizacji", "wynik": "ok", "operator": "matik", "opis": "archive-push w DR kluczem pgbr-writer-dr"}
+{"czas": "2026-12-12T13:49:24.273Z", "procedura": "RB-01", "krok": "dr_w_bramie", "wynik": "ok", "operator": "matik", "brama": {"edge": "MAINT", "dr": "UP"}, "T_dr_up": "2026-12-12T13:49:24.173Z"}
+{"czas": "2026-12-12T13:49:24.497Z", "procedura": "RB-01", "krok": "test_dymny", "wynik": "ok", "operator": "matik", "opis": "POST /api/v1/orders przez bramę: 201, zamówienie 5035"}
+{"czas": "2026-12-12T13:49:24.497Z", "procedura": "RB-01", "krok": "koniec", "wynik": "ok", "operator": "matik", "opis": "usługa w DR; RTO techniczne (skrypt) 4.416 s"}

@@ -1,0 +1,90 @@
+# Reguły alertów reaktywnych — zakres Must z ADR-012 (US-37; dokument 07, rozdział 7).
+#
+# SZKIC do przeglądu przez właściciela US-37 (Security Engineer). Przygotowany razem z monitoringiem
+# (US-34), żeby na odbiorze M4 był działający alert. Odstępstwa od dokumentu 07 opisuje komentarz
+# przy regule; testy: monitoring/prometheus/tests/rules_test.yml (promtool test rules).
+#
+# Etykiety: severity (critical | warning), site (edge | dr | global), kind (reactive | baseline).
+# Reguły AL-12 i AL-13 są jednocześnie metodą bazową B0, z którą porównujemy model AI (dokument 08).
+
+groups:
+  - name: feniks-dostepnosc
+    rules:
+      # AL-01 — usługa niedostępna dla klientów (cały łańcuch brama → aplikacja → zapisywalna baza).
+      - alert: ServiceDownViaGateway
+        expr: probe_success{job="blackbox",target="gateway"} == 0
+        for: 15s
+        labels: { severity: critical, site: global, kind: reactive, alert_id: AL-01 }
+        annotations:
+          summary: "Usługa zamówień niedostępna przez bramę"
+          description: "Sonda {{ $labels.instance }} nie przechodzi od co najmniej 15 s. Sprawdź aktywny ośrodek (D1)."
+          runbook: "docs/06-backup-i-dr.md — RB-01"
+
+      # AL-02 — ośrodek Edge niedostępny (sonda bezpośrednia /health/ready).
+      - alert: EdgeSiteDown
+        expr: probe_success{job="blackbox",target="edge"} == 0
+        for: 30s
+        labels: { severity: critical, site: edge, kind: reactive, alert_id: AL-02 }
+        annotations:
+          summary: "Ośrodek Edge niedostępny"
+          description: "/health/ready w Edge nie odpowiada 200 od co najmniej 30 s."
+          runbook: "docs/06-backup-i-dr.md — RB-01 (failover)"
+
+  - name: feniks-replikacja-i-kopie
+    rules:
+      # AL-04 — opóźnienie replikacji. Odstępstwo od dokumentu 07: oprócz opóźnienia w sekundach
+      # (liczonego na replice) bierzemy WAL zatrzymany przez slot dr_slot w Edge. Przy przerwie łącza
+      # replika nic nie odbiera, więc jej opóźnienie w sekundach wynosi 0 — rośnie tylko zaległość slotu.
+      # Próg bajtowy: 16 MiB, czyli jeden segment WAL.
+      - alert: ReplicationLagHigh
+        expr: |
+          max(pg_replication_lag_seconds{site="dr"}) > 30
+          or
+          max(pg_replication_slots_pg_wal_lsn_diff{site="edge",slot_name="dr_slot"}) > 16777216
+        for: 1m
+        labels: { severity: warning, site: dr, kind: reactive, alert_id: AL-04 }
+        annotations:
+          summary: "Replika DR nie nadąża — RPO zagrożone"
+          description: "Opóźnienie replikacji > 30 s albo slot dr_slot zatrzymuje > 16 MiB WAL. Sprawdź tunel vpn-link."
+          runbook: "docs/06-backup-i-dr.md — replikacja"
+
+      # AL-07 — archiwum WAL nieświeże. Odstępstwo: sam wiek ostatniej archiwizacji rośnie też na
+      # bezczynnej bazie (archive_timeout przełącza segment tylko przy zapisach), więc warunek łączymy
+      # z błędami archiwizacji w ostatnich 10 min — alarm oznacza „WAL czeka, a archiwizacja zawodzi”.
+      - alert: WalArchiveStale
+        expr: |
+          pg_stat_archiver_last_archive_age{site="edge"} > 300
+          and on (site)
+          increase(pg_stat_archiver_failed_count{site="edge"}[10m]) > 0
+        for: 2m
+        labels: { severity: critical, site: edge, kind: reactive, alert_id: AL-07 }
+        annotations:
+          summary: "Archiwum WAL w S3 nieświeże — RPO odtworzenia zagrożone"
+          description: "Ostatni WAL zarchiwizowano {{ $value | humanizeDuration }} temu, a archiwizacja zgłasza błędy."
+          runbook: "docs/06-backup-i-dr.md — kopie i archiwum WAL"
+
+  - name: feniks-b0-progi
+    rules:
+      # AL-12 — metoda bazowa B0: p95 czasu odpowiedzi Edge > 0,8 s przez 2 min (bez /metrics).
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{site="edge",path!="/metrics"}[1m]))
+          ) > 0.8
+        for: 2m
+        labels: { severity: warning, site: edge, kind: baseline, alert_id: AL-12 }
+        annotations:
+          summary: "Wysoki czas odpowiedzi w Edge (p95 > 0,8 s)"
+          description: "p95 = {{ $value | humanize }} s."
+
+      # AL-13 — metoda bazowa B0: odsetek odpowiedzi 5xx w Edge > 5% przez 2 min.
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{site="edge",status=~"5.."}[1m]))
+          /
+          sum(rate(http_requests_total{site="edge"}[1m])) > 0.05
+        for: 2m
+        labels: { severity: warning, site: edge, kind: baseline, alert_id: AL-13 }
+        annotations:
+          summary: "Wysoki odsetek błędów 5xx w Edge (> 5%)"
+          description: "Odsetek 5xx = {{ $value | humanizePercentage }}."

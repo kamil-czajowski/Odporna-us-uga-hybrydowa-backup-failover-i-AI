@@ -105,6 +105,8 @@ Dashboardy są provisionowane jako kod (JSON w `monitoring/grafana/dashboards/`)
 
 Na wykresach pojawiają się adnotacje pobierane z Loki: wstrzyknięcia awarii (skrypty chaos), przełączenia i odtworzenia (skrypty procedur), alerty. Dzięki temu na jednym wykresie widać przyczynę, alert i reakcję.
 
+**Stan implementacji (11.12.2026, US-36, zakres Must z ADR-012 — tylko D1).** D1 jest w [`monitoring/grafana/dashboards/d1-ciaglosc-dzialania.json`](../monitoring/grafana/dashboards/d1-ciaglosc-dzialania.json) (uid `feniks-d1`, folder FENIKS) i pokazuje: aktywny ośrodek wg HAProxy (`haproxy_server_status` backendu `be_orders`), sondy bramy, Edge i DR, SLI z 1 h, p95, ruch i 5xx, ryzyko AI z linią progu θ, świeżość predyktora, zaległość slotu `dr_slot`, opóźnienie repliki, wolne miejsce na wolumenie WAL, wiek archiwum WAL, błędy `archive_command` i tabelę aktywnych alertów. Panele kopii pełnej i różnicowej, testu odtworzenia oraz RTO/RPO dojdą razem z metrykami z US-22/US-23/US-26 (M5). Adnotacje z Loki to Should (US-65).
+
 ## 7. Reguły alertów
 
 | ID | Alert | Warunek (skrót) | Czas trwania | Waga | Reakcja |
@@ -144,6 +146,13 @@ groups:
 ```
 
 Reguły AL-12 i AL-13 (progi) oraz AL-10 (ekstrapolacja trendu) są jednocześnie **metodami bazowymi B0 i B1**, z którymi porównujemy model AI ([dokument 08](08-ai-ml.md)).
+
+**Stan implementacji (11.12.2026, US-37 — szkic do przeglądu przez właściciela US-37).** Reguły Must z ADR-012 (AL-01, 02, 04, 07, 11, 12, 13) oraz AL-16 są w [`monitoring/prometheus/rules/`](../monitoring/prometheus/rules/), a ich testy jednostkowe promtool w [`monitoring/prometheus/tests/rules_test.yml`](../monitoring/prometheus/tests/rules_test.yml) (`tests/monitoring/check-monitoring.sh`). Alerty widać w Grafanie (tabela na D1) i w Prometheusie; routing do Mailpit to Should (US-67). Odstępstwa od tabeli powyżej, wynikające z pomiarów na żywym stosie:
+
+- **AL-04** odpala także, gdy zaległość slotu `dr_slot` przekracza 16 MiB. Podczas przerwy łącza (S1) `pg_replication_lag_seconds` w DR wynosi 0 — replika nie dostaje WAL, więc nie ma czego odtwarzać i nie widzi opóźnienia. Rośnie dopiero zaległość slotu w Edge.
+- **AL-07** wymaga jednocześnie wieku archiwum > 300 s i błędów `archive_command` w ostatnich 10 min. Przy małym ruchu WAL bywa archiwizowany rzadziej niż co 5 min, a sam wiek dawałby fałszywe alarmy.
+- **AL-11** porównuje ryzyko z metryką `feniks_failure_risk_threshold`, którą predyktor wystawia z karty modelu. Próg nie jest wpisany w regułę, więc ponowny trening nie wymaga jej zmiany (zgodność θ modelu i karty sprawdza `ai/tests/test_model_card.py`). Treść alertu wskazuje panele D1 zamiast „trzech najbardziej odbiegających cech” — to wyjaśnianie przesunęliśmy do M5.
+- **AL-01** sonduje bramę na `/health/ready`, a nie przez API zamówień z kluczem, bo nie ma klucza tylko do odczytu, który mógłby trafić do konfiguracji Prometheusa.
 
 ## 8. Routing powiadomień
 

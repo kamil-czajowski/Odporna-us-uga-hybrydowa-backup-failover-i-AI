@@ -1,0 +1,97 @@
+{
+  "wygenerowano": "2026-12-12T14:05:20.902Z",
+  "testy": {
+    "DR-01": {
+      "przebiegi": 3,
+      "zaliczone": 3,
+      "statystyki": {
+        "rto_calkowite_s": {
+          "n": 3,
+          "min": 38.417,
+          "mediana": 42.673,
+          "p90": 43.515,
+          "max": 43.515
+        },
+        "rto_techniczne_s": {
+          "n": 3,
+          "min": 4.329,
+          "mediana": 5.058,
+          "p90": 5.303,
+          "max": 5.303
+        },
+        "TTD_s": {
+          "n": 3,
+          "min": 34.087,
+          "mediana": 37.367,
+          "p90": 38.456,
+          "max": 38.456
+        },
+        "rpo_s": {
+          "n": 3,
+          "min": 0.0,
+          "mediana": 0.0,
+          "p90": 0.0,
+          "max": 0.0
+        },
+        "utracone": {
+          "n": 3,
+          "min": 0,
+          "mediana": 0,
+          "p90": 0,
+          "max": 0
+        }
+      },
+      "katalogi": [
+        "evidence/DR-01/2026-12-12T13-52-07Z",
+        "evidence/DR-01/2026-12-12T13-55-02Z",
+        "evidence/DR-01/2026-12-12T13-57-56Z"
+      ]
+    },
+    "DR-02": {
+      "przebiegi": 3,
+      "zaliczone": 3,
+      "statystyki": {
+        "rto_calkowite_s": {
+          "n": 3,
+          "min": 20.788,
+          "mediana": 24.461,
+          "p90": 26.15,
+          "max": 26.15
+        },
+        "rto_techniczne_s": {
+          "n": 3,
+          "min": 9.427,
+          "mediana": 13.161,
+          "p90": 15.164,
+          "max": 15.164
+        },
+        "rpo_s": {
+          "n": 3,
+          "min": 0.0,
+          "mediana": 0.0,
+          "p90": 0.0,
+          "max": 0.0
+        },
+        "utracone": {
+          "n": 3,
+          "min": 0,
+          "mediana": 0,
+          "p90": 0,
+          "max": 0
+        },
+        "odrzucone_po_incydencie": {
+          "n": 3,
+          "min": 11,
+          "mediana": 11,
+          "p90": 11,
+          "max": 11
+        }
+      },
+      "katalogi": [
+        "evidence/DR-02/2026-12-12T13-21-46Z",
+        "evidence/DR-02/2026-12-12T14-00-46Z",
+        "evidence/DR-02/2026-12-12T14-02-54Z"
+      ]
+    }
+  }
+}
