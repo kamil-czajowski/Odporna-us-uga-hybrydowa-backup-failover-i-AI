@@ -9,7 +9,8 @@
 # Opcje: --zostaw         nie usuwaj środowiska po teście (np. żeby przejść dalej do pokazu)
 #        --zrodlo ADRES   skąd klonować (domyślnie: to repozytorium, bieżący commit)
 #        --dowody KATALOG gdzie zapisać wynik (domyślnie evidence/INT-02/<czas UTC>)
-#        --platforma linux/amd64  obrazy na inny procesor, przez emulację Dockera; czas nie jest wtedy miarą NFR-07
+#        --platforma linux/amd64  obrazy na inny procesor, przez emulację Dockera; czas nie jest wtedy miarą NFR-07,
+#                                 a Grafana dostaje wyższy limit pamięci (emulacja zużywa jej więcej)
 #
 # Wynik: report.json (czasy etapów, maszyna, wersje, czy obrazy były już pobrane), przebieg.txt (pełne
 # wyjście poleceń), SHA256SUMS. Nazwy maszyny i użytkownika nie zapisujemy — repozytorium jest publiczne.
@@ -30,7 +31,7 @@ while [ $# -gt 0 ]; do
         --zrodlo) ZRODLO=${2:?}; shift ;;
         --dowody) OUT=${2:?}; shift ;;
         --platforma) PLATFORMA=${2:?}; shift ;;
-        *) sed -n '5,13p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+        *) sed -n '5,14p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
     esac
     shift
 done
@@ -82,29 +83,46 @@ etap() { # $1 nazwa, reszta — polecenie
     printf '\n===== %s: %s\n' "$n" "$*" >> "$LOG"
     a=$(now); "$@" >> "$LOG" 2>&1 || BLAD=$n; b=$(now)
     ETAPY+="${ETAPY:+,}\"$n\":$(diff_s "$a" "$b")"
-    printf 'INT-02: %-12s %7s s  %s\n' "$n" "$(diff_s "$a" "$b")" "$([ -z "$BLAD" ] && echo ok || echo BŁĄD)"
+    printf 'INT-02: %-13s %6s s  %s\n' "$n" "$(diff_s "$a" "$b")" "$([ -z "$BLAD" ] && echo ok || echo BŁĄD)"
+    [ -z "$BLAD" ] || tail -n 5 "$LOG" | sed 's/^/    /'       # przyczyna od razu na ekranie, całość w przebieg.txt
 }
 T0=$(now)
 etap klon git clone -q "$ZRODLO" "$PRACA/feniks"
 cd "$PRACA/feniks" || die "klonowanie nie powiodło się: $ZRODLO"
 git -c advice.detachedHead=false checkout -q "$COMMIT" 2>/dev/null || COMMIT=$(git rev-parse HEAD)
 unset COMPOSE_FILE COMPOSE_PROFILES FENIKS_SECRETS_DIR COMPOSE_PROJECT_NAME DOCKER_DEFAULT_PLATFORM
-[ -z "$PLATFORMA" ] || export DOCKER_DEFAULT_PLATFORM=$PLATFORMA
+EMULACJA=nie
+if [ -n "$PLATFORMA" ]; then
+    export DOCKER_DEFAULT_PLATFORM=$PLATFORMA
+    case $(uname -m) in x86_64 | amd64) WLASNA=linux/amd64 ;; *) WLASNA=linux/arm64 ;; esac
+    if [ "$PLATFORMA" != "$WLASNA" ]; then
+        # emulator trzyma przetłumaczony kod w pamięci kontenera: Grafana zajmuje 420–470 MiB zamiast ok. 270
+        EMULACJA=tak
+        echo 'services: { grafana: { deploy: { resources: { limits: { memory: 1G } } } } }' > docker-compose.override.yml
+    fi
+fi
 # shellcheck disable=SC2207 # nazwy obrazów bez spacji; bez mapfile, bo macOS ma bash 3.2
 OBRAZY=($(docker compose --profile core --profile monitoring config --images 2>/dev/null | sort -u))
 byly=0; for o in "${OBRAZY[@]}"; do docker image inspect "$o" >/dev/null 2>&1 && byly=$((byly + 1)); done
-uslugi() { # po make up działają wszystkie usługi profili core i monitoring (usterka D-06)
-    local brak
+uslugi() { # działają wszystkie usługi profili core i monitoring: po make up (D-06) i jeszcze raz na końcu (D-19)
+    local brak u id
     brak=$(comm -23 <(docker compose --profile core --profile monitoring config --services | sort) \
                     <(docker compose --profile '*' ps --services --status running | sort) | tr '\n' ' ')
-    [ -z "$brak" ] || { echo "nie działają usługi: $brak"; return 1; }
-    echo "działają wszystkie usługi profili core i monitoring"
+    [ -n "$brak" ] || { echo "działają wszystkie usługi profili core i monitoring"; return 0; }
+    echo "nie działają usługi: $brak"
+    for u in $brak; do
+        id=$(docker compose --profile '*' ps -aq "$u")
+        [ -z "$id" ] || docker inspect -f \
+            "$u: {{.State.Status}}, kod wyjścia {{.State.ExitCode}}, zabity z braku pamięci: {{.State.OOMKilled}}" "$id"
+    done
+    return 1
 }
 etap init make init
 etap up make up
 etap uslugi uslugi
 etap seed make seed
 etap INT-01 tests/infra/check-e2e.sh
+etap uslugi-koniec uslugi
 RAZEM=$(diff_s "$T0" "$(now)")
 INT01=$(grep '^WYNIK INT-01' "$LOG" | tail -1)
 
@@ -115,7 +133,8 @@ else
 fi
 [ -f /.dockerenv ] && SRODOWISKO="kontener docker:dind (pusty Docker)" || SRODOWISKO="host"
 OUT=$OUT COMMIT=$COMMIT ETAPY="{$ETAPY}" RAZEM=$RAZEM BLAD=$BLAD INT01=$INT01 CPU=$CPU RAM=$RAM BYLY=$byly \
-WSZYSTKIE=${#OBRAZY[@]} LIMIT_S=$LIMIT_S SRODOWISKO=$SRODOWISKO UNAME="$(uname -srm)" PLATFORMA=${PLATFORMA:-natywna} \
+WSZYSTKIE=${#OBRAZY[@]} LIMIT_S=$LIMIT_S SRODOWISKO=$SRODOWISKO UNAME="$(uname -srm)" \
+PLATFORMA=${PLATFORMA:-natywna} EMULACJA=$EMULACJA \
 DOCKER="$(docker version -f '{{.Server.Version}}')" COMPOSE="$(docker compose version --short)" \
 DCPU="$(docker info -f '{{.NCPU}}')" DMEM="$(docker info -f '{{.MemTotal}}')" python3 - <<'PY'
 import datetime, json, os, pathlib
@@ -139,9 +158,9 @@ rep = {
 uwagi = []
 if ok and not czysta:
     uwagi.append("część obrazów była już na maszynie — czas nie obejmuje ich pobrania")
-wlasna = {"x86_64": "linux/amd64", "aarch64": "linux/arm64", "arm64": "linux/arm64"}.get(e["UNAME"].split()[-1])
-if e["PLATFORMA"] not in ("natywna", wlasna):
-    uwagi.append(f"obrazy {e['PLATFORMA']} działały przez emulację — czas nie jest miarą NFR-07")
+if e["EMULACJA"] == "tak":
+    uwagi.append(f"obrazy {e['PLATFORMA']} działały przez emulację — czas nie jest miarą NFR-07, "
+                 "a Grafana miała limit pamięci 1 GiB zamiast 512 MiB")
 if uwagi:
     rep["uwaga"] = "; ".join(uwagi)
 pathlib.Path(e["OUT"], "report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2) + "\n")

@@ -12,7 +12,8 @@ D-14 — luki w `make audit` (testy w test_config_review.py);
 D-15 — INT-02 bez kontenera usuwał na końcu dane zatrzymanego środowiska;
 D-16 — zatrzymana sonda blackbox nie zapalała żadnego alertu (testy promtool), a D1 trzymał ostatni znany stan;
 D-17 — wolne zapytanie zapisywało w logu bazy cały skrót klucza API;
-D-18 — przekroczony czas kroku przerywał procedurę bez raportu, a D1 pokazywał poprzedni, dobry wynik.
+D-18 — przekroczony czas kroku przerywał procedurę bez raportu, a D1 pokazywał poprzedni, dobry wynik;
+D-19 — INT-02 sprawdzał usługi tylko po starcie, więc nie zauważał tej, która padła w trakcie testu.
 """
 from __future__ import annotations
 
@@ -208,3 +209,40 @@ def test_d18_przekroczony_czas_to_nieudany_krok_a_nie_wyjatek(tmp_path, monkeypa
     monkeypatch.setattr(sys, "argv", ["verify_backup.py", "--out", str(tmp_path / "rb05")])
     assert verify_backup.main() == 1 and zapisane == [False]
     assert "przekroczony czas" in json.loads((tmp_path / "rb05" / "report.json").read_text())["przyczyna"]
+
+
+@pytest.mark.skipif(not all(map(shutil.which, ("git", "make", "openssl", "curl", "jq"))), reason="brak narzędzi")
+@pytest.mark.parametrize("pada", [False, True])
+def test_d19_int02_zauwaza_usluge_ktora_padla_w_trakcie_testu(tmp_path, pada):
+    repo, bin_, dowody, padla = (tmp_path / n for n in ("repo", "bin", "dowody", "padla"))
+    skrypty = {
+        # INT-01 przechodzi, ale w jego trakcie zatrzymuje się Grafana
+        repo / "tests/infra/check-e2e.sh": f"""{f"touch '{padla}'" if pada else ":"}
+echo 'WYNIK INT-01: 9 PASS, 0 FAIL'""",
+        bin_ / "make": "exit 0",
+        bin_ / "docker": f"""case "$*" in
+  *NCPU*) echo 4 ;;
+  *MemTotal*) echo 8000000000 ;;
+  *"config --images"*) echo obraz ;;
+  "image inspect"*) exit 1 ;;
+  *"config --services"*) printf 'db-primary\\ngrafana\\n' ;;
+  *"ps --services"*) echo db-primary; [ -e '{padla}' ] || echo grafana ;;
+  *"ps -aq grafana") echo 123 ;;
+  inspect*) echo "grafana: exited, kod wyjścia 137, zabity z braku pamięci: true" ;;
+  *version*) echo 29 ;;
+esac""",
+    }
+    for plik, tresc in skrypty.items():
+        plik.parent.mkdir(parents=True, exist_ok=True)
+        plik.write_text(f"#!/bin/sh\n{tresc}\n", encoding="utf-8")
+        plik.chmod(0o755)
+    git = ["git", "-C", str(repo), "-c", "user.name=test", "-c", "user.email=test@example.invalid"]
+    for polecenie in (["init", "-q"], ["add", "."], ["commit", "-q", "--no-gpg-sign", "-m", "repo"]):
+        subprocess.run([*git, *polecenie], check=True)
+    r = subprocess.run(["bash", str(ROOT / "tests/infra/int-02.sh"), "--zrodlo", str(repo), "--dowody", str(dowody)],
+                       env={**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}"}, capture_output=True, text=True,
+                       timeout=60, check=False)
+    raport = json.loads((dowody / "report.json").read_text(encoding="utf-8"))
+    assert r.returncode == int(pada), r.stdout + r.stderr
+    assert raport["etap_z_bledem"] == ("uslugi-koniec" if pada else None)
+    assert ("grafana: exited, kod wyjścia 137" in r.stdout) == pada
