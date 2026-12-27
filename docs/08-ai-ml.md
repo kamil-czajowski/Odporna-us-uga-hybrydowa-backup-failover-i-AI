@@ -8,7 +8,7 @@
 
 Alerty progowe reagują, gdy jest już źle: p95 przekroczył 0,8 s albo usługa przestała odpowiadać. Wiele awarii narasta jednak minutami — zapełnia się dysk, rośnie pamięć procesu, pogarsza się łącze. Katalog tematu 07 wymaga **wczesnego ostrzegania o pogarszających się metrykach dostępności**. Kilka minut wyprzedzenia pozwala:
 
-- wykonać **przełączenie planowe** (RB-01P) zamiast awaryjnego — z RPO = 0 i krótszą niedostępnością;
+- wykonać **przełączenie planowe** zamiast awaryjnego — z RPO = 0 i krótszą niedostępnością (procedura RB-01P jest poza zakresem, ADR-012);
 - usunąć przyczynę (zwolnić miejsce, zrestartować proces, przełączyć łącze), zanim klienci cokolwiek zauważą.
 
 ## 2. Sformułowanie zadania
@@ -192,7 +192,12 @@ flowchart TB
 - Raportujemy wszystkie przebiegi. Pomijamy tylko taki, w którym zawiodło laboratorium (środowisko nie wstało albo scenariusz nie wywołał awarii), i mówimy o tym wprost.
 - Serie działają równolegle, każda w osobnym laboratorium na jednym laptopie.
 
-**Wyniki:** przebiegi jeszcze się nie rozpoczęły.
+**Zmiana planu przed startem serii B (27.12.2026, 13:00 UTC).** W pierwszym przebiegu serii A baza stanęła 8 min 53 s po odcięciu łącza. Dłużej się nie da: przy `archive_timeout = 60 s` PostgreSQL co minutę zamyka segment WAL (16 MiB), więc wolumen zapełnia się najpóźniej po ok. 9 min, niezależnie od planu scenariusza. Wynikają z tego dwie rzeczy:
+
+- seria A ma w praktyce degradację 5–9 min, tak jak dane uczące (294–534 s), a nie do 12 min;
+- w serii B podnosimy `archive_timeout` do 20 min — bez tego degradacja 12–20 min nie byłaby możliwa. To jedyna zmiana konfiguracji. Wpływa też na sygnał „wiek ostatniej archiwizacji WAL”, który w normalnym ruchu będzie większy niż w danych uczących.
+
+**Wyniki:** przebiegi jeszcze się nie zakończyły.
 
 ### 10.2 Wyniki z M4 i historia modelu
 
