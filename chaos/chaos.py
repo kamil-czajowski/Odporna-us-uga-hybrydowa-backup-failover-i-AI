@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Punkt wejścia scenariuszy awarii FENIKS (US-38); docelowo wywołuje go `make chaos S=S1` (US-19).
+"""Punkt wejścia scenariuszy awarii FENIKS (US-38); wywołuje go `make chaos S=S1`.
 
     python3 chaos/chaos.py S1 [--seed N] [opcje]       # scenariusze S1, S5, S6, S7
     python3 chaos/chaos.py S7 --seed 7 --tylko-plan   # sam plan, bez dotykania środowiska

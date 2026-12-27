@@ -10,7 +10,7 @@ Skrypty wywołują w laboratorium FENIKS awarie z [dokumentu 08, rozdział 3.2](
 | S6 | uszkodzenie logiczne: nadpisanie i usunięcie części zamówień | superużytkownik `postgres` w bazie `orders`, jedna transakcja | dane uszkodzone, cel PITR w logu | DR-02 |
 | S7 | zdarzenia niegroźne | piki zapisu, kopia pełna pgBackRest (gdy jest), opóźnienie z rozrzutem na łączu 10–60 s | normalny — wszystko wycofane | AI (przykłady negatywne) |
 
-Punkt wejścia — jeden dla wszystkich scenariuszy (docelowo `make chaos S=S1`, Makefile z US-19):
+Punkt wejścia — jeden dla wszystkich scenariuszy (`make chaos S=S1` wywołuje to samo):
 
 ```bash
 python3 chaos/chaos.py S1 --help
@@ -31,7 +31,7 @@ python3 chaos/chaos.py S7 --seed 27 --tylko-plan
 
 ## 2. Uruchomienie
 
-Środowisko bez bramy i aplikacji (do czasu US-10, US-11 i US-17) — jak w dokumencie 12, rozdział 5:
+Zwykle wystarczy `make up`. Gdy potrzebne jest samo środowisko bazy, bez bramy i aplikacji:
 
 ```bash
 docker compose up -d --build db-primary db-replica vpn-link object-storage backup-scheduler prometheus grafana alloy pg-exporter-edge pg-exporter-dr node-exporter-edge node-exporter-dr blackbox
@@ -70,7 +70,7 @@ Nakładka zmniejsza też `max_wal_size` do 64 MB i `min_wal_size` do 32 MB (przy
 
 ### S1 — przerwa tunelu WAN, zapełnienie wolumenu WAL, awaria bazy
 
-Przebieg: ruch zapisu (`przed_s`) → oba proxy łącza wyłączone (replika i repozytorium S3 tracą łączność, slot `dr_slot` — a po US-22 także nieudana archiwizacja — zatrzymuje WAL w Edge) → degradacja: tempo zapisu = mnożnik odcinka ruchu (losowy, 0,6–1,4) × pojemność na nowy WAL ÷ pozostały czas degradacji, przeliczane przy każdym kroku generatora (co 5 s) — mnożnik zmienia kształt ruchu, ale nie przesuwa awarii → PANIC przy próbie utworzenia segmentu WAL (`No space left on device`) → obserwacja `po_awarii_s`. Czas do awarii liczony jest od odcięcia łącza do linii PANIC w logu bazy.
+Przebieg: ruch zapisu (`przed_s`) → oba proxy łącza wyłączone (replika i repozytorium S3 tracą łączność, slot `dr_slot` i nieudana archiwizacja zatrzymują WAL w Edge) → degradacja: tempo zapisu = mnożnik odcinka ruchu (losowy, 0,6–1,4) × pojemność na nowy WAL ÷ pozostały czas degradacji, przeliczane przy każdym kroku generatora (co 5 s) — mnożnik zmienia kształt ruchu, ale nie przesuwa awarii → PANIC przy próbie utworzenia segmentu WAL (`No space left on device`) → obserwacja `po_awarii_s`. Czas do awarii liczony jest od odcięcia łącza do linii PANIC w logu bazy.
 
 | Opcja | Domyślnie | Znaczenie |
 |---|---|---|
@@ -86,7 +86,7 @@ Ruch zapisu tworzy generator w bazie `postgres` (schemat `feniks_chaos`, wiersze
 
 ### S5 — nagła awaria ośrodka Edge
 
-`docker kill --signal KILL` na `app-primary` i `db-primary` jednym poleceniem. Brak kontenera `app-primary` (usługa zamówień czeka na US-10 i US-11) skrypt zapisuje jako `pominiete` z przyczyną; brak `db-primary` — odmowa. `czas` zdarzenia `wstrzykniecie docker_kill` to chwila tuż przed poleceniem — **T_fail do pomiaru RTO w DR-01**. Potem skrypt zapisuje czasy zatrzymania kontenerów (FinishedAt z Dockera) i ostatni WAL odebrany i odtworzony przez replikę (kontekst RPO). Opcja: `--po-awarii-s` (30) — czas obserwacji repliki.
+`docker kill --signal KILL` na `app-primary` i `db-primary` jednym poleceniem. Brak kontenera `app-primary` skrypt zapisuje jako `pominiete` z przyczyną; brak `db-primary` — odmowa. `czas` zdarzenia `wstrzykniecie docker_kill` to chwila tuż przed poleceniem — **T_fail do pomiaru RTO w DR-01**. Potem skrypt zapisuje czasy zatrzymania kontenerów (FinishedAt z Dockera) i ostatni WAL odebrany i odtworzony przez replikę (kontekst RPO). Opcja: `--po-awarii-s` (30) — czas obserwacji repliki.
 
 ### S6 — uszkodzenie logiczne danych
 
@@ -188,10 +188,10 @@ Polecenia przywracania dla danego przebiegu wypisuje skrypt na końcu i zapisuje
 |---|---|
 | łącze po przerwanym przebiegu (proxy wyłączone, toksyny `chaos-*`) | `python3 chaos/chaos.py przywroc-lacze` (z `--wszystkie-toksyny` usuwa także toksyny spoza scenariuszy) |
 | S1 po awarii (laboratorium) | `docker compose -f docker-compose.yml -f chaos/compose.s1.yml --profile '*' down -v` — usuwa kontenery i wolumeny, także tmpfs z WAL; samo przywrócenie łącza nie naprawi bazy, bo wolumen WAL jest pełny |
-| S1 po awarii (DR, docelowo) | `make failover REASON="S1"` — RB-01 |
+| S1 po awarii — przełączenie na DR | `make failover REASON="S1"` — RB-01 |
 | S5 w laboratorium, bez przełączenia | `docker compose up -d app-primary db-primary` (z nakładką S1: z tymi samymi `-f`) — PostgreSQL odtworzy się po awarii, replika połączy się ponownie |
-| S5 — DR-01 (docelowo) | `make failover REASON="S5"` — RB-01; po przełączeniu stary `db-primary` wraca wyłącznie jako replika (RB-04) |
-| S6 — DR-02 (docelowo) | `make restore TARGET="<t_target>"` — RB-02; dokładniej `--type=xid --target=<xid> --target-exclusive` albo `--type=lsn --target=<lsn_przed>` |
+| S5 — DR-01 | `make failover REASON="S5"` — RB-01; po przełączeniu stary `db-primary` wraca wyłącznie jako replika (RB-04) |
+| S6 — DR-02 | `make restore XID=<xid> INCIDENT="<t_target>"` — RB-02 (xid i czas są w logu wstrzyknięć); albo `make restore TARGET="<t_target>"` |
 | S6 bez kopii (laboratorium) | `docker compose --profile '*' down -v`, potem `make up` i `make seed` — sam `make seed` na zmienionych danych tylko wykryje niezgodność złotej sumy (kod 1) |
 | całe laboratorium | `docker compose --profile '*' down -v` (z nakładką S1 — z jej `-f` albo `COMPOSE_FILE`, inaczej zostaje wolumen `feniks_edge-wal`) |
 
@@ -200,8 +200,8 @@ Polecenia przywracania dla danego przebiegu wypisuje skrypt na końcu i zapisuje
 - **US-19 (Makefile)** — cel `chaos` jest w [`Makefile`](../Makefile); parametry scenariusza przekazuje `ARGS`, np. `make chaos S=S1 ARGS="--seed 7 --degradacja-s 300 600"`.
 
 - **US-22 (archiwizacja WAL i pgBackRest)** — skrypty wykrywają je w czasie działania (`archive_mode`, `pg_stat_archiver`, `pgbackrest --stanza=feniks info`): S7 wykonuje wtedy kopię pełną, S6 nie wymaga `--bez-pitr`, S1 zapisuje błędy archiwizacji w obserwacjach i uwagę o `archive_timeout`. Nie trzeba nic zmieniać w skryptach.
-- **US-10, US-11 (usługa zamówień), loadgen** — S5 zabije `app-primary`, gdy kontener powstanie. Generator zapisu S1/S7 (`feniks_chaos.walgen`) zastępuje ruch biznesowy do czasu `loadgen`; w przebiegach AI ruch normalny powinien pochodzić z `loadgen` (profil PERF-01), a generator — tylko dla tempa narastania WAL.
-- **US-34, US-35 (metryki)** — z nakładką S1 node-exporter-edge widzi wolumen WAL (`node_filesystem_avail_bytes{mountpoint="/wal"}`). Do tego czasu te same wielkości są w `obserwacje.jsonl`.
+- **Ruch użytkowników** — zapis w S1 i S7 tworzy generator `feniks_chaos.walgen`. Ruch klientów przez bramę daje osobno `make load`; w przebiegach AI go nie było, więc nie uruchamiaj go razem z S1, gdy oceniasz model (dokument 08, rozdział 12).
+- **US-34, US-35 (metryki)** — z nakładką S1 node-exporter-edge widzi wolumen WAL (`node_filesystem_avail_bytes{mountpoint="/wal"}`). Te same wielkości zapisuje `obserwacje.jsonl`.
 - **US-39 (zbiór danych AI)** — protokół z dokumentu 08, rozdział 3.3 składa się z wywołań: `S7 --czas-s 600` (10 min ruchu normalnego ze zdarzeniami niegroźnymi), potem `S1 --przed-s X`, gdzie X = wylosowana chwila startu scenariusza (10.–25. minuta) minus 10 min, z domyślną degradacją 5–20 min i obserwacją 3 min po awarii; przebieg normalny: `S7 --czas-s 2400`. Ziarna i chwilę startu losuje sterownik przebiegów (`make ai-collect`, US-39) i zapisuje je razem z identyfikatorami przebiegów.
 
 ## 7. Ograniczenia
