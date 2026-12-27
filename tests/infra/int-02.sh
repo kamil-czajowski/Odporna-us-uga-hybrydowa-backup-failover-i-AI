@@ -136,8 +136,14 @@ rep = {
     "int_01": e["INT01"], "etap_z_bledem": e["BLAD"] or None,
     "wynik": "zaliczony" if ok else "niezaliczony",
 }
+uwagi = []
 if ok and not czysta:
-    rep["uwaga"] = "część obrazów była już na maszynie — czas nie obejmuje ich pobrania"
+    uwagi.append("część obrazów była już na maszynie — czas nie obejmuje ich pobrania")
+wlasna = {"x86_64": "linux/amd64", "aarch64": "linux/arm64", "arm64": "linux/arm64"}.get(e["UNAME"].split()[-1])
+if e["PLATFORMA"] not in ("natywna", wlasna):
+    uwagi.append(f"obrazy {e['PLATFORMA']} działały przez emulację — czas nie jest miarą NFR-07")
+if uwagi:
+    rep["uwaga"] = "; ".join(uwagi)
 pathlib.Path(e["OUT"], "report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2) + "\n")
 print(f"INT-02: {rep['wynik']} — {razem:.0f} s z {limit} s, obrazy pobrane wcześniej: {rep['obrazy_juz_pobrane']}; {rep['int_01']}")
 PY
