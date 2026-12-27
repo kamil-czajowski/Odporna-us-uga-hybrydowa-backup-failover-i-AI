@@ -54,7 +54,10 @@ def live_leads(d: dict) -> dict:
     return out
 
 
-def run_final_evaluation(roots: list[Path], model_dir: Path, out: Path, seed: int = C.SEED) -> dict:
+def run_final_evaluation(roots: list[Path], model_dir: Path, out: Path, seed: int = C.SEED,
+                         odtworzenie: bool = False) -> dict:
+    """odtworzenie=True: podczas przebiegów w laboratorium działała inna wersja modelu, więc alerty na żywo
+    nie dotyczą ocenianej — zostają tylko wyniki policzone na wyeksportowanych sygnałach."""
     bundle, card = load_frozen(model_dir)
     znane = {*card["dane"]["dev"], *card["dane"]["test"]}
     runs = [load_run(d) for root in roots for d in find_runs(root) if (d / "dane.json").exists()]
@@ -68,11 +71,11 @@ def run_final_evaluation(roots: list[Path], model_dir: Path, out: Path, seed: in
     agg, records = evaluate(ids, data, scen_of, bundle["model"], bundle["calibrator"], bundle["theta"])
     ci = bootstrap(records, [scen_of[i] for i in ids], C.BOOTSTRAP_N, np.random.default_rng([seed, 52]),
                    [(data[i]["y"], data[i]["p"]) for i in ids])
-    na_zywo = {i: live_leads(data[i]) for i in ids}
+    na_zywo = None if odtworzenie else {i: live_leads(data[i]) for i in ids}
     out.mkdir(parents=True, exist_ok=True)
     wynik = {
         "test": "AI-01, AI-02, AI-03 (US-52)", "czas": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "karta": {k: card[k] for k in ("nazwa", "wersja", "theta", "horyzont_s", "integralnosc")},
+        "karta": {k: card[k] for k in ("nazwa", "wersja", "data_treningu", "theta", "horyzont_s", "integralnosc")},
         "przebiegi": {i: {"scenariusz": scen_of[i], "wynik": data[i]["run"].log["wynik"],
                           "ziarno": data[i]["run"].log["ziarno"], "t_fail_s": data[i]["t_fail"],
                           "start_scenariusza_s": data[i]["run"].log["start_scenariusza_s"]} for i in ids},
@@ -102,8 +105,8 @@ def markdown(w: dict) -> str:
     s1 = [i for i, p in w["przebiegi"].items() if p["scenariusz"] == "S1"]
     out = [f"# Końcowa ocena modelu {w['karta']['wersja']} na nowych przebiegach", "",
            f"Wygenerowano {w['czas']} (`python -m feniks_ai final`, `make ai-eval`). Model, kalibracja i próg "
-           f"θ = {_l(w['karta']['theta'])} bez zmian od M4; żaden z {len(w['przebiegi'])} przebiegów nie był użyty "
-           "przy treningu ani w teście z M4.", "",
+           f"θ = {_l(w['karta']['theta'])} bez zmian od treningu ({w['karta']['data_treningu'][:10]}); żaden z "
+           f"{len(w['przebiegi'])} przebiegów nie był użyty przy treningu ani w teście z M4.", "",
            "## AI-01: B0 i M1 na tych samych przebiegach", "",
            "| Miara | B0 — progi | M1 — model |", "|---|---|---|"]
     b0, m1 = w["wyniki"]["B0"], w["wyniki"]["M1"]
@@ -129,8 +132,11 @@ def markdown(w: dict) -> str:
     out += [f"| {k} | {_l(v['wartosc'])} | {v['cel']} | {'tak' if v['spelnione'] else '**nie**'} |"
             for k, v in w["kryteria_nfr06"].items()]
     out += ["", "Potwierdzenie limitu fałszywych alarmów wymagałoby "
-            f"{w['godziny_do_potwierdzenia_limitu_fa']:.0f} h ruchu bez ani jednego alarmu.",
-            "", "## AI-02: alerty, które odpaliły w Prometheusie w czasie awarii", "",
+            f"{w['godziny_do_potwierdzenia_limitu_fa']:.0f} h ruchu bez ani jednego alarmu."]
+    if w["alerty_na_zywo"] is None:
+        out += ["", "Alerty na żywo (AI-02) pominięte: podczas przebiegów w laboratorium działała inna wersja modelu."]
+        return "\n".join(out) + "\n"
+    out += ["", "## AI-02: alerty, które odpaliły w Prometheusie w czasie awarii", "",
             "| Przebieg | Awaria po odcięciu łącza | AL-11 przed awarią | AL-12 przed awarią | AL-13 przed awarią |",
             "|---|---|---|---|---|"]
     for i in s1:

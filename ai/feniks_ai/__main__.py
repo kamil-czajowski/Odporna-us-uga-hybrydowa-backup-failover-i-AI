@@ -33,6 +33,8 @@ def main(argv: list[str] | None = None) -> int:
     fi.add_argument("katalogi", nargs="+", type=Path)
     fi.add_argument("--model", type=Path, default=Path("ai/model"))
     fi.add_argument("--evidence", type=Path, required=True)
+    fi.add_argument("--odtworzenie", action="store_true",
+                    help="w czasie przebiegów działała inna wersja modelu — bez alertów na żywo")
     pl = sub.add_parser("plot", help="wykresy ryzyka z katalogu dowodów")
     pl.add_argument("--evidence", type=Path, required=True)
     args = ap.parse_args(argv)
@@ -62,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "final":
         from .final_eval import run_final_evaluation
-        w = run_final_evaluation(args.katalogi, args.model, args.evidence)
+        w = run_final_evaluation(args.katalogi, args.model, args.evidence, odtworzenie=args.odtworzenie)
         log.info("oceniono %d przebiegów (pominięte: %s), dowody: %s", len(w["przebiegi"]),
                  ", ".join(w["pominiete"]) or "brak", args.evidence)
         return 0

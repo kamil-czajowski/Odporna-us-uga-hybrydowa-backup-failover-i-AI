@@ -53,6 +53,14 @@ def test_same_result_as_m4_for_the_same_data(tmp_path):
     assert b"\r" not in (tmp_path / "out" / "ryzyko-nowy-S1.csv").read_bytes()
 
 
+def test_replay_of_another_model_version_skips_live_alerts(tmp_path):
+    from feniks_ai.final_eval import run_final_evaluation
+    root = _as_new(tmp_path, S1_TEST, "nowy-S1", {"AL-11": (1000, 1300)})
+    w = run_final_evaluation([root], MODEL, tmp_path / "out", odtworzenie=True)
+    assert w["alerty_na_zywo"] is None and w["wyniki"]["M1"]["wykryte_awarie"] == 1
+    assert "działała inna wersja modelu" in (tmp_path / "out" / "wyniki.md").read_text()
+
+
 def test_tampered_model_is_refused(tmp_path):
     from feniks_ai.final_eval import load_frozen
     shutil.copytree(MODEL, tmp_path / "model")
