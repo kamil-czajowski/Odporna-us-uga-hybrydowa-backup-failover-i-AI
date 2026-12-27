@@ -1,0 +1,16 @@
+stanza: feniks
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (18): 000000010000000000000001/000000010000000000000006
+
+        full backup: 20261227-170237F
+            timestamp start/stop: 2026-12-27 17:02:37+00 / 2026-12-27 17:02:39+00
+            wal start/stop: 000000010000000000000005 / 000000010000000000000005
+            database size: 30.6MB, database backup size: 30.6MB
+            repo1: backup set size: 3.6MB, backup size: 3.6MB
+ Volume feniks_verifier-pgdata Creating 
+ Volume feniks_verifier-pgdata Created 
+ Container feniks-backup-verifier-run-c7a0c0b9c1fd Creating 
+ Container feniks-backup-verifier-run-c7a0c0b9c1fd Created 

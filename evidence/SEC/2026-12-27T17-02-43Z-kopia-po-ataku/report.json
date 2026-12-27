@@ -1,0 +1,65 @@
+{
+  "test": "SEC-02 z atakiem na kopię",
+  "start": "2026-12-27T17:02:43.007Z",
+  "commit": "731429fffb8c7edd71899a576e25cb51f76a9479",
+  "przed": {
+    "kopie": [
+      "20261227-170237F"
+    ],
+    "widoczne_pliki": 18,
+    "wersje": 24,
+    "znaczniki_usuniecia": 1
+  },
+  "chwila_przed_atakiem": "2026-12-27 17:02:47+00",
+  "po_ataku": {
+    "kopie": [],
+    "widoczne_pliki": 0,
+    "wersje": 26,
+    "znaczniki_usuniecia": 19
+  },
+  "zwykle_odtworzenie": {
+    "udane": false,
+    "komunikat": "up.info cannot be opened and is required to perform a backup.\n                                    HINT: has a stanza-create been performed?\n2026-12-27 17:02:52.182 P00  ERROR: [075]: no backup set found to restore\n2026-12-27 17:02:52.182 P00   INFO: restore command end: aborted with exception [075]\n"
+  },
+  "odtworzenie_sprzed_ataku": {
+    "kopie": [
+      "20261227-170237F"
+    ],
+    "czas_s": 1.2,
+    "walidacja": {
+      "zlota_suma": {
+        "zgodna": true,
+        "wyjscie": [
+          "Baza ma już dane syntetyczne (seed_info: ziarno 42, klienci 2000, produkty 500, zamówienia 5000, pozycje 14794, załadowane 2026-12-27T17:02:42.134403+00:00) — nic nie dopisuję.",
+          "Złota suma policzona z bazy w 0.0 s — zgodna z seed_info.",
+          "złota suma kontrolna: f3af299965c5c3c1ceeee6023fb146d7490252cbafeda9a306646fd1908237f9"
+        ]
+      },
+      "licznosci": {
+        "customers": 2000,
+        "products": 500,
+        "orders": 5000,
+        "order_items": 14794,
+        "heartbeats": 0
+      },
+      "pg_amcheck": {
+        "zgodny": true,
+        "wyjscie": ""
+      },
+      "wynik": "ok"
+    },
+    "restore_command": [
+      "restore_command = 'pgbackrest --repo=1 --repo-target-time=\"2026-12-27 17:02:47+00\" --stanza=feniks archive-get %f \"%p\"'"
+    ]
+  },
+  "zamowienia": {
+    "przed_atakiem": 5000,
+    "odtworzone": 5000
+  },
+  "alert": {
+    "AL-07": true,
+    "po_ataku_s": 430
+  },
+  "wynik": "zaliczony",
+  "koniec": "2026-12-27T17:10:00.048Z"
+}

@@ -1,0 +1,9 @@
+[verifier] pgbackrest restore 
+2026-12-27 17:02:52.175 P00   INFO: restore command begin 2.60.2: --exec-id=27-be8c1ace --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=object-storage --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=8333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-27 17:02:52.182 P00   WARN: repo1: [FileMissingError] unable to load info file '/feniks/backup/feniks/backup.info' or '/feniks/backup/feniks/backup.info.copy':
+                                    FileMissingError: unable to open missing file '/feniks/backup/feniks/backup.info' for read
+                                    FileMissingError: unable to open missing file '/feniks/backup/feniks/backup.info.copy' for read
+                                    HINT: backup.info cannot be opened and is required to perform a backup.
+                                    HINT: has a stanza-create been performed?
+2026-12-27 17:02:52.182 P00  ERROR: [075]: no backup set found to restore
+2026-12-27 17:02:52.182 P00   INFO: restore command end: aborted with exception [075]

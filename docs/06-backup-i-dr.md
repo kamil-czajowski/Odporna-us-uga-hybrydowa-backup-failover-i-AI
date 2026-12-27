@@ -91,6 +91,24 @@ Zanim `backup-scheduler` utworzy stanzę (kilkanaście sekund po starcie pustego
 
 **Retencja pod Object Lock.** Po każdej kopii `expire` usuwa z repozytorium kopie pełne starsze niż 3 ostatnie (z zależnymi różnicowymi) oraz WAL sprzed najstarszej zachowanej kopii. W buckecie z wersjonowaniem usunięcie tworzy znaczniki usunięcia: bieżący widok bucketu odpowiada retencji pgBackRest, a poprzednie wersje obiektów są zablokowane (GOVERNANCE, 7 dni) i dają się odczytać. Magazyn przechowuje więc 3 kopie pełne z zależnymi oraz wszystko, co wygasło w ostatnich 7 dniach. Wersji po upływie blokady nikt nie usuwa — reguły cyklu życia i `backup-maint` są Won't (ADR-012). W laboratorium przyrost jest mały (kopia pełna to ok. 4 MB w repozytorium), w produkcji potrzebna byłaby reguła usuwania wersji nieaktualnych.
 
+**Gdy ktoś ukryje kopie (T-03).** Klucz zapisu z przejętego serwera nie usunie wersji plików, ale może je nadpisać albo oznaczyć jako usunięte. Repozytorium wygląda wtedy na puste, a zwykłe odtworzenie kończy się błędem `no backup set found to restore`. Poprzednie wersje zostają w magazynie co najmniej 7 dni od zapisu. pgBackRest odczyta je kluczem odczytu, jeśli podamy chwilę sprzed ataku:
+
+```bash
+KIEDY="2026-12-27 17:02:47+00"    # chwila sprzed ataku, UTC
+docker compose --profile backup-ops run --rm --no-deps backup-verifier \
+    verifier.sh info --repo=1 --repo-target-time="$KIEDY"
+docker compose --profile backup-ops run -d --no-deps --name feniks-odtworzenie backup-verifier \
+    verifier.sh restore --repo=1 --repo-target-time="$KIEDY"
+```
+
+Tak działa test [`tests/security/kopia_po_ataku.py`](../tests/security/kopia_po_ataku.py): ukrywa wszystkie pliki kopii i odtwarza z nich bazę. 27.12.2026 trwało to 1,2 s, złota suma się zgadzała, żadne zamówienie nie zginęło, a AL-07 zgłosił problem 7 min 10 s po ataku ([dowód](../evidence/SEC/2026-12-27T17-02-43Z-kopia-po-ataku/README.md)).
+
+Ograniczenia:
+
+- AL-07 zadziałał, bo zniknęło też archiwum WAL. Ukrycia samych kopii nie zgłosi żaden alert: widać je tylko na D1 jako rosnący wiek kopii (T-13, R-6 w [ADR-013](11-dziennik-decyzji.md#adr-013-ryzyka-przyjęte-w-laboratorium)).
+- `make restore` nie przyjmuje opcji `--repo-target-time`, więc polecenia trzeba wpisać ręcznie.
+- Naprawa repozytorium, żeby znów przyjmowało kopie, jest poza zakresem (US-55, Won't).
+
 **Obciążenie magazynu (pomiar 08.12.2026).** W pierwszej wersji kopia pełna to ok. 1270 obiektów S3 (jeden na plik klastra), a SeaweedFS po kilku kopiach dochodził do limitu pamięci kontenera (384 MiB). Stąd `repo1-bundle=y` (kopia pełna: 5 obiektów, ok. 1 s) i miękki limit pamięci Go `GOMEMLIMIT=300MiB` w `object-storage`. Sam `GOMEMLIMIT` bez paczek wydłużał kopię pełną do 11–31 s (odśmiecanie przy limicie 0,5 CPU), same paczki nie zatrzymywały wzrostu pamięci. Po zmianach pamięć własna SeaweedFS po 12 kolejnych kopiach to ok. 130 MiB (szczyt cgroup 223 MiB przy limicie 384 MiB), bez spowolnienia kopii.
 
 **Weryfikacja.** [`tests/infra/check-backup.sh`](../tests/infra/check-backup.sh) sprawdza na działającym środowisku harmonogram, archiwizację WAL (wymuszony segment w repozytorium, `archive_timeout`), kopie pełną i różnicową, szyfrowanie surowych obiektów w S3, retencję pod Object Lock, nadrabianie repliki z archiwum przy przerwie łącza i brak sekretów w logach; każda kontrola pozytywna ma kontrolę pokazującą, że metoda wykrywa błąd. Wynik: 37 PASS, 0 FAIL, 0 SKIP — [`evidence/US-20-22/2026-12-08T21-37-08Z/`](../evidence/US-20-22/2026-12-08T21-37-08Z/podsumowanie.md).
