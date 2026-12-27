@@ -1,0 +1,53 @@
+15:49:19  T0
+15:49:19  start: rc=0 0.2 s | B=https://localhost:8443/api/v1; api() { curl -s -w '\nHTTP %{http_cod
+15:49:19  CZĘŚĆ A
+15:49:20  A: rc=0 0.7 s | make status
+15:49:23  CZĘŚĆ B
+15:49:36  B: rc=0 13.4 s | make audit
+15:49:39  CZĘŚĆ C
+15:49:39  C: rc=0 0.2 s | curl -s -o /dev/null -w 'HTTP %{http_code}\n' --cacert secrets/pki/ca.
+15:49:42  C: rc=0 0.1 s | api -d '{"customer_id": 1, "items": [{"sku": "BHP-0001", "quantity": 2
+15:49:46  C: rc=0 0.2 s | docker compose exec -T -u postgres db-replica psql -X -d orders -c "se
+15:49:49  CZĘŚĆ D
+15:49:49  D: rc=0 0.4 s | make chaos S=S6
+15:49:52  D: rc=1 0.3 s | python3 scripts/seed.py --verify
+15:49:55  D: rc=0 0.2 s | L=$(ls -t chaos/runs/*-S6/wstrzykniecia.jsonl | head -1); XID=$(grep -
+15:50:05  ALERT ServiceDownViaGateway pending
+15:50:10  ALERT EdgeSiteDown pending
+15:50:10  alert ServiceDownViaGateway pending — koniec
+15:50:11  D: rc=0 12.6 s | make restore XID=$XID INCIDENT="$T"
+15:50:14  D: rc=0 0.4 s | python3 scripts/seed.py --verify
+15:50:17  czekam 60 s na 15 min historii
+15:50:17  alert EdgeSiteDown pending — koniec
+15:50:28  ALERT PredictedFailureRisk pending
+15:50:43  alert PredictedFailureRisk pending — koniec
+15:51:18  CZĘŚĆ E
+15:52:43  ALERT PredictedFailureRisk pending
+15:53:13  ALERT ReplicationLagHigh pending
+15:53:43  ALERT PredictedFailureRisk firing
+15:53:43  alert PredictedFailureRisk pending — koniec
+15:54:13  ALERT ReplicationLagHigh firing
+15:54:13  alert ReplicationLagHigh pending — koniec
+15:57:12  ALERT WalArchiveStale pending
+15:58:10  ALERT EdgeSiteDown pending
+15:58:10  ALERT ServiceDownViaGateway pending
+15:58:17  alert ReplicationLagHigh firing — koniec
+15:58:17  alert WalArchiveStale pending — koniec
+15:58:25  ALERT HighErrorRate pending
+15:58:25  ALERT HighLatency pending
+15:58:25  ALERT ServiceDownViaGateway firing
+15:58:25  alert ServiceDownViaGateway pending — koniec
+15:58:27  alert PredictedFailureRisk firing — koniec
+15:58:40  ALERT EdgeSiteDown firing
+15:58:40  alert EdgeSiteDown pending — koniec
+15:58:42  AL-02 jest
+15:58:47  CZĘŚĆ F
+15:58:52  F: rc=0 5.0 s | make failover REASON="AL-02 EdgeSiteDown po S1"
+15:58:57  F: rc=0 0.3 s | docker compose start app-primary && scripts/gateway.sh state
+15:59:02  alert ServiceDownViaGateway firing — koniec
+16:00:24  ALERT HighErrorRate firing
+16:00:24  ALERT HighLatency firing
+16:00:24  alert HighErrorRate pending — koniec
+16:00:24  alert HighLatency pending — koniec
+16:01:05  E: S1 zakończony rc=0
+16:01:05  KONIEC po 11.8 min; niezerowe kody: [('D', 'python3 scripts/seed.py --verify', 1)]

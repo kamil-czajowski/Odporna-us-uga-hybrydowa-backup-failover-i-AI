@@ -1,0 +1,17 @@
+15:58:47  $ make failover REASON="AL-02 EdgeSiteDown po S1"
+15:58:47  python3 scripts/failover.py --reason "AL-02 EdgeSiteDown po S1"
+15:58:47  [2026-12-27T15:58:47.861Z] [RB-01] decyzja: ok — powód: AL-02 EdgeSiteDown po S1
+15:58:48  [2026-12-27T15:58:48.663Z] [RB-01] odgrodzenie: ok — edge MAINT w bramie, usługi Edge zatrzymane
+15:58:48  [2026-12-27T15:58:48.754Z] [RB-01] stan_repliki: ok
+15:58:49  [2026-12-27T15:58:49.026Z] [RB-01] promocja: ok — pg_promote(true, 60) jako dr_operator
+15:58:49  [2026-12-27T15:58:49.120Z] [RB-01] klucz_archiwizacji: ok — archive-push w DR kluczem pgbr-writer-dr
+15:58:52  [2026-12-27T15:58:52.276Z] [RB-01] dr_w_bramie: ok
+15:58:52  [2026-12-27T15:58:52.467Z] [RB-01] test_dymny: ok — POST /api/v1/orders przez bramę: 201, zamówienie 5035
+15:58:52  [2026-12-27T15:58:52.467Z] [RB-01] koniec: ok — usługa w DR; RTO techniczne (skrypt) 4.606 s
+15:58:52  Raport: evidence/RB-01/2026-12-27T15-58-47Z/report.json
+15:58:52  #rc=0
+15:58:57  $ docker compose start app-primary && scripts/gateway.sh state
+15:58:57  serwer stan    health-check adres              rola
+15:58:57  edge   MAINT                10.207.3.4:8443    główny
+15:58:57  dr     UP      L7OK         10.207.7.4:8443    zapasowy
+15:58:57  #rc=0

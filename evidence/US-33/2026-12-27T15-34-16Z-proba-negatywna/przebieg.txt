@@ -1,0 +1,25 @@
+WYKRYTE      żaden kontener nie jest uprzywilejowany
+WYKRYTE      porty na hoście
+WYKRYTE      porty niedostępne z sieci lokalnej
+WYKRYTE      limit pamięci i CPU
+WYKRYTE      procesy główne bez uprawnień roota
+WYKRYTE      z sieci klienta dostępna jest tylko brama
+WYKRYTE      każdy kontener dostaje tylko swoje sekrety
+WYKRYTE      klucz CA, break-glass
+WYKRYTE      wartości sekretów nie widać w docker inspect
+WYKRYTE      wartości sekretów i skrótów kluczy nie ma w logach
+WYKRYTE      katalog sekretów 0700
+WYKRYTE      role mają tylko potrzebne atrybuty
+WYKRYTE      app_rw: SELECT, INSERT, UPDATE
+WYKRYTE      app_rw nie usunie danych
+WYKRYTE      monitoring, dr_operator i replicator nie czytają
+WYKRYTE      promocję repliki może wykonać
+WYKRYTE      TLS, sumy kontrolne stron, archiwizacja i log zmian
+WYKRYTE      zmiana danych zostawia ślad
+WYKRYTE      Grafana: bez dostępu anonimowego
+WYKRYTE      Prometheus zbiera metryki ze wszystkich
+WYKRYTE      dashboard D1 ma dane
+WYKRYTE      schemat nie przechowuje danych osobowych
+WYKRYTE      działają wszystkie usługi włączonych profili
+WYNIK przeglądu: 41 zgodnych, 6 odstępstw, 0 NIEZGODNYCH — /dziennik/po/negatywna/po-cofnieciu
+WYNIK próby negatywnej: wszystkie błędy wykryte, środowisko przywrócone
