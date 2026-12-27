@@ -907,7 +907,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "time() - feniks_probe_last_success_timestamp_seconds",
+          "expr": "time() - (feniks_probe_last_success_timestamp_seconds > 0)",
           "legendFormat": "wiek zapisu",
           "refId": "A"
         }
