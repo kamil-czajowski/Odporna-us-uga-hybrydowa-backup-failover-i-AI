@@ -4,8 +4,8 @@
 > **Commit:** `5142641` · Obok działały dwa laboratoria z przebiegami AI, więc czasy są raczej zawyżone niż zaniżone.
 
 Sprawdziliśmy, czy pokaz z [docs/M7-obrona.md](../../../docs/M7-obrona.md) mieści się w planie minut i czy alerty pojawiają się
-na czas. Skrypt uruchamiał te same polecenia o tych samych porach co na obronie i nagrywał D1. Próba nie obejmuje mówienia,
-slajdów ani pytań.
+na czas. Skrypt uruchamiał te same polecenia co na obronie i nagrywał D1. Scenariusz S1 szedł o porach z planu, a pokazy 2 i 3
+zaraz po nim, bez przerw na mówienie. Próba nie obejmuje slajdów ani pytań.
 
 ## Wynik
 
