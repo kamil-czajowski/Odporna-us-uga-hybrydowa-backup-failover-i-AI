@@ -14,7 +14,7 @@ cd evidence/DR-01/2026-12-27T12-01-22Z && shasum -a 256 -c SHA256SUMS
 | Jak szybko wraca usługa po awarii ośrodka? | [`DR-01/`](DR-01/): 6 przebiegów; statystyki w [`DR-analiza/`](DR-analiza/) |
 | Jak szybko cofamy uszkodzenie danych? | [`DR-02/`](DR-02/): 6 przebiegów |
 | Czy przełączenie i odtworzenie działa po ostatnich poprawkach? | [`regresja/`](regresja/) |
-| Czy zabezpieczenia działają? | [`SEC/`](SEC/): testy SEC; [`US-33/`](US-33/): przegląd konfiguracji i próby negatywne |
+| Czy zabezpieczenia działają? | [`SEC/`](SEC/): testy SEC, w tym [atak na prawdziwą kopię](SEC/2026-12-27T17-02-43Z-kopia-po-ataku/README.md); [`US-33/`](US-33/): przegląd konfiguracji i próby negatywne |
 | Czy kopie da się odtworzyć? | [`RB-05/`](RB-05/): weryfikacja kopii i próbne odtworzenie |
 | Czy środowisko wstaje od zera? | [`INT-02/`](INT-02/) |
 | Jak dobry jest model AI? | [`US-52/`](US-52/): ocena końcowa; [`US-41/`](US-41/): trening i test z M4; [`US-39/`](US-39/): dane |

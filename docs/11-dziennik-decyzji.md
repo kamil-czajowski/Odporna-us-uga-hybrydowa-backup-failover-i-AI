@@ -25,7 +25,7 @@ Dziennik prowadzimy zgodnie z pkt 6 planu przedmiotu („zespoły aktualizują b
 ## ADR-001: Chmura symulowana lokalnie w Docker Compose
 
 - **Status:** Zaakceptowana (23.11.2026)
-- **Kontekst:** Standard techniczny przedmiotu dopuszcza „chmurę lub jej laboracyjną symulację” i nie wymaga płatnej chmury. Zespół nie ma budżetu, środowisko musi działać u każdej z czterech osób, a obrona odbywa się na sali z niepewnym dostępem do sieci.
+- **Kontekst:** Standard techniczny przedmiotu dopuszcza „chmurę lub jej laboratoryjną symulację” i nie wymaga płatnej chmury. Zespół nie ma budżetu, środowisko musi działać u każdej z czterech osób, a obrona odbywa się na sali z niepewnym dostępem do sieci.
 - **Decyzja:** Całość działa lokalnie w Docker Compose. „Chmura” to odseparowana strefa Cloud/DR z repliką bazy i magazynem obiektowym z API S3. Wariant z prawdziwą chmurą jest rozszerzeniem (US-50).
 - **Rozważane alternatywy:** darmowe programy chmurowe (Azure for Students, AWS Free Tier, Oracle Always Free) — bardziej realistyczne, ale z ryzykiem kosztów, wymaganiami kont i kart, zależnością od sieci na obronie i dodatkowymi sekretami do ochrony; dwie maszyny fizyczne lub wirtualne — realne rozdzielenie, ale trudniejsze do odtworzenia i demonstracji.
 - **Konsekwencje:** + zero kosztów, pełna powtarzalność, demonstracja bez Internetu, API S3 ułatwia późniejsze przeniesienie do chmury. − Jeden host (ograniczenie L-01), symulowane łącza WAN (L-05).
