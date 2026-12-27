@@ -4,7 +4,7 @@ Projekt: [dokument 07](../docs/07-monitoring.md). Profil Compose `monitoring`.
 
 | Ścieżka | Usługa | Co robi |
 |---|---|---|
-| `prometheus/prometheus.yml` | Prometheus | sondy blackbox co 5 s, HAProxy, Alloy, ai-predictor; odbiór remote-write; reguły co 5 s |
+| `prometheus/prometheus.yml` | Prometheus | sondy blackbox co 5 s, HAProxy, Alloy, ai-predictor, rpo-probe; odbiór remote-write; reguły co 5 s |
 | `prometheus/rules/feniks-reaktywne.yml` | Prometheus | AL-01, 02, 04, 07, 12, 13 (US-37) |
 | `prometheus/rules/feniks-ai.yml` | Prometheus | AL-11 (ryzyko AI > θ z karty modelu), AL-16 (predyktor nie działa) |
 | `prometheus/tests/rules_test.yml` | promtool | testy jednostkowe reguł |

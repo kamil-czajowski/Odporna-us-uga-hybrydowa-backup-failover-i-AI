@@ -1,4 +1,4 @@
-# Testy jednostkowe reguł alertów (test MON-01 dla reguł Must). Uruchomienie:
+# Testy jednostkowe wszystkich ośmiu reguł alertów (test MON-01). Uruchomienie:
 #   tests/monitoring/check-monitoring.sh   (promtool z obrazu Prometheusa z docker-compose.yml)
 rule_files:
   - ../rules/feniks-reaktywne.yml
@@ -90,6 +90,27 @@ tests:
               description: "Ostatni WAL zarchiwizowano 18m 40s temu, a archiwizacja zgłasza błędy."
               runbook: "docs/06-backup-i-dr.md — kopie i archiwum WAL"
 
+  # AL-12: wszystkie odpowiedzi trwają 0,5–1 s, więc p95 z histogramu = 0,975 s; alert po 2 min.
+  - interval: 15s
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{site="edge",path="/api/v1/orders",le="0.5"}'
+        values: '0x20'
+      - series: 'http_request_duration_seconds_bucket{site="edge",path="/api/v1/orders",le="1"}'
+        values: '0+100x20'
+      - series: 'http_request_duration_seconds_bucket{site="edge",path="/api/v1/orders",le="+Inf"}'
+        values: '0+100x20'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: HighLatency
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: HighLatency
+        exp_alerts:
+          - exp_labels: { severity: warning, site: edge, kind: baseline, alert_id: AL-12 }
+            exp_annotations:
+              summary: "Wysoki czas odpowiedzi w Edge (p95 > 0,8 s)"
+              description: "p95 = 975ms."
+
   # AL-13: 10% odpowiedzi 5xx przez ponad 2 min.
   - interval: 15s
     input_series:
@@ -125,3 +146,22 @@ tests:
               summary: "Wysokie ryzyko awarii ośrodka Edge w ciągu 10 minut"
               description: "Ryzyko 70% przez co najmniej 1 min (powyżej progu θ z karty modelu). Sprawdź na D1 zaległość replikacji i wolne miejsce na WAL."
               runbook: "docs/06-backup-i-dr.md — RB-01 (przygotować przełączenie)"
+
+  # AL-16: usługa odpowiada, ale od 60. s nie liczy ryzyka — alert, gdy ocena ma > 60 s przez 2 min.
+  - interval: 15s
+    input_series:
+      - series: 'up{job="ai-predictor",instance="ai-predictor:9300"}'
+        values: '1x40'
+      - series: 'feniks_predictor_last_run_timestamp_seconds{job="ai-predictor",instance="ai-predictor:9300"}'
+        values: '0+15x4 60x36'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: PredictorDown
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: PredictorDown
+        exp_alerts:
+          - exp_labels: { severity: warning, site: mgmt, kind: reactive, alert_id: AL-16, job: ai-predictor, instance: "ai-predictor:9300" }
+            exp_annotations:
+              summary: "ai-predictor nie ocenia ryzyka"
+              description: "Brak oceny ryzyka od ponad 60 s albo usługa niedostępna. Alerty reaktywne działają niezależnie."

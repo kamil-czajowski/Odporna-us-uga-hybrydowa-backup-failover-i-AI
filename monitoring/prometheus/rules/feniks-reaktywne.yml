@@ -1,8 +1,7 @@
 # Reguły alertów reaktywnych — zakres Must z ADR-012 (US-37; dokument 07, rozdział 7).
 #
-# SZKIC do przeglądu przez właściciela US-37 (Security Engineer). Przygotowany razem z monitoringiem
-# (US-34), żeby na odbiorze M4 był działający alert. Odstępstwa od dokumentu 07 opisuje komentarz
-# przy regule; testy: monitoring/prometheus/tests/rules_test.yml (promtool test rules).
+# Skąd takie warunki, opisuje komentarz przy regule. Testy jednostkowe:
+# monitoring/prometheus/tests/rules_test.yml (promtool test rules).
 #
 # Etykiety: severity (critical | warning), site (edge | dr | global), kind (reactive | baseline).
 # Reguły AL-12 i AL-13 są jednocześnie metodą bazową B0, z którą porównujemy model AI (dokument 08).
@@ -75,7 +74,7 @@ groups:
         labels: { severity: warning, site: edge, kind: baseline, alert_id: AL-12 }
         annotations:
           summary: "Wysoki czas odpowiedzi w Edge (p95 > 0,8 s)"
-          description: "p95 = {{ $value | humanize }} s."
+          description: "p95 = {{ $value | humanizeDuration }}."
 
       # AL-13 — metoda bazowa B0: odsetek odpowiedzi 5xx w Edge > 5% przez 2 min.
       - alert: HighErrorRate

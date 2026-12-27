@@ -1041,7 +1041,7 @@
     {
       "type": "timeseries",
       "title": "Ryzyko niedostępności Edge w horyzoncie 10 min",
-      "description": "Model M1 (HistGradientBoosting + kalibracja) co 15 s na 13 sygnałach z ostatnich 15 min. AL-11, gdy ryzyko > θ przez 1 min.",
+      "description": "Model M1 (HistGradientBoosting + kalibracja) co 15 s na 12 sygnałach z ostatnich 15 min. AL-11, gdy ryzyko > θ przez 1 min.",
       "id": 14,
       "datasource": {
         "type": "prometheus",
