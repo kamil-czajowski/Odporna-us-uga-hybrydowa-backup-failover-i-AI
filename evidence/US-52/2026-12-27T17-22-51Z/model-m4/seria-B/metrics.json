@@ -1,0 +1,258 @@
+{
+  "test": "AI-01, AI-02, AI-03 (US-52)",
+  "czas": "2026-12-27T17:22:55Z",
+  "karta": {
+    "nazwa": "feniks-failure-risk",
+    "wersja": "lab-20261211.1558",
+    "data_treningu": "2026-12-11T15:58:21Z",
+    "theta": 0.61,
+    "horyzont_s": 600,
+    "integralnosc": {
+      "plik": "feniks-failure-risk.joblib",
+      "sha256": "105c976c9fd500320722b86207a836840475d65dd89279f02d3220bc50759706"
+    }
+  },
+  "przebiegi": {
+    "2026-12-27T15-45-59Z-S1": {
+      "scenariusz": "S1",
+      "wynik": "awaria",
+      "ziarno": 3001,
+      "t_fail_s": 1690.0,
+      "start_scenariusza_s": 900.089,
+      "przed_treningiem": false,
+      "predyktor_dzialal": 1.0
+    },
+    "2026-12-27T16-16-29Z-S1": {
+      "scenariusz": "S1",
+      "wynik": "awaria",
+      "ziarno": 3002,
+      "t_fail_s": 1615.0,
+      "start_scenariusza_s": 900.244,
+      "przed_treningiem": false,
+      "predyktor_dzialal": 1.0
+    }
+  },
+  "pominiete": [],
+  "bez_danych": [],
+  "wyniki": {
+    "B0": {
+      "liczba_awarii": 2,
+      "wykryte_awarie": 1,
+      "czulosc_zdarzeniowa": 0.5,
+      "mediana_wyprzedzenia_s": 160.0,
+      "p25_wyprzedzenia_s": 160.0,
+      "wykryte_z_wyprzedzeniem_ponad_H": 0,
+      "mediana_wyprzedzenia_obcieta_do_H_s": 160.0,
+      "fa": 0,
+      "godziny_bez_zblizajacej_sie_awarii": 0.5875,
+      "fa_24h": 0.0,
+      "precyzja_okien": 1.0,
+      "czulosc_okien": 0.1375,
+      "f1_okien": 0.2417582417582418,
+      "tp": 11,
+      "fp": 0,
+      "fn": 69,
+      "czulosc_zdarzeniowa_ci95": [
+        0.01257911709342506,
+        0.9874208829065749
+      ],
+      "fa_24h_ci95": [
+        0.0,
+        150.69465004039907
+      ]
+    },
+    "M1": {
+      "liczba_awarii": 2,
+      "wykryte_awarie": 2,
+      "czulosc_zdarzeniowa": 1.0,
+      "mediana_wyprzedzenia_s": 677.5,
+      "p25_wyprzedzenia_s": 658.75,
+      "wykryte_z_wyprzedzeniem_ponad_H": 2,
+      "mediana_wyprzedzenia_obcieta_do_H_s": 600.0,
+      "fa": 0,
+      "godziny_bez_zblizajacej_sie_awarii": 0.5875,
+      "fa_24h": 0.0,
+      "precyzja_okien": 0.8080808080808081,
+      "czulosc_okien": 1.0,
+      "f1_okien": 0.893854748603352,
+      "tp": 80,
+      "fp": 19,
+      "fn": 0,
+      "czulosc_zdarzeniowa_ci95": [
+        0.15811388300841903,
+        1.0
+      ],
+      "fa_24h_ci95": [
+        0.0,
+        150.69465004039907
+      ],
+      "pr_auc": 0.8080808080808081
+    }
+  },
+  "przedzialy_bootstrap_95": {
+    "B0": {
+      "czulosc_zdarzeniowa": [
+        0.0,
+        1.0
+      ],
+      "mediana_wyprzedzenia_s": [
+        160.0,
+        160.0
+      ],
+      "p25_wyprzedzenia_s": [
+        160.0,
+        160.0
+      ],
+      "fa_24h": [
+        0.0,
+        0.0
+      ],
+      "precyzja_okien": [
+        1.0,
+        1.0
+      ],
+      "czulosc_okien": [
+        0.0,
+        0.275
+      ]
+    },
+    "M1": {
+      "czulosc_zdarzeniowa": [
+        1.0,
+        1.0
+      ],
+      "mediana_wyprzedzenia_s": [
+        640.0,
+        715.0
+      ],
+      "p25_wyprzedzenia_s": [
+        640.0,
+        715.0
+      ],
+      "fa_24h": [
+        0.0,
+        0.0
+      ],
+      "precyzja_okien": [
+        0.7692307692307693,
+        0.851063829787234
+      ],
+      "czulosc_okien": [
+        1.0,
+        1.0
+      ],
+      "pr_auc": [
+        0.7692307692307693,
+        0.851063829787234
+      ]
+    },
+    "roznica_median_wyprzedzenia_M1_minus_B0_s": [
+      480.0,
+      517.5
+    ]
+  },
+  "kryteria_nfr06": {
+    "czulosc_zdarzeniowa": {
+      "wartosc": 1.0,
+      "cel": ">= 0.8",
+      "spelnione": true
+    },
+    "mediana_wyprzedzenia_s": {
+      "wartosc": 677.5,
+      "cel": ">= 300",
+      "spelnione": true
+    },
+    "przewaga_nad_B0_s": {
+      "wartosc": 517.5,
+      "cel": ">= 120",
+      "spelnione": true
+    },
+    "fa_24h": {
+      "wartosc": 0.0,
+      "cel": "<= 2.0",
+      "spelnione": true
+    },
+    "precyzja_okien": {
+      "wartosc": 0.8080808080808081,
+      "cel": ">= 0.7",
+      "spelnione": true
+    }
+  },
+  "alerty_na_zywo": {
+    "2026-12-27T15-45-59Z-S1": {
+      "AL-11": {
+        "epizody": 2,
+        "wyprzedzenie_s": 685.0
+      },
+      "AL-12": {
+        "epizody": 1,
+        "wyprzedzenie_s": null
+      },
+      "AL-13": {
+        "epizody": 1,
+        "wyprzedzenie_s": null
+      }
+    },
+    "2026-12-27T16-16-29Z-S1": {
+      "AL-11": {
+        "epizody": 1,
+        "wyprzedzenie_s": 610.0
+      },
+      "AL-12": {
+        "epizody": 1,
+        "wyprzedzenie_s": null
+      },
+      "AL-13": {
+        "epizody": 1,
+        "wyprzedzenie_s": null
+      }
+    }
+  },
+  "godziny_do_potwierdzenia_limitu_fa": 44.26655344936723,
+  "przebiegi_testowe": [
+    {
+      "metoda": "B0",
+      "przebieg": "2026-12-27T15-45-59Z-S1",
+      "scenariusz": "S1",
+      "t_fail_s": 1690.0,
+      "start_scenariusza_s": 900.089,
+      "wykryta": false,
+      "wyprzedzenie_s": null,
+      "pierwszy_alert_s": null,
+      "falszywe_alarmy": 0
+    },
+    {
+      "metoda": "B0",
+      "przebieg": "2026-12-27T16-16-29Z-S1",
+      "scenariusz": "S1",
+      "t_fail_s": 1615.0,
+      "start_scenariusza_s": 900.244,
+      "wykryta": true,
+      "wyprzedzenie_s": 160.0,
+      "pierwszy_alert_s": 1455.0,
+      "falszywe_alarmy": 0
+    },
+    {
+      "metoda": "M1",
+      "przebieg": "2026-12-27T15-45-59Z-S1",
+      "scenariusz": "S1",
+      "t_fail_s": 1690.0,
+      "start_scenariusza_s": 900.089,
+      "wykryta": true,
+      "wyprzedzenie_s": 715.0,
+      "pierwszy_alert_s": 975.0,
+      "falszywe_alarmy": 0
+    },
+    {
+      "metoda": "M1",
+      "przebieg": "2026-12-27T16-16-29Z-S1",
+      "scenariusz": "S1",
+      "t_fail_s": 1615.0,
+      "start_scenariusza_s": 900.244,
+      "wykryta": true,
+      "wyprzedzenie_s": 640.0,
+      "pierwszy_alert_s": 975.0,
+      "falszywe_alarmy": 0
+    }
+  ]
+}

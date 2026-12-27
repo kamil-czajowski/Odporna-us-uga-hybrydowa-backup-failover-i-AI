@@ -65,7 +65,7 @@ Przebiegi normalne trwają 40 min i zawierają wyłącznie zdarzenia S7. Plan za
 |---|---|---|
 | Laboratorium: S1 | 5 | 7 w M4 (6 użytych) + 5 na ocenę końcową |
 | Laboratorium: S2 / S3 / S4 | 5 / 4 / 4 | 0 — Won't (ADR-012) |
-| Laboratorium: normalne z S7 | 6 | 3 w M4 + 1 na ocenę końcową |
+| Laboratorium: normalne z S7 | 6 | 3 w M4 + 2 na ocenę końcową (jeden przerwany po 57 min) |
 | Syntetyczne | ≥ 500 | 0 — tylko w PoC-3 |
 
 **Stan na M4 (11.12.2026, US-39) — kampania skrócona i bez generatora.** Na wstępną tabelę M4 zebraliśmy w jeden dzień przebiegi laboratoryjne S1 i S7 skryptem [`ai/lab/campaign.sh`](../ai/lab/campaign.sh) (`make ai-collect`). Przed każdym przebiegiem skrypt usuwa kontenery i wolumeny ośrodków i uruchamia `make up` z nakładką S1, więc każdy przebieg startuje na świeżej bazie. Monitoring działa bez przerwy. Odstępstwa od protokołu powyżej:
@@ -75,7 +75,7 @@ Przebiegi normalne trwają 40 min i zawierają wyłącznie zdarzenia S7. Plan za
 - **Ruch** w przebiegach tworzy generator ze scenariusza (ok. 1 żądanie/s i zapis WAL), nie `loadgen` z profilem PERF-01.
 - **Bez danych syntetycznych.** W PoC-3 model uczył się na generatorze. Pomiar na żywym stosie pokazał, że sygnał „opóźnienie replikacji” zachowuje się inaczej niż w generatorze: przy przerwie łącza `pg_replication_lag_seconds` w DR wynosi 0, bo replika nic nie odbiera. W modelu zastąpiliśmy go zaległością slotu `dr_slot` w bajtach (rozdział 5). Generatora nie dopasowaliśmy do tych pomiarów, więc nie rozszerza zbioru, a testu symulacja–rzeczywistość nie wykonaliśmy.
 
-Eksport (`make ai-export`) zapisuje dla każdego przebiegu plik `dane.json` (schemat `feniks-ai-dane/1`): sondę Edge co 5 s i sygnały modelu co 15 s (w eksporcie z 11.12.2026 — 13, w tym `req_rate`, którego model M4 nie używa) od zdarzenia `start` do `koniec` z logu wstrzyknięć. Zapytania PromQL są w [`ai/feniks_ai/signals.py`](../ai/feniks_ai/signals.py), wspólne dla eksportu i predyktora. Zbiór z sumami SHA-256: [`evidence/US-39/`](../evidence/US-39/).
+Eksport (`make ai-export`) zapisuje dla każdego przebiegu plik `dane.json` (schemat `feniks-ai-dane/1`): sondę Edge co 5 s i sygnały modelu co 15 s (w eksporcie z 11.12.2026 — 13, w tym `req_rate`, którego model M4 nie używa) od zdarzenia `start` do `koniec` z logu wstrzyknięć. Od 27.12.2026 zapisuje też ryzyko podane na żywo przez predyktor, żeby było wiadomo, czy w danym przebiegu w ogóle działał. Zapytania PromQL są w [`ai/feniks_ai/signals.py`](../ai/feniks_ai/signals.py), wspólne dla eksportu i predyktora. Zbiór z sumami SHA-256: [`evidence/US-39/`](../evidence/US-39/).
 
 ## 4. Etykietowanie
 
@@ -91,7 +91,7 @@ Rozdzielczość 15 s; okna 1, 5 i 15 min; wyłącznie ośrodek Edge.
 | Grupa | Metryki źródłowe | Cechy |
 |---|---|---|
 | Dostępność | czas sondy Edge, odsetek udanych sond | ostatnia wartość, średnia, maksimum, odchylenie, nachylenie (regresja liniowa w oknie), zmiana względem średniej 15-min |
-| Aplikacja | p95 czasu odpowiedzi, odsetek 5xx, liczba żądań, pamięć procesu, CPU | jak wyżej + stosunek p95 do wartości bazowej |
+| Aplikacja | p95 czasu odpowiedzi, odsetek 5xx, pamięć procesu, CPU | jak wyżej + stosunek p95 do wartości bazowej |
 | Baza | opóźnienie replikacji, wiek archiwizacji, przyrost błędów archiwizacji, rozmiar WAL | jak wyżej |
 | Zasoby | wolne miejsce na wolumenie WAL | jak wyżej + szacowany czas do zapełnienia = wolne / max(−nachylenie, ε), obcięty do 2 h |
 | Pamięć procesu | pamięć vs limit kontenera | szacowany czas do przekroczenia limitu |
@@ -114,7 +114,7 @@ Model końcowy używa 81 cech z 11 sygnałów (7 statystyk na sygnał i 4 cechy 
 - uczy się nieliniowych zależności i interakcji (np. „rośnie opóźnienie replikacji **i** spada wolne miejsce”), których nie wyrażą pojedyncze progi;
 - natywnie obsługuje braki danych, które pojawiają się właśnie w czasie degradacji;
 - trenuje się w sekundy na CPU, inferencja trwa milisekundy;
-- daje się wyjaśnić: ważność cech metodą permutacyjną dla całego modelu, a w alercie — cechy o największym odchyleniu od profilu normalnego.
+- daje się wyjaśnić na poziomie całego modelu: ważność cech metodą permutacyjną. Wyjaśnienia pojedynczego alertu nie powstały.
 
 **Dlaczego nie inaczej:**
 
@@ -192,9 +192,9 @@ flowchart TB
 - Raportujemy wszystkie przebiegi. Pomijamy tylko taki, w którym zawiodło laboratorium (środowisko nie wstało albo scenariusz nie wywołał awarii), i mówimy o tym wprost.
 - Serie działają równolegle, każda w osobnym laboratorium na jednym laptopie.
 
-**Zmiana planu przed startem serii B (27.12.2026, 13:00 UTC).** W pierwszym przebiegu serii A baza stanęła 8 min 53 s po odcięciu łącza. Dłużej się nie da: przy `archive_timeout = 60 s` PostgreSQL co minutę zamyka segment WAL (16 MiB), więc wolumen zapełnia się najpóźniej po ok. 9 min, niezależnie od planu scenariusza. Wynikają z tego dwie rzeczy:
+**Zmiana planu przed startem serii B (27.12.2026, 13:00 UTC).** W pierwszym przebiegu serii A baza stanęła 8 min 53 s po odcięciu łącza. Dłużej się praktycznie nie da: przy `archive_timeout = 60 s` PostgreSQL co minutę zamyka segment WAL (16 MiB) i wolumen zapełnia się niezależnie od planu scenariusza. We wszystkich naszych przebiegach z tym ustawieniem trwało to najdłużej 8 min 54 s. Wynikają z tego dwie rzeczy:
 
-- seria A ma w praktyce degradację 5–9 min, tak jak dane uczące (294–534 s), a nie do 12 min;
+- seria A ma w praktyce degradację 5–9 min, tak jak przebiegi z M4 (294–534 s), a nie do 12 min;
 - w serii B podnosimy `archive_timeout` do 20 min — bez tego degradacja 12–20 min nie byłaby możliwa. To jedyna zmiana konfiguracji. Wpływa też na sygnał „wiek ostatniej archiwizacji WAL”, który w normalnym ruchu będzie większy niż w danych uczących.
 
 **Fałszywy alarm w serii C i poprawka modelu (27.12.2026, 13:10 UTC, usterka D-12).** O 13:02, w trakcie serii C, model z M4 (`lab-20261211.1558`) zgłosił awarię, choć nic się nie działo: ryzyko wzrosło z 0,31 do 0,66–0,77. Przyczyną był jeden sygnał, liczba połączeń z bazą. Pula połączeń aplikacji sama zamyka połączenie, którego nikt nie używa przez 10 min, i liczba spadła z 3 na 2. W danych uczących podobny spadek (z 5–6 na 4) wypadł przypadkiem tuż przed awarią, więc model wziął go za jej zapowiedź. Usunęliśmy ten sygnał i nauczyliśmy model od nowa na tych samych danych z M4, z tym samym podziałem (`lab-20261227.1310`). Wyniki walidacji i testu M4 się nie zmieniły ([dowody](../evidence/US-41/2026-12-27T13-09-24Z/)).
@@ -204,7 +204,49 @@ Zasady oceny po tej zmianie, zapisane przed końcem przebiegów:
 - o NFR-06 rozstrzyga nadal model z M4 na seriach A i C, razem z tym fałszywym alarmem — tak jak w planie;
 - wyniki poprawionego modelu podajemy osobno, na tych samych przebiegach. Poprawka powstała po obejrzeniu danych do 13:07 UTC, dlatego niezależnym sprawdzeniem są dla niej tylko dane późniejsze niż 13:10 UTC.
 
-**Wyniki:** przebiegi jeszcze się nie zakończyły.
+**Przerwa w przebiegach (27.12.2026, 13:22–15:22 UTC).** Laboratoria zatrzymaliśmy ręcznie w trakcie dwóch przebiegów i oba powtórzyliśmy potem w całości:
+
+- S1 z ziarnem 2003 nie doszedł jeszcze do odcięcia łącza, więc nie ma w nim czego oceniać;
+- S7 z ziarnem 4001 trwał 57 z planowanych 120 min. Zawiera fałszywy alarm opisany wyżej, dlatego zostaje w ocenie obok powtórzonego przebiegu.
+
+**Wyniki (27.12.2026).** Dane, oceny i alerty z Prometheusa: [`evidence/US-52/2026-12-27T17-22-51Z/`](../evidence/US-52/2026-12-27T17-22-51Z/README.md).
+
+O celach NFR-06 rozstrzyga model z M4 na seriach A i C: 3 awarie i 3,5 h ruchu bez zbliżającej się awarii.
+
+| Miara | B0 — progi | M1 — model z M4 | Cel | Spełniony |
+|---|---|---|---|---|
+| Awarie wykryte przed czasem | 1/3 | 3/3 (95% CI 0,29–1,00) | ≥ 0,8 | tak |
+| Mediana wyprzedzenia | 55 s (jedna awaria) | **4 min 45 s** (95% CI 3 min 30 s – 7 min 40 s) | ≥ 5 min | **nie** |
+| Przewaga mediany nad B0 | — | 3 min 50 s | ≥ 2 min | tak |
+| Fałszywe alarmy | 0 | **5 w 3,5 h**, czyli 33,9 na 24 h (95% CI 11,0–79,2) | ≤ 2 na 24 h | **nie** |
+| Precyzja okien | 1,00 | **0,43** | ≥ 0,7 | **nie** |
+| Czułość okien | 0,03 | 0,63 | — | — |
+| PR-AUC | — | 0,69 | — | — |
+
+**Poprawiony model** (`lab-20261227.1310`, D-12) na tych samych przebiegach, policzony na zapisanych sygnałach, bo na żywo działał model z M4: wyprzedzenie bez zmian (3/3, 4 min 45 s), 0 fałszywych alarmów w 3,5 h (95% CI 0,0–25,0 na 24 h), precyzja okien 1,00, PR-AUC 0,68. Niezależnym sprawdzeniem są dla niego dwa przebiegi zebrane po poprawce: S1 z ziarnem 2003 (awaria wykryta 4 min 45 s przed czasem) i powtórzony S7 (razem 0 fałszywych alarmów w 2,2 h, PR-AUC 0,61).
+
+**Fałszywy alarm powtórzył się z tej samej przyczyny.** W powtórzonym S7 pula aplikacji dwa razy zamknęła bezczynne połączenie (z 3 zostały 2), a ryzyko w modelu z M4 skakało do 0,66–0,77. Za pierwszym razem, o 16:02 UTC, trwało to 45 s, za krótko dla AL-11. Za drugim razem, od 16:22, trwało ok. 20 min i AL-11 odpalił cztery razy. W ocenie to 3 fałszywe alarmy. Poprawiony model na tych samych danych nie przekroczył 0,46, przy progu 0,61.
+
+**Seria B, wolniejsza degradacja.** Od odcięcia łącza do awarii mijało 13 min 1 s i 11 min 50 s. AL-11 odpalił w obu przebiegach 105 s po odcięciu, czyli 11 min 16 s i 10 min 5 s przed awarią. W ocenie liczonej tak jak w tabeli wyżej obie wersje modelu wykryły 2 awarie z 2, z medianą wyprzedzenia 11 min 17 s, a progi B0 jedną, 2 min 40 s przed.
+
+**Alerty, które naprawdę odpaliły w Prometheusie (AI-02):**
+
+| Przebieg | Od odcięcia łącza do awarii | AL-11 (model) przed awarią | AL-04 (replika w tyle) przed awarią |
+|---|---|---|---|
+| A, ziarno 2001 | 8 min 53 s | 7 min 23 s | 6 min 38 s |
+| A, ziarno 2002 | 4 min 57 s | 3 min 32 s | 2 min 27 s |
+| A, ziarno 2003 | 5 min 57 s | 4 min 17 s | 3 min 27 s |
+| B, ziarno 3001 | 13 min 1 s | 11 min 16 s | 9 min 56 s |
+| B, ziarno 3002 | 11 min 50 s | 10 min 5 s | 9 min 30 s |
+
+AL-12 (czas odpowiedzi) i AL-13 (błędy 5xx) w żadnym przebiegu nie odezwały się między odcięciem łącza a awarią. Porównania z AL-04 nie było w planie; dodaliśmy je, bo to najbliższy modelowi zwykły alert.
+
+**Wnioski:**
+
+1. **Model wykrył każdą awarię, prosty próg jedną z trzech.** W dwóch przebiegach dysk miał 17–25% wolnego jeszcze dwie sekundy przed zatrzymaniem bazy, więc reguła „poniżej 10%” nie zdążyła zadziałać. Wyższy próg też by nie wystarczył ([porównanie](../evidence/US-52/2026-12-27T17-22-51Z/README.md#dodatkowe-sprawdzenie-czy-wystarczyłby-wyższy-próg)).
+2. **Celu 5 min nie osiągnęliśmy, zabrakło 15 s.** AL-11 odzywa się 85–100 s po odcięciu łącza, a baza stawała po 5–9 min. Przy wolniejszej degradacji (seria B) wyprzedzenie przekracza 10 min, więc ogranicza je czas do awarii, a nie model.
+3. **Zysk nad zwykłym alertem jest mniejszy niż nad progami B0.** AL-04 (replika w tyle) odzywał się po modelu: o 45–65 s w serii A, o 80 i 35 s w serii B i o 23–30 s w próbach pokazów [M6](../evidence/M6/2026-12-27T15-49-19Z/README.md) i [M7](../evidence/M7/2026-12-27T16-16-59Z/README.md). Model daje więc zwykle najwyżej ok. minuty i mówi o skutku: „ta baza zaraz stanie”.
+4. **Fałszywe alarmy były prawdziwym problemem.** Po poprawce nie było ich na żadnym z tych przebiegów, ale potwierdzenie limitu 2 na 24 h wymaga ok. 44 h ruchu bez alarmu.
 
 ### 10.2 Wyniki z M4 i historia modelu
 
@@ -223,7 +265,7 @@ Jak to czytać:
 
 - **M1 wykrywa prekursor, a nie zgaduje chwili awarii.** Ryzyko przekracza θ w ciągu 15–30 s po odcięciu łącza, a AL-11 odpala po `for: 1m`, czyli 75–90 s po odcięciu. B0 reaguje dopiero na objaw tuż przed awarią — w obu przebiegach testowych zadziałała wyłącznie reguła „wolne miejsce WAL < 10%”.
 - **Na czym opiera się model.** Permutacja całych grup cech (wszystkie cechy jednego sygnału naraz) na przebiegach testowych nie obniża PR-AUC o więcej niż 0,02 dla żadnej grupy — informację niosą jednocześnie zaległość slotu `dr_slot`, p95 i sygnały WAL ([`waznosc-grup-sygnalow.txt`](../evidence/US-41/2026-12-11T15-58Z/waznosc-grup-sygnalow.txt)).
-- **Wyprzedzenie ogranicza scenariusz, nie model.** Od odcięcia łącza do PANIC mija 5–7 min (294–534 s w kampanii), więc przy reakcji po ok. 75 s maksymalne wyprzedzenie to ok. 4–6 min. Tę tezę sprawdza seria B w rozdziale 10.1.
+- **Wyprzedzenie ogranicza scenariusz, nie model.** Od odcięcia łącza do PANIC mija 5–7 min (294–415 s w przebiegach użytych w M4), więc przy reakcji po ok. 75 s maksymalne wyprzedzenie to ok. 4–6 min. Potwierdza to seria B z rozdziału 10.1: przy degradacji trwającej 12–13 min AL-11 odpalał ponad 10 min przed awarią.
 - **Czułość okien 0,56** wynika z definicji etykiety: przy degradacji krótszej niż H część okien y = 1 przypada przed odcięciem łącza, kiedy nic jeszcze nie wskazuje awarii.
 - **Próba jest bardzo mała** (2 awarie testowe, 0,6 h ruchu bez awarii) — przedziały ufności są szerokie. To wynik wstępny; ocena końcowa jest w rozdziale 10.1.
 
@@ -260,6 +302,7 @@ Pełna karta w formacie JSON, z której korzysta predyktor: [`ai/model/model-car
 - **Brak ruchu użytkowników w danych.** Model uczono i oceniano, gdy na usługę szły tylko sondy i zapisy generatora. Z prawdziwym ruchem (np. `make load`) trzeba zebrać nowe przebiegi i nauczyć go od nowa.
 - **Awarie nagłe (S5) są nieprzewidywalne** z definicji — przed nimi chronią alerty reaktywne i przełączenie.
 - **Jeden typ awarii.** Model zna tylko zapełnianie się wolumenu WAL po utracie łącza (S1). Jak zachowa się przy wycieku pamięci, przeciążeniu czy degradacji łącza klientów — nie wiemy.
+- **Przypadkowe zależności.** Przy kilku przebiegach model łatwo bierze zbieg okoliczności za prawidłowość. Znaleźliśmy i usunęliśmy dwa takie sygnały: liczbę żądań (rozdział 10.2) i liczbę połączeń z bazą (rozdział 10.1). Kolejnych nie wykluczamy.
 - **Dryf:** zmiana profilu ruchu lub infrastruktury wymaga ponownego treningu — procedura: `make ai-collect`, `make ai-train`, `make ai-eval`, nowa wersja w karcie modelu.
 - **Mała próba:** kilka przebiegów laboratoryjnych daje szerokie przedziały ufności — dlatego je raportujemy.
 - **Zależność od definicji etykiety:** inna definicja awarii lub inny horyzont H zmienią wyniki; parametry są jawne i stałe.
