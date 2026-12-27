@@ -1,8 +1,8 @@
 # 06. Kopie zapasowe, przełączanie i odtwarzanie (DR)
 
-> **Projekt:** FENIKS — temat 07 · **Wersja:** 0.2 · **Data:** 08.12.2026 · **Właściciel:** Cloud/DevOps (współautorzy: Security, AI/Monitoring) · **Status:** rozdziały 4 i 5 zgodne z wdrożeniem (US-20, US-22); runbooki i testy DR — do realizacji w M5
+> **Projekt:** FENIKS — temat 07 · **Wersja:** 1.0 · **Data:** 27.12.2026 · **Właściciel:** Cloud/DevOps (współautorzy: Security, AI/Monitoring) · **Status:** wersja końcowa (M7)
 
-> **Zakres po M2:** priorytety elementów opisanych w tym dokumencie określa [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Elementy Won't nie będą realizowane — tutaj: przełączenie planowe RB-01P, `backup-maint`, przywracanie wersji obiektów kontem break-glass (US-55). Elementy Should powstaną dopiero po Must — tutaj: odtworzenie katastroficzne RB-03, powrót do Edge RB-04, codzienny test DR-06, testy DR-03…DR-05. Opis zaktualizujemy razem z implementacją obszaru, najpóźniej przed M5.
+> **Zakres:** określa go [ADR-012](11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2). Wdrożono RB-01, RB-02 i RB-05, wykonano testy DR-01 i DR-02; elementy niezrealizowane (Should: RB-03, RB-04, DR-03…DR-06) i poza zakresem (Won't: RB-01P) są oznaczone w tekście.
 
 ## 1. Cel i zakres
 
@@ -16,10 +16,10 @@ Cele wynikają z uproszczonej analizy wpływu na biznes w [karcie projektu](01-k
 |---|---|---|---|---|---|---|
 | A1 | Awaria ośrodka Edge | zanik zasilania, awaria serwera | przełączenie na replikę w DR (RB-01) | ≤ 5 min całkowite, ≤ 60 s technicznie | ≤ 30 s | DR-01 |
 | A2 | Uszkodzenie logiczne danych | masowy `UPDATE`/`DELETE`, ransomware w bazie | odtworzenie do punktu w czasie (RB-02) | ≤ 30 min | ≤ 5 min dla danych sprzed incydentu | DR-02 |
-| A3 | Utrata obu baz | katastrofa, błąd niszczący Edge i replikę | odtworzenie wyłącznie z repozytorium S3 (RB-03) | ≤ 60 min | ≤ 5 min | DR-03 |
-| A4 | Awaria łącza WAN | przerwa tunelu site-to-site | bez przełączenia; replika nadrabia z archiwum po powrocie łącza | usługa działa | ryzyko RPO rośnie — alerty AL-04…AL-07 | DR-04 |
-| A5 | Planowy powrót do Edge | po naprawie ośrodka lokalnego | przełączenie planowe (RB-04) | okno serwisowe ≤ 5 min | 0 | DR-05 |
-| A6 | Narastająca awaria przewidziana przez AI | alert predykcyjny AL-11 | przełączenie planowe przed awarią (RB-01P) | niedostępność ≤ 60 s | 0 | AI-02 (wariant) |
+| A3 | Utrata obu baz | katastrofa, błąd niszczący Edge i replikę | odtworzenie wyłącznie z repozytorium S3 (RB-03 — niezrealizowane, US-62) | ≤ 60 min | ≤ 5 min | DR-03 — niewykonany |
+| A4 | Awaria łącza WAN | przerwa tunelu site-to-site | bez przełączenia; replika nadrabia po powrocie łącza | usługa działa | ryzyko RPO rośnie — alerty AL-04 i AL-07 | DR-04 — niewykonany (US-46) |
+| A5 | Planowy powrót do Edge | po naprawie ośrodka lokalnego | przełączenie planowe (RB-04 — niezrealizowane, US-27) | okno serwisowe ≤ 5 min | 0 | DR-05 — niewykonany |
+| A6 | Narastająca awaria przewidziana przez AI | alert predykcyjny AL-11 | przełączenie planowe przed awarią (RB-01P — poza zakresem, Won't) | niedostępność ≤ 60 s | 0 | AI-02 (sam alert) |
 
 ## 3. Strategia ochrony danych: reguła 3-2-1-1-0
 
@@ -29,14 +29,14 @@ Cele wynikają z uproszczonej analizy wpływu na biznes w [karcie projektu](01-k
 | **2** różne nośniki / technologie | system plików bazy oraz magazyn obiektowy S3 |
 | **1** kopia poza ośrodkiem | replika i repozytorium kopii znajdują się w Cloud/DR |
 | **1** kopia niezmienna | repozytorium z wersjonowaniem i Object Lock (GOVERNANCE, 7 dni) |
-| **0** błędów odtworzenia | codzienny automatyczny test odtworzenia z walidacją danych (`backup-verifier`) |
+| **0** błędów odtworzenia | test odtworzenia z walidacją danych na żądanie (`make verify`, RB-05); codzienny automatyczny — niezrealizowany (Should, US-63) |
 
 **Replikacja to nie kopia zapasowa.** Replika chroni przed awarią ośrodka (A1), ale każda błędna lub złośliwa zmiana trafia do niej w ciągu sekund. Przed uszkodzeniem logicznym (A2) chronią tylko kopie z archiwum WAL, pozwalające cofnąć się do stanu sprzed incydentu.
 
 Poza bazą chronimy też:
 
 - kod, konfigurację i dashboardy — w Git (zdalne repozytorium i lokalne klony członków zespołu);
-- sekrety — w depozycie opisanym w [dokumencie 05](05-bezpieczenstwo.md);
+- sekrety — `make init` tworzy je osobno na każdej maszynie; depozyt hasła szyfrowania poza hostem to zalecenie, niewdrożone ([dokument 05](05-bezpieczenstwo.md));
 - obrazy kontenerów — przez przypięte digesty i możliwość odbudowy z Dockerfile.
 
 ## 4. Replikacja
@@ -48,7 +48,7 @@ Poza bazą chronimy też:
 | Slot replikacji | fizyczny slot `dr_slot`, `max_slot_wal_keep_size = 2GB` | slot gwarantuje, że WAL nie zniknie przed odebraniem przez replikę, a limit chroni dysk Edge przed zapełnieniem (T-18); po przekroczeniu limitu replika nadrabia z archiwum |
 | Zapasowe źródło WAL | `restore_command` = `pgbackrest archive-get` (klucz `pgbr-reader`) | replika nadrabia zaległości z S3 po przerwie łącza |
 | Odczyty na replice | `hot_standby = on`, `hot_standby_feedback = off` | replika gotowa do odczytu, bez wpływu na wydajność bazy głównej |
-| Monitoring | opóźnienie w sekundach i bajtach, stan slotu, stan połączenia | alerty AL-04 i AL-05, cechy AI |
+| Monitoring | opóźnienie w sekundach i bajtach, stan slotu, stan połączenia | alert AL-04, panele D1, cechy AI (AL-05 nie ma reguły — Should, US-67) |
 
 **Wdrożenie (US-20, 08.12.2026).** Slot `dr_slot` tworzy inicjalizacja pustego wolumenu bazy głównej ([`db/init/30-replication.sql`](../db/init/30-replication.sql)) z rezerwacją WAL od chwili utworzenia, więc nic nie przepada przed pierwszym połączeniem repliki; replika klonuje bazę przez `pg_basebackup --slot=dr_slot` ([`db/scripts/replica-start.sh`](../db/scripts/replica-start.sh)). `restore_command` jest we wspólnym [`db/config/postgresql.conf`](../db/config/postgresql.conf) (działa tylko w trybie standby), a replika ma własną konfigurację pgBackRest [`db/config/pgbackrest-dr.conf`](../db/config/pgbackrest-dr.conf): repozytorium bezpośrednio w strefie DR (`object-storage:8333`, F09), klucz `pgbr-reader`. W kontroli z przerwą samego połączenia replikacyjnego (wyłączone proxy `edge-pg`, łącze kopii działa) replika odtworzyła nowy segment z archiwum 4 s po jego zarchiwizowaniu (`wal_retrieve_retry_interval` = 5 s), a po włączeniu proxy wróciła do streamingu. Przy przerwie całego tunelu archiwum też nie dostaje WAL z Edge — wtedy replika nadrabia po powrocie łącza: strumieniem albo, gdy slot przekroczył `max_slot_wal_keep_size`, z archiwum. Dowody: [`evidence/US-20-22/2026-12-08T21-37-08Z/`](../evidence/US-20-22/2026-12-08T21-37-08Z/podsumowanie.md).
 
@@ -56,36 +56,38 @@ Poza bazą chronimy też:
 
 | Parametr | Wartość |
 |---|---|
-| Narzędzie | pgBackRest 2.60.1 (wymagane ≥ 2.60), stanza `feniks` |
+| Narzędzie | pgBackRest ≥ 2.60 (wersja nieprzypięta — [dokument 12, rozdział 3](12-srodowisko-i-powtarzalnosc.md#3-lista-zależności)), stanza `feniks` |
 | Repozytorium | S3 (SeaweedFS), bucket `feniks-pgbackrest`, adresowanie path-style, weryfikacja TLS |
-| Szyfrowanie | `repo1-cipher-type=aes-256-cbc`, hasło z Docker secret i depozytu |
+| Szyfrowanie | `repo1-cipher-type=aes-256-cbc`, hasło z Docker secret |
 | Format kopii | kompresja `zst`, małe pliki w paczkach (`repo1-bundle=y`) — kopia pełna w laboratorium to 5 obiektów S3 zamiast ok. 1270 |
 | Archiwizacja WAL | `archive_mode = on`, `archive_command = 'pgbackrest --stanza=feniks archive-push %p'`, `archive_timeout = 60` (ogranicza RPO odtworzenia z kopii) |
 | Retencja | `repo1-retention-full=3` (wraz z zależnymi kopiami różnicowymi i WAL); `expire` wykonuje pgBackRest w `backup-scheduler` po każdej udanej kopii (`expire-auto=y`), kluczem `pgbr-writer-edge` — bez `backup-maint` (ADR-012) |
 | Niezmienność | wersjonowanie + Object Lock GOVERNANCE 7 dni; `expire` tworzy tylko znaczniki usunięcia, zablokowanych wersji żaden klucz pgBackRest nie usunie |
-| Po przełączeniu | nowy primary (DR) archiwizuje WAL na nowej osi czasu kluczem `pgbr-writer-dr`; harmonogram kopii przejmuje `backup-scheduler` w wariancie DR (oba elementy: US-26). Replika ma już `archive_mode = on` i zasady kopii w `pgbackrest-dr.conf`, ale do podmiany klucza archive-push po promocji zawodzi (klucz odczytu) — WAL czeka w `pg_wal`, bez utraty danych |
+| Po przełączeniu | nowy primary (DR) archiwizuje WAL na nowej osi czasu kluczem `pgbr-writer-dr` (US-26); kopii pełnych i różnicowych w DR nie ma — niezrealizowane (Should, US-27) |
 
 | Harmonogram | Laboratorium (przyspieszony) | Produkcja (wariant referencyjny) |
 |---|---|---|
-| Kopia pełna | co 24 h (01:00 UTC) oraz na żądanie przed każdą serią testów; pierwsza — przy starcie `backup-scheduler`, gdy repozytorium jest puste | co tydzień, niedziela 01:00 |
+| Kopia pełna | co 24 h (01:00 UTC) oraz na żądanie; pierwsza — przy starcie `backup-scheduler`, gdy repozytorium jest puste | co tydzień, niedziela 01:00 |
 | Kopia różnicowa | co 1 h (o :30 UTC) | codziennie 01:00 |
 | Archiwizacja WAL | ciągła, segment najpóźniej co 60 s | ciągła, segment najpóźniej co 60 s |
-| `pgbackrest verify` | na żądanie (RB-05, US-24); co 24 h — z usługą `backup-verifier` (US-63, Should) | co 24 h |
-| Test odtworzenia (`backup-verifier`) | na żądanie (RB-05, US-24); co 24 h i po każdej kopii pełnej — US-63 (Should) | co tydzień i po każdej kopii pełnej |
+| `pgbackrest verify` | na żądanie (RB-05); co 24 h — niezrealizowane (US-63) | co 24 h |
+| Test odtworzenia (`backup-verifier`) | na żądanie (RB-05); co 24 h — niezrealizowany (US-63) | co tydzień i po każdej kopii pełnej |
 
-**Test odtworzenia (`backup-verifier`):** odtworzenie najnowszej kopii do efemerycznej instancji → start bazy → `pg_amcheck --all` → walidacja danych (złota suma kontrolna danych historycznych, liczności tabel, znacznik ostatniego zapisu kontrolnego) → zapis metryk `feniks_restore_test_success`, `feniks_restore_test_duration_seconds` → usunięcie instancji. Każdy test daje przy okazji kolejny pomiar czasu odtworzenia.
+**Test odtworzenia (`backup-verifier`):** odtworzenie najnowszej kopii i WAL do końca archiwum w jednorazowym kontenerze → start bazy → walidacja danych (złota suma kontrolna danych historycznych, liczności tabel, `pg_amcheck`) → raport z czasem odtworzenia → usunięcie kontenera.
+
+**Metryki dla D1.** `backup-scheduler` po każdej kopii zapisuje jej czas ([`backup-metrics.sh`](../db/scripts/backup-metrics.sh)), a `make verify` — wynik i czas testu (`feniks_restore_test_success`, `feniks_restore_test_timestamp_seconds`); D1 pokazuje wiek kopii oraz wynik i wiek testu. Reguł AL-06, AL-08 i AL-09 nie ma (Should, US-67).
 
 **Wdrożenie (US-22, 08.12.2026).** Archiwizację WAL wykonuje `db-primary` (`archive_command` w [`db/config/postgresql.conf`](../db/config/postgresql.conf), repozytorium przez tunel według [`db/config/pgbackrest-edge.conf`](../db/config/pgbackrest-edge.conf)), a kopie i retencję — usługa `backup-scheduler` (C05). To obraz bazy z pgBackRest i supercronic v0.2.52, ale bez własnego PostgreSQL:
 
 - pliki klastra `db-primary` widzi przez wspólny wolumen tylko do odczytu, a z serwerem (`pg_backup_start`/`pg_backup_stop`) łączy się przez jego gniazdo uniksowe we wspólnym wolumenie — rola `postgres`, metoda peer, bez hasła i bez dostępu do sieci N04;
 - do repozytorium łączy się wyłącznie przez tunel (`dr-s3.vpn:18333`, F08, sieć N05) kluczem `pgbr-writer-edge`; klucz S3 i hasło szyfrowania dostaje jako pliki Docker secrets;
 - przy starcie czeka na bazę, tworzy stanzę `feniks` (ponawia co 10 s, dopóki bucket z Object Lock nie jest gotowy), a gdy repozytorium jest puste — od razu robi kopię pełną; potem uruchamia supercronic z harmonogramem [`db/config/backup.crontab`](../db/config/backup.crontab): kopia pełna `0 1 * * *`, różnicowa `30 * * * *` (UTC);
-- kopia na żądanie (do czasu `make backup TYPE=…`, US-19): `docker compose exec backup-scheduler backup.sh full` (albo `diff`), stan repozytorium: `docker compose exec -u postgres backup-scheduler pgbackrest --stanza=feniks info`;
+- kopia na żądanie: `make backup TYPE=full` (albo `diff`), stan repozytorium: `docker compose exec -u postgres backup-scheduler pgbackrest --stanza=feniks info`;
 - kopie uruchamiamy tylko w `backup-scheduler` ([`db/scripts/backup.sh`](../db/scripts/backup.sh)) — blokada pgBackRest jest lokalna dla kontenera, więc kopia uruchomiona ręcznie w `db-primary` nie byłaby z nią uzgodniona.
 
 Zanim `backup-scheduler` utworzy stanzę (kilkanaście sekund po starcie pustego środowiska), `archive_command` kończy się błędem 103, a PostgreSQL ponawia archiwizację — segmenty czekają w `pg_wal` i trafiają do repozytorium zaraz po utworzeniu stanzy.
 
-**Archiwizacja i kopie w DR po promocji — do zrobienia w US-26.** Potrzebne są: (1) klucz `pgbr-writer-dr` w `db-replica` zamiast `pgbr-reader` — albo odtworzenie kontenera z innymi sekretami (restart bazy wydłuża RTO), albo oba klucze zamontowane od początku i podmiana `/etc/pgbackrest/conf.d/secrets.conf` przez skrypt failover (bez restartu — `archive_command` czyta konfigurację przy każdym segmencie; decyzja z Security, bo replika miałaby klucz zapisu przed promocją); (2) `pgbackrest --stanza=feniks check` w DR jako krok weryfikacji po promocji; (3) wariant DR `backup-scheduler`: wolumen `dr-pgdata` tylko do odczytu, gniazdo `db-replica` we wspólnym wolumenie, sieć N06, konfiguracja `pgbackrest-dr.conf` (zasady kopii są już w niej takie same jak w Edge); (4) odgrodzenie Edge przed promocją (RB-01, krok 2), żeby stara baza główna nie archiwizowała dalej WAL z poprzedniej osi czasu do wspólnego repozytorium.
+**Archiwizacja i kopie w DR po promocji (US-26).** Edge jest odgrodzony przed promocją (RB-01, krok 2), więc stara baza główna nie archiwizuje dalej WAL do wspólnego repozytorium. Zaraz po promocji skrypt failover podmienia w `db-replica` klucz `pgbr-reader` na `pgbr-writer-dr` (`/etc/pgbackrest/conf.d/secrets.conf`) — bez restartu bazy, bo `archive_command` czyta konfigurację przy każdym segmencie; do podmiany WAL czeka w `pg_wal`. Ograniczenie: restart kontenera `db-replica` przywraca klucz odczytu i archiwizacja w DR staje.
 
 **Retencja pod Object Lock.** Po każdej kopii `expire` usuwa z repozytorium kopie pełne starsze niż 3 ostatnie (z zależnymi różnicowymi) oraz WAL sprzed najstarszej zachowanej kopii. W buckecie z wersjonowaniem usunięcie tworzy znaczniki usunięcia: bieżący widok bucketu odpowiada retencji pgBackRest, a poprzednie wersje obiektów są zablokowane (GOVERNANCE, 7 dni) i dają się odczytać. Magazyn przechowuje więc 3 kopie pełne z zależnymi oraz wszystko, co wygasło w ostatnich 7 dniach. Wersji po upływie blokady nikt nie usuwa — reguły cyklu życia i `backup-maint` są Won't (ADR-012). W laboratorium przyrost jest mały (kopia pełna to ok. 4 MB w repozytorium), w produkcji potrzebna byłaby reguła usuwania wersji nieaktualnych.
 
@@ -95,11 +97,11 @@ Zanim `backup-scheduler` utworzy stanzę (kilkanaście sekund po starcie pustego
 
 ## 6. Procedury (runbooki)
 
-Każdy runbook ma odpowiednik w Makefile i loguje kroki z czasem, operatorem i wynikiem (JSON lines w `evidence/` oraz w Loki).
+RB-01, RB-02 i RB-05 uruchamia Makefile, a skrypty zapisują kroki z czasem, operatorem i wynikiem (`evidence/<runbook>/<czas>/`). RB-01P, RB-03 i RB-04 to niewdrożone projekty procedur.
 
 ### RB-01 Przełączenie awaryjne Edge → DR (`make failover`)
 
-Implementacja: [`scripts/failover.py`](../scripts/failover.py) (US-26) — kroki 1–6 i raport `evidence/RB-01/<czas>/` (`report.json`, `timeline.jsonl`, `SHA256SUMS`); kroki 7 (RTO/RPO z `rpo-probe`) i SEC-09 wykonuje sterownik testu [`scripts/dr_test.py`](../scripts/dr_test.py). Kod wyjścia 2 = odmowa (replika niegotowa albo odgrodzenie nieskuteczne — blokada split-brain). Po promocji skrypt przełącza archiwizację WAL w DR na klucz `pgbr-writer-dr`. Pokaz: [M5-demo.md](M5-demo.md).
+Implementacja: [`scripts/failover.py`](../scripts/failover.py) (US-26) — kroki 1–6 i raport `evidence/RB-01/<czas>/` (`report.json`, `timeline.jsonl`, `SHA256SUMS`); krok 7 (RTO/RPO z `rpo-probe`) i SEC-09 wykonuje sterownik testu [`scripts/dr_test.py`](../scripts/dr_test.py). Kod wyjścia 2 = odmowa (replika niegotowa albo odgrodzenie nieskuteczne — blokada split-brain). Pokaz: [M5-demo.md](M5-demo.md).
 
 - **Wyzwalacz:** alert AL-02 EdgeSiteDown lub AL-01, potwierdzony przez operatora. W eksploatacji przełączamy, jeśli przyczyny nie da się usunąć w ciągu 2 min (np. restart kontenera nie pomaga); w testach przełączamy od razu po alercie.
 - **Warunki wstępne:** replika działa (`pg_up` w DR = 1), opóźnienie replikacji przed awarią w normie, operator ma dostęp do hosta.
@@ -111,17 +113,17 @@ Implementacja: [`scripts/failover.py`](../scripts/failover.py) (US-26) — kroki
 | 3 | Zapis stanu repliki: `pg_last_wal_receive_lsn()`, `pg_last_wal_replay_lsn()`, `pg_last_xact_replay_timestamp()` | ≤ 2 s |
 | 4 | Promocja: `SELECT pg_promote(true, 60)` jako `dr_operator` | ≤ 10 s |
 | 5 | Oczekiwanie na `/health/ready` = 200 w `app-standby` i stan UP serwera `dr` w bramie | ≤ 10 s |
-| 6 | Test dymny przez bramę: zamówienie testowe kluczem testowym | ≤ 5 s |
-| 7 | Zapis `T_restored`, raport RTO/RPO z `rpo-probe`, zrzut dashboardu do `evidence/` | automatycznie |
-| 8 | Po przełączeniu: harmonogram kopii w DR, zgłoszenie incydentu, zaplanowanie RB-04 | po teście |
+| 6 | Test dymny przez bramę: zamówienie testowe kluczem `loadgen` | ≤ 5 s |
+| 7 | W `make test-dr`: `T_restored` i raport RTO/RPO z `rpo-probe` | automatycznie |
+| 8 | Po przełączeniu: zgłoszenie incydentu (kopie w DR i RB-04 — niezrealizowane, US-27) | po teście |
 
 - **Weryfikacja:** alert AL-01 rozwiązany, zapisy kontrolne zwracają 2xx, dashboard pokazuje aktywny ośrodek DR.
-- **Wycofanie:** jeśli promocja się nie powiedzie — RB-03 (odtworzenie z repozytorium do nowej instancji w DR).
+- **Wycofanie:** jeśli promocja się nie powiedzie — RB-03 (niezrealizowane): odtworzenie z repozytorium do nowej instancji w DR.
 - **Cel części technicznej (kroki 1–6):** ≤ 60 s.
 
 ### RB-01P Przełączenie planowe (switchover) — Won't (ADR-012)
 
-Stosowane przy pracach serwisowych lub po alercie predykcyjnym AL-11, zanim usługa ulegnie awarii.
+Projekt, niewdrożony: prace serwisowe albo alert predykcyjny AL-11, zanim usługa ulegnie awarii.
 
 1. Brama: serwer `edge` w stan `drain`, a następnie MAINT — nowe zapisy wstrzymane.
 2. Oczekiwanie, aż `pg_last_wal_replay_lsn()` repliki zrówna się z `pg_current_wal_lsn()` w Edge — wtedy RPO = 0.
@@ -138,18 +140,20 @@ Implementacja: [`scripts/restore.py`](../scripts/restore.py) (US-23). Cel podaje
 
 | Krok | Działanie |
 |---|---|
-| 1 | Wstrzymanie zapisów: oba serwery w bramie w stanie MAINT (odpowiedź 503 ze stroną serwisową) — `T_decision` |
-| 2 | Zabezpieczenie dowodów: eksport logów z Loki, kopia wolumenu bazy do analizy |
-| 3 | Wyznaczenie `T_target` z logu audytu (`log_statement = 'mod'`): moment tuż przed pierwszą szkodliwą transakcją |
+| 1 | Wstrzymanie zapisów: oba serwery w bramie w stanie MAINT (odpowiedź 503 z komunikatem JSON) — `T_decision` |
+| 2 | Zabezpieczenie dowodów: log bazy w `db-primary-przed.log`; stary katalog bazy zostaje w wolumenie (krok 7) |
+| 3 | Cel: `xid` z logu S6 albo `T_target` z logu bazy (`log_statement = 'mod'`) — moment tuż przed pierwszą szkodliwą transakcją |
 | 4 | `SELECT pg_switch_wal()` na bazie głównej i potwierdzenie archiwizacji (jeśli baza działa) |
 | 5 | Odtworzenie do nowego wolumenu: `pgbackrest --stanza=feniks --type=time --target="<T_target>" --target-action=promote restore` (klucz tylko do odczytu `pgbr-reader`) |
-| 6 | Start instancji i weryfikacja: `pg_amcheck`, złota suma kontrolna, liczności, brak zmian po `T_target` |
-| 7 | Podmiana wolumenu `db-primary` (stary zachowany do analizy), start `app-primary`, zdjęcie MAINT — `T_restored` |
+| 6 | Start instancji i weryfikacja: `pg_amcheck`, złota suma kontrolna, liczności, brak zmian po incydencie (gdy podano `INCIDENT`) |
+| 7 | Podmiana danych `db-primary` (stare zachowane do analizy), slot `dr_slot`, start `app-primary` i `backup-scheduler`, zdjęcie MAINT z Edge, zamówienie testowe — `T_restored` |
 | 8 | Odbudowa repliki DR z nowego primary (`pg_basebackup` przez tunel, jak przy pierwszym starcie repliki), nowa kopia pełna, raport |
 
-Transakcje zatwierdzone między `T_target` a wstrzymaniem zapisów nie wracają automatycznie — ich listę z logu audytu przekazujemy do ręcznej weryfikacji. To świadomy koszt PITR, raportowany w każdym teście DR-02.
+Transakcje zatwierdzone między `T_target` a wstrzymaniem zapisów nie wracają automatycznie — można je odszukać w logu i starym wolumenie bazy. To świadomy koszt PITR, raportowany w DR-02.
 
 ### RB-03 Odtworzenie katastroficzne (utrata obu baz)
+
+**Niezrealizowane (Should, US-62).** Projekt procedury:
 
 1. Nowa instancja w DR odtworzona z repozytorium do najnowszego stanu (bez `--target`), hasło szyfrowania pobrane z depozytu.
 2. Weryfikacja jak w RB-02, krok 6.
@@ -158,6 +162,8 @@ Transakcje zatwierdzone między `T_target` a wstrzymaniem zapisów nie wracają 
 Cel: ≤ 60 min, RPO ≤ 5 min (`archive_timeout` + czas przesłania segmentu).
 
 ### RB-04 Planowy powrót do Edge (`make failback`)
+
+**Niezrealizowane (Should, US-27); celu `make failback` nie ma.** Projekt procedury:
 
 1. Naprawiony Edge odbudowany jako replika nowego primary (DR): `pg_rewind`, a jeśli to niemożliwe — pgBackRest `--type=standby --delta`.
 2. Weryfikacja synchronizacji (opóźnienie bliskie zeru) i odczytu.
@@ -172,9 +178,9 @@ Cel: ≤ 60 min, RPO ≤ 5 min (`archive_timeout` + czas przesłania segmentu).
 
 1. **Odgrodzenie przed promocją** — skrypt failover najpierw wyłącza Edge z bramy i zatrzymuje jego usługi, dopiero potem promuje replikę.
 2. **Utrwalony stan MAINT** — stan serwera `edge` zapisujemy w pliku stanu bramy (`server-state-file`), więc wracający Edge nie przyciąga ruchu ani po restarcie, ani po przeładowaniu konfiguracji.
-3. **Stary primary nigdy nie wraca jako primary** — wyłącznie jako replika (RB-04).
-4. **Blokada w skrypcie** — skrypt odmawia promocji, jeśli Edge odpowiada, a odgrodzenie się nie powiodło.
-5. **Weryfikacja** — test SEC-09: po przełączeniu uruchamiamy stary primary i sprawdzamy, że nie dostaje ruchu ani zapisów.
+3. **Stary primary nigdy nie wraca jako primary** — wyłącznie jako replika (RB-04, niezrealizowane); laboratorium po przełączeniu stawiamy od nowa.
+4. **Blokada w skrypcie** — skrypt odmawia promocji, jeśli brama nie potwierdza stanu MAINT albo usługi Edge nadal działają.
+5. **Weryfikacja** — test SEC-09 w każdym przebiegu DR-01: stary primary uruchomiony po przełączeniu nie może dostać ruchu ani zapisów.
 
 ## 8. Metodyka pomiaru RTO/RPO
 
@@ -188,8 +194,8 @@ flowchart LR
 
 **Instrumenty:**
 
-- `rpo-probe` co 1 s (w razie potrzeby co 0,2 s) wysyła przez bramę zapis kontrolny `POST /api/v1/heartbeat` z rosnącym numerem `seq`. Zapis jest **potwierdzony**, gdy klient otrzyma odpowiedź 2xx — API odpowiada dopiero po zatwierdzeniu transakcji. Każda próba trafia do lokalnego logu JSONL (`seq`, czas wysłania, status, czas potwierdzenia).
-- Skrypty chaos zapisują `T_fail` (chwilę wstrzyknięcia awarii); Alertmanager — `T_detect`; skrypt procedury — `T_decision`.
+- `rpo-probe` co 1 s wysyła przez bramę zapis kontrolny `POST /api/v1/heartbeat` z rosnącym numerem `seq`. Zapis jest **potwierdzony**, gdy klient otrzyma odpowiedź 2xx — API odpowiada dopiero po zatwierdzeniu transakcji. Każda próba to wiersz JSON w logu sondy (`seq`, czas wysłania, status, czas potwierdzenia).
+- Skrypty chaos zapisują `T_fail` (chwilę wstrzyknięcia awarii); sterownik testu — `T_detect` (AL-02 z API Prometheusa) i `T_decision`.
 - Wszystkie kontenery korzystają z zegara hosta (UTC, milisekundy), więc znaczniki są porównywalne bez korekty przesunięć (ograniczenie L-08).
 
 **Definicje:**
@@ -199,38 +205,38 @@ flowchart LR
 - **RPO:** niech *A* to zbiór zapisów potwierdzonych przed `T_fail`, a *P* — zbiór zapisów obecnych w bazie po odtworzeniu. Utracone zapisy to *A \ P*. **RPO** = czas potwierdzenia ostatniego zapisu z *A* minus czas potwierdzenia ostatniego zapisu z *A*, który jest w *P*; brak utraconych zapisów oznacza RPO = 0. Raportujemy też liczbę utraconych zapisów.
 - W DR-02 raportujemy osobno: utratę danych sprzed incydentu (RPO) oraz liczbę zapisów wykonanych po `T_target`, które PITR świadomie odrzuca.
 
-**Powtórzenia i raport:** DR-01 i DR-02 — co najmniej 5 przebiegów. Raportujemy minimum, medianę, 90. percentyl i maksimum oraz porównanie z celami NFR-01…NFR-04. Każdy przebieg zapisuje `report.json`, oś czasu zdarzeń, alerty z Alertmanagera i zrzut dashboardu w `evidence/<test>/<data>/` z sumami SHA-256.
+**Powtórzenia i raport:** DR-01 i DR-02 — co najmniej 3 przebiegi (5 — Should, US-68). Raportujemy minimum, medianę, 90. percentyl i maksimum oraz porównanie z celami NFR-01…NFR-04. Każdy przebieg zapisuje `report.json`, oś czasu, zapisy kontrolne, alerty z Prometheusa i logi w `evidence/<test>/<czas>/` z sumami SHA-256.
 
-**Eksperyment dodatkowy (rozszerzenie):** RPO replikacji asynchronicznej przy różnych warunkach tunelu — 0 ms, 50 ms, 200 ms opóźnienia oraz ograniczenie pasma do 1 Mbit/s (Toxiproxy). Wynik pokazuje, kiedy cel RPO ≤ 30 s przestaje być osiągalny.
+**Eksperyment dodatkowy — niezrealizowany (Should, US-71):** RPO replikacji asynchronicznej przy opóźnieniu tunelu 0, 50 i 200 ms oraz paśmie 1 Mbit/s (Toxiproxy).
 
 ## 9. Kampania testów DR
 
-| Test | Scenariusz | Powtórzenia | Termin |
+| Test | Scenariusz | Powtórzenia | Stan |
 |---|---|---|---|
-| DR-01 | A1 — awaria ośrodka (S5), failover | ≥ 3 (docelowo 5) | 14–20.12.2026, uzupełnienie 02–08.01.2027 |
-| DR-02 | A2 — uszkodzenie logiczne (S6), PITR | ≥ 3 (docelowo 5) | 14–20.12.2026, uzupełnienie 02–08.01.2027 |
-| DR-03 | A3 — odtworzenie wyłącznie z repozytorium (Should) | 1 | 02–08.01.2027 |
-| DR-04 | A4 — przerwa łącza WAN i nadrabianie (Should) | ≥ 2 | 14–20.12.2026 |
-| DR-05 | A5 — planowy powrót do Edge (Should) | ≥ 2 | 02–08.01.2027 |
-| DR-06 | test odtworzenia przez `backup-verifier` (Should; w zakresie Must — RB-05 na żądanie) | codziennie | od M4 |
+| DR-01 | A1 — awaria ośrodka (S5), failover | ≥ 3 (docelowo 5) | wykonany — rozdział 10 |
+| DR-02 | A2 — uszkodzenie logiczne (S6), PITR | ≥ 3 (docelowo 5) | wykonany — rozdział 10 |
+| DR-03 | A3 — odtworzenie wyłącznie z repozytorium (Should) | 1 | niezrealizowany (US-62) |
+| DR-04 | A4 — przerwa łącza WAN i nadrabianie (Should) | ≥ 2 | niezrealizowany (US-46); krótka przerwa łącza: [US-38](../evidence/US-38/2026-12-08T21-54-38Z/podsumowanie.md) |
+| DR-05 | A5 — planowy powrót do Edge (Should) | ≥ 2 | niezrealizowany (US-27, US-46) |
+| DR-06 | codzienny test odtworzenia przez `backup-verifier` (Should) | codziennie | niezrealizowany (US-63); na żądanie działa RB-05 |
 
 Szczegółowe kroki i kryteria zaliczenia: [09. Plan testów](09-plan-testow.md).
 
 ## 10. Wyniki pomiarów
 
-Pierwsza seria kampanii: 12.12.2026, `make test-dr` (każdy przebieg na świeżym środowisku: `down -v`, `make up`, `make seed` — 200 000 zamówień, `rpo-probe` co 1 s). Statystyki: `make dr-report` → [`evidence/DR-analiza/2026-12-12T14-05-20Z/podsumowanie.md`](../evidence/DR-analiza/2026-12-12T14-05-20Z/podsumowanie.md) (min, mediana, p90, maks., wykres `rto.svg`).
+Dwie serie po 3 przebiegi, 12.12 i 27.12.2026: `make test-dr` (każdy przebieg na świeżym środowisku: `down -v`, `make up`, `make seed` — 200 000 zamówień, `rpo-probe` co 1 s). Statystyki: `make dr-report` → [`evidence/DR-analiza/2026-12-27T12-16-28Z/podsumowanie.md`](../evidence/DR-analiza/2026-12-27T12-16-28Z/podsumowanie.md) (min, mediana, p90, maks., wykres `rto.svg`). Wyniki pozostałych testów podaje [dokument 09, rozdział 10](09-plan-testow.md#10-wyniki-końcowe).
 
 | Test | Przebiegi | RTO całkowite (mediana / maks.) | RTO techniczne (mediana / maks.) | RPO (mediana / maks.) | Utracone zapisy (maks.) | Cel | Wynik |
 |---|---|---|---|---|---|---|---|
-| DR-01 | 3/3 (docelowo 5) | 42,7 s / 43,5 s | 5,1 s / 5,3 s | 0 s / 0 s | 0 | ≤ 5 min / ≤ 60 s / ≤ 30 s | **zaliczony** (SEC-09 3/3) |
-| DR-02 | 3/3 (docelowo 5) | 24,5 s / 26,1 s | 13,2 s / 15,2 s | 0 s / 0 s | 0 (odrzucone po incydencie: 11) | ≤ 30 min / ≤ 5 min | **zaliczony** (złota suma 3/3) |
-| DR-03 | 0/1 | — | — | — | — | ≤ 60 min / ≤ 5 min | do wykonania |
-| DR-05 | 0/2 | — | — | — | — | RPO = 0 | do wykonania |
+| DR-01 | 6/6 | 41,5 s / 43,5 s | 4,7 s / 5,3 s | 0 s / 0 s | 0 | ≤ 5 min / ≤ 60 s / ≤ 30 s | **zaliczony** (SEC-09 6/6) |
+| DR-02 | 6/6 | 23,1 s / 26,1 s | 11,8 s / 15,2 s | 0 s / 0 s | 0 (odrzucone po incydencie: 10–11) | ≤ 30 min / ≤ 5 min | **zaliczony** (złota suma 6/6) |
+| DR-03 | 0/1 | — | — | — | — | ≤ 60 min / ≤ 5 min | niezrealizowany (Should, US-62) |
+| DR-05 | 0/2 | — | — | — | — | RPO = 0 | niezrealizowany (Should, US-27) |
 
 Uwagi do pomiarów:
 
-- **DR-01:** RTO całkowite to w ~87% czas wykrycia (TTD 34–38 s: reguła AL-02 `for: 30s` plus interwał sondy blackbox); decyzję w teście sterownik podejmuje od razu po AL-02, więc w eksploatacji dochodzi czas reakcji operatora (L-04). Procedura RB-01 od decyzji do zamówienia testowego trwa 4–5 s. RPO = 0, bo replikacja przez tunel bez opóźnienia nadąża (opóźnienie repliki < 1 s); w trzech przebiegach SEC-09 — stary Edge uruchomiony ponownie nie dostał ruchu ani zapisów.
-- **DR-02:** wykrycie uszkodzenia logicznego modelujemy stałym opóźnieniem 10 s (`--wykrycie-s`); RTO techniczne obejmuje odtworzenie z S3, walidację (złota suma, `pg_amcheck`) i podmianę bazy — 9–15 s dla bazy ok. 200 MB. Odbudowa repliki i kopia pełna po PITR wykonują się po przywróceniu usługi (poza RTO). „Odrzucone po incydencie” to zapisy kontrolne zatwierdzone po `T_target` — PITR je świadomie cofa.
+- **DR-01:** RTO całkowite to w ok. 89% czas wykrycia (TTD 33–38 s: reguła AL-02 `for: 30s` plus interwał sondy blackbox); decyzję w teście sterownik podejmuje od razu po AL-02, więc w eksploatacji dochodzi czas reakcji operatora (L-04). Procedura RB-01 od decyzji do zamówienia testowego trwa 4–5 s. RPO = 0, bo replikacja przez tunel bez opóźnienia nadąża (opóźnienie repliki < 1 s); w każdym przebiegu SEC-09 — stary Edge uruchomiony ponownie nie dostał ruchu ani zapisów.
+- **DR-02:** wykrycie uszkodzenia logicznego modelujemy stałym opóźnieniem 10 s (`--wykrycie-s`); RTO techniczne obejmuje odtworzenie z S3, walidację (złota suma, `pg_amcheck`) i podmianę bazy — 8–15 s dla bazy 104 MB (200 000 zamówień). Odbudowa repliki i kopia pełna po PITR wykonują się po przywróceniu usługi (poza RTO). „Odrzucone po incydencie” to zapisy kontrolne zatwierdzone po `T_target` — PITR je świadomie cofa.
 - **Awaria z S1 (próba M3+M4+M5, [`evidence/M3-M4-M5/`](../evidence/M3-M4-M5/2026-12-12T13-25-28Z/podsumowanie.md)):** failover 4,4 s, ale RPO 5 min 37 s — replika nie dostawała WAL od odcięcia łącza. Cel RPO ≤ 30 s dotyczy nagłej awarii (A1); przy degradacji łącza chroni ostrzeżenie AL-11 (3 min 50 s przed awarią) i reakcja operatora.
 
 **Pomiary wstępne z dowodu wykonalności (23.11.2026) — nie zastępują testów DR.** Na uproszczonym środowisku (bez bramy i aplikacji, mała baza) PoC-1 zmierzył promocję repliki 0,17 s i pierwszy zapis 0,32 s po awarii, bez utraconych potwierdzonych zapisów (3 przebiegi, zapis co 100 ms, opóźnienie WAN 20 ms). PoC-2 odtworzył bazę 12 MB do chwili sprzed incydentu S6 w 1,1 s z identyczną sumą kontrolną. Czasy nie obejmują wykrycia awarii ani decyzji operatora. Szczegóły: [dokument 13](13-dowod-wykonalnosci.md).
@@ -242,6 +248,6 @@ Uwagi do pomiarów:
 - Odgrodzenie realizuje operator z dostępem do Dockera; w produkcji służyłoby do tego API chmury lub IPMI (L-07).
 - Wspólny zegar hosta upraszcza pomiary; w środowisku rozproszonym potrzebna byłaby synchronizacja NTP i korekta przesunięć (L-08).
 - Magazyn S3 działa na jednym węźle, bez redundancji samego magazynu (L-09).
-- Wyniki dotyczą małej bazy (setki MB); czasy odtworzenia rosną wraz z rozmiarem danych (L-10).
+- Wyniki dotyczą małej bazy (ok. 100 MB); czasy odtworzenia rosną wraz z rozmiarem danych (L-10).
 
 Pełna lista ograniczeń: [12. Środowisko i powtarzalność](12-srodowisko-i-powtarzalnosc.md).
