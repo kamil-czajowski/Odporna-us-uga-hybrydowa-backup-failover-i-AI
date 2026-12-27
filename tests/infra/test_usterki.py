@@ -3,7 +3,8 @@
 D-03 — po nagłej awarii Edge klient czekał ok. 20 s na 503 (limity połączenia w bramie);
 D-04 — panel „Ośrodek, który potwierdza zapisy kontrolne” na D1 był zawsze zielony;
 D-05 — PostgreSQL nie zapisywał śladu zmian danych, którego wymaga SR-10 (dokumenty 02, 04 i 05);
-D-06 — `make up` bez pliku .env uruchamiał tylko profil core, bez monitoringu (wykryte testem INT-02).
+D-06 — `make up` bez pliku .env uruchamiał tylko profil core, bez monitoringu (wykryte testem INT-02);
+D-10 — kampania AI zostawiała kopię WAL poprzedniego klastra, więc drugi przebieg nie wstawał.
 """
 from __future__ import annotations
 
@@ -87,3 +88,11 @@ def test_d06_domyslne_profile_make(tmp_path, env_stosu, oczekiwane):
     wynik = subprocess.run(["make", "-s", "-f", "Makefile", "-f", "-", "pokaz"], cwd=tmp_path, env=srodowisko,
                            input="pokaz:\n\t@echo $$COMPOSE_PROFILES\n", capture_output=True, text=True, check=True)
     assert wynik.stdout.strip() == oczekiwane
+
+
+def test_d10_kampania_ai_usuwa_wszystkie_wolumeny_nakladki_s1():
+    kampania = (ROOT / "ai" / "lab" / "campaign.sh").read_text(encoding="utf-8")
+    usuwane = set(re.search(r'^SITE_VOLUMES="([^"]+)"', kampania, re.M)[1].split())
+    nakladka = (ROOT / "chaos" / "compose.s1.yml").read_text(encoding="utf-8")
+    wolumeny = set(re.findall(r"^  ([\w-]+):", nakladka.split("\nvolumes:\n", 1)[1], re.M))
+    assert {"edge-wal", "edge-wal-kopia"} <= wolumeny <= usuwane

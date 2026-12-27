@@ -35,7 +35,8 @@ export FENIKS_OPERATOR=${FENIKS_OPERATOR:-"AI/Monitoring (kampania US-39)"}
 
 # Usługi i wolumeny ośrodków odtwarzane przed każdym przebiegiem (node-exporter-edge montuje tmpfs WAL).
 SITE_SERVICES="gateway app-primary app-standby db-primary db-replica backup-scheduler object-storage vpn-link node-exporter-edge"
-SITE_VOLUMES="edge-pgdata edge-pgsocket edge-wal dr-pgdata s3-data gateway-state"
+# edge-wal-kopia: WAL poprzedniego klastra zapisany przy jego zatrzymaniu — zostawiony, blokuje initdb (D-10).
+SITE_VOLUMES="edge-pgdata edge-pgsocket edge-wal edge-wal-kopia dr-pgdata s3-data gateway-state"
 
 log() { printf '[kampania %s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 
