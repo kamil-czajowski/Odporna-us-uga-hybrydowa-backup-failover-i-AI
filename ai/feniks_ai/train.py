@@ -217,7 +217,7 @@ def run_training(runs_root: list[Path], out_model: Path, out_evidence: Path, see
             "mała liczba przebiegów laboratoryjnych (M4) — szerokie przedziały ufności",
             "jeden typ awarii narastającej (S1); S2–S4 poza zakresem (ADR-012)",
             "czas degradacji skrócony do 5–12 min (kampania w jednym dniu)",
-            "mało godzin ruchu bez awarii — ocena fałszywych alarmów orientacyjna (AI-03 w M5)",
+            "mało godzin ruchu bez awarii w teście — ocena końcowa fałszywych alarmów (AI-03): docs/08, rozdział 10.1",
         ],
         "wlasciciel": "AI/Monitoring",
     }
