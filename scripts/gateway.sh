@@ -4,7 +4,7 @@
 #   scripts/gateway.sh maint|drain|ready edge|dr   zmiana stanu serwera i zapis pliku stanu
 # Stan MAINT trafia do pliku stanu /var/lib/haproxy/server-state (wolumen gateway-state), więc
 # odgrodzony Edge nie wróci do ruchu ani po restarcie, ani po przeładowaniu bramy (ADR-006,
-# dokument 06, rozdział 7). Skrypt failover RB-01 (US-26) użyje tych samych poleceń.
+# dokument 06, rozdział 7). Tych samych poleceń używa skrypt failover RB-01 (US-26).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export COMPOSE_PROFILES=${COMPOSE_PROFILES:-core,monitoring}

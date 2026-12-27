@@ -1,8 +1,8 @@
 """Generator zapisu (WAL) o zadanym tempie — obciążenie dla S1 i piki zapisu S7.
 
-Zastępuje ruch biznesowy, dopóki nie ma aplikacji i `loadgen` (US-10, US-11): zamiast zamówień
-przez bramę wstawia wiersze ok. 1 KiB do tabeli `feniks_chaos.obciazenie` w bazie `postgres`
-bazy głównej (baza `orders` zostaje nietknięta — złota suma kontrolna US-13 i S6 jej nie widzą).
+Zamiast zamówień przez bramę wstawia wiersze ok. 1 KiB do tabeli `feniks_chaos.obciazenie` w bazie
+`postgres` bazy głównej: tempo WAL jest dokładnie takie, jak zaplanował scenariusz, a baza `orders`
+zostaje nietknięta (złota suma kontrolna US-13 i S6 tych zapisów nie widzą).
 
 Tempo jest mierzone w bajtach WAL, nie w wierszach: procedura w bazie co chwilę porównuje WAL,
 który sama wygenerowała (różnica `pg_current_wal_insert_lsn()` wokół każdej porcji, razem

@@ -104,7 +104,7 @@ test-sec: ## SEC-01, 02, 04, 10, 12 na żywo i SEC-06 (pytest); dowody w evidenc
 	@d=evidence/SEC/$$(date -u +%Y-%m-%dT%H-%M-%SZ); mkdir -p $$d; rc=0; \
 	tests/security/check-sec.sh $$d > $$d/check-sec.txt 2>&1 || rc=$$?; cat $$d/check-sec.txt; \
 	$(PYTHON) -m pytest tests/security -ra > $$d/sec06-pytest.txt 2>&1 || rc=$$?; tail -3 $$d/sec06-pytest.txt; \
-	(cd $$d && shasum -a 256 *.txt > SHA256SUMS); echo "Dowody: $$d"; exit $$rc
+	(cd $$d && { shasum -a 256 *.txt 2>/dev/null || sha256sum *.txt; } > SHA256SUMS); echo "Dowody: $$d"; exit $$rc
 
 audit: ## US-33 — przegląd konfiguracji działającego środowiska (docs/15); dowody w evidence/US-33/<czas>
 	$(PYTHON) scripts/config_review.py

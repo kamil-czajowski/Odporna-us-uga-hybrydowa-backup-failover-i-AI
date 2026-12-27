@@ -76,5 +76,5 @@ async def ready(request: Request) -> Response:
 
 @router.get("/metrics", include_in_schema=False)
 async def metrics() -> Response:
-    # Brama blokuje tę ścieżkę z zewnątrz (dokument 05); Prometheus czyta ją z sieci monitoringu.
+    # Brama blokuje tę ścieżkę z zewnątrz (dokument 05); czyta ją Alloy w sieci danych ośrodka.
     return Response(generate_latest(REGISTRY), media_type=CONTENT_TYPE_LATEST)
