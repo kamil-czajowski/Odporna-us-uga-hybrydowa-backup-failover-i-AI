@@ -1,7 +1,8 @@
-"""Polecenia części AI (dok. 08, §12: make ai-collect, ai-train, ai-eval).
+"""Polecenia części AI (make ai-collect, ai-export, ai-train, ai-eval, ai-plot).
 
   python -m feniks_ai export --prometheus URL KATALOG…   # dane.json dla każdego zakończonego przebiegu
   python -m feniks_ai train  KATALOG… [--model ai/model] [--evidence evidence/US-41/<czas>]
+  python -m feniks_ai final  KATALOG… --evidence KATALOG    # końcowa ocena gotowego modelu (US-52)
   python -m feniks_ai plot   --evidence KATALOG            # wykres ryzyka dla testowych przebiegów S1
 """
 
@@ -28,6 +29,10 @@ def main(argv: list[str] | None = None) -> int:
     tr.add_argument("katalogi", nargs="+", type=Path)
     tr.add_argument("--model", type=Path, default=Path("ai/model"))
     tr.add_argument("--evidence", type=Path, default=None)
+    fi = sub.add_parser("final", help="ocena gotowego modelu na nowych przebiegach, bez treningu (US-52)")
+    fi.add_argument("katalogi", nargs="+", type=Path)
+    fi.add_argument("--model", type=Path, default=Path("ai/model"))
+    fi.add_argument("--evidence", type=Path, required=True)
     pl = sub.add_parser("plot", help="wykresy ryzyka z katalogu dowodów")
     pl.add_argument("--evidence", type=Path, required=True)
     args = ap.parse_args(argv)
@@ -54,6 +59,12 @@ def main(argv: list[str] | None = None) -> int:
         ev = args.evidence or Path("evidence/US-41") / datetime.now(UTC).strftime("%Y-%m-%dT%H-%M-%SZ")
         res = run_training(args.katalogi, args.model, ev)
         log.info("model: %s (sha256 %s), dowody: %s", args.model, res["card"]["integralnosc"]["sha256"], ev)
+        return 0
+    if args.cmd == "final":
+        from .final_eval import run_final_evaluation
+        w = run_final_evaluation(args.katalogi, args.model, args.evidence)
+        log.info("oceniono %d przebiegów (pominięte: %s), dowody: %s", len(w["przebiegi"]),
+                 ", ".join(w["pominiete"]) or "brak", args.evidence)
         return 0
     if args.cmd == "plot":
         from .report import plot_runs

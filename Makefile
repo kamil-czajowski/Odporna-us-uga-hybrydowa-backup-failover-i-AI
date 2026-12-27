@@ -45,7 +45,7 @@ DEMO_M5_PROFILES := core,monitoring,ai,test
 AI_RUN = $(COMPOSE) run --rm --no-deps --user "$$(id -u):$$(id -g)" -e HOME=/tmp \
   -v ./ai:/srv -v ./evidence:/evidence ai-predictor
 
-.PHONY: help init up down stop start seed status backup failover restore verify test-dr test-sec audit test-int02 dr-report chaos test demo demo-m5 ai-collect ai-export ai-train ai-plot
+.PHONY: help init up down stop start seed status backup failover restore verify test-dr test-sec audit test-int02 dr-report chaos test demo demo-m5 ai-collect ai-export ai-train ai-eval ai-plot
 
 help: ## lista poleceń
 	@awk 'BEGIN { FS = ":.*## " } /^[a-z0-9-]+:.*## / { printf "  make %-10s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -165,6 +165,11 @@ ai-train: ## trening i ewaluacja B0 i M1 (US-40, US-41): model do ai/model, dowo
 	mkdir -p evidence/US-41
 	$(AI_RUN) python -m feniks_ai train lab/runs --model model \
 	  --evidence /evidence/US-41/$${EVIDENCE:-$$(date -u +%Y-%m-%dT%H-%M-%SZ)}
+
+ai-eval: ## końcowa ocena gotowego modelu na nowych przebiegach, bez treningu (US-52): dowody do evidence/US-52/<czas>
+	mkdir -p evidence/US-52
+	$(AI_RUN) python -m feniks_ai final lab/runs --model model \
+	  --evidence /evidence/US-52/$${EVIDENCE:-$$(date -u +%Y-%m-%dT%H-%M-%SZ)}
 
 ai-plot: ## wykresy ryzyka: make ai-plot EVIDENCE=<czas z evidence/US-41> (Python z ai/requirements-dev.txt)
 	@[ -n "$(EVIDENCE)" ] || { echo "użycie: make ai-plot EVIDENCE=<katalog w evidence/US-41>" >&2; exit 2; }

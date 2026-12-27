@@ -21,6 +21,7 @@ from .prom import Prometheus
 from .signals import METRIC_IDS, METRICS, PROBE_QUERY
 
 DATA_FILE = "dane.json"
+ALERT_IDS = ("AL-11", "AL-12", "AL-13")   # predykcyjny i metoda bazowa — do oceny na żywo (AI-02)
 SCHEMA = "feniks-ai-dane/1"
 
 
@@ -33,6 +34,7 @@ class Run:
     t_step: np.ndarray                  # czasy kroków 15 s [s]
     metrics: dict[str, np.ndarray]      # sygnały modelu (signals.METRIC_IDS) na krokach 15 s
     log: dict = field(default_factory=dict)
+    alerts: dict[str, np.ndarray] = field(default_factory=dict)   # alerty z Prometheusa co 5 s (1 = firing)
 
 
 def _ts(iso: str) -> float:
@@ -66,12 +68,16 @@ def export_run(run_dir: Path, prom: Prometheus, pad_after_s: float = 0.0) -> Pat
     probe = prom.range_on_grid(PROBE_QUERY, t0, t1, C.TICK_S)
     series = {m: prom.range_on_grid(METRICS[m][0], t0, t1, C.STEP_S) for m in METRIC_IDS}
 
+    alerts = {a: prom.range_on_grid(f'max(ALERTS{{alert_id="{a}",alertstate="firing"}})', t0, t1, C.TICK_S)
+              for a in ALERT_IDS}
+
     def enc(a: np.ndarray) -> list:
         return [None if np.isnan(v) else round(float(v), 6) for v in a]
 
     doc = {"schemat": SCHEMA, "log": info, "krok_s": C.STEP_S, "krok_sond_s": C.TICK_S,
            "zapytania": {m: METRICS[m][0] for m in METRIC_IDS},
-           "sonda": enc(probe), "sygnaly": {m: enc(series[m]) for m in METRIC_IDS}}
+           "sonda": enc(probe), "sygnaly": {m: enc(series[m]) for m in METRIC_IDS},
+           "alerty": {a: enc(v) for a, v in alerts.items()}}
     out = run_dir / DATA_FILE
     out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
     return out
@@ -90,7 +96,8 @@ def load_run(run_dir: Path) -> Run:
     n = len(next(iter(metrics.values())))
     return Run(run_id=doc["log"]["przebieg"], scenario=doc["log"]["scenariusz"],
                t_tick=np.arange(len(probe)) * float(doc["krok_sond_s"]), probe_ok=probe,
-               t_step=np.arange(n) * float(doc["krok_s"]), metrics=metrics, log=doc["log"])
+               t_step=np.arange(n) * float(doc["krok_s"]), metrics=metrics, log=doc["log"],
+               alerts={a: dec(v) for a, v in doc.get("alerty", {}).items()})
 
 
 def find_runs(root: Path) -> list[Path]:

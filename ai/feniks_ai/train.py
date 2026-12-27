@@ -91,6 +91,38 @@ def evaluate(ids, data, scen_of, model, iso, theta) -> tuple[dict, dict]:
     return agg, records
 
 
+def nfr06_criteria(agg: dict) -> dict:
+    """Kryteria NFR-06 dla M1 (dok. 08, §8): wartość, cel, czy spełnione."""
+    nfr, m1, b0 = C.NFR06, agg["M1"], agg["B0"]
+    gain_s = m1["mediana_wyprzedzenia_s"] - b0["mediana_wyprzedzenia_s"]
+    crit = {
+        "czulosc_zdarzeniowa": (m1["czulosc_zdarzeniowa"], f">= {nfr['czulosc_zdarzeniowa_min']}",
+                                m1["czulosc_zdarzeniowa"] >= nfr["czulosc_zdarzeniowa_min"]),
+        "mediana_wyprzedzenia_s": (m1["mediana_wyprzedzenia_s"], f">= {nfr['mediana_wyprzedzenia_min_s']}",
+                                   m1["mediana_wyprzedzenia_s"] >= nfr["mediana_wyprzedzenia_min_s"]),
+        "przewaga_nad_B0_s": (gain_s, f">= {nfr['przewaga_nad_B0_min_s']}", gain_s >= nfr["przewaga_nad_B0_min_s"]),
+        "fa_24h": (m1["fa_24h"], f"<= {nfr['fa_24h_max']}", m1["fa_24h"] <= nfr["fa_24h_max"]),
+        "precyzja_okien": (m1["precyzja_okien"], f">= {nfr['precyzja_okien_min']}",
+                           m1["precyzja_okien"] >= nfr["precyzja_okien_min"]),
+    }
+    return {k: {"wartosc": v[0], "cel": v[1], "spelnione": bool(v[2])} for k, v in crit.items()}
+
+
+def run_rows(records: dict[str, list[dict]], data: dict) -> list[dict]:
+    """Wyniki poszczególnych przebiegów testowych (wejście także dla wykresów z report.py)."""
+    return [{"metoda": meth, "przebieg": rec["run_id"], "scenariusz": rec["scenario"], "t_fail_s": rec["t_fail"],
+             "start_scenariusza_s": data[rec["run_id"]]["run"].log.get("start_scenariusza_s"),
+             "wykryta": rec["summary"]["detected"], "wyprzedzenie_s": rec["summary"]["lead_s"],
+             "pierwszy_alert_s": rec["summary"]["first_alert_s"], "falszywe_alarmy": rec["summary"]["n_false"]}
+            for meth, recs in records.items() for rec in recs]
+
+
+def save_risk_csv(out: Path, run_id: str, d: dict) -> None:
+    with (out / f"ryzyko-{run_id}.csv").open("w", newline="\n") as f:
+        np.savetxt(f, np.column_stack([d["t"], d["y"], d["p"], d["m1"], d["b0"]]),
+                   delimiter=",", header="t_s,y,ryzyko_M1,alert_M1,alert_B0", comments="", fmt="%.4f")
+
+
 def run_training(runs_root: list[Path], out_model: Path, out_evidence: Path, seed: int = C.SEED) -> dict:
     t_start = time.perf_counter()
     run_dirs = [d for root in runs_root for d in find_runs(root) if (d / "dane.json").exists()]
@@ -161,19 +193,6 @@ def run_training(runs_root: list[Path], out_model: Path, out_evidence: Path, see
                  "signals": {m: METRICS[m][0] for m in METRIC_IDS}, "version": model_version},
                 out_model / MODEL_FILE)
     sha = file_sha256(out_model / MODEL_FILE)
-    nfr = C.NFR06
-    m1, b0 = agg["M1"], agg["B0"]
-    gain_s = m1["mediana_wyprzedzenia_s"] - b0["mediana_wyprzedzenia_s"]
-    crit = {
-        "czulosc_zdarzeniowa": (m1["czulosc_zdarzeniowa"], f">= {nfr['czulosc_zdarzeniowa_min']}",
-                                m1["czulosc_zdarzeniowa"] >= nfr["czulosc_zdarzeniowa_min"]),
-        "mediana_wyprzedzenia_s": (m1["mediana_wyprzedzenia_s"], f">= {nfr['mediana_wyprzedzenia_min_s']}",
-                                   m1["mediana_wyprzedzenia_s"] >= nfr["mediana_wyprzedzenia_min_s"]),
-        "przewaga_nad_B0_s": (gain_s, f">= {nfr['przewaga_nad_B0_min_s']}", gain_s >= nfr["przewaga_nad_B0_min_s"]),
-        "fa_24h": (m1["fa_24h"], f"<= {nfr['fa_24h_max']}", m1["fa_24h"] <= nfr["fa_24h_max"]),
-        "precyzja_okien": (m1["precyzja_okien"], f">= {nfr['precyzja_okien_min']}",
-                           m1["precyzja_okien"] >= nfr["precyzja_okien_min"]),
-    }
     card = {
         "nazwa": "feniks-failure-risk", "wersja": model_version, "data_treningu": trained_at,
         "przeznaczenie": "wczesne ostrzeganie o niedostępności ośrodka Edge w horyzoncie 10 min "
@@ -189,7 +208,7 @@ def run_training(runs_root: list[Path], out_model: Path, out_evidence: Path, see
         "sygnaly": {m: METRICS[m][0] for m in METRIC_IDS}, "liczba_cech": len(feature_names()),
         "wyniki_test": {"B0": agg["B0"], "M1": agg["M1"]},
         "walidacja": {"pr_auc_oof": best["pr_auc_oof"], "prog": theta_row},
-        "kryteria_nfr06": {k: {"wartosc": v[0], "cel": v[1], "spelnione": bool(v[2])} for k, v in crit.items()},
+        "kryteria_nfr06": nfr06_criteria(agg),
         "czas_oceny_ms": infer_ms,
         "integralnosc": {"plik": MODEL_FILE, "sha256": sha},
         "srodowisko": {"python": platform.python_version(), "scikit-learn": version("scikit-learn"),
@@ -205,22 +224,10 @@ def run_training(runs_root: list[Path], out_model: Path, out_evidence: Path, see
     (out_model / CARD_FILE).write_text(json.dumps(card, ensure_ascii=False, indent=2, default=float) + "\n")
 
     out_evidence.mkdir(parents=True, exist_ok=True)
-    per_run = []
-    for meth, recs in records.items():
-        for rec in recs:
-            s = rec["summary"]
-            per_run.append({"metoda": meth, "przebieg": rec["run_id"], "scenariusz": rec["scenario"],
-                            "t_fail_s": rec["t_fail"],
-                            "start_scenariusza_s": data[rec["run_id"]]["run"].log.get("start_scenariusza_s"),
-                            "wykryta": s["detected"], "wyprzedzenie_s": s["lead_s"],
-                            "pierwszy_alert_s": s["first_alert_s"], "falszywe_alarmy": s["n_false"]})
-    metrics = {"karta": card, "przebiegi_testowe": per_run, "siatka": [
+    metrics = {"karta": card, "przebiegi_testowe": run_rows(records, data), "siatka": [
         {"params": g["params"], "pr_auc_oof": g["pr_auc_oof"]} for g in grid],
         "czas_s": time.perf_counter() - t_start}
     (out_evidence / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2, default=float) + "\n")
     for d in test_ids:
-        dd = data[d]
-        np.savetxt(out_evidence / f"ryzyko-{d}.csv",
-                   np.column_stack([dd["t"], dd["y"], dd["p"], dd["m1"], dd["b0"]]),
-                   delimiter=",", header="t_s,y,ryzyko_M1,alert_M1,alert_B0", comments="", fmt="%.4f")
+        save_risk_csv(out_evidence, d, data[d])
     return {"card": card, "data": data, "test_ids": test_ids, "records": records}
