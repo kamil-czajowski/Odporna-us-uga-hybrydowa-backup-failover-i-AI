@@ -39,8 +39,8 @@ watki = []
 while time.monotonic() < awaria + 30:
     if not zabite and time.monotonic() >= awaria:
         zabite = True
-        threading.Thread(target=subprocess.run, args=(["docker", "kill", "feniks-app-primary-1", "feniks-db-primary-1"],),
-                         kwargs={"stdout": subprocess.DEVNULL}).start()
+        polecenie = ["docker", "kill", "feniks-app-primary-1", "feniks-db-primary-1"]
+        threading.Thread(target=subprocess.run, args=(polecenie,), kwargs={"stdout": subprocess.DEVNULL}).start()
     w = threading.Thread(target=zadanie, args=(awaria,))
     w.start()
     watki.append(w)

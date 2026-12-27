@@ -200,8 +200,10 @@ services:
       - ./db/config/backup.crontab:/etc/feniks/backup.crontab:ro
       - ./db/scripts/backup-scheduler.sh:/usr/local/bin/backup-scheduler.sh:ro
       - ./db/scripts/backup.sh:/usr/local/bin/backup.sh:ro
+      - ./db/scripts/backup-metrics.sh:/usr/local/bin/backup-metrics.sh:ro
       - edge-pgdata:/var/lib/postgresql:ro
       - edge-pgsocket:/run/postgresql:ro
+      - backup-metrics:/var/lib/feniks-metrics    # wiek kopii i wynik RB-05 dla D1 (FR-08)
     secrets:
       - { source: ca_crt, target: ca.crt }
       - { source: pgbr_writer_edge_key, target: s3_key }
@@ -418,6 +420,9 @@ services:
     image: prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
     profiles: [monitoring]
     deploy: *limits-xs
+    command: ["--collector.textfile.directory=/textfile"]
+    volumes:
+      - backup-metrics:/textfile:ro
     networks:
       net-edge-data: {}
 
@@ -436,7 +441,7 @@ services:
     networks:
       net-dr-data: {}
 
-  node-exporter-dr:                 # C18 — wolumeny i wyniki testów odtworzenia
+  node-exporter-dr:                 # C18 — wolumeny ośrodka DR
     <<: *site-dr
     image: prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
     profiles: [monitoring]
@@ -559,6 +564,7 @@ volumes:
   verifier-pgdata: {}               # backup-verifier: katalog odtworzonej kopii (RB-05, RB-02)
   edge-pgdata: {}
   edge-pgsocket: {}                 # gniazdo db-primary dla pgBackRest w backup-scheduler
+  backup-metrics: {}                # metryki kopii: zapisuje backup-scheduler, czyta node-exporter-edge
   dr-pgdata: {}
   s3-data: {}
   prometheus-data: {}

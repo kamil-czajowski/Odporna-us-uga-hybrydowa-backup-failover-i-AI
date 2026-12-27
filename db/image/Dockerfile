@@ -32,7 +32,8 @@ RUN set -eux; \
     apt-get purge -y --auto-remove curl; \
     rm -rf /var/lib/apt/lists/*; \
     install -d -m 0750 -o postgres -g postgres \
-        /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest/conf.d
+        /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest/conf.d; \
+    install -d -m 0755 -o postgres -g postgres /var/lib/feniks-metrics
 
 COPY feniks-entrypoint.sh /usr/local/bin/feniks-entrypoint.sh
 RUN chmod 0755 /usr/local/bin/feniks-entrypoint.sh

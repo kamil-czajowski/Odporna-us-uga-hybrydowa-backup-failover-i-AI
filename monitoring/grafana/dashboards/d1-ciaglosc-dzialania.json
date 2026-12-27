@@ -271,8 +271,8 @@
     },
     {
       "type": "stat",
-      "title": "DR gotowy",
-      "description": "Gotowość app-standby. Przed failoverem baza DR jest repliką tylko do odczytu, więc NIE jest stanem oczekiwanym.",
+      "title": "DR przyjmuje zapisy",
+      "description": "Gotowość app-standby. Przed przełączeniem baza DR jest repliką tylko do odczytu, więc NIE (niebieskie) to stan prawidłowy; TAK pojawia się po promocji repliki (RB-01).",
       "id": 5,
       "datasource": {
         "type": "prometheus",
@@ -303,7 +303,7 @@
               "options": {
                 "0": {
                   "text": "NIE",
-                  "color": "red"
+                  "color": "blue"
                 },
                 "1": {
                   "text": "TAK",
@@ -316,7 +316,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "orange",
+                "color": "blue",
                 "value": null
               },
               {
@@ -623,7 +623,32 @@
             "lineWidth": 0
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dr-ready"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "blue",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showValue": "never",
@@ -1416,6 +1441,220 @@
       }
     },
     {
+      "type": "stat",
+      "title": "Wiek ostatniej kopii",
+      "description": "Czas od końca ostatniej udanej kopii (pełnej lub różnicowej) według pgbackrest info. Kopia różnicowa co godzinę: żółty — opuszczona jedna, czerwony — opuszczone dwie.",
+      "id": 28,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 38
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "time() - max(feniks_backup_last_success_timestamp_seconds)",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5400
+              },
+              {
+                "color": "red",
+                "value": 9000
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "brak danych",
+          "unit": "s",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Ostatni test odtworzenia (RB-05)",
+      "description": "Wynik ostatniego make verify: pgbackrest verify, odtworzenie do pustej bazy, złota suma kontrolna i pg_amcheck.",
+      "id": 29,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 38
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(feniks_restore_test_success)",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "NIEZALICZONY",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "ZALICZONY",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "nie wykonano"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Wiek testu odtworzenia",
+      "description": "Czas od ostatniego make verify. Test na żądanie; żółty — starszy niż tydzień (dokument 06, rozdział 5).",
+      "id": 30,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 38
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "time() - max(feniks_restore_test_timestamp_seconds)",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 604800
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "nie wykonano",
+          "unit": "s",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
       "type": "timeseries",
       "title": "Archiwizacja WAL do S3",
       "description": "AL-07: wiek > 5 min i rosną błędy archive_command.",
@@ -1428,7 +1667,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 38
+        "y": 42
       },
       "targets": [
         {
@@ -1499,7 +1738,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 38
+        "y": 42
       },
       "targets": [
         {
@@ -1552,7 +1791,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 45
+        "y": 49
       },
       "panels": []
     },
@@ -1568,7 +1807,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 46
+        "y": 50
       },
       "targets": [
         {

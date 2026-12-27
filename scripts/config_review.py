@@ -604,6 +604,17 @@ def brama_i_monitoring(p: Przeglad, cs: dict[str, dict]) -> None:
                and not (t["labels"]["job"] in ("ai-predictor", "rpo-probe") and t["labels"]["job"] not in cs)]
         return not nie, f"{len(ts)} celów Prometheusa" + ("" if not nie else ", nie działają: " + ", ".join(nie))
     p.proba("Prometheus zbiera metryki ze wszystkich działających usług", "FR-08", cele)
+    def metryka(nazwa: str) -> bool:
+        r = compose("exec", "-T", "prometheus", "wget", "-qO-", f"http://localhost:9090/api/v1/query?query={nazwa}")
+        return bool(json.loads(r.stdout)["data"]["result"])
+    d1 = {"aktywny ośrodek": "haproxy_server_status", "opóźnienie replikacji": "pg_replication_lag_seconds",
+          "wiek kopii": "feniks_backup_last_success_timestamp_seconds",
+          "wynik testu odtworzenia": "feniks_restore_test_success", "ryzyko AI": "feniks_failure_risk"}
+    brak = [opis for opis, m in d1.items() if not metryka(m)]
+    na_zadanie = {"wynik testu odtworzenia"} | ({"ryzyko AI"} if "ai-predictor" not in cs else set())
+    p.dodaj("dashboard D1 ma dane dla pięciu elementów z FR-08", "FR-08", not brak,
+            ", ".join(d1) if not brak else f"bez danych: {', '.join(brak)} — uruchom make verify i profil ai",
+            odstepstwo=set(brak) <= na_zadanie)
     p.dodaj("telemetria przez TLS i z uwierzytelnieniem", "SR-01 (Could)", False,
             "Alloy → Prometheus zwykłym HTTP, tylko w wewnętrznej sieci net-mgmt", odstepstwo=True)
     p.dodaj("logi w centralnym magazynie", "SR-10 (Should, US-65)", "loki" in cs,
