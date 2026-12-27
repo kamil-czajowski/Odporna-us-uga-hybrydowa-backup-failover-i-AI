@@ -52,6 +52,10 @@
         res=$(psql -X -q -tA -v ON_ERROR_STOP=1 --no-password \
             --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
             -v client="$client" -v sha="$sha" -v scopes="$scopes" <<'SQL'
+-- skróty kluczy nie trafiają do logu serwera (log_statement = 'mod' w postgresql.conf)
+SET log_statement = 'none';
+SET log_min_error_statement = 'panic';
+SET log_min_duration_statement = -1;
 INSERT INTO api_keys (client, key_sha256, scopes)
 VALUES (:'client', :'sha', string_to_array(:'scopes', ','))
 ON CONFLICT DO NOTHING

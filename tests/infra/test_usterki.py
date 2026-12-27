@@ -1,0 +1,67 @@
+"""Regresja usterek z listy w dokumencie 09, rozdział 9 (US-47) — kontrole statyczne, działają w CI.
+
+D-03 — po nagłej awarii Edge klient czekał ok. 20 s na 503 (limity połączenia w bramie);
+D-04 — panel „Ośrodek, który potwierdza zapisy kontrolne” na D1 był zawsze zielony;
+D-05 — PostgreSQL nie zapisywał śladu zmian danych, którego wymaga SR-10 (dokumenty 02, 04 i 05).
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+HAPROXY = (ROOT / "gateway" / "haproxy.cfg").read_text(encoding="utf-8")
+POSTGRES = (ROOT / "db" / "config" / "postgresql.conf").read_text(encoding="utf-8")
+D1 = json.loads((ROOT / "monitoring/grafana/dashboards/d1-ciaglosc-dzialania.json").read_text(encoding="utf-8"))
+KARTA = json.loads((ROOT / "ai" / "model" / "model-card.json").read_text(encoding="utf-8"))
+
+LIMIT_503_S = 6  # najdłuższe oczekiwanie klienta na 503, gdy serwer nie odpowiada na połączenie
+
+
+def ustawienie(nazwa: str) -> str:
+    m = re.search(rf"^{nazwa}\s*=\s*'?([^'\n#]+?)'?\s*(?:#.*)?$", POSTGRES, re.M)
+    assert m, f"brak {nazwa} w postgresql.conf"
+    return m.group(1)
+
+
+def test_d03_brama_nie_trzyma_klienta_po_awarii_osrodka():
+    connect = re.search(r"^\s*timeout connect (\d+)s$", HAPROXY, re.M)
+    retries = re.search(r"^\s*retries (\d+)$", HAPROXY, re.M)
+    assert connect and retries, "timeout connect i retries muszą być jawne"
+    proby = int(retries.group(1)) + 1
+    assert int(connect.group(1)) * proby <= LIMIT_503_S
+    assert re.search(r"^\s*option redispatch\b", HAPROXY, re.M)
+
+
+def test_d04_panele_state_timeline_nie_gubia_kolorow_mapowan():
+    # W trybie „thresholds” Grafana scala wartości według progów i pomija kolory mapowań wartości.
+    for panel in D1["panels"]:
+        if panel["type"] != "state-timeline":
+            continue
+        domyslne = panel["fieldConfig"]["defaults"]
+        kolory = [o.get("color") for m in domyslne.get("mappings", []) for o in m.get("options", {}).values()
+                  if isinstance(o, dict)]
+        progi = domyslne.get("thresholds", {}).get("steps", [])
+        if len({k for k in kolory if k}) > 1 and len(progi) < 2:
+            assert domyslne["color"]["mode"] != "thresholds", panel["title"]
+
+
+def test_prog_ryzyka_ai_na_d1_zgodny_z_karta_modelu():
+    kafelek = next(p for p in D1["panels"] if p["title"] == "Ryzyko AI (10 min)")
+    progi = {s["color"]: s["value"] for s in kafelek["fieldConfig"]["defaults"]["thresholds"]["steps"]}
+    assert progi["red"] == KARTA["theta"]
+
+
+def test_d05_slad_zmian_danych_i_polaczen_w_logu_bazy():
+    assert ustawienie("log_connections") == "on"
+    assert ustawienie("log_disconnections") == "on"
+    assert ustawienie("log_statement") == "mod"
+
+
+def test_d05_sekrety_nie_trafiaja_do_logu_zmian():
+    # Skrypty inicjalizacji, które zapisują hasła ról i skróty kluczy, wyłączają log treści poleceń.
+    for nazwa in ("10-roles.sh", "22-api-keys.sh"):
+        tresc = (ROOT / "db" / "init" / nazwa).read_text(encoding="utf-8")
+        assert tresc.index("SET log_statement = 'none';") < min(
+            i for i in (tresc.find("CREATE ROLE app_rw LOGIN"), tresc.find("INSERT INTO api_keys")) if i > 0), nazwa
