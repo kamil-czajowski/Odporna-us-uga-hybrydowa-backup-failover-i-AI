@@ -1,0 +1,50 @@
+{
+  "test": "DR-01",
+  "przebieg": 1,
+  "katalog": "2026-12-27T16-26-54Z",
+  "cele": {
+    "rto_calkowite_s": 300,
+    "rto_techniczne_s": 60,
+    "rpo_s": 30
+  },
+  "T_fail": "2026-12-27T16:28:43.943Z",
+  "T_detect": "2026-12-27T16:29:16.062Z",
+  "AL02_activeAt": "2026-12-27T16:28:45.504790065Z",
+  "T_decision": "2026-12-27T16:29:16.062Z",
+  "failover_kod": 0,
+  "rb01": {
+    "wynik": "przywrocono",
+    "kroki_s": {
+      "odgrodzenie": 1.011,
+      "stan_repliki": 0.11,
+      "promocja": 0.297,
+      "dr_w_bramie": 3.095,
+      "test_dymny": 0.204
+    },
+    "rto_techniczne_skrypt_s": 4.806,
+    "T_promoted": "2026-12-27T16:29:17.696Z",
+    "T_smoke_ok": "2026-12-27T16:29:21.083Z"
+  },
+  "T_restored": "2026-12-27T16:29:20.621Z",
+  "TTD_s": 32.12,
+  "rto_calkowite_s": 36.678,
+  "rto_techniczne_s": 4.558,
+  "rpo_s": 0.0,
+  "utracone": 0,
+  "potwierdzone_przed_awaria": 73,
+  "utracone_seq": [],
+  "ostatni_potwierdzony_przed_awaria": "2026-12-27T16:28:43.569Z",
+  "SEC-09": {
+    "wynik": "zaliczony",
+    "brama": {
+      "edge": "MAINT",
+      "dr": "UP"
+    },
+    "zapisy_na_starym_primary_po_decyzji": "0",
+    "osrodek_ostatnich_zapisow": [
+      "dr"
+    ]
+  },
+  "zaliczony": true,
+  "wynik": "zaliczony"
+}

@@ -1,0 +1,5 @@
+[2026-12-27T16:28:43.671Z] [S5] przebieg 2026-12-27T16-28-43Z-S5, ziarno 357305505 — log: /praca/feniks/evidence/DR-01/2026-12-27T16-26-54Z/chaos/2026-12-27T16-28-43Z-S5/wstrzykniecia.jsonl
+[2026-12-27T16:28:43.943Z] [S5] docker kill --signal KILL feniks-app-primary-1 feniks-db-primary-1
+[2026-12-27T16:28:47.340Z] [S5] koniec: awaria — stan awarii pozostaje do decyzji operatora (DR-01: przełączenie RB-01) (katalog: /praca/feniks/evidence/DR-01/2026-12-27T16-26-54Z/chaos/2026-12-27T16-28-43Z-S5)
+[2026-12-27T16:28:47.340Z] [S5]   przywracanie: DR-01: make failover REASON="S5" — RB-01; po przełączeniu brama trzyma Edge w MAINT, więc stary db-primary nie dostaje ruchu, a do pracy może wrócić wyłącznie jako replika (RB-04)
+[2026-12-27T16:28:47.340Z] [S5]   przywracanie: laboratorium bez przełączenia: docker compose up -d app-primary db-primary (ten sam wolumen; PostgreSQL odtworzy się po awarii, replika połączy się ponownie)
