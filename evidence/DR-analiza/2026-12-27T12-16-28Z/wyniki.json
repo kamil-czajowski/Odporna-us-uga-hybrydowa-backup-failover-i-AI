@@ -1,0 +1,103 @@
+{
+  "wygenerowano": "2026-12-27T12:16:28.046Z",
+  "testy": {
+    "DR-01": {
+      "przebiegi": 6,
+      "zaliczone": 6,
+      "statystyki": {
+        "rto_calkowite_s": {
+          "n": 6,
+          "min": 37.977,
+          "mediana": 41.45,
+          "p90": 43.515,
+          "max": 43.515
+        },
+        "rto_techniczne_s": {
+          "n": 6,
+          "min": 3.823,
+          "mediana": 4.682,
+          "p90": 5.303,
+          "max": 5.303
+        },
+        "TTD_s": {
+          "n": 6,
+          "min": 32.942,
+          "mediana": 37.3695,
+          "p90": 38.456,
+          "max": 38.456
+        },
+        "rpo_s": {
+          "n": 6,
+          "min": 0.0,
+          "mediana": 0.0,
+          "p90": 0.0,
+          "max": 0.0
+        },
+        "utracone": {
+          "n": 6,
+          "min": 0,
+          "mediana": 0.0,
+          "p90": 0,
+          "max": 0
+        }
+      },
+      "katalogi": [
+        "evidence/DR-01/2026-12-12T13-52-07Z",
+        "evidence/DR-01/2026-12-12T13-55-02Z",
+        "evidence/DR-01/2026-12-12T13-57-56Z",
+        "evidence/DR-01/2026-12-27T12-01-22Z",
+        "evidence/DR-01/2026-12-27T12-04-14Z",
+        "evidence/DR-01/2026-12-27T12-07-06Z"
+      ]
+    },
+    "DR-02": {
+      "przebiegi": 6,
+      "zaliczone": 6,
+      "statystyki": {
+        "rto_calkowite_s": {
+          "n": 6,
+          "min": 19.191,
+          "mediana": 23.0855,
+          "p90": 26.15,
+          "max": 26.15
+        },
+        "rto_techniczne_s": {
+          "n": 6,
+          "min": 8.329,
+          "mediana": 11.8155,
+          "p90": 15.164,
+          "max": 15.164
+        },
+        "rpo_s": {
+          "n": 6,
+          "min": 0.0,
+          "mediana": 0.0,
+          "p90": 0.0,
+          "max": 0.0
+        },
+        "utracone": {
+          "n": 6,
+          "min": 0,
+          "mediana": 0.0,
+          "p90": 0,
+          "max": 0
+        },
+        "odrzucone_po_incydencie": {
+          "n": 6,
+          "min": 10,
+          "mediana": 11.0,
+          "p90": 11,
+          "max": 11
+        }
+      },
+      "katalogi": [
+        "evidence/DR-02/2026-12-12T13-21-46Z",
+        "evidence/DR-02/2026-12-12T14-00-46Z",
+        "evidence/DR-02/2026-12-12T14-02-54Z",
+        "evidence/DR-02/2026-12-27T12-09-59Z",
+        "evidence/DR-02/2026-12-27T12-12-09Z",
+        "evidence/DR-02/2026-12-27T12-14-21Z"
+      ]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{"czas": "2026-12-27T12:10:36.099Z", "procedura": "DR-02/1", "krok": "srodowisko", "wynik": "ok", "operator": "regresja M6", "opis": "down -v, make up, make seed w 25 s"}
+{"czas": "2026-12-27T12:11:36.370Z", "procedura": "DR-02/1", "krok": "rozgrzewka", "wynik": "ok", "operator": "regresja M6", "opis": "70 potwierdzonych zapisów kontrolnych przed awarią"}
+{"czas": "2026-12-27T12:11:37.800Z", "procedura": "DR-02/1", "krok": "awaria", "wynik": "ok", "operator": "regresja M6", "opis": "S6: uszkodzenie zamówień, xid 865", "T_fail": "2026-12-27T12:11:36.970Z"}
+{"czas": "2026-12-27T12:12:01.214Z", "procedura": "DR-02/1", "krok": "odtworzenie", "wynik": "ok", "operator": "regresja M6", "kod": 0}
+{"czas": "2026-12-27T12:12:09.716Z", "procedura": "DR-02/1", "krok": "pomiar", "wynik": "ok", "operator": "regresja M6", "opis": "RTO całk. 21.711 s, RPO (sprzed incydentu) 0.0 s, utracone 0, odrzucone po incydencie 11"}

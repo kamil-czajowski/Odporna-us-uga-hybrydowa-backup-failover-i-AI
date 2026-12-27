@@ -1,0 +1,6 @@
+python3 scripts/verify_backup.py
+[2026-12-27T11:58:55.978Z] [RB-05] archiwizacja_segmentu: ok — segment 00000001000000000000001E zarchiwizowany
+[2026-12-27T11:58:59.619Z] [RB-05] pgbackrest_verify: ok
+[2026-12-27T11:59:02.185Z] [RB-05] odtworzenie: ok — najnowsza kopia + WAL do końca archiwum w 2.32 s
+[2026-12-27T11:59:02.997Z] [RB-05] walidacja: ok
+RB-05: zaliczony — /tmp/feniks-int02.UX2sMW/feniks/evidence/RB-05/2026-12-27T11-58-55Z/report.json

@@ -1,0 +1,13 @@
+[2026-12-27T12:13:57.063Z] [RB-02] wstrzymanie_zapisow: ok — oba serwery w MAINT — klienci dostają 503
+[2026-12-27T12:13:57.124Z] [RB-02] dowody: ok — log db-primary zapisany; stary wolumen zostanie skopiowany przed podmianą
+[2026-12-27T12:13:57.124Z] [RB-02] cel: ok
+[2026-12-27T12:13:57.469Z] [RB-02] archiwizacja_segmentu: ok — segment 000000010000000000000010 zarchiwizowany
+[2026-12-27T12:14:00.910Z] [RB-02] odtworzenie: ok — pgbackrest restore --type=xid --target=862 --target-exclusive --target-action=promote do verifier-pgdata
+[2026-12-27T12:14:02.014Z] [RB-02] walidacja: ok
+[2026-12-27T12:14:04.184Z] [RB-02] podmiana_wolumenu: ok — stary katalog zachowany w feniks_edge-pgdata-przed-pitr-20261227T121356Z
+[2026-12-27T12:14:04.569Z] [RB-02] historia_linii_czasu: ok
+[2026-12-27T12:14:09.610Z] [RB-02] usluga_dziala: ok — Edge z odtworzonymi danymi; zamówienie testowe 201
+[2026-12-27T12:14:10.485Z] [RB-02] odbudowa_repliki: ok — db-replica sklonowana z nowej bazy głównej, streaming
+[2026-12-27T12:14:12.478Z] [RB-02] kopia_pelna: ok
+[2026-12-27T12:14:12.478Z] [RB-02] koniec: ok — RTO techniczne (skrypt) 12.988 s
+RB-02: przywrocono — /tmp/feniks-int02.UX2sMW/feniks/evidence/DR-02/2026-12-27T12-12-09Z/rb02/report.json

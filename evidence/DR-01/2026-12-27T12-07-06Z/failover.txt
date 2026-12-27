@@ -1,0 +1,9 @@
+[2026-12-27T12:09:21.618Z] [RB-01] decyzja: ok — powód: DR-01 przebieg 3: AL-02 EdgeSiteDown
+[2026-12-27T12:09:22.110Z] [RB-01] odgrodzenie: ok — edge MAINT w bramie, usługi Edge zatrzymane
+[2026-12-27T12:09:22.183Z] [RB-01] stan_repliki: ok
+[2026-12-27T12:09:22.429Z] [RB-01] promocja: ok — pg_promote(true, 60) jako dr_operator
+[2026-12-27T12:09:22.505Z] [RB-01] klucz_archiwizacji: ok — archive-push w DR kluczem pgbr-writer-dr
+[2026-12-27T12:09:25.050Z] [RB-01] dr_w_bramie: ok
+[2026-12-27T12:09:25.205Z] [RB-01] test_dymny: ok — POST /api/v1/orders przez bramę: 201, zamówienie 200001
+[2026-12-27T12:09:25.206Z] [RB-01] koniec: ok — usługa w DR; RTO techniczne (skrypt) 3.588 s
+Raport: evidence/DR-01/2026-12-27T12-07-06Z/rb01/report.json

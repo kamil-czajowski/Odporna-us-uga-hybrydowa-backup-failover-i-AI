@@ -1,0 +1,26 @@
+{
+  "procedura": "RB-01",
+  "powod": "DR-01 przebieg 1: AL-02 EdgeSiteDown",
+  "operator": "regresja M6",
+  "kroki_s": {
+    "odgrodzenie": 0.495,
+    "stan_repliki": 0.076,
+    "promocja": 0.246,
+    "dr_w_bramie": 3.741,
+    "test_dymny": 0.16
+  },
+  "T_decision": "2026-12-27T12:03:35.759Z",
+  "replika_przed_promocja": {
+    "odebrany_lsn": "0/F0004E0",
+    "odtworzony_lsn": "0/F0004E0",
+    "ostatnia_transakcja": "2026-12-27T12:02:57.831474+00:00"
+  },
+  "T_promoted": "2026-12-27T12:03:36.577Z",
+  "T_dr_up": "2026-12-27T12:03:40.329Z",
+  "T_smoke_ok": "2026-12-27T12:03:40.556Z",
+  "zamowienie_testowe": 200001,
+  "rto_techniczne_skrypt_s": 4.798,
+  "czas_calkowity_skryptu_s": 4.929,
+  "wynik": "przywrocono",
+  "po_przelaczeniu": "Edge odgrodzony (MAINT) — wraca wyłącznie jako replika (RB-04); kopie w DR i failback: US-27 (Should)"
+}

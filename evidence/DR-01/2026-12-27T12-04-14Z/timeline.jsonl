@@ -1,0 +1,7 @@
+{"czas": "2026-12-27T12:04:52.569Z", "procedura": "DR-01/2", "krok": "srodowisko", "wynik": "ok", "operator": "regresja M6", "opis": "down -v, make up, make seed w 26 s"}
+{"czas": "2026-12-27T12:05:52.724Z", "procedura": "DR-01/2", "krok": "rozgrzewka", "wynik": "ok", "operator": "regresja M6", "opis": "69 potwierdzonych zapisów kontrolnych przed awarią"}
+{"czas": "2026-12-27T12:05:56.166Z", "procedura": "DR-01/2", "krok": "awaria", "wynik": "ok", "operator": "regresja M6", "opis": "S5: docker kill app-primary, db-primary", "T_fail": "2026-12-27T12:05:52.866Z"}
+{"czas": "2026-12-27T12:06:25.807Z", "procedura": "DR-01/2", "krok": "wykrycie", "wynik": "ok", "operator": "regresja M6", "opis": "AL-02 EdgeSiteDown firing", "T_detect": "2026-12-27T12:06:25.807Z"}
+{"czas": "2026-12-27T12:06:30.771Z", "procedura": "DR-01/2", "krok": "przelaczenie", "wynik": "ok", "operator": "regresja M6", "kod": 0}
+{"czas": "2026-12-27T12:06:43.467Z", "procedura": "DR-01/2", "krok": "pomiar", "wynik": "ok", "operator": "regresja M6", "opis": "RTO całk. 37.977 s, techn. 5.035 s, RPO 0.0 s, utracone 0"}
+{"czas": "2026-12-27T12:07:06.141Z", "procedura": "DR-01/2", "krok": "SEC-09", "wynik": "zaliczony", "operator": "regresja M6", "brama": {"edge": "MAINT", "dr": "UP"}, "zapisy_na_starym_primary_po_decyzji": "0", "osrodek_ostatnich_zapisow": ["dr"]}

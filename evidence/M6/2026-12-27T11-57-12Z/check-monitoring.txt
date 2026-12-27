@@ -1,0 +1,20 @@
+Checking prometheus.yml
+ SUCCESS: prometheus.yml is valid prometheus config file syntax
+
+PASS  promtool check config
+Checking /etc/prometheus/rules/feniks-ai.yml
+  SUCCESS: 2 rules found
+
+Checking /etc/prometheus/rules/feniks-reaktywne.yml
+  SUCCESS: 6 rules found
+
+PASS  promtool check rules
+Processing test file: rules_test.yml
+  SUCCESS
+
+PASS  promtool test rules
+  d1-ciaglosc-dzialania.json: D1 — Ciągłość działania, paneli 24
+PASS  dashboardy: poprawny JSON, uid, źródło danych
+PASS  reguły Must: AL-01, 02, 04, 07, 11, 12, 13
+PASS  ai-predictor: honor_labels (site="edge" z metryki)
+Wynik: 6 PASS, 0 FAIL

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" font-family="sans-serif" font-size="11">
+<rect width="760" height="300" fill="white"/>
+<text x="50" y="20" font-size="13">RTO na przebieg [s] — ● całkowite, ○ techniczne</text>
+<line x1="50" y1="250" x2="710" y2="250" stroke="#444"/>
+<line x1="50" y1="50" x2="50" y2="250" stroke="#444"/>
+<line x1="50" y1="76.1" x2="710" y2="76.1" stroke="#c33" stroke-dasharray="4 3"/><text x="713" y="80.1" fill="#c33">60 s</text>
+<text x="44" y="254.0" text-anchor="end" fill="#666">0</text>
+<text x="44" y="225.0" text-anchor="end" fill="#666">10</text>
+<text x="44" y="196.0" text-anchor="end" fill="#666">20</text>
+<text x="44" y="167.0" text-anchor="end" fill="#666">30</text>
+<text x="44" y="138.1" text-anchor="end" fill="#666">40</text>
+<text x="44" y="109.1" text-anchor="end" fill="#666">50</text>
+<text x="44" y="80.1" text-anchor="end" fill="#666">60</text>
+<circle cx="77.5" cy="126.3" r="5" fill="#1f6fb4"/>
+<circle cx="77.5" cy="234.6" r="5" fill="white" stroke="#1f6fb4" stroke-width="2"/>
+<text x="77.5" y="266" text-anchor="middle">DR-01 #1</text>
+<circle cx="132.5" cy="123.9" r="5" fill="#1f6fb4"/>
+<circle cx="132.5" cy="235.3" r="5" fill="white" stroke="#1f6fb4" stroke-width="2"/>
+<text x="132.5" y="266" text-anchor="middle">DR-01 #2</text>
+<circle cx="187.5" cy="138.6" r="5" fill="#1f6fb4"/>
+<circle cx="187.5" cy="237.5" r="5" fill="white" stroke="#1f6fb4" stroke-width="2"/>
+<text x="187.5" y="266" text-anchor="middle">DR-01 #3</text>
+<circle cx="242.5" cy="129.2" r="5" fill="#1f6fb4"/>
+<circle cx="242.5" cy="237.6" r="5" fill="white" stroke="#1f6fb4" stroke-width="2"/>
+<text x="242.5" y="266" text-anchor="middle">DR-01 #4</text>
+<circle cx="297.5" cy="139.9" r="5" fill="#1f6fb4"/>
+<circle cx="297.5" cy="235.4" r="5" fill="white" stroke="#1f6fb4" stroke-width="2"/>
+<text x="297.5" y="266" text-anchor="middle">DR-01 #5</text>
+<circle cx="352.5" cy="130.5" r="5" fill="#1f6fb4"/>
+<circle cx="352.5" cy="238.9" r="5" fill="white" stroke="#1f6fb4" stroke-width="2"/>
+<text x="352.5" y="266" text-anchor="middle">DR-01 #6</text>
+<circle cx="407.5" cy="179.1" r="5" fill="#d97706"/>
+<circle cx="407.5" cy="211.9" r="5" fill="white" stroke="#d97706" stroke-width="2"/>
+<text x="407.5" y="266" text-anchor="middle">DR-02 #1</text>
+<circle cx="462.5" cy="189.7" r="5" fill="#d97706"/>
+<circle cx="462.5" cy="222.7" r="5" fill="white" stroke="#d97706" stroke-width="2"/>
+<text x="462.5" y="266" text-anchor="middle">DR-02 #2</text>
+<circle cx="517.5" cy="174.2" r="5" fill="#d97706"/>
+<circle cx="517.5" cy="206.0" r="5" fill="white" stroke="#d97706" stroke-width="2"/>
+<text x="517.5" y="266" text-anchor="middle">DR-02 #3</text>
+<circle cx="572.5" cy="187.1" r="5" fill="#d97706"/>
+<circle cx="572.5" cy="218.5" r="5" fill="white" stroke="#d97706" stroke-width="2"/>
+<text x="572.5" y="266" text-anchor="middle">DR-02 #4</text>
+<circle cx="627.5" cy="179.1" r="5" fill="#d97706"/>
+<circle cx="627.5" cy="213.0" r="5" fill="white" stroke="#d97706" stroke-width="2"/>
+<text x="627.5" y="266" text-anchor="middle">DR-02 #5</text>
+<circle cx="682.5" cy="194.4" r="5" fill="#d97706"/>
+<circle cx="682.5" cy="225.9" r="5" fill="white" stroke="#d97706" stroke-width="2"/>
+<text x="682.5" y="266" text-anchor="middle">DR-02 #6</text>
+</svg>
