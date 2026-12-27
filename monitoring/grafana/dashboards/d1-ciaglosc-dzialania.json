@@ -1027,7 +1027,7 @@
     },
     {
       "type": "row",
-      "title": "Ryzyko AI",
+      "title": "Ryzyko AI i alerty",
       "id": 13,
       "collapsed": false,
       "gridPos": {
@@ -1138,10 +1138,9 @@
       }
     },
     {
-      "type": "timeseries",
-      "title": "Predyktor — czas oceny i świeżość",
-      "description": "AL-16: predyktor nie działa lub nie liczy od 60 s.",
-      "id": 15,
+      "type": "table",
+      "title": "Alerty aktywne i oczekujące",
+      "id": 23,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1158,50 +1157,90 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "time() - feniks_predictor_last_run_timestamp_seconds",
-          "legendFormat": "sekundy od ostatniej oceny",
-          "refId": "A"
-        },
+          "expr": "max by (alert_id, alertname, alertstate) (ALERTS{alertname!=\"Watchdog\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "rate(feniks_predictor_inference_seconds_sum[5m]) / rate(feniks_predictor_inference_seconds_count[5m])",
-          "legendFormat": "średni czas oceny",
-          "refId": "B"
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true
+            },
+            "indexByName": {
+              "alert_id": 0,
+              "alertname": 1,
+              "alertstate": 2
+            },
+            "renameByName": {
+              "alert_id": "ID",
+              "alertname": "alert",
+              "alertstate": "stan"
+            }
+          }
         }
       ],
       "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false,
-            "lineInterpolation": "stepAfter",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "stan"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "firing": {
+                        "color": "red",
+                        "text": "firing"
+                      },
+                      "pending": {
+                        "color": "orange",
+                        "text": "pending"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
           },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "unit": "s"
-        },
-        "overrides": []
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 75
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
+        "showHeader": true
       }
     },
     {
@@ -1784,7 +1823,7 @@
     },
     {
       "type": "row",
-      "title": "Alerty",
+      "title": "Predyktor AI",
       "id": 22,
       "collapsed": false,
       "gridPos": {
@@ -1796,9 +1835,10 @@
       "panels": []
     },
     {
-      "type": "table",
-      "title": "Alerty aktywne i oczekujące",
-      "id": 23,
+      "type": "timeseries",
+      "title": "Predyktor — czas oceny i świeżość",
+      "description": "AL-16: predyktor nie działa lub nie liczy od 60 s.",
+      "id": 15,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1815,76 +1855,50 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "ALERTS{alertname!=\"Watchdog\"}",
-          "legendFormat": "",
-          "refId": "A",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        }
-      ],
-      "transformations": [
+          "expr": "time() - feniks_predictor_last_run_timestamp_seconds",
+          "legendFormat": "sekundy od ostatniej oceny",
+          "refId": "A"
+        },
         {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true,
-              "Value": true,
-              "__name__": true,
-              "feniks_env": true,
-              "instance": true,
-              "job": true
-            },
-            "indexByName": {
-              "alert_id": 0,
-              "alertname": 1,
-              "alertstate": 2,
-              "severity": 3,
-              "site": 4,
-              "kind": 5
-            }
-          }
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "rate(feniks_predictor_inference_seconds_sum[5m]) / rate(feniks_predictor_inference_seconds_count[5m])",
+          "legendFormat": "średni czas oceny",
+          "refId": "B"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "alertstate"
-            },
-            "properties": [
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-background"
-                }
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "firing": {
-                        "color": "red",
-                        "text": "firing"
-                      },
-                      "pending": {
-                        "color": "orange",
-                        "text": "pending"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          }
-        ]
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "s"
+        },
+        "overrides": []
       },
       "options": {
-        "showHeader": true
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       }
     }
   ]
