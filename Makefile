@@ -2,7 +2,7 @@
 # Wymagania hosta: Docker z Compose v2, Python 3.12+ (chaos/, scripts/), openssl, bash.
 # Katalog sekretów: FENIKS_SECRETS_DIR (domyślnie ./secrets; tworzy go scripts/init-secrets.sh); profile:
 # COMPOSE_PROFILES. Role PostgreSQL powstają przy inicjalizacji bazy (db/init/10-roles.sh), bucket — w make up.
-# Cele Should (failback, reset, rotate-secrets) przeniesiono do US-61 (ADR-012); verify i test-dr doszły w M5.
+# Cele Should (failback, reset, rotate-secrets) to US-61 (ADR-012); verify i test-dr doszły w M5, audit i test-int02 w M6.
 
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
@@ -13,7 +13,10 @@ export FENIKS_SECRETS_DIR ?= ./secrets
 # sam), więc po restarcie Dockera albo w nowym terminalu `docker compose …` i `make …` trafiają w ten sam
 # stos bez ręcznego export. Zmienne środowiskowe mają pierwszeństwo przed .env (np. w scripts/dr_test.py).
 STACK_ENV_PROFILES := $(shell [ -f .env ] && sed -n 's/^COMPOSE_PROFILES=//p' .env)
-export COMPOSE_PROFILES ?= $(or $(STACK_ENV_PROFILES),core,monitoring)
+# Domyślne profile w osobnej zmiennej: przecinki wpisane wprost w $(or …) rozdzielają argumenty funkcji
+# i zostawało samo „core”, czyli środowisko bez monitoringu (usterka D-06, wykryta testem INT-02).
+DEFAULT_PROFILES := core,monitoring
+export COMPOSE_PROFILES ?= $(or $(STACK_ENV_PROFILES),$(DEFAULT_PROFILES))
 COMPOSE := docker compose
 PYTHON ?= python3
 TYPE ?= full
@@ -42,7 +45,7 @@ DEMO_M5_PROFILES := core,monitoring,ai,test
 AI_RUN = $(COMPOSE) run --rm --no-deps --user "$$(id -u):$$(id -g)" -e HOME=/tmp \
   -v ./ai:/srv -v ./evidence:/evidence ai-predictor
 
-.PHONY: help init up down stop start seed status backup failover restore verify test-dr test-sec dr-report chaos test demo demo-m5 ai-collect ai-export ai-train ai-plot
+.PHONY: help init up down stop start seed status backup failover restore verify test-dr test-sec audit test-int02 dr-report chaos test demo demo-m5 ai-collect ai-export ai-train ai-plot
 
 help: ## lista poleceń
 	@awk 'BEGIN { FS = ":.*## " } /^[a-z0-9-]+:.*## / { printf "  make %-10s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -99,6 +102,12 @@ test-sec: ## SEC-01, 02, 04, 10, 12 na żywo i SEC-06 (pytest); dowody w evidenc
 	tests/security/check-sec.sh $$d > $$d/check-sec.txt 2>&1 || rc=$$?; cat $$d/check-sec.txt; \
 	$(PYTHON) -m pytest tests/security -ra > $$d/sec06-pytest.txt 2>&1 || rc=$$?; tail -3 $$d/sec06-pytest.txt; \
 	(cd $$d && shasum -a 256 *.txt > SHA256SUMS); echo "Dowody: $$d"; exit $$rc
+
+audit: ## US-33 — przegląd konfiguracji działającego środowiska (docs/15); dowody w evidence/US-33/<czas>
+	$(PYTHON) scripts/config_review.py
+
+test-int02: ## INT-02 — środowisko od zera w kontenerze z pustym Dockerem, limit 15 min; dowody w evidence/INT-02
+	tests/infra/int-02.sh --kontener
 
 dr-report: ## US-51 — statystyki RTO/RPO z evidence/DR-0*/ (tabela do dokumentu 06, wykres) → evidence/DR-analiza
 	$(PYTHON) scripts/dr_report.py

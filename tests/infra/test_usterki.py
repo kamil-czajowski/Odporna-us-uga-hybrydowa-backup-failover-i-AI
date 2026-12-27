@@ -2,13 +2,19 @@
 
 D-03 — po nagłej awarii Edge klient czekał ok. 20 s na 503 (limity połączenia w bramie);
 D-04 — panel „Ośrodek, który potwierdza zapisy kontrolne” na D1 był zawsze zielony;
-D-05 — PostgreSQL nie zapisywał śladu zmian danych, którego wymaga SR-10 (dokumenty 02, 04 i 05).
+D-05 — PostgreSQL nie zapisywał śladu zmian danych, którego wymaga SR-10 (dokumenty 02, 04 i 05);
+D-06 — `make up` bez pliku .env uruchamiał tylko profil core, bez monitoringu (wykryte testem INT-02).
 """
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 HAPROXY = (ROOT / "gateway" / "haproxy.cfg").read_text(encoding="utf-8")
@@ -65,3 +71,19 @@ def test_d05_sekrety_nie_trafiaja_do_logu_zmian():
         tresc = (ROOT / "db" / "init" / nazwa).read_text(encoding="utf-8")
         assert tresc.index("SET log_statement = 'none';") < min(
             i for i in (tresc.find("CREATE ROLE app_rw LOGIN"), tresc.find("INSERT INTO api_keys")) if i > 0), nazwa
+
+
+@pytest.mark.skipif(shutil.which("make") is None, reason="brak make")
+@pytest.mark.parametrize("env_stosu, oczekiwane", [
+    (None, "core,monitoring"),
+    ("COMPOSE_PROFILES=core,monitoring,ai,test\n", "core,monitoring,ai,test"),
+])
+def test_d06_domyslne_profile_make(tmp_path, env_stosu, oczekiwane):
+    # Kopia Makefile w pustym katalogu, bo .env z make demo w repozytorium zmieniałby wynik.
+    shutil.copy(ROOT / "Makefile", tmp_path)
+    if env_stosu:
+        (tmp_path / ".env").write_text(env_stosu, encoding="utf-8")
+    srodowisko = {k: v for k, v in os.environ.items() if k not in ("COMPOSE_PROFILES", "MAKEFLAGS", "MAKELEVEL")}
+    wynik = subprocess.run(["make", "-s", "-f", "Makefile", "-f", "-", "pokaz"], cwd=tmp_path, env=srodowisko,
+                           input="pokaz:\n\t@echo $$COMPOSE_PROFILES\n", capture_output=True, text=True, check=True)
+    assert wynik.stdout.strip() == oczekiwane

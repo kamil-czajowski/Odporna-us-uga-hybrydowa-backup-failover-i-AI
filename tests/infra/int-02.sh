@@ -86,8 +86,16 @@ unset COMPOSE_FILE COMPOSE_PROFILES FENIKS_SECRETS_DIR COMPOSE_PROJECT_NAME
 # shellcheck disable=SC2207 # nazwy obrazów bez spacji; bez mapfile, bo macOS ma bash 3.2
 OBRAZY=($(docker compose --profile core --profile monitoring config --images 2>/dev/null | sort -u))
 byly=0; for o in "${OBRAZY[@]}"; do docker image inspect "$o" >/dev/null 2>&1 && byly=$((byly + 1)); done
+uslugi() { # po make up działają wszystkie usługi profili core i monitoring (usterka D-06)
+    local brak
+    brak=$(comm -23 <(docker compose --profile core --profile monitoring config --services | sort) \
+                    <(docker compose --profile '*' ps --services --status running | sort) | tr '\n' ' ')
+    [ -z "$brak" ] || { echo "nie działają usługi: $brak"; return 1; }
+    echo "działają wszystkie usługi profili core i monitoring"
+}
 etap init make init
 etap up make up
+etap uslugi uslugi
 etap seed make seed
 etap INT-01 tests/infra/check-e2e.sh
 RAZEM=$(diff_s "$T0" "$(now)")
