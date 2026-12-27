@@ -1,0 +1,36 @@
+d3977cb feat(ai): ocena modelu, który nie działał podczas przebiegów (US-52)
+15:26:02
+stos rc=0 15:26:27
+RB-05: zaliczony — /praca/feniks/evidence/RB-05/2026-12-27T15-26-27Z/report.json
+== 1. zapytanie o klucz API dłuższe niż 500 ms (tabela api_keys zablokowana na 1,5 s)
+API: 200 po 1.066430 s
+2026-12-27 15:26:36.468 UTC [198] app_rw@orders 10.207.4.4 LOG:  duration: 1049.570 ms  parse <unnamed>: SELECT client FROM api_keys WHERE key_sha256 = $1 AND revoked_at IS NULL
+wystąpienia pełnego skrótu w logu bazy: 0
+== 2. zatrzymane: pg-exporter-dr i blackbox
+15:26:37
+alert: AL-12 pending
+alert: AL-16 pending
+(koniec listy alertów) 15:28:18
+0 ai-predictor mgmt ai-predictor:8000
+0 blackbox dr https://app-standby:8443/health/live
+0 blackbox dr https://app-standby:8443/health/ready
+0 blackbox edge https://app-primary:8443/health/ready
+0 blackbox global https://gateway:443/health/ready
+0 blackbox-exporter mgmt blackbox:9115
+0 pg-exporter-dr dr pg-exporter-dr:9187
+0 rpo-probe client rpo-probe:9101
+1 alloy mgmt alloy:12345
+1 app-primary edge app-primary:8443
+1 app-standby dr app-standby:8443
+1 gateway global gateway:8404
+1 node-exporter-dr dr node-exporter-dr:9100
+1 node-exporter-edge edge node-exporter-edge:9100
+1 pg-exporter-edge edge pg-exporter-edge:9187
+1 prometheus mgmt localhost:9090
+audyt rc=1
+K-17  zgodne      wartości sekretów i skrótów kluczy nie ma w logach kontenerów — szukano 19 wartości w 3405 wierszach z 14 kontenerów
+K-39  zgodne      reguły alertów Must wczytane i bez błędów — 8 reguł: AL-01, AL-02, AL-04, AL-07, AL-11, AL-12, AL-13, AL-16
+K-40  NIEZGODNE   Prometheus zbiera metryki ze wszystkich działających usług — 10 celów Prometheusa, nie działają: blackbox, blackbox, blackbox, blackbox, blackbox-exporter
+K-41  odstępstwo  dashboard D1 ma dane dla pięciu elementów z FR-08 — bez danych: ryzyko AI — uruchom make verify i profil ai
+WYNIK przeglądu: 39 zgodnych, 6 odstępstw, 1 NIEZGODNYCH — /dziennik/przed/audyt
+KONIEC przed 15:28:32

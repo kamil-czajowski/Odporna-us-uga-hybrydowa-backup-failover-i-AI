@@ -1,0 +1,30 @@
+16:16:59  T0
+16:19:29  ŁĄCZE ODCIĘTE
+16:20:02  ALERT PredictedFailureRisk pending
+16:20:28  ALERT ReplicationLagHigh pending
+16:21:04  ALERT PredictedFailureRisk firing
+16:21:04  alert PredictedFailureRisk pending — koniec
+16:21:27  ALERT ReplicationLagHigh firing
+16:21:27  alert ReplicationLagHigh pending — koniec
+16:21:59  POKAZ 1
+16:24:13  ALERT WalArchiveStale pending
+16:24:29  CTRL+C
+16:24:29  S1 zakończony
+16:24:42  alert ReplicationLagHigh firing — koniec
+16:24:59  alert WalArchiveStale pending — koniec
+16:25:02  alert PredictedFailureRisk firing — koniec
+16:25:04  POKAZ 2
+16:25:11  ALERT ServiceDownViaGateway pending
+16:25:11  ALERT EdgeSiteDown pending
+16:25:26  ALERT ServiceDownViaGateway firing
+16:25:26  alert ServiceDownViaGateway pending — koniec
+16:25:41  ALERT EdgeSiteDown firing
+16:25:41  alert EdgeSiteDown pending — koniec
+16:25:41  AL-02 jest
+16:25:50  po failover
+16:25:56  alert ServiceDownViaGateway firing — koniec
+16:26:10  alert EdgeSiteDown firing — koniec
+16:26:13  ALERT ReplicationLagHigh pending
+16:26:15  POKAZ 3
+16:26:32  ALERT PredictedFailureRisk pending
+16:26:37  KONIEC

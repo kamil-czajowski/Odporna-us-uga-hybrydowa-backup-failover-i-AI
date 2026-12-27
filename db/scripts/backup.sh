@@ -25,6 +25,7 @@ start=$(date +%s)
 log "start: kopia $type"
 if pgbackrest --stanza=feniks --type="$type" backup; then
     log "koniec: kopia $type — OK ($(($(date +%s) - start)) s)"
+    backup-metrics.sh || log "UWAGA: metryki kopii dla D1 niezapisane (kopia jest poprawna)" >&2
 else
     rc=$?
     log "koniec: kopia $type — BŁĄD (kod $rc)" >&2

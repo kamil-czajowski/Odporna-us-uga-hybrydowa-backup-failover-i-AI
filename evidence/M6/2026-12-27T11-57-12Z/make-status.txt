@@ -1,0 +1,73 @@
+scripts/status.sh
+
+== Usługi
+SERVICE              STATUS
+ai-predictor         Up About a minute
+alloy                Up 5 minutes
+app-primary          Up 5 minutes (healthy)
+app-standby          Up 5 minutes (healthy)
+backup-scheduler     Up 5 minutes (healthy)
+blackbox             Up 5 minutes
+db-primary           Up 5 minutes (healthy)
+db-replica           Up 5 minutes (healthy)
+gateway              Up 5 minutes (healthy)
+grafana              Up 5 minutes
+node-exporter-dr     Up 5 minutes
+node-exporter-edge   Up 5 minutes
+object-storage       Up 5 minutes
+pg-exporter-dr       Up 5 minutes
+pg-exporter-edge     Up 5 minutes
+prometheus           Up 5 minutes
+rpo-probe            Up About a minute
+vpn-link             Up 5 minutes (healthy)
+
+== Brama (backend be_orders)
+serwer stan    health-check adres              rola
+edge   UP      L7OK         10.207.3.3:8443    główny
+dr     DOWN    L7STS        10.207.7.3:8443    zapasowy
+
+== Replikacja Edge → DR (db-primary, pg_stat_replication)
+  replika   |   stan    | zaległość |   opóźnienie    
+------------+-----------+-----------+-----------------
+ db-replica | streaming | 0 bytes   | 00:00:00.001314
+
+      db_replica       | od_ostatniej_transakcji 
+-----------------------+-------------------------
+ replika (hot standby) | 00:00:00.572662
+
+
+== Kopie (pgBackRest, repozytorium S3 w DR)
+stanza: feniks
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (18): 000000010000000000000016/00000001000000000000001F
+
+        full backup: 20261227-115828F
+            timestamp start/stop: 2026-12-27 11:58:28+00 / 2026-12-27 11:58:31+00
+            wal start/stop: 000000010000000000000016 / 000000010000000000000017
+            database size: 126.9MB, database backup size: 126.9MB
+            repo1: backup set size: 19MB, backup size: 19MB
+
+        full backup: 20261227-115831F
+            timestamp start/stop: 2026-12-27 11:58:31+00 / 2026-12-27 11:58:33+00
+            wal start/stop: 000000010000000000000018 / 000000010000000000000019
+            database size: 126.9MB, database backup size: 126.9MB
+            repo1: backup set size: 19MB, backup size: 19MB
+
+        full backup: 20261227-115833F
+            timestamp start/stop: 2026-12-27 11:58:33+00 / 2026-12-27 11:58:35+00
+            wal start/stop: 00000001000000000000001A / 00000001000000000000001B
+            database size: 126.9MB, database backup size: 126.9MB
+            repo1: backup set size: 19MB, backup size: 19MB
+
+== Dane startowe (złota suma kontrolna)
+ seed | customers | products | orders | order_items |                             checksum                             |         generated_at          
+------+-----------+----------+--------+-------------+------------------------------------------------------------------+-------------------------------
+   42 |      2000 |      500 | 200000 |      593244 | acae3e380763962be279e86e67b88eafc781d54295f397073bbe5c58a76c08cd | 2026-12-27 11:55:28.004309+00
+
+
+== Test odtworzenia (RB-05, make verify)
+ostatni wynik: zaliczony, kopia 20261227-115833F, odtworzenie 2.32 s, koniec 2026-12-27T11:59:03.143Z
+dowód: evidence/RB-05/2026-12-27T11-58-55Z/

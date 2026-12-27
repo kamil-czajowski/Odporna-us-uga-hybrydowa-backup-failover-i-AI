@@ -11,7 +11,10 @@ Zmiany względem PoC-3 (nazwy metryk sprawdzone na działającym środowisku 11.
 - bez `req_rate` (liczba żądań): w przebiegach laboratoryjnych nie ma ruchu użytkowników, więc metryka
   liczy wyłącznie kontrole zdrowia (sondy blackbox, kontrole HAProxy, /metrics). Ich tempo zmieniało się
   w chwili odcięcia łącza i model z 11.12.2026 oparł się niemal wyłącznie na tym artefakcie (ważność
-  permutacyjna). Wraca, gdy przebiegi dostaną ruch z loadgen (profil PERF-01).
+  permutacyjna). Wraca, gdy przebiegi dostaną ruch z loadgen (profil PERF-01);
+- bez `pg_conn` (liczba połączeń z bazą) od 27.12.2026, usterka D-12: pula aplikacji sama zamyka połączenie
+  nieużywane przez 10 min, a model z M4 brał ten spadek za zapowiedź awarii i w 2-godzinnym przebiegu bez
+  awarii dawał fałszywe alarmy. Wyniki walidacji bez tego sygnału są takie same (dok. 08, §10.1).
 """
 
 from __future__ import annotations
@@ -30,7 +33,6 @@ METRICS: dict[str, tuple[str, str, str]] = {
                 f" / sum(rate(http_requests_total{{{APP}}}[1m]))", "1", "odsetek odpowiedzi 5xx"),
     "mem": ('max(process_resident_memory_bytes{job="app-primary"})', "B", "pamięć procesu aplikacji"),
     "cpu": ('max(rate(process_cpu_seconds_total{job="app-primary"}[1m]))', "rdzenie", "CPU procesu aplikacji"),
-    "pg_conn": ('sum(pg_stat_activity_count{site="edge"})', "1", "liczba połączeń z bazą"),
     "repl_backlog": ('max(pg_replication_slots_pg_wal_lsn_diff{site="edge",slot_name="dr_slot"})', "B",
                      "WAL zatrzymany przez slot repliki"),
     "arch_age": ('max(pg_stat_archiver_last_archive_age{site="edge"})', "s", "wiek ostatniej archiwizacji WAL"),

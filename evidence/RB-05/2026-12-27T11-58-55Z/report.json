@@ -1,0 +1,38 @@
+{
+  "procedura": "RB-05",
+  "start": "2026-12-27T11:58:55.682Z",
+  "pgbackrest_verify": {
+    "kod": 0,
+    "czas_s": 3.64
+  },
+  "kopia": {
+    "etykieta": "20261227-115833F",
+    "typ": "full",
+    "kopii": 3
+  },
+  "odtworzenie_s": 2.32,
+  "walidacja": {
+    "zlota_suma": {
+      "zgodna": true,
+      "wyjscie": [
+        "Baza ma już dane syntetyczne (seed_info: ziarno 42, klienci 2000, produkty 500, zamówienia 200000, pozycje 593244, załadowane 2026-12-27T11:55:28.004309+00:00) — nic nie dopisuję.",
+        "Złota suma policzona z bazy w 0.4 s — zgodna z seed_info.",
+        "złota suma kontrolna: acae3e380763962be279e86e67b88eafc781d54295f397073bbe5c58a76c08cd"
+      ]
+    },
+    "licznosci": {
+      "customers": 2000,
+      "products": 500,
+      "orders": 200001,
+      "order_items": 593245,
+      "heartbeats": 0
+    },
+    "pg_amcheck": {
+      "zgodny": true,
+      "wyjscie": ""
+    },
+    "wynik": "ok"
+  },
+  "wynik": "zaliczony",
+  "koniec": "2026-12-27T11:59:03.143Z"
+}

@@ -1,0 +1,1479 @@
+
+===== klon: git clone -q /zrodlo /tmp/feniks-int02.XwujSw/feniks
+
+===== init: make init
+scripts/init-secrets.sh
+init-secrets: utworzono:
+  ca-private/ca.key
+  pki/ca.crt
+  pki/gateway.key
+  pki/gateway.crt
+  pki/app-primary.key
+  pki/app-primary.crt
+  pki/app-standby.key
+  pki/app-standby.crt
+  pki/db-primary.key
+  pki/db-primary.crt
+  pki/db-replica.key
+  pki/db-replica.crt
+  pki/object-storage.key
+  pki/object-storage.crt
+  postgres_password
+  app_rw_password
+  replicator_password
+  monitoring_password
+  dr_operator_password
+  grafana_admin_password
+  repo_cipher_pass
+  breakglass_key
+  breakglass_secret
+  pgbr_reader_key
+  pgbr_reader_secret
+  pgbr_writer_dr_key
+  pgbr_writer_dr_secret
+  pgbr_writer_edge_key
+  pgbr_writer_edge_secret
+  s3_identities.json
+  api_key_loadgen
+  api_key_rpo_probe
+  api_key_hashes
+init-secrets: nowe hasło szyfrowania kopii (repo_cipher_pass) — depozyt: dokument 05, rozdział 5
+init-secrets: katalog sekretów: /tmp/feniks-int02.XwujSw/feniks/secrets (katalogi 0700, pliki 0600, czytane w kontenerach bez roota — 0644)
+docker compose build
+ Image feniks/postgres-pgbackrest:18.7 Building 
+ Image feniks/postgres-pgbackrest:18.7 Building 
+ Image feniks/postgres-pgbackrest:18.7 Building 
+ Image feniks/app:dev Building 
+ Image feniks/app:dev Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.68kB done
+#1 DONE 0.0s
+
+#2 [app-primary internal] load build definition from Dockerfile
+#2 transferring dockerfile: 944B done
+#2 DONE 0.0s
+
+#3 [backup-scheduler internal] load build definition from Dockerfile
+#3 transferring dockerfile: 2.54kB done
+#3 DONE 0.0s
+
+#4 [db-replica internal] load metadata for docker.io/library/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+#4 ...
+
+#5 [app-primary internal] load metadata for docker.io/library/python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 DONE 1.6s
+
+#6 [app-primary internal] load .dockerignore
+#6 transferring context: 2B done
+#6 DONE 0.0s
+
+#7 [app-primary internal] load build context
+#7 transferring context: 25.68kB done
+#7 DONE 0.0s
+
+#8 [app-primary 1/5] FROM docker.io/library/python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 resolve docker.io/library/python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#8 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0B / 12.12MB 0.2s
+#8 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 248B / 248B 0.2s done
+#8 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0B / 1.29MB 0.2s
+#8 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0B / 29.84MB 0.2s
+#8 ...
+
+#4 [db-replica internal] load metadata for docker.io/library/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+#4 DONE 1.9s
+
+#9 [db-replica internal] load .dockerignore
+#9 transferring context: 2B done
+#9 DONE 0.0s
+
+#10 [backup-scheduler internal] load build context
+#10 transferring context: 1.54kB done
+#10 DONE 0.0s
+
+#8 [app-primary 1/5] FROM docker.io/library/python:3.12.16-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#8 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 4.19MB / 12.12MB 0.5s
+#8 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 1.29MB / 1.29MB 0.6s done
+#8 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 7.34MB / 12.12MB 0.6s
+#8 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 1.29MB / 1.29MB 0.6s done
+#8 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 2.10MB / 29.84MB 0.6s
+#8 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 12.12MB / 12.12MB 0.8s done
+#8 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 4.19MB / 29.84MB 0.8s
+#8 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 8.39MB / 29.84MB 0.9s
+#8 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 14.68MB / 29.84MB 1.1s
+#8 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 19.92MB / 29.84MB 1.2s
+#8 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 26.21MB / 29.84MB 1.4s
+#8 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 1.5s done
+#8 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+#8 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.3s done
+#8 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0.0s done
+#8 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0.0s done
+#8 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712
+#8 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.1s done
+#8 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 done
+#8 DONE 2.0s
+
+#11 [db-replica 1/4] FROM docker.io/library/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+#11 resolve docker.io/library/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328 done
+#11 sha256:7cb67b3b537a00542058f0c40f0d11649dd03bc3c7242ca50c34308451c4b736 183B / 183B 0.2s done
+#11 sha256:61061a425fb05af1901d6af39da4f9172a1a7c26f9ab6f15cc63e132b77418a6 6.10kB / 6.10kB 0.2s done
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 10.49MB / 121.44MB 1.4s
+#11 sha256:1c59edd7eb4067f9c6a04b2689e41c1c6cb60da5e1845f9210fba7a8c530076e 19.42kB / 19.42kB 0.5s done
+#11 sha256:0afa8bd0fe3a1f756353f51a16a54519b0896cc43f56a75b7aa508949d4d6437 3.14kB / 3.14kB 0.5s done
+#11 sha256:7fe3468bf416fb7a1659e90a66dc9e6d01de7a848a647e910dd066982b9044b1 116B / 116B 0.3s done
+#11 sha256:84a852dae169d14c1f9a8f525fe3d6e83c12a2af5a5ad93c5a3633050402137c 1.31MB / 1.31MB 0.3s done
+#11 sha256:a1361b767ece3435b3e26a41b38d9a35f529778e561e75f3b6ef30c00de978ab 4.19MB / 8.20MB 0.6s
+#11 sha256:c1436cf65049ed841d4391597d4bdcf41607103a66053ed0761099afef6d4fb4 1.26MB / 1.26MB 0.2s done
+#11 sha256:0f12a37b90bb44ba2571f9c7da1866392a1f332eee16bc005a61f2ef3a12ad85 5.24MB / 6.44MB 0.5s
+#11 sha256:8e4857f35fce73aad47b496a1215535e53afd4569e5da9752fdb36d353e72cd1 0B / 1.32kB 0.3s
+#11 sha256:a1361b767ece3435b3e26a41b38d9a35f529778e561e75f3b6ef30c00de978ab 7.34MB / 8.20MB 0.8s
+#11 ...
+
+#12 [app-primary 2/5] WORKDIR /srv
+#12 DONE 0.2s
+
+#13 [app-primary 3/5] COPY requirements.txt .
+#13 DONE 0.0s
+
+#11 [db-replica 1/4] FROM docker.io/library/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+#11 sha256:a1361b767ece3435b3e26a41b38d9a35f529778e561e75f3b6ef30c00de978ab 8.20MB / 8.20MB 0.8s done
+#11 sha256:0f12a37b90bb44ba2571f9c7da1866392a1f332eee16bc005a61f2ef3a12ad85 6.44MB / 6.44MB 0.6s done
+#11 sha256:8e4857f35fce73aad47b496a1215535e53afd4569e5da9752fdb36d353e72cd1 1.32kB / 1.32kB 0.5s done
+#11 extracting sha256:8e4857f35fce73aad47b496a1215535e53afd4569e5da9752fdb36d353e72cd1 0.0s done
+#11 extracting sha256:0f12a37b90bb44ba2571f9c7da1866392a1f332eee16bc005a61f2ef3a12ad85 0.1s done
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 18.87MB / 121.44MB 1.8s
+#11 extracting sha256:0f12a37b90bb44ba2571f9c7da1866392a1f332eee16bc005a61f2ef3a12ad85 0.1s done
+#11 extracting sha256:c1436cf65049ed841d4391597d4bdcf41607103a66053ed0761099afef6d4fb4 0.0s done
+#11 extracting sha256:a1361b767ece3435b3e26a41b38d9a35f529778e561e75f3b6ef30c00de978ab 0.1s done
+#11 extracting sha256:84a852dae169d14c1f9a8f525fe3d6e83c12a2af5a5ad93c5a3633050402137c
+#11 extracting sha256:84a852dae169d14c1f9a8f525fe3d6e83c12a2af5a5ad93c5a3633050402137c 0.0s done
+#11 extracting sha256:7fe3468bf416fb7a1659e90a66dc9e6d01de7a848a647e910dd066982b9044b1 done
+#11 extracting sha256:0afa8bd0fe3a1f756353f51a16a54519b0896cc43f56a75b7aa508949d4d6437 done
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 30.41MB / 121.44MB 2.1s
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 38.80MB / 121.44MB 2.3s
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 46.14MB / 121.44MB 2.4s
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 53.48MB / 121.44MB 2.6s
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 60.82MB / 121.44MB 2.7s
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 68.16MB / 121.44MB 2.9s
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 75.50MB / 121.44MB 3.0s
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 82.84MB / 121.44MB 3.2s
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 90.18MB / 121.44MB 3.3s
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 97.52MB / 121.44MB 3.5s
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 111.15MB / 121.44MB 3.8s
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 118.49MB / 121.44MB 3.9s
+#11 sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 121.44MB / 121.44MB 4.0s done
+#11 extracting sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c
+#11 extracting sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 1.0s done
+#11 extracting sha256:edf2405c6afe5543fa7a3218a3ae0a4fb83c780aba159f625c181bcbed85900c 1.0s done
+#11 extracting sha256:1c59edd7eb4067f9c6a04b2689e41c1c6cb60da5e1845f9210fba7a8c530076e done
+#11 extracting sha256:61061a425fb05af1901d6af39da4f9172a1a7c26f9ab6f15cc63e132b77418a6 done
+#11 extracting sha256:7cb67b3b537a00542058f0c40f0d11649dd03bc3c7242ca50c34308451c4b736 done
+#11 DONE 5.4s
+
+#14 [db-primary 2/4] RUN set -eux;     apt-get update;     apt-get install -y --no-install-recommends pgbackrest ca-certificates curl;     v="$(pgbackrest version | awk '{print $2}')";     dpkg --compare-versions "$v" ge 2.60 || { echo "pgBackRest $v < 2.60"; exit 1; };     arch="amd64";     case "$arch" in         amd64) sha="e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f" ;;         arm64) sha="24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d" ;;         *) echo "supercronic: nieobsługiwana architektura $arch"; exit 1 ;;     esac;     curl -fsSL -o /usr/local/bin/supercronic         "https://github.com/aptible/supercronic/releases/download/v0.2.52/supercronic-linux-${arch}";     echo "${sha}  /usr/local/bin/supercronic" | sha256sum -c -;     chmod 0755 /usr/local/bin/supercronic;     apt-get purge -y --auto-remove curl;     rm -rf /var/lib/apt/lists/*;     install -d -m 0750 -o postgres -g postgres         /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest/conf.d;     install -d -m 0755 -o postgres -g postgres /var/lib/feniks-metrics
+#14 0.106 + apt-get update
+#14 0.328 Get:1 http://deb.debian.org/debian trixie InRelease [140 kB]
+#14 0.332 Get:2 http://apt.postgresql.org/pub/repos/apt trixie-pgdg InRelease [241 kB]
+#14 0.403 Get:3 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#14 0.431 Get:4 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#14 0.507 Get:5 http://deb.debian.org/debian trixie/main amd64 Packages [9,679 kB]
+#14 0.611 Get:6 http://apt.postgresql.org/pub/repos/apt trixie-pgdg/main amd64 Packages [1,344 kB]
+#14 0.910 Get:7 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1,108 B]
+#14 0.910 Get:8 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [322 kB]
+#14 0.910 Get:9 http://apt.postgresql.org/pub/repos/apt trixie-pgdg/18 amd64 Packages [4,113 B]
+#14 1.700 Fetched 11.8 MB in 1s (7,950 kB/s)
+#14 1.700 Reading package lists...
+#14 2.173 + apt-get install -y --no-install-recommends pgbackrest ca-certificates curl
+#14 2.227 Reading package lists...
+#14 2.761 Building dependency tree...
+#14 2.868 Reading state information...
+#14 3.009 The following additional packages will be installed:
+#14 3.009   libbrotli1 libcurl4t64 libnghttp2-14 libnghttp3-9 libpsl5t64 librtmp1
+#14 3.010   libssh2-1t64
+#14 3.010 Suggested packages:
+#14 3.010   pgbackrest-doc check-pgbackrest
+#14 3.010 Recommended packages:
+#14 3.010   bash-completion publicsuffix
+#14 3.098 The following NEW packages will be installed:
+#14 3.098   ca-certificates curl libbrotli1 libcurl4t64 libnghttp2-14 libnghttp3-9
+#14 3.099   libpsl5t64 librtmp1 libssh2-1t64 pgbackrest
+#14 ...
+
+#15 [app-primary 4/5] RUN pip install -r requirements.txt && useradd --system --uid 10001 --no-create-home feniks
+#15 1.607 Collecting fastapi==0.165.2 (from -r requirements.txt (line 1))
+#15 1.837   Downloading fastapi-0.165.2-py3-none-any.whl.metadata (27 kB)
+#15 1.978 Collecting uvicorn==0.54.0 (from -r requirements.txt (line 2))
+#15 2.063   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+#15 2.151 Collecting psycopg==3.3.9 (from psycopg[binary]==3.3.9->-r requirements.txt (line 3))
+#15 2.201   Downloading psycopg-3.3.9-py3-none-any.whl.metadata (4.4 kB)
+#15 2.271 Collecting psycopg_pool==3.3.3 (from -r requirements.txt (line 4))
+#15 2.335   Downloading psycopg_pool-3.3.3-py3-none-any.whl.metadata (2.8 kB)
+#15 2.401 Collecting prometheus-client==0.26.0 (from -r requirements.txt (line 5))
+#15 2.429   Downloading prometheus_client-0.26.0-py3-none-any.whl.metadata (2.1 kB)
+#15 2.502 Collecting starlette>=1.6.0 (from fastapi==0.165.2->-r requirements.txt (line 1))
+#15 2.533   Downloading starlette-1.11.2-py3-none-any.whl.metadata (6.8 kB)
+#15 2.583 Collecting anyio>=4.1.0 (from fastapi==0.165.2->-r requirements.txt (line 1))
+#15 2.615   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#15 2.815 Collecting pydantic>=2.9.0 (from fastapi==0.165.2->-r requirements.txt (line 1))
+#15 2.844   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#15 2.930 Collecting typing-extensions>=4.8.0 (from fastapi==0.165.2->-r requirements.txt (line 1))
+#15 2.961   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#15 2.994 Collecting typing-inspection>=0.4.2 (from fastapi==0.165.2->-r requirements.txt (line 1))
+#15 3.023   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#15 3.054 Collecting annotated-doc>=0.0.2 (from fastapi==0.165.2->-r requirements.txt (line 1))
+#15 3.082   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#15 3.128 Collecting opentelemetry-api>=1.44.0 (from fastapi==0.165.2->-r requirements.txt (line 1))
+#15 3.156   Downloading opentelemetry_api-1.46.2-py3-none-any.whl.metadata (1.5 kB)
+#15 3.199 Collecting click>=7.0 (from uvicorn==0.54.0->-r requirements.txt (line 2))
+#15 3.227   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#15 3.259 Collecting h11>=0.8 (from uvicorn==0.54.0->-r requirements.txt (line 2))
+#15 3.289   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#15 3.541 Collecting psycopg-binary==3.3.9 (from psycopg[binary]==3.3.9->-r requirements.txt (line 3))
+#15 3.571   Downloading psycopg_binary-3.3.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+#15 3.612 Collecting idna>=2.8 (from anyio>=4.1.0->fastapi==0.165.2->-r requirements.txt (line 1))
+#15 3.643   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#15 3.682 Collecting annotated-types>=0.6.0 (from pydantic>=2.9.0->fastapi==0.165.2->-r requirements.txt (line 1))
+#15 3.714   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#15 4.514 Collecting pydantic-core==2.50.5 (from pydantic>=2.9.0->fastapi==0.165.2->-r requirements.txt (line 1))
+#15 4.543   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#15 4.590 Downloading fastapi-0.165.2-py3-none-any.whl (160 kB)
+#15 4.629 Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+#15 4.659 Downloading psycopg-3.3.9-py3-none-any.whl (219 kB)
+#15 4.697 Downloading psycopg_pool-3.3.3-py3-none-any.whl (40 kB)
+#15 4.727 Downloading prometheus_client-0.26.0-py3-none-any.whl (64 kB)
+#15 4.786 Downloading psycopg_binary-3.3.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+#15 4.888    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 39.4 MB/s eta 0:00:00
+#15 4.915 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#15 4.944 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#15 4.974 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#15 5.004 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#15 5.035 Downloading opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+#15 5.065 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#15 5.102 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#15 5.136    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 65.1 MB/s eta 0:00:00
+#15 5.166 Downloading starlette-1.11.2-py3-none-any.whl (81 kB)
+#15 5.194 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#15 5.225 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#15 5.255 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#15 5.284 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#15 5.333 Installing collected packages: typing-extensions, psycopg-binary, prometheus-client, idna, h11, click, annotated-types, annotated-doc, uvicorn, typing-inspection, pydantic-core, psycopg_pool, psycopg, opentelemetry-api, anyio, starlette, pydantic, fastapi
+#15 6.222 Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 click-8.5.1 fastapi-0.165.2 h11-0.16.0 idna-3.22 opentelemetry-api-1.46.2 prometheus-client-0.26.0 psycopg-3.3.9 psycopg-binary-3.3.9 psycopg_pool-3.3.3 pydantic-2.14.4 pydantic-core-2.50.5 starlette-1.11.2 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.54.0
+#15 6.222 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#15 6.360 
+#15 6.360 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#15 6.360 [notice] To update, run: pip install --upgrade pip
+#15 6.473 useradd warning: feniks's uid 10001 is greater than SYS_UID_MAX 999
+#15 DONE 6.8s
+
+#16 [app-standby 5/5] COPY feniks_app ./feniks_app
+#16 DONE 0.0s
+
+#14 [db-primary 2/4] RUN set -eux;     apt-get update;     apt-get install -y --no-install-recommends pgbackrest ca-certificates curl;     v="$(pgbackrest version | awk '{print $2}')";     dpkg --compare-versions "$v" ge 2.60 || { echo "pgBackRest $v < 2.60"; exit 1; };     arch="amd64";     case "$arch" in         amd64) sha="e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f" ;;         arm64) sha="24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d" ;;         *) echo "supercronic: nieobsługiwana architektura $arch"; exit 1 ;;     esac;     curl -fsSL -o /usr/local/bin/supercronic         "https://github.com/aptible/supercronic/releases/download/v0.2.52/supercronic-linux-${arch}";     echo "${sha}  /usr/local/bin/supercronic" | sha256sum -c -;     chmod 0755 /usr/local/bin/supercronic;     apt-get purge -y --auto-remove curl;     rm -rf /var/lib/apt/lists/*;     install -d -m 0750 -o postgres -g postgres         /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest/conf.d;     install -d -m 0755 -o postgres -g postgres /var/lib/feniks-metrics
+#14 3.274 0 upgraded, 10 newly installed, 0 to remove and 11 not upgraded.
+#14 3.274 Need to get 2,142 kB of archives.
+#14 3.274 After this operation, 5,305 kB of additional disk space will be used.
+#14 3.274 Get:1 http://deb.debian.org/debian trixie/main amd64 ca-certificates all 20250419+deb13u1 [161 kB]
+#14 3.298 Get:2 http://apt.postgresql.org/pub/repos/apt trixie-pgdg/main amd64 pgbackrest amd64 2.60.2-1.pgdg13+1 [512 kB]
+#14 3.363 Get:3 http://deb.debian.org/debian trixie/main amd64 libbrotli1 amd64 1.1.0-2+deb13u1 [304 kB]
+#14 3.402 Get:4 http://deb.debian.org/debian trixie/main amd64 libnghttp2-14 amd64 1.64.0-1.1+deb13u2 [75.4 kB]
+#14 3.406 Get:5 http://deb.debian.org/debian trixie/main amd64 libnghttp3-9 amd64 1.8.0-1 [67.7 kB]
+#14 3.414 Get:6 http://deb.debian.org/debian trixie/main amd64 libpsl5t64 amd64 0.21.2-1.1+b1 [57.2 kB]
+#14 3.427 Get:7 http://deb.debian.org/debian trixie/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-2+b5 [58.8 kB]
+#14 3.428 Get:8 http://deb.debian.org/debian trixie/main amd64 libssh2-1t64 amd64 1.11.1-1+deb13u2 [245 kB]
+#14 3.431 Get:9 http://deb.debian.org/debian trixie/main amd64 libcurl4t64 amd64 8.14.1-2+deb13u7 [392 kB]
+#14 3.490 Get:10 http://deb.debian.org/debian trixie/main amd64 curl amd64 8.14.1-2+deb13u7 [270 kB]
+#14 3.741 debconf: unable to initialize frontend: Dialog
+#14 3.741 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#14 3.741 debconf: falling back to frontend: Readline
+#14 3.793 debconf: unable to initialize frontend: Readline
+#14 3.793 debconf: (This frontend requires a controlling tty.)
+#14 3.793 debconf: falling back to frontend: Teletype
+#14 3.843 debconf: unable to initialize frontend: Teletype
+#14 3.843 debconf: (This frontend requires a controlling tty.)
+#14 3.843 debconf: falling back to frontend: Noninteractive
+#14 ...
+
+#17 [app-primary] exporting to image
+#17 exporting layers 0.7s done
+#17 exporting manifest sha256:f910fe4008fa60858049a7a7ec659081ea88e56c6c50aa67e0ba0e0124672779 done
+#17 exporting config sha256:3e7836d49daf65e887c28aab10bd7562f499953df62edb65c7013c495c396a04 done
+#17 exporting attestation manifest sha256:ed15c24f4d637ca1218165ea39a3e62ceba628369135313aa90b71331c5d5126 0.0s done
+#17 exporting manifest list sha256:d828ab7287c146a85b2d1ac3eba54acf3a70cfc9c8c9b23169b0856306b711b1 done
+#17 naming to docker.io/feniks/app:dev done
+#17 DONE 0.8s
+
+#18 [app-standby] exporting to image
+#18 exporting layers 0.7s done
+#18 exporting manifest sha256:4f42ce0fad7e220756b2c83e9fa8365c89c5095669ecc417db4bed3ac4de338a done
+#18 exporting config sha256:89e65f2b75b55dbab647ffb6751d3247c3be18c7def58e1cb9a6200523e9fef4 done
+#18 exporting attestation manifest sha256:bcb027a7b0e3a438f535c0da36b3eb650ab9bfa7a3dacc03befcabcc586ecfe1 0.0s done
+#18 exporting manifest list sha256:49562fb35d579a84709464e77a5f7f746eebb7dcf3d6c9d9ad61ceb2872e1df1 done
+#18 naming to docker.io/feniks/app:dev done
+#18 DONE 0.8s
+
+#19 [app-primary] resolving provenance for metadata file
+#19 DONE 0.0s
+
+#20 [app-standby] resolving provenance for metadata file
+#20 DONE 0.0s
+
+#14 [db-primary 2/4] RUN set -eux;     apt-get update;     apt-get install -y --no-install-recommends pgbackrest ca-certificates curl;     v="$(pgbackrest version | awk '{print $2}')";     dpkg --compare-versions "$v" ge 2.60 || { echo "pgBackRest $v < 2.60"; exit 1; };     arch="amd64";     case "$arch" in         amd64) sha="e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f" ;;         arm64) sha="24b5a952bd025cb4d49f900b9c68e3d7c525e155296b08457cb9bc6514be2a1d" ;;         *) echo "supercronic: nieobsługiwana architektura $arch"; exit 1 ;;     esac;     curl -fsSL -o /usr/local/bin/supercronic         "https://github.com/aptible/supercronic/releases/download/v0.2.52/supercronic-linux-${arch}";     echo "${sha}  /usr/local/bin/supercronic" | sha256sum -c -;     chmod 0755 /usr/local/bin/supercronic;     apt-get purge -y --auto-remove curl;     rm -rf /var/lib/apt/lists/*;     install -d -m 0750 -o postgres -g postgres         /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest/conf.d;     install -d -m 0755 -o postgres -g postgres /var/lib/feniks-metrics
+#14 4.463 Preconfiguring packages ...
+#14 4.617 Fetched 2,142 kB in 0s (5,994 kB/s)
+#14 4.688 Selecting previously unselected package ca-certificates.
+#14 4.689 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 12512 files and directories currently installed.)
+#14 4.693 Preparing to unpack .../0-ca-certificates_20250419+deb13u1_all.deb ...
+#14 4.696 Unpacking ca-certificates (20250419+deb13u1) ...
+#14 4.788 Selecting previously unselected package libbrotli1:amd64.
+#14 4.789 Preparing to unpack .../1-libbrotli1_1.1.0-2+deb13u1_amd64.deb ...
+#14 4.791 Unpacking libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#14 4.879 Selecting previously unselected package libnghttp2-14:amd64.
+#14 4.880 Preparing to unpack .../2-libnghttp2-14_1.64.0-1.1+deb13u2_amd64.deb ...
+#14 4.881 Unpacking libnghttp2-14:amd64 (1.64.0-1.1+deb13u2) ...
+#14 4.979 Selecting previously unselected package libnghttp3-9:amd64.
+#14 4.980 Preparing to unpack .../3-libnghttp3-9_1.8.0-1_amd64.deb ...
+#14 4.981 Unpacking libnghttp3-9:amd64 (1.8.0-1) ...
+#14 5.061 Selecting previously unselected package libpsl5t64:amd64.
+#14 5.062 Preparing to unpack .../4-libpsl5t64_0.21.2-1.1+b1_amd64.deb ...
+#14 5.063 Unpacking libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#14 5.144 Selecting previously unselected package librtmp1:amd64.
+#14 5.145 Preparing to unpack .../5-librtmp1_2.4+20151223.gitfa8646d.1-2+b5_amd64.deb ...
+#14 5.145 Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#14 5.227 Selecting previously unselected package libssh2-1t64:amd64.
+#14 5.227 Preparing to unpack .../6-libssh2-1t64_1.11.1-1+deb13u2_amd64.deb ...
+#14 5.228 Unpacking libssh2-1t64:amd64 (1.11.1-1+deb13u2) ...
+#14 5.313 Selecting previously unselected package libcurl4t64:amd64.
+#14 5.315 Preparing to unpack .../7-libcurl4t64_8.14.1-2+deb13u7_amd64.deb ...
+#14 5.316 Unpacking libcurl4t64:amd64 (8.14.1-2+deb13u7) ...
+#14 5.443 Selecting previously unselected package curl.
+#14 5.444 Preparing to unpack .../8-curl_8.14.1-2+deb13u7_amd64.deb ...
+#14 5.445 Unpacking curl (8.14.1-2+deb13u7) ...
+#14 5.533 Selecting previously unselected package pgbackrest.
+#14 5.533 Preparing to unpack .../9-pgbackrest_2.60.2-1.pgdg13+1_amd64.deb ...
+#14 5.534 Unpacking pgbackrest (2.60.2-1.pgdg13+1) ...
+#14 5.609 Setting up libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#14 5.614 Setting up libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#14 5.616 Setting up libnghttp2-14:amd64 (1.64.0-1.1+deb13u2) ...
+#14 5.618 Setting up ca-certificates (20250419+deb13u1) ...
+#14 5.857 debconf: unable to initialize frontend: Dialog
+#14 5.857 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#14 5.857 debconf: falling back to frontend: Readline
+#14 5.906 debconf: unable to initialize frontend: Readline
+#14 5.906 debconf: (This frontend requires a controlling tty.)
+#14 5.906 debconf: falling back to frontend: Teletype
+#14 5.953 debconf: unable to initialize frontend: Teletype
+#14 5.953 debconf: (This frontend requires a controlling tty.)
+#14 5.953 debconf: falling back to frontend: Noninteractive
+#14 10.89 Updating certificates in /etc/ssl/certs...
+#14 18.20 148 added, 0 removed; done.
+#14 18.25 Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#14 18.25 Setting up libnghttp3-9:amd64 (1.8.0-1) ...
+#14 18.26 Setting up libssh2-1t64:amd64 (1.11.1-1+deb13u2) ...
+#14 18.26 Setting up libcurl4t64:amd64 (8.14.1-2+deb13u7) ...
+#14 18.26 Setting up pgbackrest (2.60.2-1.pgdg13+1) ...
+#14 18.61 Setting up curl (8.14.1-2+deb13u7) ...
+#14 18.61 Processing triggers for libc-bin (2.41-12+deb13u5) ...
+#14 18.64 Processing triggers for ca-certificates (20250419+deb13u1) ...
+#14 18.68 Updating certificates in /etc/ssl/certs...
+#14 24.51 0 added, 0 removed; done.
+#14 24.51 Running hooks in /etc/ca-certificates/update.d...
+#14 24.52 done.
+#14 24.63 + pgbackrest version
+#14 24.63 + awk {print $2}
+#14 24.65 + v=2.60.2
+#14 24.65 + dpkg --compare-versions 2.60.2 ge 2.60
+#14 24.66 + arch=amd64
+#14 24.66 + sha=e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f
+#14 24.66 + curl -fsSL -o /usr/local/bin/supercronic https://github.com/aptible/supercronic/releases/download/v0.2.52/supercronic-linux-amd64
+#14 25.53 + echo e618162b8c48b42027460defcfebf68349011c99c65e263a9965623a035be48f  /usr/local/bin/supercronic
+#14 25.53 + sha256sum -c -
+#14 25.57 /usr/local/bin/supercronic: OK
+#14 25.57 + chmod 0755 /usr/local/bin/supercronic
+#14 25.58 + apt-get purge -y --auto-remove curl
+#14 25.63 Reading package lists...
+#14 26.04 Building dependency tree...
+#14 26.14 Reading state information...
+#14 26.26 The following packages will be REMOVED:
+#14 26.26   curl* libbrotli1* libcurl4t64* libnghttp2-14* libnghttp3-9* libpsl5t64*
+#14 26.26   librtmp1*
+#14 26.51 0 upgraded, 0 newly installed, 7 to remove and 11 not upgraded.
+#14 26.51 After this operation, 3,120 kB disk space will be freed.
+#14 26.54 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 12764 files and directories currently installed.)
+#14 26.54 Removing curl (8.14.1-2+deb13u7) ...
+#14 26.55 Removing libcurl4t64:amd64 (8.14.1-2+deb13u7) ...
+#14 26.56 Removing libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#14 26.56 Removing libnghttp2-14:amd64 (1.64.0-1.1+deb13u2) ...
+#14 26.57 Removing libnghttp3-9:amd64 (1.8.0-1) ...
+#14 26.58 Removing libpsl5t64:amd64 (0.21.2-1.1+b1) ...
+#14 26.58 Removing librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b5) ...
+#14 26.61 Processing triggers for libc-bin (2.41-12+deb13u5) ...
+#14 26.69 + rm -rf /var/lib/apt/lists/apt.postgresql.org_pub_repos_apt_dists_trixie-pgdg_18_binary-amd64_Packages.lz4 /var/lib/apt/lists/apt.postgresql.org_pub_repos_apt_dists_trixie-pgdg_InRelease /var/lib/apt/lists/apt.postgresql.org_pub_repos_apt_dists_trixie-pgdg_main_binary-amd64_Packages.lz4 /var/lib/apt/lists/auxfiles /var/lib/apt/lists/deb.debian.org_debian-security_dists_trixie-security_InRelease /var/lib/apt/lists/deb.debian.org_debian-security_dists_trixie-security_main_binary-amd64_Packages.lz4 /var/lib/apt/lists/deb.debian.org_debian_dists_trixie-updates_InRelease /var/lib/apt/lists/deb.debian.org_debian_dists_trixie-updates_main_binary-amd64_Packages.lz4 /var/lib/apt/lists/deb.debian.org_debian_dists_trixie_InRelease /var/lib/apt/lists/deb.debian.org_debian_dists_trixie_main_binary-amd64_Packages.lz4 /var/lib/apt/lists/lock /var/lib/apt/lists/partial
+#14 26.70 + install -d -m 0750 -o postgres -g postgres /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest/conf.d
+#14 26.71 + install -d -m 0755 -o postgres -g postgres /var/lib/feniks-metrics
+#14 DONE 26.8s
+
+#21 [db-replica 3/4] COPY feniks-entrypoint.sh /usr/local/bin/feniks-entrypoint.sh
+#21 DONE 0.0s
+
+#22 [db-replica 4/4] RUN chmod 0755 /usr/local/bin/feniks-entrypoint.sh
+#22 DONE 0.2s
+
+#23 [backup-scheduler] exporting to image
+#23 exporting layers
+#23 exporting layers 0.4s done
+#23 exporting manifest sha256:4fea266e4f5d11145348cb4d9f5a38a46266082e37e4716353bfeb9bb6ed1c5d done
+#23 exporting config sha256:73aab18a0e4c26535e132dfe7d5235bca597d99446a8070f1624381cb768c166 done
+#23 exporting attestation manifest sha256:4f4a55b441c6811a822d5034afd6ca07a6df2fd9af526845dd07a7a68b40bddd done
+#23 exporting manifest list sha256:f32fd1dbcab9770a59da49dec1eb56667d6f880d0cf7fc762728da8c90c37c1e done
+#23 naming to docker.io/feniks/postgres-pgbackrest:18.7 done
+#23 DONE 0.5s
+
+#24 [db-primary] exporting to image
+#24 exporting layers 0.4s done
+#24 exporting manifest sha256:d5876f6ca05b171cbf51381f9f14b1bee826d283a6ed0c921f6cd5f8790567fd done
+#24 exporting config sha256:d24bfb5ae89a123bb3547f4b68133eba183a24f5eba05858a06f72e0d3264612 done
+#24 exporting attestation manifest sha256:eddf4471e68f5533b8451cd3a13d1d7e6a5f888dfcc93f7ef54841730bbabf4c done
+#24 exporting manifest list sha256:a4cdad97258782b67117cddafb2c37c4730244a456c55edd0f2c6d9dbd6ef3d5 done
+#24 naming to docker.io/feniks/postgres-pgbackrest:18.7 done
+#24 DONE 0.5s
+
+#25 [db-replica] exporting to image
+#25 exporting layers 0.4s done
+#25 exporting manifest sha256:cbfc0ac4b6217648e42b40aa1c8da9c3f468dec017d369378b1b9e4bc260fe81 done
+#25 exporting config sha256:8eb523a6387bc5de907c437b9c3df1f4bf469c36e199c668e5a82339254b98f7 done
+#25 exporting attestation manifest sha256:403cffcc9281077c3355ebf8d2a343bc4ced63b445f6b97840f808f552216ad3 done
+#25 exporting manifest list sha256:d717cb742a1cb596140a5cbb445e410e3ba1f90083ca460b03bdd2c9bfba1712 done
+#25 naming to docker.io/feniks/postgres-pgbackrest:18.7 done
+#25 DONE 0.5s
+
+#26 [db-replica] resolving provenance for metadata file
+#26 DONE 0.0s
+
+#27 [db-primary] resolving provenance for metadata file
+#27 DONE 0.0s
+
+#28 [backup-scheduler] resolving provenance for metadata file
+#28 DONE 0.0s
+ Image feniks/postgres-pgbackrest:18.7 Built 
+ Image feniks/postgres-pgbackrest:18.7 Built 
+ Image feniks/postgres-pgbackrest:18.7 Built 
+ Image feniks/app:dev Built 
+ Image feniks/app:dev Built 
+
+===== up: make up
+docker compose up -d object-storage
+ Image chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15 Pulling 
+ 4f4fb700ef54 Pulling fs layer 0B
+ 388b3340318e Pulling fs layer 0B
+ facbccca7df5 Pulling fs layer 0B
+ 12debf2734ca Pulling fs layer 0B
+ d3862b2d589b Pulling fs layer 0B
+ 57027d335809 Pulling fs layer 0B
+ 1d9429093d7b Pulling fs layer 0B
+ af1fff816298 Pulling fs layer 0B
+ 881fc932939e Pulling fs layer 0B
+ bc23872f8772 Pulling fs layer 0B
+ 0fdd82246115 Pulling fs layer 0B
+ 4f4fb700ef54 Already exists 0B
+ 388b3340318e Download complete 0B
+ facbccca7df5 Downloading 6.291MB
+ facbccca7df5 Downloading 11.53MB
+ d3862b2d589b Download complete 0B
+ facbccca7df5 Downloading 16.7MB
+ facbccca7df5 Downloading 20.97MB
+ 57027d335809 Download complete 0B
+ facbccca7df5 Downloading 26.21MB
+ facbccca7df5 Downloading 31.46MB
+ facbccca7df5 Downloading 35.65MB
+ 12debf2734ca Downloading 1.049MB
+ facbccca7df5 Downloading 39.85MB
+ 12debf2734ca Downloading 1.049MB
+ 1d9429093d7b Downloading 1.049MB
+ facbccca7df5 Downloading 44.04MB
+ 12debf2734ca Downloading 1.049MB
+ 1d9429093d7b Downloading 2.097MB
+ facbccca7df5 Downloading 47.19MB
+ facbccca7df5 Downloading 50.33MB
+ 12debf2734ca Downloading 1.049MB
+ 1d9429093d7b Downloading 4.194MB
+ 12debf2734ca Downloading 1.049MB
+ 1d9429093d7b Downloading 6.291MB
+ facbccca7df5 Downloading 53.48MB
+ facbccca7df5 Downloading 55.57MB
+ 12debf2734ca Downloading 2.097MB
+ 1d9429093d7b Downloading 8.389MB
+ 1d9429093d7b Downloading 11.53MB
+ facbccca7df5 Downloading 57.67MB
+ 12debf2734ca Downloading 2.097MB
+ facbccca7df5 Downloading 59.77MB
+ 12debf2734ca Downloading 2.097MB
+ 1d9429093d7b Downloading 14.93MB
+ facbccca7df5 Downloading 65.01MB
+ 12debf2734ca Downloading 2.097MB
+ 1d9429093d7b Download complete 0B
+ facbccca7df5 Downloading 69.21MB
+ af1fff816298 Download complete 0B
+ 12debf2734ca Downloading 2.097MB
+ facbccca7df5 Downloading 74.45MB
+ 12debf2734ca Downloading 3.146MB
+ facbccca7df5 Downloading 77.59MB
+ 12debf2734ca Downloading 3.146MB
+ 881fc932939e Downloading 1.049MB
+ 12debf2734ca Downloading 3.146MB
+ 881fc932939e Download complete 0B
+ facbccca7df5 Downloading 81.04MB
+ 881fc932939e Extracting 1B
+ facbccca7df5 Download complete 0B
+ 12debf2734ca Downloading 3.146MB
+ 881fc932939e Extracting 1B
+ 0fdd82246115 Downloading 2.73MB
+ 12debf2734ca Downloading 4.194MB
+ 881fc932939e Extracting 1B
+ bc23872f8772 Downloading 4.194MB
+ 0fdd82246115 Download complete 0B
+ 12debf2734ca Downloading 4.194MB
+ 881fc932939e Extracting 1B
+ bc23872f8772 Downloading 9.437MB
+ 12debf2734ca Downloading 5.243MB
+ 44136fa355b3 Already exists 0B
+ 881fc932939e Extracting 1B
+ bc23872f8772 Downloading 13.63MB
+ 12debf2734ca Downloading 5.243MB
+ 881fc932939e Pull complete 0B
+ 12debf2734ca Downloading 5.243MB
+ 58ba8de53e2d Download complete 0B
+ bc23872f8772 Downloading 17.83MB
+ bc23872f8772 Downloading 23.07MB
+ 12debf2734ca Downloading 6.291MB
+ bc23872f8772 Downloading 27.26MB
+ 12debf2734ca Downloading 6.291MB
+ e85a1141ea0e Download complete 0B
+ bc23872f8772 Downloading 32.51MB
+ 12debf2734ca Downloading 7.34MB
+ 12debf2734ca Downloading 7.34MB
+ bc23872f8772 Downloading 36.7MB
+ bc23872f8772 Downloading 41.23MB
+ 12debf2734ca Downloading 8.389MB
+ bc23872f8772 Downloading 46.14MB
+ 12debf2734ca Downloading 8.389MB
+ 12debf2734ca Downloading 9.437MB
+ bc23872f8772 Downloading 51.38MB
+ bc23872f8772 Downloading 55.57MB
+ 12debf2734ca Downloading 9.437MB
+ bc23872f8772 Downloading 59.77MB
+ 12debf2734ca Downloading 9.437MB
+ 12debf2734ca Downloading 10.49MB
+ bc23872f8772 Downloading 65.01MB
+ 12debf2734ca Downloading 10.49MB
+ bc23872f8772 Downloading 70.25MB
+ 12debf2734ca Downloading 11.53MB
+ bc23872f8772 Downloading 74.45MB
+ 12debf2734ca Downloading 11.53MB
+ bc23872f8772 Downloading 78.64MB
+ 12debf2734ca Downloading 12.58MB
+ bc23872f8772 Downloading 83.96MB
+ bc23872f8772 Download complete 0B
+ 12debf2734ca Downloading 12.58MB
+ 12debf2734ca Downloading 13.63MB
+ 12debf2734ca Downloading 14.68MB
+ 12debf2734ca Downloading 15.73MB
+ 12debf2734ca Downloading 16.78MB
+ 12debf2734ca Downloading 18.87MB
+ 12debf2734ca Downloading 20.36MB
+ 12debf2734ca Downloading 23.07MB
+ 12debf2734ca Downloading 25.17MB
+ 12debf2734ca Downloading 29.36MB
+ 12debf2734ca Downloading 33.55MB
+ 12debf2734ca Downloading 37.75MB
+ 12debf2734ca Downloading 42.99MB
+ 12debf2734ca Downloading 48.23MB
+ 12debf2734ca Downloading 53.48MB
+ 12debf2734ca Downloading 58.72MB
+ 12debf2734ca Downloading 63.96MB
+ 12debf2734ca Downloading 69.21MB
+ 12debf2734ca Downloading 73.4MB
+ 12debf2734ca Downloading 78.64MB
+ 12debf2734ca Downloading 83.89MB
+ 12debf2734ca Downloading 89.13MB
+ 12debf2734ca Downloading 94.37MB
+ 12debf2734ca Download complete 0B
+ 12debf2734ca Extracting 1B
+ 12debf2734ca Extracting 1B
+ 12debf2734ca Extracting 1B
+ 12debf2734ca Extracting 1B
+ 12debf2734ca Extracting 1B
+ 1d9429093d7b Extracting 1B
+ 12debf2734ca Pull complete 0B
+ 1d9429093d7b Pull complete 0B
+ bc23872f8772 Extracting 1B
+ bc23872f8772 Extracting 1B
+ bc23872f8772 Extracting 1B
+ bc23872f8772 Extracting 1B
+ bc23872f8772 Extracting 1B
+ bc23872f8772 Extracting 1B
+ bc23872f8772 Extracting 1B
+ facbccca7df5 Extracting 1B
+ bc23872f8772 Pull complete 0B
+ facbccca7df5 Extracting 1B
+ facbccca7df5 Extracting 1B
+ facbccca7df5 Extracting 1B
+ facbccca7df5 Extracting 1B
+ facbccca7df5 Extracting 1B
+ facbccca7df5 Extracting 1B
+ d3862b2d589b Pull complete 0B
+ 57027d335809 Pull complete 0B
+ af1fff816298 Pull complete 0B
+ facbccca7df5 Pull complete 0B
+ 0fdd82246115 Extracting 1B
+ 4f4fb700ef54 Pull complete 0B
+ 388b3340318e Pull complete 0B
+ 0fdd82246115 Pull complete 0B
+ Image chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15 Pulled 
+ Volume feniks_s3-data Creating 
+ Network feniks_net-vpn-cloud Creating 
+ Network feniks_net-dr-vault Creating 
+ Volume feniks_s3-data Created 
+ Network feniks_net-dr-vault Created 
+ Network feniks_net-vpn-cloud Created 
+ Container feniks-object-storage-1 Creating 
+ Container feniks-object-storage-1 Created 
+ Container feniks-object-storage-1 Starting 
+ Container feniks-object-storage-1 Started 
+storage/create-bucket.sh
+create-bucket: utworzono bucket feniks-pgbackrest z Object Lock
+create-bucket: ustawiono domyślną retencję GOVERNANCE 7 dni
+create-bucket: bucket feniks-pgbackrest: wersjonowanie Enabled, Object Lock GOVERNANCE 7 dni
+docker compose up -d --wait --wait-timeout 300
+ Image prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06 Pulling 
+ Image quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615 Pulling 
+ Image quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615 Pulling 
+ Image prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe Pulling 
+ Image prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e Pulling 
+ Image ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa Pulling 
+ Image grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101 Pulling 
+ Image haproxy:3.2.28@sha256:1333a4043a1ede2a5573958dc4cd640248c14f67d046b4db25b7d089ab0dc30f Pulling 
+ Image prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe Pulling 
+ Image grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189 Pulling 
+ 7d30aea6a3b5 Pulling fs layer 0B
+ 3e6cad5c80ce Pulling fs layer 0B
+ 097a6d6d0bd6 Pulling fs layer 0B
+ 40a98125ba83 Pulling fs layer 0B
+ 3dc49d7cadf5 Pulling fs layer 0B
+ 7d30aea6a3b5 Download complete 0B
+ 3e6cad5c80ce Download complete 0B
+ 30059bc76721 Pulling fs layer 0B
+ 08c66f22226b Pulling fs layer 0B
+ 097a6d6d0bd6 Download complete 0B
+ 40a98125ba83 Download complete 0B
+ 40a98125ba83 Extracting 1B
+ 3dc49d7cadf5 Downloading 1.049MB
+ 40a98125ba83 Extracting 1B
+ 3dc49d7cadf5 Downloading 6.291MB
+ 097a6d6d0bd6 Pull complete 0B
+ 40a98125ba83 Pull complete 0B
+ 55a9a53bcfe3 Pulling fs layer 0B
+ 40a98125ba83 Pulling fs layer 0B
+ 097a6d6d0bd6 Pulling fs layer 0B
+ 3dc49d7cadf5 Downloading 11.53MB
+ 40a98125ba83 Download complete 0B
+ 097a6d6d0bd6 Download complete 0B
+ 3dc49d7cadf5 Download complete 0B
+ 7d30aea6a3b5 Pull complete 0B
+ 3e6cad5c80ce Pull complete 0B
+ 3dc49d7cadf5 Pull complete 0B
+ f6bf6bb569c5 Pulling fs layer 0B
+ 7a8519c01f22 Pulling fs layer 0B
+ 72dcf69f72aa Pulling fs layer 0B
+ 456bdf926fcd Pulling fs layer 0B
+ 492c0d6bf242 Pulling fs layer 0B
+ cfe87db7b7e0 Pulling fs layer 0B
+ f4d3d6669d6d Pulling fs layer 0B
+ d53a350ae5bb Pulling fs layer 0B
+ add0f1445f2b Pulling fs layer 0B
+ 55a9a53bcfe3 Pulling fs layer 0B
+ 097a6d6d0bd6 Pulling fs layer 0B
+ 40a98125ba83 Pulling fs layer 0B
+ 097a6d6d0bd6 Download complete 0B
+ 40a98125ba83 Download complete 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ ceaa3839c156 Pulling fs layer 0B
+ 40748add9f4f Pulling fs layer 0B
+ 691018151614 Pulling fs layer 0B
+ c3ef2e11e828 Pulling fs layer 0B
+ 512a64b45fdb Pulling fs layer 0B
+ 40748add9f4f Already exists 0B
+ 4f4fb700ef54 Already exists 0B
+ 4f4fb700ef54 Pull complete 0B
+ c8e24e5ae408 Pulling fs layer 0B
+ 18e62f3eca8a Pulling fs layer 0B
+ b7e7a06300b2 Pulling fs layer 0B
+ 68bc385fe873 Pulling fs layer 0B
+ 1852dbe34288 Pulling fs layer 0B
+ 76b7d90609bc Pulling fs layer 0B
+ 823ccdff3565 Pulling fs layer 0B
+ 7eed13b0ab7b Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 881fc932939e Pulling fs layer 0B
+ c6b93ad5979a Pulling fs layer 0B
+ 4f4fb700ef54 Already exists 0B
+ 881fc932939e Already exists 0B
+ 3e6cad5c80ce Pulling fs layer 0B
+ 40a98125ba83 Pulling fs layer 0B
+ 3dc49d7cadf5 Pulling fs layer 0B
+ 097a6d6d0bd6 Pulling fs layer 0B
+ 7d30aea6a3b5 Pulling fs layer 0B
+ 1029a26141f6 Pulling fs layer 0B
+ 32aef2481355 Pulling fs layer 0B
+ 0f6e573ac65b Pulling fs layer 0B
+ fdc831cac6cd Pulling fs layer 0B
+ f678907923ee Pulling fs layer 0B
+ 9fd70a8ed77c Pulling fs layer 0B
+ 7a48b8f0e5c7 Pulling fs layer 0B
+ 097a6d6d0bd6 Download complete 0B
+ 7d30aea6a3b5 Download complete 0B
+ 3e6cad5c80ce Download complete 0B
+ 40a98125ba83 Download complete 0B
+ 3dc49d7cadf5 Download complete 0B
+ 097a6d6d0bd6 Pull complete 0B
+ 7d30aea6a3b5 Pull complete 0B
+ 3e6cad5c80ce Pull complete 0B
+ 40a98125ba83 Pull complete 0B
+ 3dc49d7cadf5 Pull complete 0B
+ eb8ba7a0c89e Download complete 0B
+ eb8ba7a0c89e Download complete 0B
+ 30059bc76721 Downloading 2.097MB
+ 30059bc76721 Downloading 3.146MB
+ Image quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615 Pulled 
+ 30059bc76721 Download complete 0B
+ 08c66f22226b Download complete 0B
+ 08c66f22226b Extracting 1B
+ 30059bc76721 Pull complete 0B
+ 08c66f22226b Pull complete 0B
+ Image ghcr.io/shopify/toxiproxy:2.13.0@sha256:5d3dae09bc185dcc5ff6cf43abf6062a4a720aff0c4306a471e773acdcd107aa Pulled 
+ add0f1445f2b Download complete 0B
+ 55a9a53bcfe3 Downloading 2.097MB
+ 55a9a53bcfe3 Downloading 2.097MB
+ Image quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615 Pulled 
+ 55a9a53bcfe3 Downloading 7.34MB
+ 55a9a53bcfe3 Downloading 7.34MB
+ f6bf6bb569c5 Download complete 0B
+ 55a9a53bcfe3 Downloading 13.41MB
+ 55a9a53bcfe3 Downloading 13.41MB
+ 7a8519c01f22 Downloading 2.097MB
+ 55a9a53bcfe3 Download complete 0B
+ 55a9a53bcfe3 Download complete 0B
+ 55a9a53bcfe3 Pull complete 0B
+ 55a9a53bcfe3 Pull complete 0B
+ 7a8519c01f22 Downloading 7.34MB
+ 7a8519c01f22 Downloading 12.58MB
+ 7a8519c01f22 Downloading 16.78MB
+ 7a8519c01f22 Downloading 22.02MB
+ 7a8519c01f22 Downloading 26.21MB
+ 7a8519c01f22 Downloading 30.41MB
+ 492c0d6bf242 Downloading 1.049MB
+ 492c0d6bf242 Downloading 2.097MB
+ 7a8519c01f22 Downloading 34.6MB
+ 7a8519c01f22 Downloading 37.75MB
+ 492c0d6bf242 Downloading 4.194MB
+ 7a8519c01f22 Downloading 40.89MB
+ 72dcf69f72aa Download complete 0B
+ 492c0d6bf242 Downloading 6.291MB
+ 72dcf69f72aa Extracting 1B
+ 7a8519c01f22 Downloading 42.99MB
+ 492c0d6bf242 Downloading 8.389MB
+ 72dcf69f72aa Extracting 1B
+ 7a8519c01f22 Downloading 46.14MB
+ 492c0d6bf242 Downloading 11.53MB
+ 72dcf69f72aa Extracting 1B
+ 7a8519c01f22 Downloading 49.28MB
+ 492c0d6bf242 Downloading 13.63MB
+ 72dcf69f72aa Extracting 1B
+ 7a8519c01f22 Downloading 51.79MB
+ 492c0d6bf242 Downloading 16.78MB
+ 72dcf69f72aa Extracting 1B
+ 7a8519c01f22 Download complete 0B
+ 456bdf926fcd Download complete 0B
+ 492c0d6bf242 Downloading 19.92MB
+ 72dcf69f72aa Extracting 1B
+ 492c0d6bf242 Downloading 23.07MB
+ cfe87db7b7e0 Download complete 0B
+ f4d3d6669d6d Download complete 0B
+ 72dcf69f72aa Extracting 1B
+ 492c0d6bf242 Downloading 28.31MB
+ d53a350ae5bb Download complete 0B
+ 72dcf69f72aa Extracting 1B
+ a499b230115e Pulling fs layer 0B
+ e9a6da68b755 Pulling fs layer 0B
+ 40a98125ba83 Pulling fs layer 0B
+ d60e506c45ac Pulling fs layer 0B
+ 40a98125ba83 Download complete 0B
+ 492c0d6bf242 Downloading 33.55MB
+ 72dcf69f72aa Extracting 1B
+ 492c0d6bf242 Downloading 38.8MB
+ 72dcf69f72aa Pull complete 0B
+ 456bdf926fcd Extracting 1B
+ 492c0d6bf242 Downloading 44.04MB
+ 456bdf926fcd Pull complete 0B
+ 492c0d6bf242 Downloading 49.28MB
+ 492c0d6bf242 Downloading 54.53MB
+ 492c0d6bf242 Downloading 59.77MB
+ 512a64b45fdb Download complete 0B
+ 492c0d6bf242 Download complete 0B
+ 492c0d6bf242 Extracting 1B
+ c3ef2e11e828 Downloading 3.146MB
+ ceaa3839c156 Downloading 1.049MB
+ 492c0d6bf242 Extracting 1B
+ ceaa3839c156 Downloading 1.049MB
+ c3ef2e11e828 Downloading 7.975MB
+ 492c0d6bf242 Extracting 1B
+ 691018151614 Downloading 449B
+ c3ef2e11e828 Downloading 13.3MB
+ ceaa3839c156 Download complete 0B
+ 492c0d6bf242 Extracting 1B
+ ceaa3839c156 Extracting 1B
+ 691018151614 Download complete 0B
+ c3ef2e11e828 Download complete 0B
+ 7a8519c01f22 Extracting 1B
+ ceaa3839c156 Extracting 1B
+ 492c0d6bf242 Pull complete 0B
+ 7a8519c01f22 Extracting 1B
+ ceaa3839c156 Extracting 1B
+ c8e24e5ae408 Downloading 6.007MB
+ 7a8519c01f22 Extracting 1B
+ 512a64b45fdb Pull complete 0B
+ ceaa3839c156 Pull complete 0B
+ c3ef2e11e828 Extracting 1B
+ 7a8519c01f22 Extracting 1B
+ c8e24e5ae408 Download complete 0B
+ 18e62f3eca8a Download complete 0B
+ 691018151614 Pull complete 0B
+ c3ef2e11e828 Pull complete 0B
+ add0f1445f2b Pull complete 0B
+ f6bf6bb569c5 Pull complete 0B
+ b7e7a06300b2 Downloading 3.146MB
+ 7a8519c01f22 Pull complete 0B
+ cfe87db7b7e0 Pull complete 0B
+ f4d3d6669d6d Pull complete 0B
+ d53a350ae5bb Pull complete 0B
+ b7e7a06300b2 Downloading 8.389MB
+ 68bc385fe873 Downloading 4.194MB
+ b7e7a06300b2 Download complete 0B
+ 76b7d90609bc Download complete 0B
+ 68bc385fe873 Downloading 9.437MB
+ 68bc385fe873 Downloading 14.68MB
+ 1852dbe34288 Download complete 0B
+ 68bc385fe873 Downloading 18.87MB
+ 68bc385fe873 Downloading 23.07MB
+ 823ccdff3565 Download complete 0B
+ 68bc385fe873 Downloading 26.21MB
+ c6b93ad5979a Download complete 0B
+ 68bc385fe873 Downloading 32.51MB
+ c8e24e5ae408 Extracting 1B
+ c6b93ad5979a Pull complete 0B
+ 68bc385fe873 Downloading 36.7MB
+ c8e24e5ae408 Pull complete 0B
+ b7e7a06300b2 Extracting 1B
+ 68bc385fe873 Downloading 41.94MB
+ 7eed13b0ab7b Downloading 1.049MB
+ 18e62f3eca8a Pull complete 0B
+ b7e7a06300b2 Pull complete 0B
+ 76b7d90609bc Pull complete 0B
+ 68bc385fe873 Downloading 47.19MB
+ 7eed13b0ab7b Downloading 1.049MB
+ 1029a26141f6 Download complete 0B
+ 68bc385fe873 Downloading 51.38MB
+ 7eed13b0ab7b Downloading 1.049MB
+ 68bc385fe873 Downloading 56.62MB
+ 7eed13b0ab7b Downloading 1.049MB
+ 68bc385fe873 Downloading 60.82MB
+ 7eed13b0ab7b Downloading 1.049MB
+ 68bc385fe873 Downloading 65.01MB
+ 7eed13b0ab7b Downloading 2.097MB
+ 68bc385fe873 Downloading 70.25MB
+ 7eed13b0ab7b Downloading 2.097MB
+ 7eed13b0ab7b Downloading 2.097MB
+ 68bc385fe873 Downloading 74.45MB
+ 68bc385fe873 Downloading 78.64MB
+ 7eed13b0ab7b Downloading 3.146MB
+ 7eed13b0ab7b Downloading 3.146MB
+ 68bc385fe873 Downloading 83.89MB
+ 68bc385fe873 Downloading 88.08MB
+ 7eed13b0ab7b Downloading 3.146MB
+ 32aef2481355 Downloading 1.049MB
+ 68bc385fe873 Downloading 92.27MB
+ 7eed13b0ab7b Downloading 4.194MB
+ 32aef2481355 Downloading 1.049MB
+ 7eed13b0ab7b Downloading 4.194MB
+ 68bc385fe873 Downloading 97.52MB
+ 32aef2481355 Downloading 1.049MB
+ 68bc385fe873 Downloading 101.7MB
+ 7eed13b0ab7b Downloading 5.243MB
+ 32aef2481355 Downloading 1.049MB
+ 68bc385fe873 Downloading 105.9MB
+ 7eed13b0ab7b Downloading 5.243MB
+ 32aef2481355 Downloading 1.049MB
+ 68bc385fe873 Downloading 111.1MB
+ 7eed13b0ab7b Downloading 5.243MB
+ 32aef2481355 Downloading 2.097MB
+ 68bc385fe873 Downloading 115.3MB
+ 7eed13b0ab7b Downloading 6.291MB
+ 32aef2481355 Downloading 2.097MB
+ 32aef2481355 Downloading 2.097MB
+ 7eed13b0ab7b Downloading 6.291MB
+ 68bc385fe873 Downloading 119.5MB
+ 68bc385fe873 Downloading 123.7MB
+ 7eed13b0ab7b Downloading 7.34MB
+ 32aef2481355 Downloading 2.097MB
+ 68bc385fe873 Downloading 127.9MB
+ 7eed13b0ab7b Downloading 7.34MB
+ 32aef2481355 Downloading 3.146MB
+ 68bc385fe873 Downloading 133.2MB
+ 7eed13b0ab7b Downloading 8.389MB
+ 32aef2481355 Downloading 3.146MB
+ 68bc385fe873 Downloading 137.4MB
+ 7eed13b0ab7b Downloading 8.389MB
+ 32aef2481355 Downloading 3.146MB
+ 68bc385fe873 Downloading 141.6MB
+ 7eed13b0ab7b Downloading 9.437MB
+ 32aef2481355 Downloading 3.146MB
+ 32aef2481355 Downloading 4.194MB
+ 68bc385fe873 Downloading 145.8MB
+ 7eed13b0ab7b Downloading 9.437MB
+ 7eed13b0ab7b Downloading 10.49MB
+ 68bc385fe873 Downloading 149.9MB
+ 32aef2481355 Downloading 4.194MB
+ 68bc385fe873 Downloading 154.1MB
+ 7eed13b0ab7b Downloading 11.53MB
+ 32aef2481355 Downloading 4.194MB
+ 68bc385fe873 Downloading 158.3MB
+ 7eed13b0ab7b Downloading 11.53MB
+ 32aef2481355 Downloading 4.194MB
+ 68bc385fe873 Downloading 162.5MB
+ 7eed13b0ab7b Downloading 12.58MB
+ 32aef2481355 Downloading 5.243MB
+ 7eed13b0ab7b Downloading 12.58MB
+ 68bc385fe873 Downloading 166.7MB
+ 32aef2481355 Downloading 5.243MB
+ 32aef2481355 Downloading 5.243MB
+ 68bc385fe873 Downloading 170.9MB
+ 7eed13b0ab7b Downloading 13.63MB
+ 68bc385fe873 Downloading 175.1MB
+ 7eed13b0ab7b Downloading 14.68MB
+ 32aef2481355 Downloading 6.291MB
+ 68bc385fe873 Downloading 179.3MB
+ 7eed13b0ab7b Downloading 14.68MB
+ 32aef2481355 Downloading 6.291MB
+ 68bc385fe873 Downloading 183.5MB
+ 7eed13b0ab7b Downloading 15.73MB
+ 32aef2481355 Downloading 6.291MB
+ 68bc385fe873 Downloading 187.7MB
+ 7eed13b0ab7b Downloading 15.73MB
+ 32aef2481355 Downloading 7.34MB
+ 68bc385fe873 Downloading 192.9MB
+ 7eed13b0ab7b Downloading 16.78MB
+ 32aef2481355 Downloading 7.34MB
+ 68bc385fe873 Download complete 0B
+ 7eed13b0ab7b Downloading 17.83MB
+ 32aef2481355 Downloading 8.389MB
+ 7eed13b0ab7b Downloading 17.83MB
+ 32aef2481355 Downloading 8.389MB
+ 7eed13b0ab7b Downloading 18.87MB
+ 32aef2481355 Downloading 9.437MB
+ f678907923ee Downloading 2.097MB
+ 7eed13b0ab7b Downloading 19.92MB
+ 32aef2481355 Downloading 9.437MB
+ f678907923ee Downloading 6.291MB
+ 7eed13b0ab7b Downloading 19.92MB
+ 32aef2481355 Downloading 9.437MB
+ f678907923ee Downloading 10.49MB
+ 7eed13b0ab7b Downloading 20.97MB
+ 32aef2481355 Downloading 10.49MB
+ f678907923ee Download complete 0B
+ 7eed13b0ab7b Downloading 22.02MB
+ 32aef2481355 Downloading 11.53MB
+ 0f6e573ac65b Download complete 0B
+ 32aef2481355 Downloading 12.58MB
+ 7eed13b0ab7b Downloading 24.12MB
+ 7eed13b0ab7b Downloading 25.17MB
+ 32aef2481355 Downloading 13.63MB
+ fdc831cac6cd Download complete 0B
+ 7eed13b0ab7b Downloading 27.26MB
+ 32aef2481355 Downloading 14.68MB
+ 9fd70a8ed77c Download complete 0B
+ 7eed13b0ab7b Downloading 30.41MB
+ 32aef2481355 Downloading 16.78MB
+ 7eed13b0ab7b Downloading 32.51MB
+ 32aef2481355 Downloading 17.83MB
+ 7a48b8f0e5c7 Downloading 1.049MB
+ 7eed13b0ab7b Downloading 33.55MB
+ 7a48b8f0e5c7 Downloading 4.194MB
+ 32aef2481355 Downloading 18.87MB
+ 7eed13b0ab7b Downloading 35.65MB
+ 7a48b8f0e5c7 Downloading 6.291MB
+ 32aef2481355 Downloading 19.92MB
+ 7eed13b0ab7b Downloading 36.7MB
+ 7a48b8f0e5c7 Downloading 8.389MB
+ 32aef2481355 Downloading 20.97MB
+ 7eed13b0ab7b Downloading 38.8MB
+ 7a48b8f0e5c7 Downloading 11.53MB
+ 32aef2481355 Downloading 22.02MB
+ 7eed13b0ab7b Downloading 39.85MB
+ 32aef2481355 Downloading 23.07MB
+ 7a48b8f0e5c7 Downloading 13.63MB
+ 7eed13b0ab7b Downloading 41.94MB
+ 7a48b8f0e5c7 Downloading 16.78MB
+ 32aef2481355 Downloading 24.12MB
+ 7eed13b0ab7b Downloading 42.99MB
+ 7a48b8f0e5c7 Downloading 18.87MB
+ 32aef2481355 Downloading 25.17MB
+ 7eed13b0ab7b Downloading 45.09MB
+ 32aef2481355 Downloading 26.21MB
+ 7a48b8f0e5c7 Downloading 20.97MB
+ 7eed13b0ab7b Downloading 46.14MB
+ 7a48b8f0e5c7 Downloading 24.12MB
+ 32aef2481355 Downloading 27.26MB
+ 7eed13b0ab7b Downloading 48.23MB
+ 7a48b8f0e5c7 Downloading 26.21MB
+ 32aef2481355 Downloading 28.31MB
+ 7eed13b0ab7b Downloading 49.28MB
+ 7a48b8f0e5c7 Downloading 29.36MB
+ 32aef2481355 Downloading 29.36MB
+ 7a48b8f0e5c7 Download complete 0B
+ 32aef2481355 Downloading 31.46MB
+ 7eed13b0ab7b Downloading 51.38MB
+ 7a48b8f0e5c7 Extracting 1B
+ 7eed13b0ab7b Downloading 54.53MB
+ 32aef2481355 Downloading 32.51MB
+ 44136fa355b3 Already exists 0B
+ 7a48b8f0e5c7 Extracting 1B
+ 7eed13b0ab7b Downloading 56.73MB
+ 32aef2481355 Downloading 34.6MB
+ 7a48b8f0e5c7 Extracting 1B
+ 7d6cb7bfa04e Download complete 0B
+ 7eed13b0ab7b Downloading 60.82MB
+ 7d6cb7bfa04e Download complete 0B
+ 32aef2481355 Downloading 36.7MB
+ 7a48b8f0e5c7 Extracting 1B
+ 7eed13b0ab7b Downloading 63.96MB
+ 32aef2481355 Downloading 38.8MB
+ f678907923ee Extracting 1B
+ 7a48b8f0e5c7 Pull complete 0B
+ Image prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe Pulled 
+ 7eed13b0ab7b Downloading 67.11MB
+ 32aef2481355 Downloading 39.85MB
+ f678907923ee Extracting 1B
+ 7eed13b0ab7b Downloading 71.3MB
+ 32aef2481355 Downloading 41.94MB
+ f678907923ee Pull complete 0B
+ 7eed13b0ab7b Downloading 74.45MB
+ 32aef2481355 Downloading 44.04MB
+ 7eed13b0ab7b Downloading 77.59MB
+ 32aef2481355 Downloading 45.09MB
+ d60e506c45ac Download complete 0B
+ 7eed13b0ab7b Downloading 80.74MB
+ d60e506c45ac Pull complete 0B
+ 32aef2481355 Downloading 47.19MB
+ 7eed13b0ab7b Downloading 83.89MB
+ 32aef2481355 Downloading 49.28MB
+ 7eed13b0ab7b Downloading 87.03MB
+ 32aef2481355 Downloading 50.33MB
+ Image prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe Pulled 
+ e9a6da68b755 Downloading 1.049MB
+ 7eed13b0ab7b Downloading 90.18MB
+ 32aef2481355 Downloading 52.43MB
+ e9a6da68b755 Downloading 3.146MB
+ 7eed13b0ab7b Downloading 91.23MB
+ 32aef2481355 Downloading 53.48MB
+ 7eed13b0ab7b Downloading 93.32MB
+ e9a6da68b755 Downloading 5.243MB
+ 32aef2481355 Downloading 54.53MB
+ e9a6da68b755 Downloading 8.389MB
+ 7eed13b0ab7b Downloading 95.42MB
+ 32aef2481355 Downloading 55.57MB
+ e9a6da68b755 Downloading 10.49MB
+ 7eed13b0ab7b Downloading 96.47MB
+ 32aef2481355 Downloading 55.57MB
+ 32aef2481355 Downloading 56.62MB
+ e9a6da68b755 Downloading 13.63MB
+ 7eed13b0ab7b Downloading 98.57MB
+ 7eed13b0ab7b Downloading 100.7MB
+ e9a6da68b755 Downloading 15.73MB
+ 32aef2481355 Downloading 57.67MB
+ e9a6da68b755 Downloading 17.83MB
+ 7eed13b0ab7b Downloading 101.7MB
+ 32aef2481355 Downloading 58.72MB
+ e9a6da68b755 Download complete 0B
+ e9a6da68b755 Extracting 1B
+ 7eed13b0ab7b Downloading 104.9MB
+ 32aef2481355 Downloading 60.82MB
+ a499b230115e Download complete 0B
+ 7eed13b0ab7b Downloading 107MB
+ e9a6da68b755 Pull complete 0B
+ a499b230115e Pull complete 0B
+ 32aef2481355 Downloading 61.87MB
+ 7eed13b0ab7b Downloading 109.1MB
+ 32aef2481355 Downloading 63.96MB
+ 7eed13b0ab7b Downloading 112.2MB
+ 32aef2481355 Downloading 66.06MB
+ 7eed13b0ab7b Downloading 115.3MB
+ 32aef2481355 Downloading 69.21MB
+ 2573c4922b00 Download complete 0B
+ Image prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e Pulled 
+ 7eed13b0ab7b Downloading 118.5MB
+ 32aef2481355 Downloading 71.3MB
+ 7eed13b0ab7b Downloading 120.6MB
+ 32aef2481355 Downloading 73.4MB
+ 7eed13b0ab7b Downloading 123.7MB
+ 32aef2481355 Downloading 75.5MB
+ 7eed13b0ab7b Downloading 126.9MB
+ 32aef2481355 Downloading 78.64MB
+ 94ec85689262 Download complete 0B
+ Image prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06 Pulled 
+ 7eed13b0ab7b Downloading 130MB
+ 32aef2481355 Downloading 80.74MB
+ 7eed13b0ab7b Downloading 132.1MB
+ 32aef2481355 Downloading 82.84MB
+ 7eed13b0ab7b Downloading 135.3MB
+ bc0e77e1b3c3 Download complete 0B
+ 32aef2481355 Downloading 84.93MB
+ 7eed13b0ab7b Downloading 138.4MB
+ 32aef2481355 Downloading 87.03MB
+ 7eed13b0ab7b Downloading 140.5MB
+ 32aef2481355 Downloading 88.08MB
+ 7eed13b0ab7b Downloading 143.7MB
+ b34bd3f29272 Download complete 0B
+ 32aef2481355 Downloading 90.18MB
+ 7eed13b0ab7b Downloading 146.8MB
+ 32aef2481355 Downloading 92.27MB
+ 7eed13b0ab7b Downloading 148.9MB
+ 32aef2481355 Downloading 94.37MB
+ Image haproxy:3.2.28@sha256:1333a4043a1ede2a5573958dc4cd640248c14f67d046b4db25b7d089ab0dc30f Pulled 
+ 7eed13b0ab7b Downloading 152MB
+ 32aef2481355 Downloading 96.47MB
+ 7eed13b0ab7b Downloading 155.2MB
+ 32aef2481355 Downloading 98.57MB
+ 7eed13b0ab7b Downloading 158.3MB
+ 2ddddedc374a Download complete 0B
+ 32aef2481355 Downloading 100.7MB
+ 7eed13b0ab7b Downloading 161.5MB
+ 32aef2481355 Downloading 102.8MB
+ 7eed13b0ab7b Downloading 164.6MB
+ 32aef2481355 Downloading 104.9MB
+ 7eed13b0ab7b Downloading 167.8MB
+ 32aef2481355 Downloading 107MB
+ 7eed13b0ab7b Downloading 170.9MB
+ 32aef2481355 Downloading 109.1MB
+ 7eed13b0ab7b Downloading 174.1MB
+ 32aef2481355 Downloading 111.1MB
+ 32aef2481355 Downloading 113.2MB
+ 7eed13b0ab7b Downloading 176.2MB
+ 7eed13b0ab7b Downloading 179.3MB
+ 32aef2481355 Downloading 115.3MB
+ 7eed13b0ab7b Downloading 182.5MB
+ 32aef2481355 Downloading 116.5MB
+ 7eed13b0ab7b Downloading 185.6MB
+ 32aef2481355 Downloading 118.5MB
+ 7eed13b0ab7b Downloading 188.7MB
+ 32aef2481355 Downloading 120.6MB
+ 7eed13b0ab7b Downloading 191.9MB
+ 32aef2481355 Downloading 122.7MB
+ 32aef2481355 Downloading 124.8MB
+ 7eed13b0ab7b Downloading 194MB
+ 7eed13b0ab7b Downloading 197.1MB
+ 32aef2481355 Downloading 126.9MB
+ 32aef2481355 Downloading 127.9MB
+ 7eed13b0ab7b Downloading 198.2MB
+ 7eed13b0ab7b Downloading 202.1MB
+ 32aef2481355 Downloading 130MB
+ 7eed13b0ab7b Downloading 205.5MB
+ 32aef2481355 Downloading 132.1MB
+ 7eed13b0ab7b Downloading 207.6MB
+ 32aef2481355 Downloading 135.1MB
+ 7eed13b0ab7b Downloading 210.8MB
+ 32aef2481355 Downloading 137.4MB
+ 7eed13b0ab7b Downloading 213.9MB
+ 32aef2481355 Downloading 139.5MB
+ 7eed13b0ab7b Downloading 217.1MB
+ 32aef2481355 Downloading 141.6MB
+ 7eed13b0ab7b Downloading 220.2MB
+ 32aef2481355 Downloading 143.7MB
+ 7eed13b0ab7b Downloading 222.3MB
+ 32aef2481355 Downloading 145.8MB
+ 7eed13b0ab7b Downloading 225.4MB
+ 32aef2481355 Downloading 147.8MB
+ 7eed13b0ab7b Downloading 228.6MB
+ 32aef2481355 Downloading 151MB
+ 7eed13b0ab7b Downloading 230.7MB
+ 32aef2481355 Downloading 153.1MB
+ 7eed13b0ab7b Downloading 233.8MB
+ 32aef2481355 Downloading 155.2MB
+ 7eed13b0ab7b Downloading 237MB
+ 32aef2481355 Downloading 158.3MB
+ 7eed13b0ab7b Downloading 239.1MB
+ 32aef2481355 Downloading 160.4MB
+ 7eed13b0ab7b Downloading 242.2MB
+ 32aef2481355 Downloading 162.5MB
+ 7eed13b0ab7b Downloading 244.3MB
+ 32aef2481355 Downloading 165.7MB
+ 7eed13b0ab7b Downloading 247.5MB
+ 32aef2481355 Downloading 167.8MB
+ 7eed13b0ab7b Downloading 249.6MB
+ 32aef2481355 Downloading 169.9MB
+ 7eed13b0ab7b Downloading 252.7MB
+ 32aef2481355 Downloading 173MB
+ 7eed13b0ab7b Downloading 255.9MB
+ 32aef2481355 Downloading 175.1MB
+ 7eed13b0ab7b Downloading 257.9MB
+ 32aef2481355 Downloading 177.2MB
+ 7eed13b0ab7b Downloading 261.1MB
+ 32aef2481355 Downloading 180.4MB
+ 7eed13b0ab7b Downloading 264.2MB
+ 32aef2481355 Downloading 182.5MB
+ 7eed13b0ab7b Downloading 267.4MB
+ 32aef2481355 Downloading 183.4MB
+ 7eed13b0ab7b Downloading 271.6MB
+ 32aef2481355 Download complete 0B
+ 32aef2481355 Extracting 1B
+ 7eed13b0ab7b Downloading 276.8MB
+ 32aef2481355 Extracting 1B
+ 7eed13b0ab7b Downloading 283.1MB
+ 32aef2481355 Extracting 1B
+ 7eed13b0ab7b Downloading 287.3MB
+ 32aef2481355 Extracting 1B
+ 7eed13b0ab7b Downloading 292.6MB
+ 32aef2481355 Extracting 1B
+ 7eed13b0ab7b Downloading 296.3MB
+ 32aef2481355 Extracting 1B
+ 7eed13b0ab7b Downloading 296.3MB
+ 32aef2481355 Extracting 1B
+ 7eed13b0ab7b Download complete 0B
+ 7eed13b0ab7b Extracting 1B
+ 32aef2481355 Extracting 1B
+ 7eed13b0ab7b Extracting 1B
+ 32aef2481355 Extracting 1B
+ 32aef2481355 Extracting 1B
+ 7eed13b0ab7b Extracting 1B
+ 32aef2481355 Extracting 2B
+ 7eed13b0ab7b Extracting 1B
+ 32aef2481355 Extracting 2B
+ 7eed13b0ab7b Extracting 1B
+ 32aef2481355 Extracting 2B
+ 7eed13b0ab7b Extracting 1B
+ 32aef2481355 Extracting 2B
+ 7eed13b0ab7b Extracting 1B
+ 7eed13b0ab7b Extracting 1B
+ 32aef2481355 Extracting 2B
+ 32aef2481355 Extracting 2B
+ 7eed13b0ab7b Extracting 1B
+ 7eed13b0ab7b Extracting 1B
+ 32aef2481355 Extracting 2B
+ 7eed13b0ab7b Extracting 2B
+ 32aef2481355 Extracting 2B
+ 1029a26141f6 Pull complete 0B
+ 0f6e573ac65b Pull complete 0B
+ fdc831cac6cd Pull complete 0B
+ 9fd70a8ed77c Pull complete 0B
+ 32aef2481355 Pull complete 0B
+ Image grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189 Pulled 
+ 7eed13b0ab7b Extracting 2B
+ 7eed13b0ab7b Extracting 2B
+ 7eed13b0ab7b Extracting 2B
+ 7eed13b0ab7b Extracting 2B
+ 7eed13b0ab7b Extracting 2B
+ 7eed13b0ab7b Extracting 2B
+ 7eed13b0ab7b Extracting 2B
+ 7eed13b0ab7b Extracting 2B
+ 7eed13b0ab7b Extracting 2B
+ 7eed13b0ab7b Extracting 3B
+ 7eed13b0ab7b Extracting 3B
+ 7eed13b0ab7b Extracting 3B
+ 7eed13b0ab7b Extracting 3B
+ 7eed13b0ab7b Extracting 3B
+ 7eed13b0ab7b Extracting 3B
+ 7eed13b0ab7b Extracting 3B
+ 7eed13b0ab7b Extracting 3B
+ 7eed13b0ab7b Extracting 3B
+ 7eed13b0ab7b Extracting 3B
+ 68bc385fe873 Extracting 1B
+ 7eed13b0ab7b Pull complete 0B
+ 68bc385fe873 Extracting 1B
+ 68bc385fe873 Extracting 1B
+ 68bc385fe873 Extracting 1B
+ 68bc385fe873 Extracting 1B
+ 68bc385fe873 Extracting 1B
+ 68bc385fe873 Extracting 1B
+ 68bc385fe873 Extracting 1B
+ 68bc385fe873 Extracting 1B
+ 68bc385fe873 Extracting 1B
+ 68bc385fe873 Extracting 1B
+ 68bc385fe873 Extracting 2B
+ 68bc385fe873 Extracting 2B
+ 68bc385fe873 Extracting 2B
+ 68bc385fe873 Extracting 2B
+ 68bc385fe873 Extracting 2B
+ 68bc385fe873 Extracting 2B
+ 4f4fb700ef54 Pull complete 0B
+ 1852dbe34288 Pull complete 0B
+ 823ccdff3565 Pull complete 0B
+ 68bc385fe873 Pull complete 0B
+ Image grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101 Pulled 
+ Container feniks-object-storage-1 Running 
+ Network feniks_net-client Creating 
+ Network feniks_net-edge-data Creating 
+ Network feniks_net-dr-front Creating 
+ Network feniks_net-edge-dmz Creating 
+ Network feniks_net-dr-data Creating 
+ Network feniks_net-chaos Creating 
+ Network feniks_net-ops Creating 
+ Network feniks_net-mgmt Creating 
+ Network feniks_net-vpn-edge Creating 
+ Volume feniks_gateway-state Creating 
+ Volume feniks_dr-pgdata Creating 
+ Volume feniks_backup-metrics Creating 
+ Volume feniks_grafana-data Creating 
+ Volume feniks_edge-pgsocket Creating 
+ Volume feniks_edge-pgdata Creating 
+ Volume feniks_prometheus-data Creating 
+ Volume feniks_gateway-state Created 
+ Volume feniks_grafana-data Created 
+ Volume feniks_backup-metrics Created 
+ Volume feniks_dr-pgdata Created 
+ Volume feniks_edge-pgsocket Created 
+ Volume feniks_prometheus-data Created 
+ Volume feniks_edge-pgdata Created 
+ Network feniks_net-edge-dmz Created 
+ Network feniks_net-client Created 
+ Network feniks_net-dr-data Created 
+ Container feniks-pg-exporter-dr-1 Creating 
+ Container feniks-node-exporter-dr-1 Creating 
+ Network feniks_net-ops Created 
+ Network feniks_net-mgmt Created 
+ Container feniks-grafana-1 Creating 
+ Container feniks-prometheus-1 Creating 
+ Network feniks_net-dr-front Created 
+ Container feniks-blackbox-1 Creating 
+ Container feniks-app-standby-1 Creating 
+ Container feniks-gateway-1 Creating 
+ Network feniks_net-vpn-edge Created 
+ Network feniks_net-chaos Created 
+ Container feniks-vpn-link-1 Creating 
+ Network feniks_net-edge-data Created 
+ Container feniks-db-primary-1 Creating 
+ Container feniks-app-primary-1 Creating 
+ Container feniks-alloy-1 Creating 
+ Container feniks-pg-exporter-edge-1 Creating 
+ Container feniks-node-exporter-edge-1 Creating 
+ Container feniks-pg-exporter-dr-1 Created 
+ Container feniks-node-exporter-dr-1 Created 
+ Container feniks-grafana-1 Created 
+ Container feniks-prometheus-1 Created 
+ Container feniks-blackbox-1 Created 
+ Container feniks-gateway-1 Created 
+ Container feniks-vpn-link-1 Created 
+ Container feniks-db-replica-1 Creating 
+ Container feniks-pg-exporter-edge-1 Created 
+ Container feniks-alloy-1 Created 
+ Container feniks-node-exporter-edge-1 Created 
+ Container feniks-db-primary-1 Created 
+ Container feniks-backup-scheduler-1 Creating 
+ Container feniks-db-replica-1 Created 
+ Container feniks-backup-scheduler-1 Created 
+ Container feniks-app-standby-1 Created 
+ Container feniks-app-primary-1 Created 
+ Container feniks-alloy-1 Starting 
+ Container feniks-node-exporter-edge-1 Starting 
+ Container feniks-db-primary-1 Starting 
+ Container feniks-app-standby-1 Starting 
+ Container feniks-gateway-1 Starting 
+ Container feniks-blackbox-1 Starting 
+ Container feniks-app-primary-1 Starting 
+ Container feniks-pg-exporter-dr-1 Starting 
+ Container feniks-pg-exporter-edge-1 Starting 
+ Container feniks-prometheus-1 Starting 
+ Container feniks-vpn-link-1 Starting 
+ Container feniks-grafana-1 Starting 
+ Container feniks-node-exporter-dr-1 Starting 
+ Container feniks-db-primary-1 Started 
+ Container feniks-db-primary-1 Waiting 
+ Container feniks-node-exporter-edge-1 Started 
+ Container feniks-alloy-1 Started 
+ Container feniks-app-standby-1 Started 
+ Container feniks-app-primary-1 Started 
+ Container feniks-blackbox-1 Started 
+ Container feniks-pg-exporter-dr-1 Started 
+ Container feniks-gateway-1 Started 
+ Container feniks-pg-exporter-edge-1 Started 
+ Container feniks-prometheus-1 Started 
+ Container feniks-vpn-link-1 Started 
+ Container feniks-db-replica-1 Starting 
+ Container feniks-vpn-link-1 Waiting 
+ Container feniks-grafana-1 Started 
+ Container feniks-node-exporter-dr-1 Started 
+ Container feniks-db-replica-1 Started 
+ Container feniks-vpn-link-1 Healthy 
+ Container feniks-db-primary-1 Healthy 
+ Container feniks-backup-scheduler-1 Starting 
+ Container feniks-backup-scheduler-1 Started 
+ Container feniks-prometheus-1 Waiting 
+ Container feniks-db-replica-1 Waiting 
+ Container feniks-vpn-link-1 Waiting 
+ Container feniks-object-storage-1 Waiting 
+ Container feniks-node-exporter-edge-1 Waiting 
+ Container feniks-alloy-1 Waiting 
+ Container feniks-blackbox-1 Waiting 
+ Container feniks-backup-scheduler-1 Waiting 
+ Container feniks-grafana-1 Waiting 
+ Container feniks-pg-exporter-edge-1 Waiting 
+ Container feniks-pg-exporter-dr-1 Waiting 
+ Container feniks-app-primary-1 Waiting 
+ Container feniks-app-standby-1 Waiting 
+ Container feniks-gateway-1 Waiting 
+ Container feniks-db-primary-1 Waiting 
+ Container feniks-node-exporter-dr-1 Waiting 
+ Container feniks-grafana-1 Healthy 
+ Container feniks-pg-exporter-edge-1 Healthy 
+ Container feniks-blackbox-1 Healthy 
+ Container feniks-alloy-1 Healthy 
+ Container feniks-vpn-link-1 Healthy 
+ Container feniks-prometheus-1 Healthy 
+ Container feniks-db-primary-1 Healthy 
+ Container feniks-node-exporter-dr-1 Healthy 
+ Container feniks-node-exporter-edge-1 Healthy 
+ Container feniks-app-primary-1 Healthy 
+ Container feniks-object-storage-1 Healthy 
+ Container feniks-pg-exporter-dr-1 Healthy 
+ Container feniks-gateway-1 Healthy 
+ Container feniks-app-standby-1 Healthy 
+ Container feniks-db-replica-1 Healthy 
+ Container feniks-backup-scheduler-1 Healthy 
+Replikacja Edge → DR: streaming
+Brama: https://localhost:8443 (certyfikat lokalnego CA: ./secrets/pki/ca.crt)
+
+===== uslugi: uslugi
+działają wszystkie usługi profili core i monitoring
+
+===== seed: make seed
+python3 scripts/seed.py --seed 42
+FENIKS — dane syntetyczne (US-13): ziarno 42
+Wygenerowano w 1.3 s: klienci 2000, produkty 500, zamówienia 200000, pozycje 593244.
+Załadowano w 9.8 s (jedna transakcja; seed_info zapisana).
+Złota suma policzona z bazy w 0.7 s — zgodna z wygenerowanymi danymi.
+złota suma kontrolna: acae3e380763962be279e86e67b88eafc781d54295f397073bbe5c58a76c08cd
+
+===== INT-01: tests/infra/check-e2e.sh
+
+== E. Brama (US-17)
+PASS  E1 /health/ready przez bramę: 200, TLS z certyfikatem lokalnego CA
+PASS  E2 ścieżki wewnętrzne /metrics, /docs, /lab/* zablokowane na bramie (404)
+PASS  E3 runtime API: edge UP (główny), dr DOWN (zapasowy, replika tylko do odczytu)
+
+== K. Klucz API (US-12)
+PASS  K1 bez klucza 401, zły klucz 401, klucz loadgen 200
+
+== INT-01. Zamówienie → replika → WAL w S3 → kopia
+PASS  I1 POST /api/v1/orders przez bramę: 201, zamówienie 200001
+PASS  I2 zamówienie 200001 widoczne w db-replica po 494 ms (próg 5000 ms)
+PASS  I3 GET /api/v1/orders/200001 przez bramę: 200
+PASS  I4 segment WAL 00000001000000000000000E z zamówieniem w S3 po 54 s (próg 120 s; archive_timeout 60 s)
+PASS  I5 pgbackrest info: kopie w repozytorium — 1, ostatnia 20261227-173243F (stanza: ok)
+
+WYNIK INT-01 i kontroli bramy: 9 PASS, 0 FAIL, 0 SKIP

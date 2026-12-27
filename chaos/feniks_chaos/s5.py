@@ -17,7 +17,6 @@ from .parse import split_docker_ts
 from .runner import RunContext
 
 TARGETS = ("app-primary", "db-primary")
-WAITING_FOR = {"app-primary": "usługa zamówień czeka na US-10/US-11 (PR #59)"}
 
 
 def add_arguments(p: argparse.ArgumentParser) -> None:
@@ -33,8 +32,8 @@ def make_plan(seed: int, args: argparse.Namespace) -> dict:
 def recovery(lab: Lab, killed: list[str]) -> list[str]:
     compose = lab.compose_cmd("db-primary")
     return [
-        "DR-01 (docelowo): make failover REASON=\"S5\" — RB-01, US-26; po przełączeniu Edge wraca "
-        "wyłącznie jako replika (RB-04), więc NIE uruchamiaj ponownie starego db-primary",
+        "DR-01: make failover REASON=\"S5\" — RB-01; po przełączeniu brama trzyma Edge w MAINT, więc stary "
+        "db-primary nie dostaje ruchu, a do pracy może wrócić wyłącznie jako replika (RB-04)",
         f"laboratorium bez przełączenia: {compose} up -d " + " ".join(killed)
         + " (ten sam wolumen; PostgreSQL odtworzy się po awarii, replika połączy się ponownie)",
     ]
@@ -45,10 +44,9 @@ def execute(ctx: RunContext, lab: Lab, plan: dict, args: argparse.Namespace) -> 
     for svc in plan["uslugi"]:
         info = lab.inspect(svc)
         if info is None:
-            why = WAITING_FOR.get(svc, "brak kontenera")
             ctx.log.event("pominiete", f"kill_{svc.replace('-', '_')}", cele=[lab.name(svc)], wynik="pominiete",
-                          parametry={"przyczyna": "brak_kontenera"}, opis=f"brak kontenera {lab.name(svc)} — {why}")
-            ctx.say(f"pomijam {svc}: brak kontenera ({why})")
+                          parametry={"przyczyna": "brak_kontenera"}, opis=f"brak kontenera {lab.name(svc)}")
+            ctx.say(f"pomijam {svc}: brak kontenera")
             continue
         problems = check_labels(info, lab.project, svc)
         if problems:

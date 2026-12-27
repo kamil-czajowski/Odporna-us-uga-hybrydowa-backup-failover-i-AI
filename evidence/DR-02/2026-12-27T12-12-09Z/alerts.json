@@ -1,0 +1,40 @@
+[
+  {
+    "__name__": "ALERTS",
+    "alert_id": "AL-16",
+    "alertname": "PredictorDown",
+    "alertstate": "pending",
+    "instance": "ai-predictor:8000",
+    "job": "ai-predictor",
+    "kind": "reactive",
+    "severity": "warning",
+    "site": "mgmt",
+    "od": "2026-12-27T12:12:49.122Z",
+    "do": "2026-12-27T12:14:19.122Z"
+  },
+  {
+    "__name__": "ALERTS",
+    "alert_id": "AL-12",
+    "alertname": "HighLatency",
+    "alertstate": "pending",
+    "kind": "baseline",
+    "severity": "warning",
+    "site": "edge",
+    "od": "2026-12-27T12:12:59.122Z",
+    "do": "2026-12-27T12:13:14.122Z"
+  },
+  {
+    "__name__": "ALERTS",
+    "alert_id": "AL-01",
+    "alertname": "ServiceDownViaGateway",
+    "alertstate": "pending",
+    "instance": "https://gateway:443/health/ready",
+    "job": "blackbox",
+    "kind": "reactive",
+    "severity": "critical",
+    "site": "global",
+    "target": "gateway",
+    "od": "2026-12-27T12:14:09.122Z",
+    "do": "2026-12-27T12:14:14.122Z"
+  }
+]

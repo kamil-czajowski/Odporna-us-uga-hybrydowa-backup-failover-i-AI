@@ -1,0 +1,67 @@
+
+== Obrazy i wersje
+K-01  zgodne      obrazy zewnętrzne przypięte do wersji i digestu — 11 usług, 9 obrazów
+K-02  zgodne      działające kontenery pochodzą z przypiętych obrazów — digest obrazu = digest z Compose
+K-03  zgodne      obrazy bazowe w Dockerfile przypięte do digestu — 3 obrazy bazowe: ai/Dockerfile, app/Dockerfile, db/image/Dockerfile
+
+== Kontenery i porty
+K-04  zgodne      żaden kontener nie jest uprzywilejowany i nie widzi docker.sock ani przestrzeni hosta — 16 kontenerów
+K-05  zgodne      porty na hoście: tylko brama, Grafana i API łącza, tylko na 127.0.0.1 — gateway 127.0.0.1:8443, grafana 127.0.0.1:3000, vpn-link 127.0.0.1:8475
+K-06  zgodne      porty niedostępne z sieci lokalnej (SEC-08, część hosta) — 3000, 8443, 8475 zamknięte na interfejsie sieciowym, na 127.0.0.1 otwarte
+K-07  zgodne      limit pamięci i CPU na każdym kontenerze — suma limitów pamięci 3.9 GiB
+K-08  zgodne      zużycie pamięci mieści się w 6 GB (PERF-02) — 1.30 GB w 16 kontenerach
+K-09  odstępstwo  procesy główne bez uprawnień roota — root w 4 z 16: alloy, blackbox, object-storage, vpn-link
+K-10  odstępstwo  cap_drop: ALL i no-new-privileges — nieustawione w 16 z 16 kontenerów
+K-11  zgodne      sieci bez wyjścia do Internetu poza trzema z portami na hoście — 8 z 11 sieci internal; pozostałe: net-chaos, net-client, net-ops
+K-12  zgodne      z sieci klienta dostępna jest tylko brama, a sondy i Alloy tylko z sieci monitoringu (SEC-08, część sieciowa) — otwarte porty 1–20000 z net-client: gateway:443, gateway:8404
+
+== Sekrety i poświadczenia
+K-13  zgodne      każdy kontener dostaje tylko swoje sekrety (macierz z dokumentu 05) — 16 kontenerów, 44 montowań
+K-14  zgodne      klucz CA, break-glass, klucz zapisu DR i klucz klienta nie trafiają do żadnego kontenera — 6 plików tylko na hoście
+K-15  zgodne      aplikacje, brama i monitoring bez kluczy do magazynu kopii — klucze kopii mają tylko: backup-scheduler, db-primary, db-replica
+K-16  zgodne      wartości sekretów nie widać w docker inspect — szukano 40 wartości z 25 plików
+K-17  zgodne      wartości sekretów i skrótów kluczy nie ma w logach kontenerów — szukano 40 wartości w 4319 wierszach z 16 kontenerów
+K-18  zgodne      wartości sekretów nie ma w plikach repozytorium — szukano 40 wartości w 665 plikach
+K-19  zgodne      katalog sekretów 0700, pliki 0600 lub 0644 — 36 plików i katalogów
+
+== Baza danych
+K-20  zgodne      role mają tylko potrzebne atrybuty; superużytkownikiem jest wyłącznie postgres — app_rw: dr_operator: monitoring:pg_monitor postgres:super+createrole+createdb+replication+bypassrls replicator:replication
+K-21  zgodne      app_rw: SELECT, INSERT, UPDATE i nic więcej — 7 tabel; api_keys tylko SELECT, seed_info bez dostępu
+K-22  zgodne      app_rw nie usunie danych ani nie zmieni schematu; DELETE w API → 405 (FUN-03) — odmowa: DELETE, TRUNCATE, DROP, CREATE, zmiana kluczy API; API 405
+K-23  zgodne      monitoring, dr_operator i replicator nie czytają zamówień — SELECT na orders: odmowa dla wszystkich trzech ról
+K-24  zgodne      promocję repliki może wykonać tylko dr_operator — EXECUTE na pg_promote: dr_operator
+K-25  zgodne      db-primary: pg_hba wpuszcza z sieci wyłącznie przez TLS i SCRAM — 5 reguł; sieć: hostssl + SCRAM, superużytkownik tylko przez gniazdo
+K-26  zgodne      db-replica: pg_hba wpuszcza z sieci wyłącznie przez TLS i SCRAM — 5 reguł; sieć: hostssl + SCRAM, superużytkownik tylko przez gniazdo
+K-27  zgodne      TLS, sumy kontrolne stron, archiwizacja i log zmian ustawione jak w dokumentach 05 i 06 — 11 ustawień na obu bazach
+K-28  zgodne      hasła ról przechowywane jako SCRAM-SHA-256 — 5/5 haseł jako SCRAM-SHA-256
+K-29  zgodne      zmiana danych zostawia ślad w logu bazy — UPDATE widoczny w logu z czasem, rolą i bazą
+
+== Magazyn kopii
+K-30  zgodne      bucket: wersjonowanie i Object Lock GOVERNANCE 7 dni — create-bucket: bucket feniks-pgbackrest: wersjonowanie Enabled, Object Lock GOVERNANCE 7 dni
+K-31  zgodne      osobne klucze zapisu, odczytu i break-glass — 4 tożsamości; Admin tylko break-glass, klucze pgBackRest ograniczone do bucketu
+K-32  zgodne      repozytorium kopii sprawne i szyfrowane — 1 kopii, szyfr aes-256-cbc, ostatnia 20261227-153206F sprzed 0.1 h
+K-33  zgodne      port gRPC bramy S3 odrzuca wywołania administracyjne z sieci — 7 metod bez uprawnień → odmowa (16), z loopbacku działa
+K-34  odstępstwo  magazyn zapisuje w logu każdy dostęp do S3 — żądanie odrzucone z kodem 403 nie zostawia śladu: SeaweedFS 4.54 wysyła log dostępu tylko do Fluentd (-s3.auditLogConfig); operacje na kopiach zapisuje pgBackRest
+
+== Certyfikaty i TLS
+K-35  zgodne      certyfikaty usług: lokalne CA, P-256, ważność do 90 dni — 6 certyfikatów usług z lokalnego CA, P-256, ≤ 90 dni, najkrótszy ważny jeszcze 89 dni
+K-36  zgodne      serwery przyjmują TLS 1.2 i nowszy, starszy odrzucają — TLS 1.2+ z weryfikacją nazwy, TLS 1.1 odrzucone: gateway, app-primary, app-standby, object-storage, db-primary, db-replica
+
+== Brama i monitoring
+K-37  zgodne      metryki bramy niedostępne z sieci klienta — HTTP/1.1 403 Forbidden
+K-38  zgodne      Grafana: bez dostępu anonimowego i bez hasła domyślnego — anonimowo 401, hasło wygenerowane 200, konta: admin
+K-39  zgodne      reguły alertów Must wczytane i bez błędów — 8 reguł: AL-01, AL-02, AL-04, AL-07, AL-11, AL-12, AL-13, AL-16
+K-40  zgodne      Prometheus zbiera metryki ze wszystkich działających usług — 16 celów
+K-41  odstępstwo  dashboard D1 ma dane dla pięciu elementów z FR-08 — bez danych: ryzyko AI — uruchom make verify i profil ai
+K-42  odstępstwo  telemetria przez TLS i z uwierzytelnieniem — Alloy → Prometheus zwykłym HTTP, tylko w wewnętrznej sieci net-mgmt
+K-43  odstępstwo  logi w centralnym magazynie — logi w Dockerze (3 × 10 MB na usługę), eksport do evidence/ w testach DR
+
+== Ślad audytu i dane
+K-44  zgodne      procedury DR zapisują kto, kiedy, co i z jakim wynikiem — 33 dzienników, 254 zdarzeń; 2 z tego środowiska, reszta z repozytorium
+K-45  zgodne      dane w bazie pochodzą z generatora (złota suma kontrolna) — złota suma kontrolna: acae3e380763962be279e86e67b88eafc781d54295f397073bbe5c58a76c08cd
+K-46  zgodne      schemat nie przechowuje danych osobowych — brak kolumn z danymi kontaktowymi; klienci to firmy z generatora
+
+== Kompletność środowiska
+K-47  zgodne      działają wszystkie usługi włączonych profili — 16 usług, profile core,monitoring
+
+WYNIK przeglądu: 41 zgodnych, 6 odstępstw, 0 NIEZGODNYCH — /dziennik/po/negatywna/po-cofnieciu

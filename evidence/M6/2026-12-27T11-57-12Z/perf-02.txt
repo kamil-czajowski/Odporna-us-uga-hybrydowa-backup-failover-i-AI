@@ -1,0 +1,20 @@
+PERF-02: docker stats, profile core,monitoring,ai,test, 2026-12-27T12:00:34Z
+NAME                          CPU %     MEM USAGE / LIMIT
+feniks-rpo-probe-1            0.38%     16MiB / 64MiB
+feniks-ai-predictor-1         1.55%     88.58MiB / 384MiB
+feniks-backup-scheduler-1     0.00%     21.23MiB / 128MiB
+feniks-grafana-1              0.66%     346.2MiB / 512MiB
+feniks-db-replica-1           0.33%     150.2MiB / 512MiB
+feniks-gateway-1              0.29%     86.72MiB / 128MiB
+feniks-blackbox-1             0.39%     14.63MiB / 64MiB
+feniks-app-primary-1          0.71%     60.58MiB / 256MiB
+feniks-app-standby-1          0.66%     47.81MiB / 256MiB
+feniks-prometheus-1           1.01%     60.68MiB / 512MiB
+feniks-alloy-1                0.48%     62.23MiB / 384MiB
+feniks-db-primary-1           0.16%     194.5MiB / 512MiB
+feniks-vpn-link-1             0.05%     9.738MiB / 128MiB
+feniks-node-exporter-dr-1     0.00%     9.496MiB / 64MiB
+feniks-pg-exporter-dr-1       0.00%     7.949MiB / 64MiB
+feniks-node-exporter-edge-1   0.00%     9.23MiB / 64MiB
+feniks-pg-exporter-edge-1     0.00%     7.91MiB / 64MiB
+feniks-object-storage-1       0.21%     132.6MiB / 384MiB

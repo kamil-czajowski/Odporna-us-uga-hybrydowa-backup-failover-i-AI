@@ -28,7 +28,8 @@ finish() {
 }
 
 # nagłówek z kluczem w pliku tymczasowym: klucz nie trafia do argumentów procesu ani do logu
-key=(); hdr=$(mktemp)   # ${key[@]+…}: pusta tablica przy set -u w bash 3.2 (macOS); trap 'rm -f "$hdr"' EXIT
+key=(); hdr=$(mktemp)   # ${key[@]+…}: pusta tablica przy set -u w bash 3.2 (macOS)
+trap 'rm -f "$hdr"' EXIT
 if [ -f "$KEYFILE" ]; then printf 'X-API-Key: %s\n' "$(cat "$KEYFILE")" > "$hdr"; key=(-H "@$hdr"); fi
 
 section "E. Brama (US-17)"

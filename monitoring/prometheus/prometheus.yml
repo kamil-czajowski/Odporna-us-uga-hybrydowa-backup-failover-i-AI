@@ -33,7 +33,7 @@ scrape_configs:
   #   dr-live  — /health/live w DR: proces usługi zapasowej żyje.
   # Uwaga: dokument 07 przewidywał dla celu `gateway` zapytanie API z kluczem `orders:read`. Klucza
   # tylko do odczytu nie ma (init-secrets.sh: loadgen, rpo-probe), a klucz z zapisem nie trafia do
-  # sondy (najmniejsze uprawnienia), więc sonda sprawdza /health/ready — ono samo testuje zapis do bazy.
+  # sondy (najmniejsze uprawnienia), więc sonda sprawdza /health/ready — czy baza przyjmuje zapisy.
   - job_name: blackbox
     scrape_interval: 5s
     scrape_timeout: 4s

@@ -1,0 +1,380 @@
+{
+  "przeglad": "US-33",
+  "czas": "2026-12-27T12:40:30.847Z",
+  "commit": "817c0753cb5c5f08fa82cfba7f27464bf6f6b2ee",
+  "podsumowanie": {
+    "zgodne": 41,
+    "odstępstwo": 5,
+    "NIEZGODNE": 0
+  },
+  "wyniki": [
+    {
+      "id": "K-01",
+      "obszar": "Obrazy i wersje",
+      "wymaganie": "SR-12, NFR-07",
+      "kontrola": "obrazy zewnętrzne przypięte do wersji i digestu",
+      "wynik": "zgodne",
+      "szczegoly": "11 usług, 9 obrazów"
+    },
+    {
+      "id": "K-02",
+      "obszar": "Obrazy i wersje",
+      "wymaganie": "SR-12",
+      "kontrola": "działające kontenery pochodzą z przypiętych obrazów",
+      "wynik": "zgodne",
+      "szczegoly": "digest obrazu = digest z Compose"
+    },
+    {
+      "id": "K-03",
+      "obszar": "Obrazy i wersje",
+      "wymaganie": "SR-12",
+      "kontrola": "obrazy bazowe w Dockerfile przypięte do digestu",
+      "wynik": "zgodne",
+      "szczegoly": "3 obrazy bazowe: ai/Dockerfile, app/Dockerfile, db/image/Dockerfile"
+    },
+    {
+      "id": "K-04",
+      "obszar": "Kontenery i porty",
+      "wymaganie": "SR-03, T-20",
+      "kontrola": "żaden kontener nie jest uprzywilejowany i nie widzi docker.sock ani przestrzeni hosta",
+      "wynik": "zgodne",
+      "szczegoly": "18 kontenerów"
+    },
+    {
+      "id": "K-05",
+      "obszar": "Kontenery i porty",
+      "wymaganie": "SR-12, T-14",
+      "kontrola": "porty na hoście: tylko brama, Grafana i API łącza, tylko na 127.0.0.1",
+      "wynik": "zgodne",
+      "szczegoly": "gateway 127.0.0.1:8443, grafana 127.0.0.1:3000, vpn-link 127.0.0.1:8475"
+    },
+    {
+      "id": "K-06",
+      "obszar": "Kontenery i porty",
+      "wymaganie": "SR-09, SR-12",
+      "kontrola": "porty niedostępne z sieci lokalnej (SEC-08, część hosta)",
+      "wynik": "zgodne",
+      "szczegoly": "3000, 8443, 8475 zamknięte na interfejsie sieciowym, na 127.0.0.1 otwarte"
+    },
+    {
+      "id": "K-07",
+      "obszar": "Kontenery i porty",
+      "wymaganie": "SR-12",
+      "kontrola": "limit pamięci i CPU na każdym kontenerze",
+      "wynik": "zgodne",
+      "szczegoly": "suma limitów pamięci 4.4 GiB"
+    },
+    {
+      "id": "K-08",
+      "obszar": "Kontenery i porty",
+      "wymaganie": "NFR-08",
+      "kontrola": "zużycie pamięci mieści się w 6 GB (PERF-02)",
+      "wynik": "zgodne",
+      "szczegoly": "1.18 GB w 18 kontenerach"
+    },
+    {
+      "id": "K-09",
+      "obszar": "Kontenery i porty",
+      "wymaganie": "SR-03 (Should, US-31)",
+      "kontrola": "procesy główne bez uprawnień roota",
+      "wynik": "odstępstwo",
+      "szczegoly": "root w 5 z 18: alloy, blackbox, db-primary, object-storage, vpn-link (db-primary: skrypt nakładki S1, serwer bazy jako uid 999)"
+    },
+    {
+      "id": "K-10",
+      "obszar": "Kontenery i porty",
+      "wymaganie": "SR-12 (Should, US-31)",
+      "kontrola": "cap_drop: ALL i no-new-privileges",
+      "wynik": "odstępstwo",
+      "szczegoly": "nieustawione w 18 z 18 kontenerów"
+    },
+    {
+      "id": "K-11",
+      "obszar": "Kontenery i porty",
+      "wymaganie": "SR-09, NFR-09",
+      "kontrola": "sieci bez wyjścia do Internetu poza trzema z portami na hoście",
+      "wynik": "zgodne",
+      "szczegoly": "8 z 11 sieci internal; pozostałe: net-chaos, net-client, net-ops"
+    },
+    {
+      "id": "K-12",
+      "obszar": "Kontenery i porty",
+      "wymaganie": "SR-09, SR-12",
+      "kontrola": "z sieci klienta dostępna jest tylko brama, a sondy i Alloy tylko z sieci monitoringu (SEC-08, część sieciowa)",
+      "wynik": "zgodne",
+      "szczegoly": "otwarte porty 1–20000 z net-client: gateway:443, gateway:8404"
+    },
+    {
+      "id": "K-13",
+      "obszar": "Sekrety i poświadczenia",
+      "wymaganie": "SR-03, SR-04",
+      "kontrola": "każdy kontener dostaje tylko swoje sekrety (macierz z dokumentu 05)",
+      "wynik": "zgodne",
+      "szczegoly": "18 kontenerów, 46 montowań"
+    },
+    {
+      "id": "K-14",
+      "obszar": "Sekrety i poświadczenia",
+      "wymaganie": "SR-04, SR-08",
+      "kontrola": "klucz CA, break-glass, klucz zapisu DR i klucz klienta nie trafiają do żadnego kontenera",
+      "wynik": "zgodne",
+      "szczegoly": "6 plików tylko na hoście"
+    },
+    {
+      "id": "K-15",
+      "obszar": "Sekrety i poświadczenia",
+      "wymaganie": "SR-04, T-03",
+      "kontrola": "aplikacje, brama i monitoring bez kluczy do magazynu kopii",
+      "wynik": "zgodne",
+      "szczegoly": "klucze kopii mają tylko: backup-scheduler, db-primary, db-replica"
+    },
+    {
+      "id": "K-16",
+      "obszar": "Sekrety i poświadczenia",
+      "wymaganie": "SR-08",
+      "kontrola": "wartości sekretów nie widać w docker inspect",
+      "wynik": "zgodne",
+      "szczegoly": "szukano 19 wartości z 18 plików"
+    },
+    {
+      "id": "K-17",
+      "obszar": "Sekrety i poświadczenia",
+      "wymaganie": "SR-08",
+      "kontrola": "wartości sekretów i skrótów kluczy nie ma w logach kontenerów",
+      "wynik": "zgodne",
+      "szczegoly": "szukano 19 wartości w 10244 wierszach z 18 kontenerów"
+    },
+    {
+      "id": "K-18",
+      "obszar": "Sekrety i poświadczenia",
+      "wymaganie": "SR-08, T-05",
+      "kontrola": "wartości sekretów nie ma w plikach repozytorium",
+      "wynik": "zgodne",
+      "szczegoly": "szukano 19 wartości w 510 plikach"
+    },
+    {
+      "id": "K-19",
+      "obszar": "Sekrety i poświadczenia",
+      "wymaganie": "SR-08",
+      "kontrola": "katalog sekretów 0700, pliki 0600 lub 0644",
+      "wynik": "zgodne",
+      "szczegoly": "36 plików i katalogów"
+    },
+    {
+      "id": "K-20",
+      "obszar": "Baza danych",
+      "wymaganie": "SR-03",
+      "kontrola": "role mają tylko potrzebne atrybuty; superużytkownikiem jest wyłącznie postgres",
+      "wynik": "zgodne",
+      "szczegoly": "app_rw: dr_operator: monitoring:pg_monitor postgres:super+createrole+createdb+replication+bypassrls replicator:replication"
+    },
+    {
+      "id": "K-21",
+      "obszar": "Baza danych",
+      "wymaganie": "SR-03",
+      "kontrola": "app_rw: SELECT, INSERT, UPDATE i nic więcej",
+      "wynik": "zgodne",
+      "szczegoly": "7 tabel; api_keys tylko SELECT, seed_info bez dostępu"
+    },
+    {
+      "id": "K-22",
+      "obszar": "Baza danych",
+      "wymaganie": "FR-01, SR-03, T-10",
+      "kontrola": "app_rw nie usunie danych ani nie zmieni schematu; DELETE w API → 405 (FUN-03)",
+      "wynik": "zgodne",
+      "szczegoly": "odmowa: DELETE, TRUNCATE, DROP, CREATE, zmiana kluczy API; API 405"
+    },
+    {
+      "id": "K-23",
+      "obszar": "Baza danych",
+      "wymaganie": "SR-03",
+      "kontrola": "monitoring, dr_operator i replicator nie czytają zamówień",
+      "wynik": "zgodne",
+      "szczegoly": "SELECT na orders: odmowa dla wszystkich trzech ról"
+    },
+    {
+      "id": "K-24",
+      "obszar": "Baza danych",
+      "wymaganie": "SR-03, SR-11",
+      "kontrola": "promocję repliki może wykonać tylko dr_operator",
+      "wynik": "zgodne",
+      "szczegoly": "EXECUTE na pg_promote: dr_operator"
+    },
+    {
+      "id": "K-25",
+      "obszar": "Baza danych",
+      "wymaganie": "SR-01, SR-02",
+      "kontrola": "db-primary: pg_hba wpuszcza z sieci wyłącznie przez TLS i SCRAM",
+      "wynik": "zgodne",
+      "szczegoly": "5 reguł; sieć: hostssl + SCRAM, superużytkownik tylko przez gniazdo"
+    },
+    {
+      "id": "K-26",
+      "obszar": "Baza danych",
+      "wymaganie": "SR-01, SR-02",
+      "kontrola": "db-replica: pg_hba wpuszcza z sieci wyłącznie przez TLS i SCRAM",
+      "wynik": "zgodne",
+      "szczegoly": "5 reguł; sieć: hostssl + SCRAM, superużytkownik tylko przez gniazdo"
+    },
+    {
+      "id": "K-27",
+      "obszar": "Baza danych",
+      "wymaganie": "SR-01, SR-07, SR-10",
+      "kontrola": "TLS, sumy kontrolne stron, archiwizacja i log zmian ustawione jak w dokumentach 05 i 06",
+      "wynik": "zgodne",
+      "szczegoly": "11 ustawień na obu bazach"
+    },
+    {
+      "id": "K-28",
+      "obszar": "Baza danych",
+      "wymaganie": "SR-02",
+      "kontrola": "hasła ról przechowywane jako SCRAM-SHA-256",
+      "wynik": "zgodne",
+      "szczegoly": "5/5 haseł jako SCRAM-SHA-256"
+    },
+    {
+      "id": "K-29",
+      "obszar": "Baza danych",
+      "wymaganie": "SR-10, T-10, T-12",
+      "kontrola": "zmiana danych zostawia ślad w logu bazy",
+      "wynik": "zgodne",
+      "szczegoly": "UPDATE widoczny w logu z czasem, rolą i bazą"
+    },
+    {
+      "id": "K-30",
+      "obszar": "Magazyn kopii",
+      "wymaganie": "SR-05, T-03",
+      "kontrola": "bucket: wersjonowanie i Object Lock GOVERNANCE 7 dni",
+      "wynik": "zgodne",
+      "szczegoly": "create-bucket: bucket feniks-pgbackrest: wersjonowanie Enabled, Object Lock GOVERNANCE 7 dni"
+    },
+    {
+      "id": "K-31",
+      "obszar": "Magazyn kopii",
+      "wymaganie": "SR-04",
+      "kontrola": "osobne klucze zapisu, odczytu i break-glass",
+      "wynik": "zgodne",
+      "szczegoly": "4 tożsamości; Admin tylko break-glass, klucze pgBackRest ograniczone do bucketu"
+    },
+    {
+      "id": "K-32",
+      "obszar": "Magazyn kopii",
+      "wymaganie": "SR-06, SR-07, FR-04",
+      "kontrola": "repozytorium kopii sprawne i szyfrowane",
+      "wynik": "zgodne",
+      "szczegoly": "2 kopii, szyfr aes-256-cbc, ostatnia 20261227-122929F_20261227-123000D sprzed 0.2 h"
+    },
+    {
+      "id": "K-33",
+      "obszar": "Magazyn kopii",
+      "wymaganie": "SR-05, T-22",
+      "kontrola": "port gRPC bramy S3 odrzuca wywołania administracyjne z sieci",
+      "wynik": "zgodne",
+      "szczegoly": "7 metod bez uprawnień → odmowa (16), z loopbacku działa"
+    },
+    {
+      "id": "K-34",
+      "obszar": "Magazyn kopii",
+      "wymaganie": "SR-10",
+      "kontrola": "magazyn zapisuje w logu każdy dostęp do S3",
+      "wynik": "odstępstwo",
+      "szczegoly": "żądanie odrzucone z kodem 403 nie zostawia śladu: SeaweedFS 4.54 wysyła log dostępu tylko do Fluentd (-s3.auditLogConfig); operacje na kopiach zapisuje pgBackRest"
+    },
+    {
+      "id": "K-35",
+      "obszar": "Certyfikaty i TLS",
+      "wymaganie": "SR-01",
+      "kontrola": "certyfikaty usług: lokalne CA, P-256, ważność do 90 dni",
+      "wynik": "zgodne",
+      "szczegoly": "6 certyfikatów usług z lokalnego CA, P-256, ≤ 90 dni, najkrótszy ważny jeszcze 89 dni"
+    },
+    {
+      "id": "K-36",
+      "obszar": "Certyfikaty i TLS",
+      "wymaganie": "SR-01, T-04",
+      "kontrola": "serwery przyjmują TLS 1.2 i nowszy, starszy odrzucają",
+      "wynik": "zgodne",
+      "szczegoly": "TLS 1.2+ z weryfikacją nazwy, TLS 1.1 odrzucone: gateway, app-primary, app-standby, object-storage, db-primary, db-replica"
+    },
+    {
+      "id": "K-37",
+      "obszar": "Brama i monitoring",
+      "wymaganie": "SR-09, T-14",
+      "kontrola": "metryki bramy niedostępne z sieci klienta",
+      "wynik": "zgodne",
+      "szczegoly": "HTTP/1.1 403 Forbidden"
+    },
+    {
+      "id": "K-38",
+      "obszar": "Brama i monitoring",
+      "wymaganie": "SR-02, T-14",
+      "kontrola": "Grafana: bez dostępu anonimowego i bez hasła domyślnego",
+      "wynik": "zgodne",
+      "szczegoly": "anonimowo 401, hasło wygenerowane 200, konta: admin"
+    },
+    {
+      "id": "K-39",
+      "obszar": "Brama i monitoring",
+      "wymaganie": "FR-09, NFR-05",
+      "kontrola": "reguły alertów Must wczytane i bez błędów",
+      "wynik": "zgodne",
+      "szczegoly": "8 reguł: AL-01, AL-02, AL-04, AL-07, AL-11, AL-12, AL-13, AL-16"
+    },
+    {
+      "id": "K-40",
+      "obszar": "Brama i monitoring",
+      "wymaganie": "FR-08",
+      "kontrola": "Prometheus zbiera metryki ze wszystkich działających usług",
+      "wynik": "zgodne",
+      "szczegoly": "10 celów Prometheusa"
+    },
+    {
+      "id": "K-41",
+      "obszar": "Brama i monitoring",
+      "wymaganie": "FR-08",
+      "kontrola": "dashboard D1 ma dane dla pięciu elementów z FR-08",
+      "wynik": "zgodne",
+      "szczegoly": "aktywny ośrodek, opóźnienie replikacji, wiek kopii, wynik testu odtworzenia, ryzyko AI"
+    },
+    {
+      "id": "K-42",
+      "obszar": "Brama i monitoring",
+      "wymaganie": "SR-01 (Could)",
+      "kontrola": "telemetria przez TLS i z uwierzytelnieniem",
+      "wynik": "odstępstwo",
+      "szczegoly": "Alloy → Prometheus zwykłym HTTP, tylko w wewnętrznej sieci net-mgmt"
+    },
+    {
+      "id": "K-43",
+      "obszar": "Brama i monitoring",
+      "wymaganie": "SR-10 (Should, US-65)",
+      "kontrola": "logi w centralnym magazynie",
+      "wynik": "odstępstwo",
+      "szczegoly": "logi w Dockerze (3 × 10 MB na usługę), eksport do evidence/ w testach DR"
+    },
+    {
+      "id": "K-44",
+      "obszar": "Ślad audytu i dane",
+      "wymaganie": "SR-10, T-12",
+      "kontrola": "procedury DR zapisują kto, kiedy, co i z jakim wynikiem",
+      "wynik": "zgodne",
+      "szczegoly": "30 dzienników, 232 zdarzeń"
+    },
+    {
+      "id": "K-45",
+      "obszar": "Ślad audytu i dane",
+      "wymaganie": "NFR-09",
+      "kontrola": "dane w bazie pochodzą z generatora (złota suma kontrolna)",
+      "wynik": "zgodne",
+      "szczegoly": "złota suma kontrolna: f3af299965c5c3c1ceeee6023fb146d7490252cbafeda9a306646fd1908237f9"
+    },
+    {
+      "id": "K-46",
+      "obszar": "Ślad audytu i dane",
+      "wymaganie": "NFR-09",
+      "kontrola": "schemat nie przechowuje danych osobowych",
+      "wynik": "zgodne",
+      "szczegoly": "brak kolumn z danymi kontaktowymi; klienci to firmy z generatora"
+    }
+  ]
+}

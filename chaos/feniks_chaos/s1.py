@@ -3,8 +3,8 @@
 Przebieg (dok. 08, §3.2–3.3):
 1. ruch zapisu o natężeniu z planu (odcinki z losowym mnożnikiem) — faza przed awarią `przed_s`;
 2. wstrzyknięcie: oba proxy łącza vpn-link (`dr-s3`, `edge-pg`) wyłączone przez API Toxiproxy;
-   replika i repozytorium S3 tracą łączność, slot `dr_slot` (a po US-22 także nieudana
-   archiwizacja) zatrzymuje WAL w Edge;
+   replika i repozytorium S3 tracą łączność, slot `dr_slot` i nieudana archiwizacja
+   zatrzymują WAL w Edge;
 3. degradacja: WAL rośnie, wolne miejsce na wolumenie WAL maleje — tempo bazowe = pojemność na
    nowy WAL / pozostały czas wylosowanej degradacji (5–20 min), przeliczane przy każdym kroku
    generatora, z mnożnikiem odcinka ruchu z planu;
@@ -111,7 +111,7 @@ def recovery(compose: str) -> list[str]:
         "(wolumen WAL pełny); replika może wtedy dociągnąć WAL dopiero po starcie bazy",
         f"laboratorium (zalecane): {compose} --profile '*' down -v — usuwa kontenery i wolumeny, także tmpfs "
         "z WAL; potem świeże środowisko i tests/infra/lab/bootstrap.sh",
-        "DR (docelowo): make failover REASON=\"S1\" — RB-01; RPO obejmuje WAL niewysłany od odcięcia łącza",
+        "DR: make failover REASON=\"S1\" — RB-01; RPO obejmuje WAL niewysłany od odcięcia łącza",
     ]
 
 
@@ -154,9 +154,9 @@ def execute(ctx: RunContext, lab: Lab, plan: dict, args: argparse.Namespace) -> 
         if backups["archiwizacja_wlaczona"] and archive_timeout:
             cap = free0 / SEGMENT_BYTES * archive_timeout
             if cap < plan["degradacja_s"]:
-                notes.append(f"archive_timeout={archive_timeout:.0f} s przełącza segment WAL (16 MiB) co najmniej "
-                             f"tak często — czas do awarii nie przekroczy ok. {cap:.0f} s mimo planu "
-                             f"{plan['degradacja_s']:.0f} s")
+                notes.append(f"archive_timeout={archive_timeout:.0f} s zamyka segment WAL (16 MiB) co najmniej tak "
+                             f"często — baza stanie wcześniej niż po planowanych {plan['degradacja_s']:.0f} s; "
+                             f"samego wolnego miejsca starcza na ok. {cap:.0f} s")
     else:
         base = args.tempo_kibs * 1024.0
         peak = max(s["mnoznik"] for s in plan["ruch"])

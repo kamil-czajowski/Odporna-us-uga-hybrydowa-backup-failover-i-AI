@@ -8,62 +8,35 @@
 | **Nazwa robocza systemu** | FENIKS — odporna usługa zamówień dla małej firmy |
 | **Zespół** | temat_7 5CiAIN |
 | **Repozytorium** | [github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI) |
-| **Etap** | Sprint 1 — przygotowanie odbioru **M3 (11.12.2026)**: działające środowisko i pierwszy przepływ end-to-end |
+| **Etap** | wersja końcowa — audyt techniczny **M6 (16.01.2027)** i obrona **M7 (31.01.2027)** |
 
-> **Status (09.12.2026):** obok dokumentacji i dowodu wykonalności (`poc/`, wyniki w `evidence/poc/`) repozytorium zawiera **działające środowisko laboratoryjne**: ośrodek Edge, zapasowy Cloud/DR i magazyn kopii w Docker Compose — brama HAProxy z TLS, usługa zamówień z kluczami API, replikacja przez tunel `vpn-link`, kopie pgBackRest w S3 z Object Lock, sekrety i lokalne PKI z `make init`, role PostgreSQL, dane syntetyczne i scenariusze awarii. Pierwszy przepływ end-to-end (test INT-01: zamówienie przez bramę → replika → WAL w S3 → kopia) przechodzi automatycznie. Zakres prac po M2 dzieli się na Must, Should i Won't według [ADR-012](docs/11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) (zaakceptowana przez zespół 07.12.2026). Polecenia i katalogi oznaczone jako *planowane* opisują stan docelowy.
+> **Stan (27.12.2026):** zadania techniczne Must z [ADR-012](docs/11-dziennik-decyzji.md#adr-012-zakres-prac-po-m2) są zrealizowane i sprawdzone na działającym środowisku. Zespół ma jeszcze: podpisać [deklaracje wkładu](docs/deklaracje/), potwierdzić [przegląd konfiguracji](docs/15-przeglad-konfiguracji.md#7-potwierdzenie), zatwierdzić decyzje oznaczone w [dzienniku](docs/11-dziennik-decyzji.md) jako proponowane, powtórzyć INT-02 na najsłabszym laptopie i przećwiczyć pokazy. Z zadań Should powstała część — pełna lista rzeczy niezrealizowanych jest w [raporcie końcowym](docs/16-raport-koncowy.md#7-ograniczenia-i-rzeczy-niezrealizowane).
 
-## Przegląd M2 — gdzie co jest
+## Najważniejsze wyniki
 
-Plan przedmiotu (pkt 4 i 7): przed spotkaniem 2 oczekiwane są diagram, przepływ danych, model zagrożeń, backlog i dowód wykonalności newralgicznego elementu, a po przerwie październik–listopad — raport postępu.
+| Pytanie | Wynik | Cel | Dowód |
+|---|---|---|---|
+| Jak szybko usługa wraca po awarii ośrodka? | 38–44 s, mediana 41,5 s | ≤ 5 min | [DR-01](docs/09-plan-testow.md#10-wyniki-końcowe), 6 przebiegów |
+| Ile danych ginie przy nagłej awarii? | 0 potwierdzonych zapisów | RPO ≤ 30 s | DR-01, sonda `rpo-probe` |
+| Jak szybko cofamy uszkodzenie danych? | 19–26 s, mediana 23,1 s | ≤ 30 min | [DR-02](docs/09-plan-testow.md#10-wyniki-końcowe), 6 przebiegów |
+| Czy przejęty klucz serwera skasuje kopie? | nie; może je ukryć, ale baza i tak się odtwarza | kopie przetrwają atak | [SEC-02](docs/09-plan-testow.md#10-wyniki-końcowe) |
+| O ile wcześniej ostrzega AI? | mediana 4 min 45 s; prosty próg: 55 s, i to w jednej z 3 awarii | mediana ≥ 5 min | [AI-01, AI-02](docs/08-ai-ml.md#10-wyniki) |
+| Ile trwa postawienie środowiska od zera? | 2 min 16 s na pustym Dockerze (arm64) | ≤ 15 min | [INT-02](evidence/INT-02/) |
 
-| Artefakt | Gdzie |
+## Gdzie co jest — pakiet na audyt i obronę
+
+| Wymaganie (plan przedmiotu, pkt 9) | Gdzie |
 |---|---|
-| Diagram logiczny i wykaz komponentów | [03. Architektura](docs/03-architektura.md) — rozdziały 2–4 |
-| Przepływ danych i granice zaufania | [03. Architektura](docs/03-architektura.md) — rozdziały 5–6 (przepływy F01–F17, granice TB1–TB7) |
-| Model zagrożeń i analiza ryzyka | [04. Model zagrożeń](docs/04-model-zagrozen.md) — STRIDE, rejestr T-01…T-22, macierz ryzyka, weryfikacja w PoC |
-| Backlog z odpowiedzialnościami i harmonogramem | [10. Backlog i harmonogram](docs/10-backlog-i-harmonogram.md) oraz [GitHub Issues](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/issues) z [kamieniami milowymi M2–M7](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/milestones) i [tablicą GitHub Projects](https://github.com/users/kamil-czajowski/projects/1) |
-| Dowód wykonalności newralgicznego elementu | [13. Dowód wykonalności](docs/13-dowod-wykonalnosci.md), kod w [`poc/`](poc/), dowody w [`evidence/poc/`](evidence/poc/) |
-| Raport postępu (przerwa październik–listopad) | [14. Raport postępu](docs/14-raport-postepu.md) |
-
-## Przegląd M3 — gdzie co jest
-
-Kryterium M3: działające środowisko i pierwszy przepływ end-to-end (infrastruktura i zabezpieczenia).
-
-| Element | Gdzie |
-|---|---|
-| Środowisko jako kod: strefy, sieci, profile, limity, sekrety | [`docker-compose.yml`](docker-compose.yml), [`Makefile`](Makefile), [12. Środowisko i powtarzalność](docs/12-srodowisko-i-powtarzalnosc.md) — rozdział 5 |
-| Brama: TLS, health-check, serwer zapasowy, runtime API, plik stanu, metryki | [`gateway/haproxy.cfg`](gateway/haproxy.cfg), [`scripts/gateway.sh`](scripts/gateway.sh) |
-| Usługa zamówień i dane syntetyczne ze złotą sumą kontrolną | [`app/`](app/), [`scripts/seed.py`](scripts/seed.py) |
-| Replikacja Edge → DR przez tunel i kopie pgBackRest w S3 | [`db/`](db/), [`wan/vpn-link.json`](wan/vpn-link.json), [06. Backup i DR](docs/06-backup-i-dr.md) |
-| Zabezpieczenia: sekrety i lokalne PKI, role PostgreSQL, bucket z Object Lock, klucze API, blokada sekretów w Git | [`scripts/init-secrets.sh`](scripts/init-secrets.sh), [`db/init/`](db/init/), [`storage/create-bucket.sh`](storage/create-bucket.sh), [`app/feniks_app/security.py`](app/feniks_app/security.py), [`.pre-commit-config.yaml`](.pre-commit-config.yaml), [05. Bezpieczeństwo](docs/05-bezpieczenstwo.md) |
-| Scenariusze awarii z logiem wstrzyknięć | [`chaos/`](chaos/) |
-| Testy na działającym środowisku | [`tests/infra/check-env.sh`](tests/infra/check-env.sh), [`tests/infra/check-backup.sh`](tests/infra/check-backup.sh), [`tests/infra/check-e2e.sh`](tests/infra/check-e2e.sh) (INT-01); dowody w [`evidence/`](evidence/) |
-| CI: ruff, pytest, walidacja Compose, gitleaks | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
-
-## Przegląd M5 — gdzie co jest
-
-Kryterium M5: testy odbiorcze DR-01 (failover) i DR-02 (PITR) z pomiarem RTO/RPO, testy bezpieczeństwa Must, lista usterek.
-
-| Element | Gdzie |
-|---|---|
-| Przełączenie półautomatyczne Edge → DR (ADR-006): `make failover REASON="…"` | [`scripts/failover.py`](scripts/failover.py), [06 §6 RB-01](docs/06-backup-i-dr.md#6-procedury-runbooki) |
-| Odtworzenie PITR z walidacją i podmianą bazy: `make restore XID=…` | [`scripts/restore.py`](scripts/restore.py), `backup-verifier` w [`docker-compose.yml`](docker-compose.yml) |
-| Weryfikacja kopii: `make verify` | [`scripts/verify_backup.py`](scripts/verify_backup.py) |
-| Zapisy kontrolne do RTO/RPO: `POST /api/v1/heartbeat`, sonda `rpo-probe` (profil `test`) | [`app/feniks_app/heartbeat.py`](app/feniks_app/heartbeat.py), [`probe/rpo_probe.py`](probe/rpo_probe.py), D1 — wiersz „Przełączenie i zapisy kontrolne” |
-| Testy DR-01/DR-02 i statystyki: `make test-dr`, `make dr-report` | [`scripts/dr_test.py`](scripts/dr_test.py), [`scripts/dr_report.py`](scripts/dr_report.py), wyniki: [06 §10](docs/06-backup-i-dr.md#10-wyniki-pomiarów), [`evidence/DR-01`](evidence/DR-01), [`evidence/DR-02`](evidence/DR-02), [`evidence/DR-analiza`](evidence/DR-analiza) |
-| Testy SEC na żywo: `make test-sec` | [`tests/security/check-sec.sh`](tests/security/check-sec.sh), [`evidence/SEC`](evidence/SEC) |
-| Lista usterek | [09 §9](docs/09-plan-testow.md#9-lista-usterek-i-działań-korygujących) |
-| Pokaz: sam M5 (`make demo-m5`) / całość M3+M4+M5 (`make demo`) | [M5-demo.md](docs/M5-demo.md), [M3-M4-M5-demo.md](docs/M3-M4-M5-demo.md) |
-
-## Dowód wykonalności — wyniki z 23.11.2026
-
-| PoC | Element | Wynik |
-|---|---|---|
-| PoC-1 | replikacja PostgreSQL przez tunel WAN z TLS `verify-full`, awaria bazy głównej i promocja repliki | **zaliczony** (3/3 przebiegi): promocja 0,17 s, pierwszy zapis 0,32 s po awarii, 0 utraconych potwierdzonych zapisów, 9/9 testów TLS i segmentacji |
-| PoC-2 | pgBackRest → SeaweedFS: szyfrowanie, Object Lock, rozdział kluczy, odtworzenie PITR po ataku | **zaliczony** (17/17 testów): PITR do chwili sprzed incydentu w 1,1 s z identyczną sumą kontrolną; klucz zapisu nie usuwa zablokowanych kopii |
-| PoC-3 | wczesne ostrzeganie AI na danych syntetycznych | **zaliczony** (dane syntetyczne): mediana wyprzedzenia ostrzeżenia — model M1 7,8 min, metoda progowa B0 1,6 min; obie wykryły 18/18 awarii testowych bez fałszywych alarmów; to dowód wykonalności, nie jakości |
-
-PoC-2 ujawnił nowe zagrożenie **T-22**: przy domyślnej konfiguracji SeaweedFS jego nieuwierzytelnione API wewnętrzne pozwala usunąć kopię chronioną Object Lock z pominięciem S3. Poprawka jest w PoC, decyzja w ADR-011. Powtórzenie PoC: [`poc/README.md`](poc/README.md).
+| Karta projektu, backlog, harmonogram, odpowiedzialności | [01](docs/01-karta-projektu.md), [10](docs/10-backlog-i-harmonogram.md), [GitHub Issues](https://github.com/kamil-czajowski/Odporna-us-uga-hybrydowa-backup-failover-i-AI/issues) |
+| Diagram logiczny, przepływ danych, granice zaufania, wykaz komponentów | [03](docs/03-architektura.md) |
+| Model zagrożeń i działania redukujące | [04](docs/04-model-zagrozen.md) |
+| Kod, konfiguracje, instrukcja odtworzenia, zależności | to repozytorium, [12](docs/12-srodowisko-i-powtarzalnosc.md) |
+| Mechanizmy bezpieczeństwa, tożsamość, logowanie | [05](docs/05-bezpieczenstwo.md), checklista przeglądu konfiguracji: [15](docs/15-przeglad-konfiguracji.md) |
+| Dane, algorytm AI, metryki, ograniczenia | [08](docs/08-ai-ml.md), [karta modelu](ai/model/model-card.json) |
+| Plan i wyniki testów, dowody, usterki i działania korygujące | [09](docs/09-plan-testow.md), [`evidence/`](evidence/) |
+| Prezentacja i deklaracje wkładu | [`prezentacja/`](prezentacja/), [`docs/deklaracje/`](docs/deklaracje/) |
+| Podsumowanie całości na kilku stronach | [16. Raport końcowy](docs/16-raport-koncowy.md) |
+| Scenariusze pokazów | [M6 — audyt](docs/M6-audyt.md), [M7 — obrona](docs/M7-obrona.md) |
 
 ## O projekcie
 
@@ -73,7 +46,7 @@ FENIKS pokazuje, jak taka usługa może działać dalej:
 
 - baza w ośrodku lokalnym (**Edge**) jest na bieżąco replikowana do środowiska zapasowego w „chmurze” (**Cloud/DR**);
 - kopie zapasowe i archiwum WAL trafiają do **szyfrowanego, niezmiennego magazynu S3** z oddzielnymi poświadczeniami;
-- ruch można **przełączyć na środowisko zapasowe** w kilkadziesiąt sekund, a dane **odtworzyć do punktu w czasie** po ataku ransomware lub błędzie operatora;
+- operator **przełącza ruch na środowisko zapasowe** jednym poleceniem (ok. 5 s od decyzji), a dane **można cofnąć do punktu w czasie** po ataku ransomware lub błędzie operatora;
 - **model AI ostrzega o narastającej awarii**, zanim usługa przestanie odpowiadać;
 - czasy odtworzenia (**RTO**) i utratę danych (**RPO**) **mierzymy**, a nie deklarujemy.
 
@@ -92,7 +65,7 @@ flowchart TB
         S3[("Magazyn S3<br/>kopie niezmienne")]
     end
     subgraph MON["Monitoring i AI"]
-        P["Prometheus, Loki, Grafana"]
+        P["Prometheus, Grafana"]
         AI["Predykcja awarii"]
     end
     GW -->|aktywny| A1
@@ -133,19 +106,10 @@ Pełny opis komponentów, sieci, przepływów i granic zaufania: [03. Architektu
 | [12. Środowisko i powtarzalność](docs/12-srodowisko-i-powtarzalnosc.md) | wymagania, zależności, struktura repo, CI, ograniczenia | instrukcja odtworzenia, lista zależności, opis ograniczeń |
 | [13. Dowód wykonalności (PoC)](docs/13-dowod-wykonalnosci.md) | PoC-1…3: zakres, wyniki, testy, ustalenia, ograniczenia | wymóg przed spotkaniem 2 (pkt 7 planu) |
 | [14. Raport postępu](docs/14-raport-postepu.md) | asynchroniczny raport po przerwie październik–listopad | raport postępu (pkt 6 planu) |
-| [Szablony](docs/szablony/) | raport testu DR, deklaracja wkładu | deklaracja indywidualnego wkładu |
-
-## Mierniki sukcesu
-
-| Miernik | Cel | Jak mierzymy |
-|---|---|---|
-| RTO — awaria ośrodka Edge (failover) | ≤ 5 min całkowite, ≤ 60 s technicznie | test DR-01, co najmniej 3 powtórzenia (docelowo 5) |
-| RPO — awaria ośrodka Edge | ≤ 30 s | zapisy kontrolne `rpo-probe` |
-| RTO — uszkodzenie logiczne danych (PITR) | ≤ 30 min | test DR-02, co najmniej 3 powtórzenia (docelowo 5) |
-| RPO — uszkodzenie logiczne danych | ≤ 5 min (dane sprzed incydentu) | test DR-02 |
-| Wyprzedzenie alertu predykcyjnego | mediana ≥ 5 min, o ≥ 2 min lepiej niż metoda progowa | testy AI-01, AI-02 |
-| Fałszywe alarmy AI | ≤ 2 na 24 h ruchu normalnego | test AI-03 (Should) |
-| Integralność kopii | 100% testów odtworzenia zakończonych sukcesem | runbook RB-05 na żądanie; codziennie — test DR-06 (Should) |
+| [15. Przegląd konfiguracji](docs/15-przeglad-konfiguracji.md) | checklista 47 kontroli działającego środowiska, odstępstwa, próba negatywna | przegląd konfiguracji (M6) |
+| [16. Raport końcowy](docs/16-raport-koncowy.md) | cel, rozwiązanie, wyniki, ograniczenia i wnioski w jednym miejscu | podsumowanie |
+| [M6 — audyt](docs/M6-audyt.md), [M7 — obrona](docs/M7-obrona.md) | przebieg pokazów krok po kroku, plan awaryjny, pytania i odpowiedzi | prezentacja i obrona |
+| [Deklaracje wkładu](docs/deklaracje/) | jedna na osobę; szablony w [`docs/szablony/`](docs/szablony/) | deklaracja indywidualnego wkładu |
 
 ## Uruchomienie
 
@@ -165,7 +129,20 @@ make seed
 make status
 ```
 
-`make init` generuje sekrety i lokalne CA (nic nie trafia do Git) i buduje obrazy, `make up` uruchamia Edge, Cloud/DR i monitoring i czeka na gotowość usług, `make seed` ładuje dane syntetyczne (ziarno 42) ze złotą sumą kontrolną, a `make status` pokazuje stan bramy, replikacji i kopii. Brama działa pod `https://localhost:8443` (certyfikat lokalnego CA: `secrets/pki/ca.crt`). Kontrole na działającym środowisku: `tests/infra/check-env.sh` i `tests/infra/check-e2e.sh` (INT-01). Pełna lista poleceń: `make help` i [12. Środowisko i powtarzalność](docs/12-srodowisko-i-powtarzalnosc.md).
+`make init` generuje sekrety i lokalne CA (nic nie trafia do Git) i buduje obrazy, `make up` uruchamia Edge, Cloud/DR i monitoring i czeka na gotowość usług, `make seed` ładuje dane syntetyczne ze złotą sumą kontrolną, a `make status` pokazuje stan bramy, replikacji i kopii. Brama działa pod `https://localhost:8443` (certyfikat lokalnego CA: `secrets/pki/ca.crt`), Grafana pod `http://127.0.0.1:3000` (login `admin`, hasło w `secrets/grafana_admin_password`).
+
+Najczęściej używane polecenia (pełna lista: `make help`):
+
+| Polecenie | Co robi |
+|---|---|
+| `make demo` | świeże środowisko do całego pokazu, z AI i sondą zapisów (**usuwa wolumeny laboratorium**) |
+| `make load` | ruch syntetyczny klientów przez bramę |
+| `make chaos S=S1\|S5\|S6\|S7` | kontrolowana awaria: łącze WAN, ośrodek, dane, zdarzenia niegroźne |
+| `make failover REASON="…"` | przełączenie Edge → DR po decyzji operatora |
+| `make restore XID=…` | odtworzenie danych sprzed szkodliwej transakcji |
+| `make verify` | weryfikacja kopii i próbne odtworzenie |
+| `make audit` | przegląd konfiguracji działającego środowiska |
+| `make test-sec`, `make test-dr T=DR-01`, `make test-int02` | testy bezpieczeństwa, odporności i odtworzenia od zera |
 
 ## Ciągła integracja (CI)
 
@@ -175,7 +152,8 @@ Każdy pull request (także do gałęzi innego PR) i każdy push do `main` uruch
 |---|---|
 | Lint (ruff) | błędy i styl kodu Pythona według [`ruff.toml`](ruff.toml) |
 | Testy i walidacja Compose | `docker compose config` dla wszystkich profili i testy z `tests/`; w CI żaden test nie może zostać pominięty |
-| Testy aplikacji | testy usługi zamówień na tymczasowym PostgreSQL — od dołączenia `app/` (US-10, US-11) |
+| Testy aplikacji | testy usługi zamówień na tymczasowym PostgreSQL |
+| Testy części AI | cechy, etykiety, spójność modelu z kartą, ocena końcowa |
 | Sekrety (gitleaks) | pełna historia gita; każde znalezisko oznacza czerwone CI |
 
 Te same kontrole lokalnie (Python 3.12+, Docker z Compose v2):
@@ -190,12 +168,12 @@ ruff check . && docker compose --profile '*' config --quiet && python -m pytest 
 
 Wersje narzędzi, zasady i skan gitleaks: [12. Środowisko i powtarzalność, rozdział 6](docs/12-srodowisko-i-powtarzalnosc.md#6-cicd).
 
-## Planowana struktura repozytorium
+## Struktura repozytorium
 
 ```text
 .
 ├── README.md
-├── Makefile               # init, up, down, seed, status, backup, failover, restore, chaos, test
+├── Makefile               # wszystkie operacje; lista: make help
 ├── docker-compose.yml     # strefy, sieci, profile (core, monitoring, ai, backup-ops, test)
 ├── ruff.toml              # konfiguracja lintera Pythona (ruff) — lokalnie i w CI
 ├── app/                   # usługa zamówień (FastAPI)
@@ -203,17 +181,19 @@ Wersje narzędzi, zasady i skan gitleaks: [12. Środowisko i powtarzalność, ro
 ├── gateway/               # konfiguracja HAProxy
 ├── wan/                   # Toxiproxy: proxy łącza vpn-link (replikacja, kopie)
 ├── storage/               # SeaweedFS: szablon tożsamości S3, bucket z wersjonowaniem i Object Lock (create-bucket.sh)
-├── monitoring/            # Prometheus, reguły, Alertmanager, Grafana (dashboardy jako kod), Loki, Alloy
+├── monitoring/            # Prometheus i reguły alertów, Grafana (dashboard D1 jako kod), Alloy, blackbox
 ├── ai/                    # zbieranie danych, trening, ewaluacja, ai-predictor, karta modelu
 ├── chaos/                 # scenariusze awarii S1, S5, S6, S7
-├── scripts/               # sekrety i PKI (init-secrets.sh), dane (seed.py), brama (gateway.sh), stan (status.sh); planowane: failover, failback, restore, pomiary RTO/RPO
-├── tests/                 # pytest: Compose, sekrety i SEC-12 (infra), SEC-06 (security), chaos, dane; kontrole działającego środowiska (infra/check-*.sh)
-├── poc/                   # dowód wykonalności PoC-1…3 (istnieje od Sprintu 0)
-├── evidence/              # dowody z testów (raporty JSON, zrzuty, logi, sumy SHA-256); evidence/poc/ — dowody PoC
+├── probe/                 # rpo-probe — zapisy kontrolne do pomiaru RTO i RPO
+├── scripts/               # sekrety i PKI, dane, ruch, brama, przełączenie, odtworzenie, pomiary, przegląd konfiguracji
+├── tests/                 # pytest (konfiguracja, sekrety, usterki, chaos, dane) i kontrole działającego środowiska (*.sh)
+├── poc/                   # dowód wykonalności PoC-1…3 (M2)
+├── evidence/              # dowody z testów: raporty JSON, zrzuty, logi, sumy SHA-256
+├── prezentacja/           # slajdy na obronę (PPTX, PDF)
 ├── secrets/               # lokalne sekrety — w .gitignore, nigdy w Git
 ├── ci/                    # narzędzia CI: wersje z sumami SHA-256, kontrola pominiętych testów
-├── .github/workflows/     # CI: ruff, pytest, walidacja Compose, gitleaks; skan obrazów — Should (US-69)
-└── docs/                  # ta dokumentacja
+├── .github/workflows/     # CI: ruff, pytest, walidacja Compose, gitleaks
+└── docs/                  # dokumentacja, deklaracje wkładu, scenariusze pokazów
 ```
 
 ## Zasady bezpiecznych testów
@@ -222,9 +202,3 @@ Wersje narzędzi, zasady i skan gitleaks: [12. Środowisko i powtarzalność, ro
 - Żadnych ataków na systemy publiczne, żadnych danych osobowych, żadnych sekretów w repozytorium.
 - Dane wyłącznie syntetyczne, z generatora o ustalonym ziarnie.
 - Skrypty awarii działają tylko na kontenerach projektu oznaczonych etykietą `feniks.lab=true`.
-
-## Do uzupełnienia przez zespół
-
-- potwierdzenie przez każdą osobę jej wiersza w rozdziale 6 [raportu postępu](docs/14-raport-postepu.md) przed wysłaniem (25.11.2026, 18:30);
-- przypisanie zadań w Issues (repozytorium jest publiczne);
-- wyniki pomiarów RTO/RPO (M5) w dokumencie 06 oraz wyniki ewaluacji AI (M4/M5) w dokumencie 08.

@@ -61,7 +61,9 @@
           },
           "expr": "(max(haproxy_server_status{proxy=\"be_orders\",server=\"edge\",state=\"UP\"}) == 1) or on() (max(haproxy_server_status{proxy=\"be_orders\",server=\"dr\",state=\"UP\"}) == 1) * 2 or on() vector(0)",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -138,7 +140,9 @@
           },
           "expr": "probe_success{job=\"blackbox\",target=\"gateway\"}",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -215,7 +219,9 @@
           },
           "expr": "probe_success{job=\"blackbox\",target=\"edge\"}",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -271,8 +277,8 @@
     },
     {
       "type": "stat",
-      "title": "DR gotowy",
-      "description": "Gotowość app-standby. Przed failoverem baza DR jest repliką tylko do odczytu, więc NIE jest stanem oczekiwanym.",
+      "title": "DR przyjmuje zapisy",
+      "description": "Gotowość app-standby. Przed przełączeniem baza DR jest repliką tylko do odczytu, więc NIE (niebieskie) to stan prawidłowy; TAK pojawia się po promocji repliki (RB-01).",
       "id": 5,
       "datasource": {
         "type": "prometheus",
@@ -292,7 +298,9 @@
           },
           "expr": "probe_success{job=\"blackbox\",target=\"dr-ready\"}",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -303,7 +311,7 @@
               "options": {
                 "0": {
                   "text": "NIE",
-                  "color": "red"
+                  "color": "blue"
                 },
                 "1": {
                   "text": "TAK",
@@ -316,7 +324,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "orange",
+                "color": "blue",
                 "value": null
               },
               {
@@ -369,7 +377,9 @@
           },
           "expr": "avg_over_time(probe_success{job=\"blackbox\",target=\"gateway\"}[1h])",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -418,7 +428,7 @@
     {
       "type": "stat",
       "title": "Ryzyko AI (10 min)",
-      "description": "Prawdopodobieństwo niedostępności Edge w ciągu 10 min (ai-predictor, model M1). Doradczo — niczego nie przełącza. Próg alertu AL-11 na wykresie poniżej.",
+      "description": "Prawdopodobieństwo niedostępności Edge w ciągu 10 min (ai-predictor, model M1). W spokojnym stanie model pokazuje ok. 30%; czerwony = powyżej progu alertu AL-11 z karty modelu. Doradczo — niczego nie przełącza.",
       "id": 7,
       "datasource": {
         "type": "prometheus",
@@ -438,7 +448,9 @@
           },
           "expr": "feniks_failure_risk{site=\"edge\"}",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -452,12 +464,8 @@
                 "value": null
               },
               {
-                "color": "orange",
-                "value": 0.3
-              },
-              {
                 "color": "red",
-                "value": 0.5
+                "value": 0.61
               }
             ]
           },
@@ -508,7 +516,9 @@
           },
           "expr": "count(ALERTS{alertstate=\"firing\",alertname!=\"Watchdog\"}) or vector(0)",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -623,7 +633,32 @@
             "lineWidth": 0
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dr-ready"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "blue",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showValue": "never",
@@ -846,7 +881,8 @@
             ]
           },
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "green"
           }
         },
         "overrides": []
@@ -881,7 +917,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "time() - feniks_probe_last_success_timestamp_seconds",
+          "expr": "time() - (feniks_probe_last_success_timestamp_seconds > 0)",
           "legendFormat": "wiek zapisu",
           "refId": "A"
         }
@@ -1001,7 +1037,7 @@
     },
     {
       "type": "row",
-      "title": "Ryzyko AI",
+      "title": "Ryzyko AI i alerty",
       "id": 13,
       "collapsed": false,
       "gridPos": {
@@ -1015,7 +1051,7 @@
     {
       "type": "timeseries",
       "title": "Ryzyko niedostępności Edge w horyzoncie 10 min",
-      "description": "Model M1 (HistGradientBoosting + kalibracja) co 15 s na 13 sygnałach z ostatnich 15 min. AL-11, gdy ryzyko > θ przez 1 min.",
+      "description": "Model M1 (HistGradientBoosting + kalibracja) co 15 s na 12 sygnałach z ostatnich 15 min. AL-11, gdy ryzyko > θ przez 1 min.",
       "id": 14,
       "datasource": {
         "type": "prometheus",
@@ -1112,10 +1148,9 @@
       }
     },
     {
-      "type": "timeseries",
-      "title": "Predyktor — czas oceny i świeżość",
-      "description": "AL-16: predyktor nie działa lub nie liczy od 60 s.",
-      "id": 15,
+      "type": "table",
+      "title": "Alerty aktywne i oczekujące",
+      "id": 23,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1132,50 +1167,92 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "time() - feniks_predictor_last_run_timestamp_seconds",
-          "legendFormat": "sekundy od ostatniej oceny",
-          "refId": "A"
-        },
+          "expr": "max by (alert_id, alertname, alertstate) (ALERTS{alertname!=\"Watchdog\"})",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
         {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "rate(feniks_predictor_inference_seconds_sum[5m]) / rate(feniks_predictor_inference_seconds_count[5m])",
-          "legendFormat": "średni czas oceny",
-          "refId": "B"
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true
+            },
+            "indexByName": {
+              "alert_id": 0,
+              "alertname": 1,
+              "alertstate": 2
+            },
+            "renameByName": {
+              "alert_id": "ID",
+              "alertname": "alert",
+              "alertstate": "stan"
+            }
+          }
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false,
-            "lineInterpolation": "stepAfter",
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "unit": "s"
+          "noValue": "Brak alertów, jeśli kafel „Alerty aktywne” pokazuje 0"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "stan"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "firing": {
+                        "color": "red",
+                        "text": "firing"
+                      },
+                      "pending": {
+                        "color": "orange",
+                        "text": "pending"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 75
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
+        "showHeader": true
       }
     },
     {
@@ -1415,6 +1492,226 @@
       }
     },
     {
+      "type": "stat",
+      "title": "Wiek ostatniej kopii",
+      "description": "Czas od końca ostatniej udanej kopii (pełnej lub różnicowej) według pgbackrest info. Kopia różnicowa co godzinę: żółty — opuszczona jedna, czerwony — opuszczone dwie.",
+      "id": 28,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 38
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "time() - max(feniks_backup_last_success_timestamp_seconds)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5400
+              },
+              {
+                "color": "red",
+                "value": 9000
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "brak danych",
+          "unit": "s",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Ostatni test odtworzenia (RB-05)",
+      "description": "Wynik ostatniego make verify: pgbackrest verify, odtworzenie do pustej bazy, złota suma kontrolna i pg_amcheck.",
+      "id": 29,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 38
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(feniks_restore_test_success)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "NIEZALICZONY",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "ZALICZONY",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "nie wykonano"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Wiek testu odtworzenia",
+      "description": "Czas od ostatniego make verify. Test na żądanie; żółty — starszy niż tydzień (dokument 06, rozdział 5).",
+      "id": 30,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 38
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "time() - max(feniks_restore_test_timestamp_seconds)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 604800
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "nie wykonano",
+          "unit": "s",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
       "type": "timeseries",
       "title": "Archiwizacja WAL do S3",
       "description": "AL-07: wiek > 5 min i rosną błędy archive_command.",
@@ -1427,7 +1724,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 38
+        "y": 42
       },
       "targets": [
         {
@@ -1498,7 +1795,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 38
+        "y": 42
       },
       "targets": [
         {
@@ -1544,21 +1841,22 @@
     },
     {
       "type": "row",
-      "title": "Alerty",
+      "title": "Predyktor AI",
       "id": 22,
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 45
+        "y": 49
       },
       "panels": []
     },
     {
-      "type": "table",
-      "title": "Alerty aktywne i oczekujące",
-      "id": 23,
+      "type": "timeseries",
+      "title": "Predyktor — czas oceny i świeżość",
+      "description": "AL-16: predyktor nie działa lub nie liczy od 60 s.",
+      "id": 15,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1567,7 +1865,7 @@
         "h": 7,
         "w": 24,
         "x": 0,
-        "y": 46
+        "y": 50
       },
       "targets": [
         {
@@ -1575,76 +1873,50 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "ALERTS{alertname!=\"Watchdog\"}",
-          "legendFormat": "",
-          "refId": "A",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        }
-      ],
-      "transformations": [
+          "expr": "time() - feniks_predictor_last_run_timestamp_seconds",
+          "legendFormat": "sekundy od ostatniej oceny",
+          "refId": "A"
+        },
         {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true,
-              "Value": true,
-              "__name__": true,
-              "feniks_env": true,
-              "instance": true,
-              "job": true
-            },
-            "indexByName": {
-              "alert_id": 0,
-              "alertname": 1,
-              "alertstate": 2,
-              "severity": 3,
-              "site": 4,
-              "kind": 5
-            }
-          }
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "rate(feniks_predictor_inference_seconds_sum[5m]) / rate(feniks_predictor_inference_seconds_count[5m])",
+          "legendFormat": "średni czas oceny",
+          "refId": "B"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "alertstate"
-            },
-            "properties": [
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-background"
-                }
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "firing": {
-                        "color": "red",
-                        "text": "firing"
-                      },
-                      "pending": {
-                        "color": "orange",
-                        "text": "pending"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          }
-        ]
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter",
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "s"
+        },
+        "overrides": []
       },
       "options": {
-        "showHeader": true
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       }
     }
   ]

@@ -1,0 +1,13 @@
+check-env	0	10
+check-backup	0	92
+check-monitoring	0	1
+make-verify	0	8
+make-up-wszystkie-profile	0	16
+perf-02	0	2
+make-status	0	1
+make-audit	0	11
+audyt-proba-negatywna	0	25
+make-test-sec	0	8
+dr-01	0	518
+dr-02	0	389
+dr-report	0	0

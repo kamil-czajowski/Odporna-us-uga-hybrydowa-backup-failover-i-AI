@@ -1,0 +1,7 @@
+docker compose up -d object-storage
+storage/create-bucket.sh
+create-bucket: bucket feniks-pgbackrest istnieje — sprawdzam ustawienia
+create-bucket: bucket feniks-pgbackrest: wersjonowanie Enabled, Object Lock GOVERNANCE 7 dni
+docker compose up -d --wait --wait-timeout 300
+Replikacja Edge → DR: streaming
+Brama: https://localhost:8443 (certyfikat lokalnego CA: ./secrets/pki/ca.crt)

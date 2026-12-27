@@ -33,12 +33,11 @@ SITES = {"edge", "dr", "global", "mgmt", "client"}
 # Sieci bez `internal: true` — tylko te, przez które publikujemy porty na 127.0.0.1 hosta.
 NON_INTERNAL = {"net-client", "net-ops", "net-chaos"}
 
-# Dozwoleni członkowie sieci — dokument 03, rozdział 4, po ADR-012: bez N02 net-inet (Won't),
-# jeden agent `alloy` zamiast alloy-edge i alloy-dr. Usługi Should i usługi, które dodadzą
-# właściciele innych zadań, są tu z góry, żeby ich dodanie nie wymagało zmiany testu.
+# Dozwoleni członkowie sieci — dokument 03, rozdział 4: tylko usługi, które istnieją. Nowa usługa
+# albo nowe podłączenie do sieci wymaga świadomej zmiany tej listy.
 # backup-scheduler (US-22) jest tylko w N05: z bazą łączy się przez gniazdo uniksowe, nie przez N04.
 ALLOWED_MEMBERS = {
-    "net-client": {"gateway", "blackbox", "loadgen", "rpo-probe"},                      # N01
+    "net-client": {"gateway", "blackbox", "rpo-probe"},                                 # N01
     "net-edge-dmz": {"gateway", "blackbox", "app-primary"},                             # N03
     "net-edge-data": {"app-primary", "db-primary",
                       "pg-exporter-edge", "node-exporter-edge", "alloy"},               # N04
@@ -47,11 +46,10 @@ ALLOWED_MEMBERS = {
     "net-dr-front": {"gateway", "blackbox", "app-standby"},                             # N07
     "net-dr-data": {"app-standby", "db-replica", "pg-exporter-dr",
                     "node-exporter-dr", "alloy"},                                       # N08
-    "net-dr-vault": {"object-storage", "backup-verifier", "alloy"},                     # N09
-    "net-mgmt": {"prometheus", "alertmanager", "grafana", "loki", "blackbox",
-                 "ai-predictor", "mailpit", "gateway", "alloy", "rpo-probe"},           # N10
-    "net-logs": {"socket-proxy", "alloy"},                                              # N11 (Should)
-    "net-ops": {"grafana", "mailpit", "loadgen"},                                       # N12
+    "net-dr-vault": {"object-storage", "backup-verifier"},                              # N09
+    "net-mgmt": {"prometheus", "grafana", "blackbox", "ai-predictor", "gateway",
+                 "alloy", "rpo-probe"},                                                 # N10
+    "net-ops": {"grafana"},                                                             # N12
     "net-chaos": {"vpn-link"},                                                          # N13
 }
 
@@ -152,7 +150,7 @@ def test_kazda_usluga_ma_limity_cpu_i_pamieci(services):
 
 def test_suma_limitow_pamieci_miesci_sie_w_budzecie(services):
     # dokument 03, rozdział 11: stale działające profile core i monitoring ok. 3,9 GiB, razem
-    # z usługami na żądanie (ai, backup-ops, test) ok. 5,0 GB; dokument 12, rozdział 1: Docker
+    # z usługami na żądanie (ai, backup-ops, test) 4,9 GiB; dokument 12, rozdział 1: Docker
     # na laptopie ma >= 6 GB pamięci
     def suma(names) -> int:
         return sum(int(services[n]["deploy"]["resources"]["limits"]["memory"]) for n in names)
@@ -268,6 +266,15 @@ def test_api_vpn_link_tylko_z_hosta(services):
     chaos_ip = vpn["networks"]["net-chaos"]["ipv4_address"]
     assert f"-host={chaos_ip}" in vpn["command"], "API Toxiproxy musi nasłuchiwać tylko w net-chaos"
     assert [(p["host_ip"], p["target"]) for p in vpn["ports"]] == [("127.0.0.1", 8474)]
+
+
+def test_sondy_i_alloy_nasluchuja_tylko_w_sieci_monitoringu(services):
+    # D-11: blackbox stoi też w sieci klienta, a jego /probe odpytuje dowolny adres; Alloy — w sieciach baz
+    def adres(usluga: str) -> str:
+        return services[usluga]["networks"]["net-mgmt"]["ipv4_address"]
+    assert f"--web.listen-address={adres('blackbox')}:9115" in services["blackbox"]["command"]
+    assert f"--server.http.listen-addr={adres('alloy')}:12345" in services["alloy"]["command"]
+    assert services["rpo-probe"]["environment"]["FENIKS_PROBE_METRICS_HOST"] == adres("rpo-probe")
 
 
 def test_proxy_vpn_link_zgodne_z_przeplywami_f07_f08(services):

@@ -13,6 +13,10 @@
 #                     okna przed awarią mają niepełną historię (przy 300 s model uczył się artefaktu)
 #   DEGR_MIN, DEGR_MAX (300, 720) — czas od odcięcia łącza do awarii (skrócone względem 5–20 min,
 #                     żeby zmieścić kampanię w jednym dniu; zapisane w logu wstrzyknięć)
+#   ARCHIVE_TIMEOUT_S — archive_timeout bazy Edge na czas kampanii (domyślnie bez zmiany: 60 s z konfiguracji).
+#                     Przy 60 s PostgreSQL co minutę zamyka segment WAL (16 MiB), więc baza staje najpóźniej ok. 9 min
+#                     po odcięciu łącza, niezależnie od planu. Gdy DEGR_MIN > 540, skrypt sam ustawia DEGR_MAX —
+#                     inaczej dłuższej degradacji nie da się uzyskać
 #   PO_S (120)     — obserwacja po awarii
 #   S7_CZAS_S (900) — czas przebiegu z samymi zdarzeniami niegroźnymi
 #   SEED0 (1000)   — ziarno pierwszego przebiegu; kolejne: SEED0 + numer
@@ -25,6 +29,8 @@ PRZED_S=${PRZED_S:-900}
 DEGR_MIN=${DEGR_MIN:-300}
 DEGR_MAX=${DEGR_MAX:-720}
 PO_S=${PO_S:-120}
+ARCHIVE_TIMEOUT_S=${ARCHIVE_TIMEOUT_S:-}
+if [ -z "$ARCHIVE_TIMEOUT_S" ] && [ "$DEGR_MIN" -gt 540 ]; then ARCHIVE_TIMEOUT_S=$DEGR_MAX; fi
 S7_CZAS_S=${S7_CZAS_S:-900}
 SEED0=${SEED0:-1000}
 
@@ -35,7 +41,8 @@ export FENIKS_OPERATOR=${FENIKS_OPERATOR:-"AI/Monitoring (kampania US-39)"}
 
 # Usługi i wolumeny ośrodków odtwarzane przed każdym przebiegiem (node-exporter-edge montuje tmpfs WAL).
 SITE_SERVICES="gateway app-primary app-standby db-primary db-replica backup-scheduler object-storage vpn-link node-exporter-edge"
-SITE_VOLUMES="edge-pgdata edge-pgsocket edge-wal dr-pgdata s3-data gateway-state"
+# edge-wal-kopia: WAL poprzedniego klastra zapisany przy jego zatrzymaniu — zostawiony, blokuje initdb (D-10).
+SITE_VOLUMES="edge-pgdata edge-pgsocket edge-wal edge-wal-kopia dr-pgdata s3-data gateway-state"
 
 log() { printf '[kampania %s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 
@@ -45,6 +52,11 @@ reset_sites() {
     docker compose rm -sf $SITE_SERVICES >/dev/null 2>&1 || true
     for v in $SITE_VOLUMES; do docker volume rm -f "${COMPOSE_PROJECT_NAME}_$v" >/dev/null 2>&1 || true; done
     COMPOSE_PROFILES=$PROFILES_RUN make up >/dev/null
+    if [ -n "$ARCHIVE_TIMEOUT_S" ]; then
+        docker compose exec -T -u postgres db-primary psql -X -q -v ON_ERROR_STOP=1 -d postgres \
+            -c "ALTER SYSTEM SET archive_timeout = '${ARCHIVE_TIMEOUT_S}s'" -c "SELECT pg_reload_conf()" >/dev/null </dev/null
+        log "archive_timeout bazy Edge: $(docker compose exec -T -u postgres db-primary psql -X -At -d postgres -c 'SHOW archive_timeout' </dev/null)"
+    fi
     log "środowisko gotowe"
 }
 

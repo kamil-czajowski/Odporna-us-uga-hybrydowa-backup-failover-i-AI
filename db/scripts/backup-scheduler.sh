@@ -48,6 +48,8 @@ info=$(gosu postgres pgbackrest --stanza=feniks --output=json info)
 if grep -q '"backup":\[\]' <<<"$info"; then
     log "repozytorium bez kopii — pierwsza kopia pełna"
     backup.sh full || log "pierwsza kopia pełna nieudana — ponowi ją harmonogram (diff bez kopii pełnej = full)"
+else
+    gosu postgres backup-metrics.sh || log "UWAGA: metryki kopii dla D1 niezapisane"
 fi
 
 touch "$READY"

@@ -1,0 +1,26 @@
+{
+  "procedura": "RB-01",
+  "powod": "AL-02 EdgeSiteDown po S1",
+  "operator": "root",
+  "kroki_s": {
+    "odgrodzenie": 0.802,
+    "stan_repliki": 0.091,
+    "promocja": 0.272,
+    "dr_w_bramie": 3.154,
+    "test_dymny": 0.191
+  },
+  "T_decision": "2026-12-27T15:58:47.861Z",
+  "replika_przed_promocja": {
+    "odebrany_lsn": "0/1ABC9CC0",
+    "odtworzony_lsn": "0/1ABC9CC0",
+    "ostatnia_transakcja": "2026-12-27T15:52:18.749018+00:00"
+  },
+  "T_promoted": "2026-12-27T15:58:49.026Z",
+  "T_dr_up": "2026-12-27T15:58:52.200Z",
+  "T_smoke_ok": "2026-12-27T15:58:52.467Z",
+  "zamowienie_testowe": 5035,
+  "rto_techniczne_skrypt_s": 4.606,
+  "czas_calkowity_skryptu_s": 4.885,
+  "wynik": "przywrocono",
+  "po_przelaczeniu": "Edge odgrodzony (MAINT) — wraca wyłącznie jako replika (RB-04); kopie w DR i failback: US-27 (Should)"
+}

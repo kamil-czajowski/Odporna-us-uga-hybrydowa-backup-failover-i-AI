@@ -1,0 +1,7 @@
+{"czas": "2026-12-27T16:27:43.411Z", "procedura": "DR-01/1", "krok": "srodowisko", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "down -v, make up, make seed w 27 s"}
+{"czas": "2026-12-27T16:28:43.600Z", "procedura": "DR-01/1", "krok": "rozgrzewka", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "73 potwierdzonych zapisów kontrolnych przed awarią"}
+{"czas": "2026-12-27T16:28:47.358Z", "procedura": "DR-01/1", "krok": "awaria", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "S5: docker kill app-primary, db-primary", "T_fail": "2026-12-27T16:28:43.943Z"}
+{"czas": "2026-12-27T16:29:16.062Z", "procedura": "DR-01/1", "krok": "wykrycie", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "AL-02 EdgeSiteDown firing", "T_detect": "2026-12-27T16:29:16.062Z"}
+{"czas": "2026-12-27T16:29:21.099Z", "procedura": "DR-01/1", "krok": "przelaczenie", "wynik": "ok", "operator": "sterownik dr_test.py", "kod": 0}
+{"czas": "2026-12-27T16:29:31.726Z", "procedura": "DR-01/1", "krok": "pomiar", "wynik": "ok", "operator": "sterownik dr_test.py", "opis": "RTO całk. 36.678 s, techn. 4.558 s, RPO 0.0 s, utracone 0"}
+{"czas": "2026-12-27T16:29:54.443Z", "procedura": "DR-01/1", "krok": "SEC-09", "wynik": "zaliczony", "operator": "sterownik dr_test.py", "brama": {"edge": "MAINT", "dr": "UP"}, "zapisy_na_starym_primary_po_decyzji": "0", "osrodek_ostatnich_zapisow": ["dr"]}

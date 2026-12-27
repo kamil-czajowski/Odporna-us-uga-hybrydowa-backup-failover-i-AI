@@ -1,4 +1,4 @@
-# Część AI — wczesne ostrzeganie o awarii (US-39 – US-42)
+# Część AI — wczesne ostrzeganie o awarii (US-39 – US-42, US-52)
 
 Model szacuje co 15 s ryzyko, że ośrodek Edge stanie się niedostępny w ciągu **10 minut**. Wynik trafia
 do Prometheusa jako `feniks_failure_risk{site="edge"}`, a alert **AL-11** odpala, gdy ryzyko przez 1 min
@@ -10,11 +10,12 @@ Projekt metody: [dokument 08](../docs/08-ai-ml.md); dowód wykonalności na dany
 
 | Ścieżka | Co to jest |
 |---|---|
-| `feniks_ai/signals.py` | 12 sygnałów modelu jako zapytania PromQL (te same w eksporcie i w predyktorze); bez `req_rate` — patrz komentarz w pliku |
+| `feniks_ai/signals.py` | 11 sygnałów modelu jako zapytania PromQL (te same w eksporcie i w predyktorze); bez `req_rate` i `pg_conn` — patrz komentarz w pliku |
 | `feniks_ai/dataset.py` | eksport przebiegu z Prometheusa do `dane.json` i odczyt zbioru danych (US-39) |
-| `feniks_ai/features.py` | etykiety z sond (T_fail, H = 10 min) i 88 cech okien 1/5/15 min |
+| `feniks_ai/features.py` | etykiety z sond (T_fail, H = 10 min) i 81 cech okien 1/5/15 min |
 | `feniks_ai/methods.py` | B0 (progi jak AL-12/AL-13 + wolne WAL + pamięć) i M1 (HistGradientBoosting, kalibracja, θ) |
 | `feniks_ai/train.py` | trening, ewaluacja na odłożonych przebiegach, model i karta modelu (US-40, US-41) |
+| `feniks_ai/final_eval.py` | końcowa ocena gotowego modelu na nowych przebiegach, bez treningu (US-52) |
 | `feniks_ai/report.py` | wykresy ryzyka do dowodów |
 | `predictor/app.py` | usługa `ai-predictor` (US-42): ocena co 15 s, metryki na `:8000/metrics` |
 | `model/` | model (`feniks-failure-risk.joblib`) i karta modelu (`model-card.json`) |
@@ -28,6 +29,7 @@ make up                                   # stos z profilami core,monitoring (CO
 COMPOSE_FILE=docker-compose.yml:chaos/compose.s1.yml make ai-collect   # ok. 3,5 h: 6 × S1, 3 × S7
 make ai-export                            # dane.json dla zakończonych przebiegów (gdy kampania przerwana)
 make ai-train                             # model + karta do ai/model, dowody do evidence/US-41/<czas>
+make ai-eval                              # ocena gotowego modelu na nowych przebiegach → evidence/US-52/<czas>
 make ai-plot EVIDENCE=<czas>              # wykresy ryzyka (Python z ai/requirements-dev.txt)
 COMPOSE_PROFILES=core,monitoring,ai make up   # predyktor z nowym modelem
 ```
@@ -41,7 +43,7 @@ W PoC-3 model uczył się na danych z generatora syntetycznego. Na M4 uczymy go 
 S1 i S7 z laboratorium, bo pomiary pokazały, że jeden z sygnałów PoC zachowuje się inaczej niż w generatorze:
 w czasie przerwy łącza `pg_replication_lag_seconds` w DR wynosi 0 (replika nie dostaje WAL, więc nie ma
 opóźnienia odtwarzania). W modelu zastąpiła go zaległość slotu `dr_slot` w bajtach (`repl_backlog`).
-Generator (rozszerzenie zbioru, test symulacja–rzeczywistość z dokumentu 08, §7) wraca w M5.
+Generatora nie dopasowaliśmy do tych pomiarów, więc model końcowy z niego nie korzysta.
 
 ## Bezpieczeństwo
 

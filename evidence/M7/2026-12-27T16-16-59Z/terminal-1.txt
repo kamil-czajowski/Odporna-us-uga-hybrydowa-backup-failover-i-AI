@@ -1,0 +1,11 @@
+16:16:59  $ make chaos S=S1 ARGS="--seed 2000 --przed-s 150 --degradacja-s 900 960"
+16:16:59  python3 chaos/chaos.py S1 --seed 2000 --przed-s 150 --degradacja-s 900 960
+16:16:59  [2026-12-27T16:16:59.560Z] [S1] przebieg 2026-12-27T16-16-59Z-S1, ziarno 2000 — log: /praca/feniks/chaos/runs/2026-12-27T16-16-59Z-S1/wstrzykniecia.jsonl
+16:16:59  [2026-12-27T16:16:59.769Z] [S1] UWAGA: archive_timeout=60 s przełącza segment WAL (16 MiB) co najmniej tak często — czas do awarii nie przekroczy ok. 420 s mimo planu 936 s
+16:16:59  [2026-12-27T16:16:59.889Z] [S1] ruch zapisu: tempo bazowe 123 KiB/s; odcięcie łącza za 150 s
+16:19:29  [2026-12-27T16:19:29.640Z] [S1] łącze WAN odcięte (dr-s3, edge-pg); planowana degradacja 936 s
+16:23:55  [2026-12-27T16:23:55.800Z] [S1] wolne miejsce WAL < 50% (96.0 MiB)
+16:24:29  [2026-12-27T16:24:29.464Z] [S1] przerwano — wycofuję wstrzyknięcia
+16:24:29  [2026-12-27T16:24:29.527Z] [S1] koniec: przerwane — przerwane przez operatora — wstrzyknięcia wycofane (katalog: /praca/feniks/chaos/runs/2026-12-27T16-16-59Z-S1)
+16:24:29  make: *** [Makefile:123: chaos] Error 130
+16:24:29  #rc=-2

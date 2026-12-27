@@ -2,6 +2,7 @@
 # Testy bezpieczeństwa Must na działającym środowisku (US-32; dokument 09, rozdział 6 — SEC):
 #   SEC-01 uwierzytelnianie API i blokada ścieżek wewnętrznych na bramie
 #   SEC-02 klucz zapisu pgbr-writer-edge nie zniszczy kopii (Object Lock, wersjonowanie)
+#   SEC-03 aplikacje nie sięgają magazynu kopii, tunelu ani bazy drugiego ośrodka
 #   SEC-04 ochrona replikacji (nieuprawniony kontener, bez TLS, zła nazwa w certyfikacie)
 #   SEC-10 poufność kopii (obiekty w S3 nieczytelne bez hasła szyfrowania)
 #   SEC-12 izolacja API wewnętrznych magazynu kopii (T-22) z sieci net-vpn-cloud i net-dr-vault
@@ -34,8 +35,26 @@ note() { printf '      %s\n' "$@"; }
 section() { printf '\n== %s\n' "$1"; }
 expect_ok()   { local d=$1; shift; if "$@" >/dev/null 2>&1; then ok "$d"; else bad "$d"; fi; }
 expect_fail() { local d=$1; shift; if "$@" >/dev/null 2>&1; then bad "$d" "operacja się udała"; else ok "$d"; fi; }
+odmowa() { # $1 opis, $2 wzorzec komunikatu, dalej polecenie — ma się nie udać i to z tego właśnie powodu
+    local d=$1 wzor=$2 w; shift 2
+    if w=$("$@" 2>&1); then bad "$d" "operacja się udała"
+    elif grep -qE "$wzor" <<<"$w"; then ok "$d"
+    else bad "$d" "inny powód: $(tr '\n' ' ' <<<"$w" | tail -c 200)"; fi
+}
 cn()  { echo "$P-$1-1"; }
 ip()  { docker inspect -f "{{(index .NetworkSettings.Networks \"${P}_$2\").IPAddress}}" "$(cn "$1")"; }
+tcp_from_app() { # $1 usługa, dalej cele host:port — wypisuje te, z którymi aplikacja się połączyła
+    docker exec -i "$(cn "$1")" python - "${@:2}" <<'PY'
+import socket, sys
+for cel in sys.argv[1:]:
+    host, port = cel.rsplit(":", 1)
+    try:
+        socket.create_connection((host, int(port)), 2).close()
+    except OSError:
+        continue
+    print(cel)
+PY
+}
 tcp_from_net() { # $1 sieć, $2 host, $3 port — jednorazowy kontener z bash w danej sieci
     docker run --rm --network "${P}_$1" --entrypoint bash "$DB_IMAGE" -c "timeout 3 bash -c 'exec 3<>/dev/tcp/$2/$3'"
 }
@@ -65,7 +84,8 @@ c=$(code -X POST "$GW/api/v1/orders" -H 'Content-Type: application/json' -d '{}'
 [ "$c" = 401 ] && ok "SEC-01a POST /api/v1/orders bez klucza → 401" || bad "SEC-01a bez klucza" "$c"
 c=$(code -H "X-API-Key: $(openssl rand -hex 32)" "$GW/api/v1/orders?limit=1")
 [ "$c" = 401 ] && ok "SEC-01b losowy klucz → 401" || bad "SEC-01b zły klucz" "$c"
-c=$(code -H "X-API-Key: $(cat "$SECRETS/api_key_loadgen")" "$GW/api/v1/orders?limit=1")
+( umask 077; printf 'X-API-Key: %s\n' "$(cat "$SECRETS/api_key_loadgen")" > "$tmp/klucz" )   # nie w argumentach curl
+c=$(code -H "@$tmp/klucz" "$GW/api/v1/orders?limit=1")
 [ "$c" = 200 ] && ok "SEC-01c kontrola pozytywna: klucz loadgen → 200" || bad "SEC-01c poprawny klucz" "$c"
 for path in /metrics /docs /lab/status /redoc; do
     c=$(code "$GW$path")
@@ -116,6 +136,29 @@ fi
 note "odtwarzalność kopii po tych próbach: make verify (RB-05)"
 
 # ------------------------------------------------------------------------------------------------
+section "SEC-03. Aplikacje nie sięgają kopii, tunelu ani bazy drugiego ośrodka (SR-04, SR-09)"
+s3a=$(ip object-storage net-vpn-cloud); s3b=$(ip object-storage net-dr-vault)
+wan1=$(ip vpn-link net-vpn-edge); wan2=$(ip vpn-link net-vpn-cloud)
+while read -r app baza obca siec; do
+    db=$(ip "$obca" "$siec")
+    if [ -z "$s3a" ] || [ -z "$s3b" ] || [ -z "$wan1" ] || [ -z "$wan2" ] || [ -z "$db" ]; then
+        bad "SEC-03 $app" "brak adresu któregoś z celów"; continue
+    fi
+    # po adresie IP i po nazwie: sama nieznana nazwa nie dowodzi, że nie ma drogi w sieci
+    cele=("$s3a:8333" "$s3b:8333" "$s3a:18333" "$wan1:18333" "$wan2:15432" "$db:5432"
+          object-storage:8333 dr-s3.vpn:18333 edge-db.vpn:15432 "$obca:5432")
+    if w=$(tcp_from_app "$app" "${cele[@]}" 2>&1) && [ -z "$w" ]; then
+        ok "SEC-03 $app: magazyn kopii, tunel i $obca nieosiągalne (${#cele[@]} prób)"
+    else
+        bad "SEC-03 $app" "$w"
+    fi
+    [ "$(tcp_from_app "$app" "$baza:5432")" = "$baza:5432" ] \
+        && ok "SEC-03 kontrola pozytywna: $app łączy się ze swoją bazą $baza" || bad "SEC-03 kontrola pozytywna $app"
+done <<'CELE'
+app-primary db-primary db-replica net-dr-data
+app-standby db-replica db-primary net-edge-data
+CELE
+
 section "SEC-04. Ochrona replikacji (SR-01, SR-03)"
 ( umask 077; printf '*:*:*:replicator:%s\n' "$(cat "$SECRETS/replicator_password")" > "$tmp/pgpass" )
 repl_from_net() { # $1 sieć, $2 host, $3 port, $4 sslmode — połączenie replikacyjne z jednorazowego kontenera
@@ -123,14 +166,14 @@ repl_from_net() { # $1 sieć, $2 host, $3 port, $4 sslmode — połączenie repl
         --entrypoint bash "$DB_IMAGE" -c "cp /tmp/pgpass /tmp/p && chmod 600 /tmp/p && PGPASSFILE=/tmp/p PGCONNECT_TIMEOUT=5 \
         psql 'host=$2 port=$3 user=replicator replication=true sslmode=$4 sslrootcert=/tmp/ca.crt' -XAtc IDENTIFY_SYSTEM"
 }
-expect_fail "SEC-04a replikacja z nieuprawnionego kontenera w net-edge-data (poprawne hasło, TLS) → odrzucona przez pg_hba" \
-    repl_from_net net-edge-data db-primary 5432 verify-full
-expect_fail "SEC-04b replikacja bez TLS przez tunel (sslmode=disable) → odrzucona (tylko hostssl)" \
-    docker exec "$(cn db-replica)" bash -c 'PGPASSFILE=/run/feniks/replicator.pgpass PGCONNECT_TIMEOUT=5 \
+odmowa "SEC-04a replikacja z nieuprawnionego kontenera w net-edge-data (poprawne hasło, TLS) → odrzucona przez pg_hba" \
+    'no pg_hba.conf entry for replication connection' repl_from_net net-edge-data db-primary 5432 verify-full
+odmowa "SEC-04b replikacja bez TLS przez tunel (sslmode=disable) → odrzucona (tylko hostssl)" \
+    'no pg_hba.conf entry for replication connection.*no encryption' docker exec "$(cn db-replica)" bash -c 'PGPASSFILE=/run/feniks/replicator.pgpass PGCONNECT_TIMEOUT=5 \
         psql "host=edge-db.vpn port=15432 user=replicator replication=true sslmode=disable" -XAtc IDENTIFY_SYSTEM'
 vip=$(ip vpn-link net-vpn-cloud)
-expect_fail "SEC-04c verify-full z nazwą spoza certyfikatu (adres $vip zamiast edge-db.vpn) → odrzucona" \
-    docker exec "$(cn db-replica)" bash -c "PGPASSFILE=/run/feniks/replicator.pgpass PGCONNECT_TIMEOUT=5 \
+odmowa "SEC-04c verify-full z nazwą spoza certyfikatu (adres $vip zamiast edge-db.vpn) → odrzucona" \
+    'does not match host name' docker exec "$(cn db-replica)" bash -c "PGPASSFILE=/run/feniks/replicator.pgpass PGCONNECT_TIMEOUT=5 \
         psql 'host=$vip port=15432 user=replicator replication=true sslmode=verify-full sslrootcert=/run/feniks/ca.crt' -XAtc IDENTIFY_SYSTEM"
 expect_ok "SEC-04d kontrola pozytywna: replikacja z db-replica przez tunel, verify-full (edge-db.vpn)" \
     docker exec "$(cn db-replica)" bash -c 'PGPASSFILE=/run/feniks/replicator.pgpass PGCONNECT_TIMEOUT=5 \
@@ -151,9 +194,15 @@ if [ -n "$man" ] && [ "$man" != null ]; then
         || bad "SEC-10b szyfrowanie WAL" "$wal"
     n=$(docker exec -u postgres "$(cn backup-scheduler)" pgbackrest --stanza=feniks repo-get "${man#feniks/}" 2>/dev/null | grep -c '^\[backup\]')
     [ "${n:-0}" -ge 1 ] && ok "SEC-10c kontrola: pgbackrest z hasłem odszyfrowuje ten sam manifest" || bad "SEC-10c odszyfrowanie" "$n"
-    expect_fail "SEC-10d z błędnym hasłem szyfrowania repozytorium nie da się odczytać" \
-        docker exec -u postgres -e PGBACKREST_REPO1_CIPHER_PASS=zle-haslo "$(cn db-replica)" \
+    # to samo polecenie z właściwym hasłem musi działać — inaczej odmowa mogłaby mieć każdy inny powód
+    if docker exec -u postgres "$(cn db-replica)" pgbackrest --stanza=feniks repo-get backup/feniks/backup.info 2>/dev/null \
+            | grep -q '^\[backup:current\]'; then
+        odmowa "SEC-10d z błędnym hasłem szyfrowania repozytorium nie da się odczytać (błąd kryptograficzny [095])" \
+            'ERROR: \[095\]' docker exec -u postgres -e PGBACKREST_REPO1_CIPHER_PASS=zle-haslo "$(cn db-replica)" \
             pgbackrest --stanza=feniks repo-get backup/feniks/backup.info
+    else
+        bad "SEC-10d błędne hasło szyfrowania" "z właściwym hasłem odczyt też się nie udaje"
+    fi
 else
     skp "SEC-10" "brak kopii w repozytorium"
 fi

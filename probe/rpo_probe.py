@@ -29,6 +29,7 @@ INTERVAL = float(os.environ.get("FENIKS_PROBE_INTERVAL", "1"))
 TIMEOUT = float(os.environ.get("FENIKS_PROBE_TIMEOUT", "2"))
 KEY_FILE = os.environ.get("FENIKS_PROBE_KEY_FILE", "/run/secrets/api_key_rpo_probe")
 CA_FILE = os.environ.get("FENIKS_PROBE_CA_FILE", "/run/secrets/ca.crt")
+METRICS_HOST = os.environ.get("FENIKS_PROBE_METRICS_HOST", "0.0.0.0")
 METRICS_PORT = int(os.environ.get("FENIKS_PROBE_METRICS_PORT", "9101"))
 
 
@@ -95,7 +96,7 @@ def serve_metrics(state: State) -> None:
         def log_message(self, *args):  # bez logu dostępu — stdout to log zapisów kontrolnych
             pass
 
-    srv = http.server.ThreadingHTTPServer(("0.0.0.0", METRICS_PORT), Handler)
+    srv = http.server.ThreadingHTTPServer((METRICS_HOST, METRICS_PORT), Handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
 
 

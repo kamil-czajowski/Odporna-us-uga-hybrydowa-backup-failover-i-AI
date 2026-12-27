@@ -1,0 +1,4 @@
+stanza: feniks
+    status: error (missing stanza path)
+ Container feniks-backup-verifier-run-9b8c1fb9814b Creating 
+ Container feniks-backup-verifier-run-9b8c1fb9814b Created 

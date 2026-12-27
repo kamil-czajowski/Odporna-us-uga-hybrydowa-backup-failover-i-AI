@@ -1,0 +1,22 @@
+{
+  "usterka": "D-03",
+  "opis": "klient czekał na 503 po nagłej awarii Edge (S5: docker kill app-primary i db-primary)",
+  "metoda": "GET /api/v1/orders/1 przez bramę co 0,25 s, 5 s przed awarią i 30 s po niej; pomiar.py",
+  "srodowisko": "laboratorium w kontenerze docker:29.10.2-dind, profile core i monitoring",
+  "przed": {
+    "konfiguracja": "timeout connect 5s, domyślne 3 ponowienia (commit 705ccbd)",
+    "zadan_503": 118,
+    "najdluzsze_s": 20.034,
+    "mediana_s": 0.004,
+    "dluzej_niz_5_s": 43,
+    "od_tej_chwili_503_od_razu_s": 11.218
+  },
+  "po": {
+    "konfiguracja": "timeout connect 2s, retries 1, option redispatch (commit 32060cf)",
+    "zadan_503": 118,
+    "najdluzsze_s": 4.026,
+    "mediana_s": 0.004,
+    "dluzej_niz_5_s": 0,
+    "od_tej_chwili_503_od_razu_s": 11.435
+  }
+}

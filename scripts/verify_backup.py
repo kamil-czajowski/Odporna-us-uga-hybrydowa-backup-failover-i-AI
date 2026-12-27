@@ -5,7 +5,8 @@
 2. pełny test odtworzenia: najnowsza kopia + archiwum WAL do końca, do pustego wolumenu verifier-pgdata
    (klucz pgbr-reader — weryfikator niczego nie zapisze ani nie usunie w magazynie);
 3. walidacja danych: złota suma kontrolna (scripts/seed.py --verify), liczności, pg_amcheck;
-4. raport w evidence/RB-05/<czas>/ (report.json, timeline.jsonl, verify.txt, restore.log, SHA256SUMS).
+4. raport w evidence/RB-05/<czas>/ (report.json, timeline.jsonl, verify.txt, restore.log, SHA256SUMS)
+   i metryki wyniku dla dashboardu D1.
 
 Kod wyjścia 0 — kopia odtwarzalna i dane zgodne; 1 — błąd lub niezgodność.
 """
@@ -29,6 +30,22 @@ from opslib import (  # noqa: E402
     iso,
     write_sha256sums,
 )
+
+METRYKI = "/var/lib/feniks-metrics/restore-test.prom"  # wolumen backup-metrics → node-exporter-edge → D1
+
+
+def zapisz_metryki(zaliczony: bool) -> None:
+    """Wynik i czas testu dla dashboardu D1 (FR-08). Brak zapisu nie zmienia wyniku testu."""
+    tresc = ("# HELP feniks_restore_test_success Wynik ostatniego testu odtworzenia RB-05 (1 = zaliczony)\n"
+             "# TYPE feniks_restore_test_success gauge\n"
+             f"feniks_restore_test_success {int(zaliczony)}\n"
+             "# HELP feniks_restore_test_timestamp_seconds Koniec ostatniego testu odtworzenia RB-05\n"
+             "# TYPE feniks_restore_test_timestamp_seconds gauge\n"
+             f"feniks_restore_test_timestamp_seconds {int(time.time())}\n")
+    r = compose("exec", "-T", "-u", "postgres", "backup-scheduler", "sh", "-c",
+                f"cat > {METRYKI}.tmp && mv {METRYKI}.tmp {METRYKI}", input=tresc, check=False)
+    if r.returncode != 0:
+        print("UWAGA: wyniku RB-05 nie zapisano na dashboard D1 (backup-scheduler nie działa)", file=sys.stderr)
 
 
 def main() -> int:
@@ -75,6 +92,7 @@ def main() -> int:
     report["koniec"] = iso()
     (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     write_sha256sums(out)
+    zapisz_metryki(code == 0)
     print(f"RB-05: {report['wynik']} — {out}/report.json")
     return code
 

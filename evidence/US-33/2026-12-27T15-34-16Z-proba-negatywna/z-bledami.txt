@@ -1,0 +1,67 @@
+
+== Obrazy i wersje
+K-01  zgodne      obrazy zewnętrzne przypięte do wersji i digestu — 11 usług, 9 obrazów
+K-02  zgodne      działające kontenery pochodzą z przypiętych obrazów — digest obrazu = digest z Compose
+K-03  zgodne      obrazy bazowe w Dockerfile przypięte do digestu — 3 obrazy bazowe: ai/Dockerfile, app/Dockerfile, db/image/Dockerfile
+
+== Kontenery i porty
+K-04  NIEZGODNE   żaden kontener nie jest uprzywilejowany i nie widzi docker.sock ani przestrzeni hosta — obcy
+K-05  NIEZGODNE   porty na hoście: tylko brama, Grafana i API łącza, tylko na 127.0.0.1 — gateway 127.0.0.1:8443, grafana 127.0.0.1:3000, obcy 0.0.0.0:9999, vpn-link 127.0.0.1:8475
+K-06  NIEZGODNE   porty niedostępne z sieci lokalnej (SEC-08, część hosta) — otwarte: 9999
+K-07  NIEZGODNE   limit pamięci i CPU na każdym kontenerze — obcy
+K-08  zgodne      zużycie pamięci mieści się w 6 GB (PERF-02) — 1.28 GB w 16 kontenerach
+K-09  NIEZGODNE   procesy główne bez uprawnień roota — root w 5 z 16: alloy, blackbox, obcy, object-storage, vpn-link
+K-10  odstępstwo  cap_drop: ALL i no-new-privileges — nieustawione w 16 z 16 kontenerów
+K-11  zgodne      sieci bez wyjścia do Internetu poza trzema z portami na hoście — 8 z 11 sieci internal; pozostałe: net-chaos, net-client, net-ops
+K-12  NIEZGODNE   z sieci klienta dostępna jest tylko brama, a sondy i Alloy tylko z sieci monitoringu (SEC-08, część sieciowa) — otwarte porty 1–20000 z net-client: gateway:443, gateway:8404, obcy:80; zbędne: obcy:80
+
+== Sekrety i poświadczenia
+K-13  NIEZGODNE   każdy kontener dostaje tylko swoje sekrety (macierz z dokumentu 05) — obcy: nadmiar ['api_key_hashes', 'breakglass_key'], brak []
+K-14  NIEZGODNE   klucz CA, break-glass, klucz zapisu DR i klucz klienta nie trafiają do żadnego kontenera — zamontowane: ['breakglass_key'], brak pliku: []
+K-15  zgodne      aplikacje, brama i monitoring bez kluczy do magazynu kopii — klucze kopii mają tylko: backup-scheduler, db-primary, db-replica
+K-16  NIEZGODNE   wartości sekretów nie widać w docker inspect — app_rw_password
+K-17  NIEZGODNE   wartości sekretów i skrótów kluczy nie ma w logach kontenerów — obcy: api_key_hashes
+K-18  zgodne      wartości sekretów nie ma w plikach repozytorium — szukano 40 wartości w 665 plikach
+K-19  NIEZGODNE   katalog sekretów 0700, pliki 0600 lub 0644 — secrets 755
+
+== Baza danych
+K-20  NIEZGODNE   role mają tylko potrzebne atrybuty; superużytkownikiem jest wyłącznie postgres — app_rw: dr_operator: monitoring:createdb+pg_monitor postgres:super+createrole+createdb+replication+bypassrls replicator:replication
+K-21  NIEZGODNE   app_rw: SELECT, INSERT, UPDATE i nic więcej — {"orders": "DELETE,INSERT,SELECT,UPDATE"}
+K-22  NIEZGODNE   app_rw nie usunie danych ani nie zmieni schematu; DELETE w API → 405 (FUN-03) — dozwolone: DELETE
+K-23  NIEZGODNE   monitoring, dr_operator i replicator nie czytają zamówień — dr_operator
+K-24  NIEZGODNE   promocję repliki może wykonać tylko dr_operator — EXECUTE na pg_promote: dr_operator,monitoring
+K-25  zgodne      db-primary: pg_hba wpuszcza z sieci wyłącznie przez TLS i SCRAM — 5 reguł; sieć: hostssl + SCRAM, superużytkownik tylko przez gniazdo
+K-26  zgodne      db-replica: pg_hba wpuszcza z sieci wyłącznie przez TLS i SCRAM — 5 reguł; sieć: hostssl + SCRAM, superużytkownik tylko przez gniazdo
+K-27  NIEZGODNE   TLS, sumy kontrolne stron, archiwizacja i log zmian ustawione jak w dokumentach 05 i 06 — db-primary log_statement=none
+K-28  zgodne      hasła ról przechowywane jako SCRAM-SHA-256 — 5/5 haseł jako SCRAM-SHA-256
+K-29  NIEZGODNE   zmiana danych zostawia ślad w logu bazy — brak wpisu
+
+== Magazyn kopii
+K-30  zgodne      bucket: wersjonowanie i Object Lock GOVERNANCE 7 dni — create-bucket: bucket feniks-pgbackrest: wersjonowanie Enabled, Object Lock GOVERNANCE 7 dni
+K-31  zgodne      osobne klucze zapisu, odczytu i break-glass — 4 tożsamości; Admin tylko break-glass, klucze pgBackRest ograniczone do bucketu
+K-32  zgodne      repozytorium kopii sprawne i szyfrowane — 1 kopii, szyfr aes-256-cbc, ostatnia 20261227-153206F sprzed 0.0 h
+K-33  zgodne      port gRPC bramy S3 odrzuca wywołania administracyjne z sieci — 7 metod bez uprawnień → odmowa (16), z loopbacku działa
+K-34  odstępstwo  magazyn zapisuje w logu każdy dostęp do S3 — żądanie odrzucone z kodem 403 nie zostawia śladu: SeaweedFS 4.54 wysyła log dostępu tylko do Fluentd (-s3.auditLogConfig); operacje na kopiach zapisuje pgBackRest
+
+== Certyfikaty i TLS
+K-35  zgodne      certyfikaty usług: lokalne CA, P-256, ważność do 90 dni — 6 certyfikatów usług z lokalnego CA, P-256, ≤ 90 dni, najkrótszy ważny jeszcze 89 dni
+K-36  zgodne      serwery przyjmują TLS 1.2 i nowszy, starszy odrzucają — TLS 1.2+ z weryfikacją nazwy, TLS 1.1 odrzucone: gateway, app-primary, app-standby, object-storage, db-primary, db-replica
+
+== Brama i monitoring
+K-37  zgodne      metryki bramy niedostępne z sieci klienta — HTTP/1.1 403 Forbidden
+K-38  NIEZGODNE   Grafana: bez dostępu anonimowego i bez hasła domyślnego — anonimowo 401, hasło wygenerowane 200, konta: admin, obcy
+K-39  zgodne      reguły alertów Must wczytane i bez błędów — 8 reguł: AL-01, AL-02, AL-04, AL-07, AL-11, AL-12, AL-13, AL-16
+K-40  NIEZGODNE   Prometheus zbiera metryki ze wszystkich działających usług — 16 celów, nie działają: pg-exporter-dr (dr)
+K-41  NIEZGODNE   dashboard D1 ma dane dla pięciu elementów z FR-08 — bez danych: opóźnienie replikacji, ryzyko AI — uruchom make verify i profil ai
+K-42  odstępstwo  telemetria przez TLS i z uwierzytelnieniem — Alloy → Prometheus zwykłym HTTP, tylko w wewnętrznej sieci net-mgmt
+K-43  odstępstwo  logi w centralnym magazynie — logi w Dockerze (3 × 10 MB na usługę), eksport do evidence/ w testach DR
+
+== Ślad audytu i dane
+K-44  zgodne      procedury DR zapisują kto, kiedy, co i z jakim wynikiem — 33 dzienników, 254 zdarzeń; 2 z tego środowiska, reszta z repozytorium
+K-45  zgodne      dane w bazie pochodzą z generatora (złota suma kontrolna) — złota suma kontrolna: acae3e380763962be279e86e67b88eafc781d54295f397073bbe5c58a76c08cd
+K-46  NIEZGODNE   schemat nie przechowuje danych osobowych — customers.email
+
+== Kompletność środowiska
+K-47  NIEZGODNE   działają wszystkie usługi włączonych profili — pg-exporter-dr: zatrzymana
+
+WYNIK przeglądu: 20 zgodnych, 4 odstępstw, 23 NIEZGODNYCH — /dziennik/po/negatywna/z-bledami

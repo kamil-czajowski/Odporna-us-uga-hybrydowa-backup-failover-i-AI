@@ -8,7 +8,7 @@
 #                        magazyn (s3_identities.json), a używa jej storage/create-bucket.sh przy
 #                        zakładaniu bucketu (dokument 05, rozdział 2);
 #   pgbr_writer_dr_key, pgbr_writer_dr_secret — klucz zapisu pgBackRest w DR po promocji repliki
-#                        (dokument 06; montowanie w db-replica — US-26);
+#                        (dokument 06); do db-replica wpisuje go skrypt failover (US-26);
 #   api_key_loadgen, api_key_rpo_probe — klucze API klientów: 64 małe znaki szesnastkowe (32 losowe
 #                        bajty), bez znaku nowej linii; api_key_hashes — dla usługi zamówień: wiersz
 #                        `<klient> <sha256 klucza> <zakresy po przecinku>` na klienta, `#` — komentarz (US-12).
@@ -70,7 +70,7 @@ API_CLIENTS='loadgen=orders:read,orders:write rpo-probe=probe:write'
 #     uid 10001 (app/Dockerfile); app_rw_password czyta też baza (root);
 #   monitoring_password — postgres_exporter, użytkownik nobody (65534);
 #   grafana_admin_password — Grafana, uid 472;
-#   api_key_loadgen, api_key_rpo_probe — loadgen i rpo-probe (usługi dochodzą z ich zadaniami); 0644,
+#   api_key_loadgen, api_key_rpo_probe — scripts/loadgen.py na hoście i kontener rpo-probe; 0644,
 #     żeby działały także jako użytkownik inny niż root, jak usługa zamówień.
 # 0600 zostaje dla plików czytanych przez kontenery działające jako root — obraz bazy (db-primary,
 # db-replica, backup-scheduler: feniks-entrypoint.sh kopiuje sekrety do /run/feniks jako postgres) i

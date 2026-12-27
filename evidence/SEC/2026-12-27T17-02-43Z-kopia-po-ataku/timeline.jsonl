@@ -1,0 +1,6 @@
+{"czas": "2026-12-27T17:02:43.387Z", "procedura": "SEC-02-atak", "krok": "archiwizacja_segmentu", "wynik": "ok", "operator": "root", "opis": "segment 000000010000000000000006 zarchiwizowany"}
+{"czas": "2026-12-27T17:02:49.015Z", "procedura": "SEC-02-atak", "krok": "stan_przed", "wynik": "ok", "operator": "root", "opis": "kopie: 20261227-170237F; 5000 zamówień w bazie"}
+{"czas": "2026-12-27T17:02:51.983Z", "procedura": "SEC-02-atak", "krok": "atak", "wynik": "ok", "operator": "root", "opis": "klucz pgbr-writer-edge: widocznych kopii 0, w magazynie zostało 26 wersji plików"}
+{"czas": "2026-12-27T17:02:53.232Z", "procedura": "SEC-02-atak", "krok": "zwykle_odtworzenie", "wynik": "nieudane", "operator": "root", "opis": "bez opcji --repo-target-time"}
+{"czas": "2026-12-27T17:02:55.443Z", "procedura": "SEC-02-atak", "krok": "odtworzenie_sprzed_ataku", "wynik": "ok", "operator": "root", "opis": "1.2 s, 5000 zamówień, magazyn w stanie z 2026-12-27 17:02:47+00"}
+{"czas": "2026-12-27T17:10:00.047Z", "procedura": "SEC-02-atak", "krok": "alert", "wynik": "ok", "operator": "root", "opis": "AL-07 zapalił się 430 s po ataku"}

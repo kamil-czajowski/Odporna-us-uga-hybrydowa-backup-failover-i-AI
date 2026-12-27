@@ -1,0 +1,5 @@
+{
+  "procedura": "RB-02",
+  "wynik": "blad",
+  "przyczyna": "docker run --rm --network none --entrypoint… → kod 1: wal/./00000002000000000000001C': No space left on device\ncp: error writing '/pgwal/pg_wal/./00000002000000000000001B': No space left on device\ncp: error writing '/pgwal/pg_wal/./000000020000000000000017': No space left on device\ncp: error writing '/pgwal/pg_wal/./000000010000000000000014': No space left on device\ncp: error writing '/pgwal/pg_wal/./000000020000000000000014': No space left on device"
+}

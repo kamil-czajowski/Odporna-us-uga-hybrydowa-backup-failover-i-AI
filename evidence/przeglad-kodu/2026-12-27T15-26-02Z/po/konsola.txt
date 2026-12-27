@@ -1,0 +1,58 @@
+1006b52 test: odmowy sprawdzane po przyczynie, przerwa w ruchu liczona do końca (US-32)
+15:31:51
+up rc=0 15:32:10
+alerty po starcie (15 s co 3 s):
+
+
+
+
+
+RB-05: zaliczony — /praca/feniks/evidence/RB-05/2026-12-27T15-32-33Z/report.json
+== 1. wolne zapytanie o klucz API
+API: 200 po 1.100045 s
+API: 200 po 1.100462 s
+API: 200 po 1.100615 s
+2026-12-27 15:32:43.142 UTC [188] app_rw@orders 10.207.4.4 LOG:  duration: 1086.593 ms  bind _pg3_1: SELECT client FROM api_keys WHERE key_sha256 = $1 AND revoked_at IS NULL
+2026-12-27 15:32:43.142 UTC [188] app_rw@orders 10.207.4.4 DETAIL:  Parameters: $1 = '<POCZĄTEK SKRÓTU>...'
+wystąpienia pełnego skrótu w logu bazy: 0
+== 2. przegląd na zdrowym środowisku
+rc=0
+K-09  odstępstwo  procesy główne bez uprawnień roota — root w 4 z 16: alloy, blackbox, object-storage, vpn-link
+K-10  odstępstwo  cap_drop: ALL i no-new-privileges — nieustawione w 16 z 16 kontenerów
+K-13  zgodne      każdy kontener dostaje tylko swoje sekrety (macierz z dokumentu 05) — 16 kontenerów, 44 montowań
+K-17  zgodne      wartości sekretów i skrótów kluczy nie ma w logach kontenerów — szukano 40 wartości w 3291 wierszach z 16 kontenerów
+K-30  zgodne      bucket: wersjonowanie i Object Lock GOVERNANCE 7 dni — create-bucket: bucket feniks-pgbackrest: wersjonowanie Enabled, Object Lock GOVERNANCE 7 dni
+K-34  odstępstwo  magazyn zapisuje w logu każdy dostęp do S3 — żądanie odrzucone z kodem 403 nie zostawia śladu: SeaweedFS 4.54 wysyła log dostępu tylko do Fluentd (-s3.auditLogConfig); operacje na kopiach zapisuje pgBackRest
+K-40  zgodne      Prometheus zbiera metryki ze wszystkich działających usług — 16 celów
+K-41  odstępstwo  dashboard D1 ma dane dla pięciu elementów z FR-08 — bez danych: ryzyko AI — uruchom make verify i profil ai
+K-42  odstępstwo  telemetria przez TLS i z uwierzytelnieniem — Alloy → Prometheus zwykłym HTTP, tylko w wewnętrznej sieci net-mgmt
+K-43  odstępstwo  logi w centralnym magazynie — logi w Dockerze (3 × 10 MB na usługę), eksport do evidence/ w testach DR
+K-44  zgodne      procedury DR zapisują kto, kiedy, co i z jakim wynikiem — 33 dzienników, 254 zdarzeń; 2 z tego środowiska, reszta z repozytorium
+K-47  zgodne      działają wszystkie usługi włączonych profili — 16 usług, profile core,monitoring
+WYNIK przeglądu: 41 zgodnych, 6 odstępstw, 0 NIEZGODNYCH — /dziennik/po/audyt
+== 3. zatrzymane: pg-exporter-dr i blackbox
+15:32:59
+alert: AL-01 firing
+alert: AL-02 firing
+15:33:44
+rc=1
+K-40  NIEZGODNE   Prometheus zbiera metryki ze wszystkich działających usług — 16 celów, nie działają: blackbox (dr), blackbox (edge), blackbox (global), blackbox-exporter (mgmt), pg-exporter-dr (dr)
+K-41  NIEZGODNE   dashboard D1 ma dane dla pięciu elementów z FR-08 — bez danych: opóźnienie replikacji, ryzyko AI — uruchom make verify i profil ai
+K-47  NIEZGODNE   działają wszystkie usługi włączonych profili — blackbox: zatrzymana, pg-exporter-dr: zatrzymana
+WYNIK przeglądu: 39 zgodnych, 5 odstępstw, 3 NIEZGODNYCH — /dziennik/po/audyt-bez-sond
+== 4. próba negatywna
+rc=0
+2
+WYKRYTE      działają wszystkie usługi włączonych profili
+WYNIK przeglądu: 41 zgodnych, 6 odstępstw, 0 NIEZGODNYCH — /dziennik/po/negatywna/po-cofnieciu
+WYNIK próby negatywnej: wszystkie błędy wykryte, środowisko przywrócone
+== 5. SEC
+rc=0
+== SEC-04. Ochrona replikacji (SR-01, SR-03)
+PASS  SEC-04a replikacja z nieuprawnionego kontenera w net-edge-data (poprawne hasło, TLS) → odrzucona przez pg_hba
+PASS  SEC-04b replikacja bez TLS przez tunel (sslmode=disable) → odrzucona (tylko hostssl)
+PASS  SEC-04c verify-full z nazwą spoza certyfikatu (adres 10.207.6.10 zamiast edge-db.vpn) → odrzucona
+PASS  SEC-04d kontrola pozytywna: replikacja z db-replica przez tunel, verify-full (edge-db.vpn)
+PASS  SEC-10d z błędnym hasłem szyfrowania repozytorium nie da się odczytać (błąd kryptograficzny [095])
+WYNIK testów SEC: 40 PASS, 0 FAIL, 1 SKIP
+KONIEC po 15:35:29

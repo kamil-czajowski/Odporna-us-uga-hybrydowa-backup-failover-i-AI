@@ -1,0 +1,6 @@
+[2026-12-27T12:15:57.509Z] [S6] przebieg 2026-12-27T12-15-57Z-S6, ziarno 1996323775 — log: /tmp/feniks-int02.UX2sMW/feniks/evidence/DR-02/2026-12-27T12-14-21Z/chaos/2026-12-27T12-15-57Z-S6/wstrzykniecia.jsonl
+[2026-12-27T12:15:58.171Z] [S6] uszkadzam zamówienia: nadpisanie 11748, usunięcie 4138
+[2026-12-27T12:15:59.053Z] [S6] koniec: uszkodzenie — dane uszkodzone; odtworzenie: RB-02 (PITR) do t_target (katalog: /tmp/feniks-int02.UX2sMW/feniks/evidence/DR-02/2026-12-27T12-14-21Z/chaos/2026-12-27T12-15-57Z-S6)
+[2026-12-27T12:15:59.053Z] [S6]   przywracanie: RB-02 (US-23): make restore TARGET="2026-12-27T12:15:58.205291Z" — pgbackrest --stanza=feniks --type=time --target="2026-12-27T12:15:58.205291Z" --target-action=promote restore
+[2026-12-27T12:15:59.053Z] [S6]   przywracanie: dokładniej, bez zależności od zegara: --type=xid --target=865 --target-exclusive (zatrzymanie tuż przed transakcją S6) albo --type=lsn --target=0/F0004E0
+[2026-12-27T12:15:59.053Z] [S6]   przywracanie: laboratorium bez kopii: docker compose --profile '*' down -v, make up, make seed (US-13) — sam make seed na zmienionych danych tylko wykryje niezgodność złotej sumy

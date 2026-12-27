@@ -21,13 +21,13 @@ Zapis (`POST`, `PATCH`) na bazie tylko do odczytu — np. bezpośrednio do `app-
 
 ## Klucze API (US-12)
 
-Każde żądanie do `/api/v1/*` musi mieć nagłówek `X-API-Key` z kluczem klienta (dokument 05, rozdział 3). `/health/*`, `/metrics` i `/openapi.json` działają bez klucza; `/metrics` i `/docs` ma z zewnątrz blokować brama (dokument 05, rozdział 3).
+Każde żądanie do `/api/v1/*` musi mieć nagłówek `X-API-Key` z kluczem klienta (dokument 05, rozdział 3). `/health/*`, `/metrics` i `/openapi.json` działają bez klucza; `/metrics` i `/docs` blokuje z zewnątrz brama (404) (dokument 05, rozdział 3).
 
 - **Klucze** to 32 losowe bajty zapisane jako 64 małe znaki szesnastkowe, w plikach katalogu sekretów `api_key_loadgen` i `api_key_rpo_probe` (bez znaku nowej linii na końcu). Dostają je tylko klienci.
 - **Baza zna wyłącznie skróty.** Plik sekretu `api_key_hashes` — linie `<klient> <sha256 klucza> <zakresy>`, np. `loadgen <skrót> orders:read,orders:write`, `#` to komentarz — wczytuje do tabeli `api_keys` ([`21-api-keys.sql`](../db/init/21-api-keys.sql)) skrypt [`22-api-keys.sh`](../db/init/22-api-keys.sh), jeden raz, przy inicjalizacji pustego wolumenu `db-primary`. Skrót liczony jest z tekstu klucza, np. `printf '%s' "$(cat secrets/api_key_loadgen)" | sha256sum`.
 - **Sprawdzenie:** aplikacja liczy SHA-256 z nagłówka i szuka go wśród kluczy nieunieważnionych. Brak klucza, klucz nieznany albo unieważniony → `401` z nagłówkiem `WWW-Authenticate: ApiKey` i JSON `{"detail": "…"}`. Klucz nie trafia do logów; log dostępu zawiera nazwę klienta (`"client": "loadgen"`).
 - **Zmiany kluczy po inicjalizacji** robi administrator SQL-em jako `postgres` na `db-primary`, np. unieważnienie: `UPDATE api_keys SET revoked_at = now() WHERE client = 'loadgen';` — działa od następnego żądania. Rola `app_rw` ma do `api_keys` tylko `SELECT`.
-- **Zakresy** (kolumna w tabeli wyżej i `api_keys.scopes`) są zapisane, ale jeszcze niewymuszane: 403 dla klucza bez zakresu i logowanie odmów to Should — US-60 (ADR-012).
+- **Zakresy** (kolumna w tabeli wyżej i `api_keys.scopes`) są zapisane, ale niewymuszane: 403 dla klucza bez zakresu i logowanie odmów to Should, niezrobione (US-60, ADR-012).
 
 Przykład przez bramę (US-17; port 8443 hosta, certyfikat lokalnego CA):
 

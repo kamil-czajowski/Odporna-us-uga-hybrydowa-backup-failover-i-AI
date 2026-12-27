@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# make status (US-19; dokument 12, rozdział 5): stan usług, bramy, replikacji Edge → DR i kopii.
-# Test odtworzenia (RB-05, backup-verifier) to US-24 (M5) — do tego czasu sekcja tylko o tym mówi.
+# make status (US-19; dokument 12, rozdział 5): stan usług, bramy, replikacji Edge → DR, kopii
+# i wynik ostatniego testu odtworzenia (RB-05, make verify).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export COMPOSE_PROFILES=${COMPOSE_PROFILES:-core,monitoring}
@@ -36,5 +36,20 @@ else
     echo "brak danych startowych — make seed"
 fi
 
-section "Test odtworzenia"
-echo "RB-05 (pgbackrest verify i test odtworzenia, backup-verifier) — US-24, M5"
+section "Test odtworzenia (RB-05, make verify)"
+last=$(ls -d evidence/RB-05/*/ 2>/dev/null | sort | tail -1)
+if [ -n "$last" ] && [ -f "${last}report.json" ]; then
+    python3 -c '
+import json, sys
+r = json.load(open(sys.argv[1]))
+k = r.get("kopia") or {}
+print("ostatni wynik: %s, kopia %s, odtworzenie %s s, koniec %s"
+      % (r.get("wynik"), k.get("etykieta", "-"), r.get("odtworzenie_s", "-"), r.get("koniec", "-")))' "${last}report.json"
+    if git ls-files --error-unmatch "${last}report.json" >/dev/null 2>&1; then
+        echo "dowód: $last — wynik z repozytorium, w tym środowisku testu jeszcze nie było (make verify)"
+    else
+        echo "dowód: $last"
+    fi
+else
+    echo "brak wyniku — uruchom make verify"
+fi

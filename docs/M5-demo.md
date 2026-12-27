@@ -40,7 +40,7 @@ Na D1 (<http://127.0.0.1:3000>, FENIKS → D1) doszedł wiersz **„Przełączen
 - **Wiek ostatniego potwierdzonego zapisu** — rośnie w czasie przerwy, linia 30 s to cel RPO;
 - **Nieudane zapisy kontrolne (15 min)** — przy próbie co 1 s to mniej więcej sekundy niedostępności.
 
-Przed pokazem: `make status` (replikacja `streaming`, brama `edge UP`, `dr UP`) i na D1 pasek EDGE.
+Przed pokazem: `make status` (replikacja `streaming`, brama `edge UP`, `dr DOWN` — zapas nie przyjmuje zapisów, dopóki nie zostanie wypromowany) i na D1 pasek EDGE.
 
 ## 3. Pokaz 1 — awaria Edge i przełączenie (DR-01, ok. 3 min)
 
@@ -51,7 +51,7 @@ Przed pokazem: `make status` (replikacja `streaming`, brama `edge UP`, `dr UP`) 
    ```
 
 2. **Wykrycie** — na D1: „Usługa przez bramę” i „Edge” czerwone, pasek zapisów BRAK. Po ok. 15 s AL-01, po ok. 30 s
-   AL-02 (tabela alertów na dole D1). Klient dostaje 503.
+   AL-02 (tabela alertów na D1, obok wykresu ryzyka). Klient dostaje 503 — pierwsze żądanie po awarii czeka na odpowiedź do ok. 4 s, kolejne ułamek sekundy.
 3. **Decyzja i przełączenie** — operator mówi „przełączamy” i uruchamia:
 
    ```bash
@@ -60,7 +60,7 @@ Przed pokazem: `make status` (replikacja `streaming`, brama `edge UP`, `dr UP`) 
 
    Skrypt wypisuje kroki z czasem: decyzja → odgrodzenie (Edge w MAINT, kontenery Edge zatrzymane) → stan repliki
    (LSN) → `pg_promote()` jako `dr_operator` → `dr UP` w bramie → zamówienie testowe 201 → raport.
-4. **Wynik** — na D1 pasek zapisów DR, „Aktywny ośrodek” = DR, alerty wygasają. Raport:
+4. **Wynik** — na D1 pasek zapisów DR, „Aktywny ośrodek” = DR, kafelek „DR przyjmuje zapisy” = TAK, alerty wygasają. Raport:
 
    ```bash
    cat evidence/RB-01/*/report.json | tail -30
@@ -119,5 +119,5 @@ albo — prościej — pokaż PITR jako pierwszy.
 
 ## 6. Powrót do stanu wyjściowego
 
-Powrót do Edge (RB-04, `make failback`) jest w zakresie Should (US-61) i nie został zautomatyzowany. W laboratorium
+Powrót do Edge (RB-04, DR-05) to zadanie Should (US-27) i nie ma go w skryptach. W laboratorium
 po pokazie: `make demo-m5` (świeże środowisko) albo `make demo` (stos M3/M4).
