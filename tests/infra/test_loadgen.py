@@ -33,6 +33,12 @@ def test_summary_reports_errors_and_longest_gap():
     assert "brak odpowiedzi: 1" in lg.linia(s)
 
 
+def test_outage_lasting_until_the_end_is_the_longest_gap():
+    do_konca = [(1.0, 200, 10.0), (2.0, 200, 10.0), (12.0, 0, 9000.0), (62.0, 503, 5.0)]
+    assert lg.podsumowanie(do_konca)["najdluzsza_przerwa_s"] == 60.0
+    assert lg.podsumowanie([(5.0, 0, 5000.0), (30.0, 503, 5.0)])["najdluzsza_przerwa_s"] == 30.0
+
+
 def test_rate_stays_below_gateway_limit():
     cfg = (ROOT / "gateway" / "haproxy.cfg").read_text()
     limit = int(re.search(r"sc_http_req_rate\(0\) gt (\d+)", cfg)[1])

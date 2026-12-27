@@ -54,10 +54,12 @@ def podsumowanie(w: list[tuple[float, int, float]]) -> dict:
         kody[str(k)] = kody.get(str(k), 0) + 1
     ok = sorted(t for t, k, _ in w if 200 <= k < 300)
     ms = [m for _, k, m in w if 200 <= k < 300]
+    # początek i koniec pomiaru też są granicami: awaria trwająca do końca to najdłuższa przerwa, nie jej brak
+    granice = [0.0, *ok, max((t for t, _, _ in w), default=0.0)]
     return {"zadania": len(w), "kody": dict(sorted(kody.items())),
             "dostepnosc": len(ok) / len(w) if w else float("nan"),
             "p50_ms": percentyl(ms, 50), "p95_ms": percentyl(ms, 95), "max_ms": max(ms, default=float("nan")),
-            "najdluzsza_przerwa_s": max((b - a for a, b in zip(ok, ok[1:], strict=False)), default=float("nan"))}
+            "najdluzsza_przerwa_s": max(b - a for a, b in zip(granice, granice[1:], strict=False))}
 
 
 def wyslij(ctx: ssl.SSLContext, klucz: str, metoda: str, sciezka: str, tresc: dict | None) -> int:
