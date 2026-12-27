@@ -1,0 +1,16 @@
+13:09:23  Pominięte (faza normalna S1 < 900 s): ['2026-12-11T12-28-26Z-S1']
+13:09:23  Przebiegi: {'S1': 6, 'S7': 3}; S1 bez awarii wg sond: []; S7 z awarią wg sond: []
+13:09:23  Okna oceniane: 691, z etykietą 1: 240 (34.7%), w tym sprzed wstrzyknięcia (waga 0 w uczeniu): 98; cechy: 81
+13:09:23  Podział według przebiegów: test {'S1': 2, 'S7': 1} ['2026-12-11T14-03-49Z-S1', '2026-12-11T14-28-23Z-S1', '2026-12-11T14-50-55Z-S7']; dev {'S1': 4, 'S7': 2}
+13:09:27    siatka  1/8 {'learning_rate': 0.05, 'max_depth': 3, 'max_leaf_nodes': 15, 'l2_regularization': 0.0} -> PR-AUC (OOF) = 0.7614, iteracje [235, 20, 114, 104]
+13:09:31    siatka  2/8 {'learning_rate': 0.05, 'max_depth': 3, 'max_leaf_nodes': 15, 'l2_regularization': 1.0} -> PR-AUC (OOF) = 0.7697, iteracje [300, 20, 219, 135]
+13:09:36    siatka  3/8 {'learning_rate': 0.05, 'max_depth': 6, 'max_leaf_nodes': 15, 'l2_regularization': 0.0} -> PR-AUC (OOF) = 0.7614, iteracje [235, 20, 114, 104]
+13:09:43    siatka  4/8 {'learning_rate': 0.05, 'max_depth': 6, 'max_leaf_nodes': 15, 'l2_regularization': 1.0} -> PR-AUC (OOF) = 0.7697, iteracje [300, 20, 219, 135]
+13:09:47    siatka  5/8 {'learning_rate': 0.1, 'max_depth': 3, 'max_leaf_nodes': 15, 'l2_regularization': 0.0} -> PR-AUC (OOF) = 0.7652, iteracje [128, 20, 65, 62]
+13:09:51    siatka  6/8 {'learning_rate': 0.1, 'max_depth': 3, 'max_leaf_nodes': 15, 'l2_regularization': 1.0} -> PR-AUC (OOF) = 0.7705, iteracje [300, 20, 78, 77]
+13:09:54    siatka  7/8 {'learning_rate': 0.1, 'max_depth': 6, 'max_leaf_nodes': 15, 'l2_regularization': 0.0} -> PR-AUC (OOF) = 0.7652, iteracje [128, 20, 65, 62]
+13:09:57    siatka  8/8 {'learning_rate': 0.1, 'max_depth': 6, 'max_leaf_nodes': 15, 'l2_regularization': 1.0} -> PR-AUC (OOF) = 0.7705, iteracje [300, 20, 78, 77]
+13:09:57  M1: najlepsze {'learning_rate': 0.1, 'max_depth': 3, 'max_leaf_nodes': 15, 'l2_regularization': 1.0}, PR-AUC OOF 0.771; θ = 0.61 (F1 walidacji 0.688, FA/24 h 0.00)
+13:09:58  TEST B0: czułość zdarzeniowa 2/2, mediana wyprzedzenia 0.9 min, FA 0 (0.62 h bez awarii), precyzja okien 1.000
+13:09:58  TEST M1: czułość zdarzeniowa 2/2, mediana wyprzedzenia 4.7 min, FA 0 (0.62 h bez awarii), precyzja okien 1.000
+13:10:05  model: model (sha256 c19ad28e8ff6e1e27798c3a8d006e4972894c6ac7f8098470782d66098b04288), dowody: /out

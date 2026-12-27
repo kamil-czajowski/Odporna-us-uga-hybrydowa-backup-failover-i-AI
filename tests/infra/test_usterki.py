@@ -5,7 +5,9 @@ D-04 — panel „Ośrodek, który potwierdza zapisy kontrolne” na D1 był zaw
 D-05 — PostgreSQL nie zapisywał śladu zmian danych, którego wymaga SR-10 (dokumenty 02, 04 i 05);
 D-06 — `make up` bez pliku .env uruchamiał tylko profil core, bez monitoringu (wykryte testem INT-02);
 D-10 — kampania AI zostawiała kopię WAL poprzedniego klastra, więc drugi przebieg nie wstawał;
-D-11 — sonda blackbox odpowiadała w sieci klienta — test w test_compose.py (nasłuch tylko w net-mgmt).
+D-11 — sonda blackbox odpowiadała w sieci klienta — test w test_compose.py (nasłuch tylko w net-mgmt);
+D-12 — model brał zamknięcie bezczynnego połączenia z puli aplikacji za zapowiedź awarii (fałszywy alarm);
+D-13 — `make restore` w środowisku `make demo` przepełniał mały wolumen WAL i zostawiał bazę bez startu.
 """
 from __future__ import annotations
 
@@ -14,11 +16,16 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from restore import polecenia_podmiany  # noqa: E402
+
 HAPROXY = (ROOT / "gateway" / "haproxy.cfg").read_text(encoding="utf-8")
 POSTGRES = (ROOT / "db" / "config" / "postgresql.conf").read_text(encoding="utf-8")
 D1 = json.loads((ROOT / "monitoring/grafana/dashboards/d1-ciaglosc-dzialania.json").read_text(encoding="utf-8"))
@@ -97,3 +104,50 @@ def test_d10_kampania_ai_usuwa_wszystkie_wolumeny_nakladki_s1():
     nakladka = (ROOT / "chaos" / "compose.s1.yml").read_text(encoding="utf-8")
     wolumeny = set(re.findall(r"^  ([\w-]+):", nakladka.split("\nvolumes:\n", 1)[1], re.M))
     assert {"edge-wal", "edge-wal-kopia"} <= wolumeny <= usuwane
+
+
+def test_d12_model_nie_uzywa_liczby_polaczen_z_baza():
+    sygnaly = (ROOT / "ai" / "feniks_ai" / "signals.py").read_text(encoding="utf-8")
+    assert "pg_stat_activity_count" not in sygnaly
+    assert not [m for m, zapytanie in KARTA["sygnaly"].items() if m == "pg_conn" or "pg_stat_activity" in zapytanie]
+
+
+def podmiana(tmp_path: Path, stan: str) -> tuple[subprocess.CompletedProcess, Path, Path]:
+    """Uruchamia skrypt podmiany z restore.py na atrapie katalogów: 16 segmentów WAL, potrzebny jest pierwszy."""
+    rel = "18/docker"
+    baza, stara, wal = tmp_path / "from" / rel, tmp_path / "to" / rel, tmp_path / "pgwal"
+    for d in (baza / "pg_wal" / "archive_status", stara, wal):
+        d.mkdir(parents=True)
+    for n in range(0x14, 0x24):
+        (baza / "pg_wal" / f"0000000200000000000000{n:02X}").write_text(f"segment {n}")
+    (baza / "pg_wal" / "00000002.history").write_text("1\t0/14029F30\n")
+    (baza / "postgresql.auto.conf").write_text("restore_command = 'x'\nrecovery_target_xid = '1645'\n")
+    (stara / "stare-dane").write_text("sprzed incydentu")
+    (wal / "000000010000000000000015").write_text("stary WAL")
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    atrapy = {"pg_controldata": f"echo 'Database cluster state:               {stan}'\n"
+                                "echo \"Latest checkpoint's REDO WAL file:    000000020000000000000014\"\n",
+              "chown": "exit 0\n"}
+    for nazwa, tresc in atrapy.items():
+        (bin_ / nazwa).write_text("#!/bin/sh\n" + tresc)
+        (bin_ / nazwa).chmod(0o755)
+    skrypt = polecenia_podmiany(rel, True, str(tmp_path / "from"), str(tmp_path / "to"), str(wal))
+    wynik = subprocess.run(["sh", "-c", skrypt], env={**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}"},
+                           capture_output=True, text=True, check=False)
+    return wynik, stara, wal
+
+
+def test_d13_podmiana_kopiuje_tylko_potrzebny_wal(tmp_path):
+    wynik, nowa, wal = podmiana(tmp_path, "shut down")
+    assert wynik.returncode == 0, wynik.stderr
+    assert sorted(p.name for p in wal.iterdir()) == ["00000002.history", "000000020000000000000014"]
+    assert (nowa / "pg_wal").is_symlink() and (nowa / "pg_wal").resolve() == wal.resolve()
+    assert (nowa / "postgresql.auto.conf").read_text() == "restore_command = 'x'\n"
+    assert not (nowa / "stare-dane").exists()
+
+
+def test_d13_podmiana_nic_nie_usuwa_gdy_kopia_nie_jest_gotowa(tmp_path):
+    wynik, stara, wal = podmiana(tmp_path, "in production")
+    assert wynik.returncode == 3
+    assert (stara / "stare-dane").exists() and (wal / "000000010000000000000015").exists()

@@ -92,12 +92,12 @@ Rozdzielczość 15 s; okna 1, 5 i 15 min; wyłącznie ośrodek Edge.
 |---|---|---|
 | Dostępność | czas sondy Edge, odsetek udanych sond | ostatnia wartość, średnia, maksimum, odchylenie, nachylenie (regresja liniowa w oknie), zmiana względem średniej 15-min |
 | Aplikacja | p95 czasu odpowiedzi, odsetek 5xx, liczba żądań, pamięć procesu, CPU | jak wyżej + stosunek p95 do wartości bazowej |
-| Baza | liczba połączeń, opóźnienie replikacji, wiek archiwizacji, przyrost błędów archiwizacji, rozmiar WAL | jak wyżej |
+| Baza | opóźnienie replikacji, wiek archiwizacji, przyrost błędów archiwizacji, rozmiar WAL | jak wyżej |
 | Zasoby | wolne miejsce na wolumenie WAL | jak wyżej + szacowany czas do zapełnienia = wolne / max(−nachylenie, ε), obcięty do 2 h |
 | Pamięć procesu | pamięć vs limit kontenera | szacowany czas do przekroczenia limitu |
 | Jakość danych | brakujące próbki w oknie | odsetek braków (w czasie degradacji eksporter potrafi nie odpowiadać — to też sygnał) |
 
-Model końcowy używa 88 cech z 12 sygnałów (7 statystyk na sygnał i 4 cechy pochodne; zapytania w [`ai/feniks_ai/signals.py`](../ai/feniks_ai/signals.py)). Liczby żądań nie używa — powód w rozdziale 10.2. Braki pozostają jako NaN — HistGradientBoosting obsługuje je natywnie. Normalizacja nie jest potrzebna (modele drzewiaste).
+Model końcowy używa 81 cech z 11 sygnałów (7 statystyk na sygnał i 4 cechy pochodne; zapytania w [`ai/feniks_ai/signals.py`](../ai/feniks_ai/signals.py)). Nie używa liczby żądań (powód w rozdziale 10.2) ani liczby połączeń z bazą (usterka D-12, rozdział 10.1). Braki pozostają jako NaN — HistGradientBoosting obsługuje je natywnie. Normalizacja nie jest potrzebna (modele drzewiaste).
 
 ## 6. Metody
 
@@ -197,6 +197,13 @@ flowchart TB
 - seria A ma w praktyce degradację 5–9 min, tak jak dane uczące (294–534 s), a nie do 12 min;
 - w serii B podnosimy `archive_timeout` do 20 min — bez tego degradacja 12–20 min nie byłaby możliwa. To jedyna zmiana konfiguracji. Wpływa też na sygnał „wiek ostatniej archiwizacji WAL”, który w normalnym ruchu będzie większy niż w danych uczących.
 
+**Fałszywy alarm w serii C i poprawka modelu (27.12.2026, 13:10 UTC, usterka D-12).** O 13:02, w trakcie serii C, model z M4 (`lab-20261211.1558`) zgłosił awarię, choć nic się nie działo: ryzyko wzrosło z 0,31 do 0,66–0,77. Przyczyną był jeden sygnał, liczba połączeń z bazą. Pula połączeń aplikacji sama zamyka połączenie, którego nikt nie używa przez 10 min, i liczba spadła z 3 na 2. W danych uczących podobny spadek (z 5–6 na 4) wypadł przypadkiem tuż przed awarią, więc model wziął go za jej zapowiedź. Usunęliśmy ten sygnał i nauczyliśmy model od nowa na tych samych danych z M4, z tym samym podziałem (`lab-20261227.1310`). Wyniki walidacji i testu M4 się nie zmieniły ([dowody](../evidence/US-41/2026-12-27T13-09-24Z/)).
+
+Zasady oceny po tej zmianie, zapisane przed końcem przebiegów:
+
+- o NFR-06 rozstrzyga nadal model z M4 na seriach A i C, razem z tym fałszywym alarmem — tak jak w planie;
+- wyniki poprawionego modelu podajemy osobno, na tych samych przebiegach. Poprawka powstała po obejrzeniu danych do 13:07 UTC, dlatego niezależnym sprawdzeniem są dla niej tylko dane późniejsze niż 13:10 UTC.
+
 **Wyniki:** przebiegi jeszcze się nie zakończyły.
 
 ### 10.2 Wyniki z M4 i historia modelu
@@ -235,12 +242,12 @@ Pełna karta w formacie JSON, z której korzysta predyktor: [`ai/model/model-car
 
 | Pole | Wartość |
 |---|---|
-| Nazwa i wersja | `feniks-failure-risk`, wersja `lab-20261211.1558` |
+| Nazwa i wersja | `feniks-failure-risk`, wersja `lab-20261227.1310` (do 27.12.2026: `lab-20261211.1558`, z sygnałem usuniętym w D-12) |
 | Przeznaczenie | wczesne ostrzeganie o niedostępności ośrodka Edge w horyzoncie 10 min, w laboratoryjnym środowisku FENIKS |
 | Poza zakresem | automatyczne decyzje bez udziału człowieka; inne systemy i środowiska produkcyjne bez ponownego treningu; awarie nagłe i inne typy degradacji niż S1 |
 | Dane uczące | 6 przebiegów laboratoryjnych (S1 i S7) z 11.12.2026; bez danych syntetycznych |
 | Dane testowe | M4: 3 odłożone przebiegi; ocena końcowa: przebiegi z rozdziału 10.1 |
-| Cechy | 88 cech z 12 sygnałów (rozdział 5) |
+| Cechy | 81 cech z 11 sygnałów (rozdział 5) |
 | Próg | θ = 0,61, dobrany na walidacji |
 | Metryki | rozdział 10.1 |
 | Ograniczenia | rozdział 12 |
