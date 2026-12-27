@@ -4,7 +4,8 @@ D-03 — po nagłej awarii Edge klient czekał ok. 20 s na 503 (limity połącze
 D-04 — panel „Ośrodek, który potwierdza zapisy kontrolne” na D1 był zawsze zielony;
 D-05 — PostgreSQL nie zapisywał śladu zmian danych, którego wymaga SR-10 (dokumenty 02, 04 i 05);
 D-06 — `make up` bez pliku .env uruchamiał tylko profil core, bez monitoringu (wykryte testem INT-02);
-D-10 — kampania AI zostawiała kopię WAL poprzedniego klastra, więc drugi przebieg nie wstawał.
+D-10 — kampania AI zostawiała kopię WAL poprzedniego klastra, więc drugi przebieg nie wstawał;
+D-11 — sonda blackbox odpowiadała w sieci klienta — test w test_compose.py (nasłuch tylko w net-mgmt).
 """
 from __future__ import annotations
 

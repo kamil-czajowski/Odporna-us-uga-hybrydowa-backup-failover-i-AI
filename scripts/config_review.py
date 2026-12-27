@@ -277,20 +277,28 @@ def kontenery_kontrole(p: Przeglad, cs: dict[str, dict]) -> None:
             otwarte <= OTWARTE_SIECI, f"{len(sieci) - len(otwarte)} z {len(sieci)} sieci internal; "
             f"pozostałe: {', '.join(sorted(otwarte))}")
 
-    def z_sieci_klienta():
-        # wszystkie porty TCP, na których cokolwiek nasłuchuje w tym środowisku, dla każdego sąsiada z net-client
-        adresy = {n: c["NetworkSettings"]["Networks"][f"{PROJECT}_net-client"]["IPAddress"] for n, c in cs.items()
-                  if f"{PROJECT}_net-client" in c["NetworkSettings"]["Networks"]}
-        r = run(["docker", "run", "--rm", "--network", f"{PROJECT}_net-client", "--entrypoint", "python", APP_IMAGE,
+    def otwarte_porty(siec: str, tylko: set[str] | None = None) -> set[str]:
+        # porty TCP, na których odpowiadają sąsiedzi z tej sieci, widziane z kontenera podłączonego tylko do niej
+        sasiedzi = {n: c["NetworkSettings"]["Networks"].get(f"{PROJECT}_{siec}") for n, c in cs.items()
+                    if tylko is None or n in tylko}
+        adresy = {n: s["IPAddress"] for n, s in sasiedzi.items() if s}
+        r = run(["docker", "run", "--rm", "--network", f"{PROJECT}_{siec}", "--entrypoint", "python", APP_IMAGE,
                  "-c", SKAN_PORTOW, json.dumps(adresy)], timeout=120)
-        otwarte = set(r.stdout.split())
-        dodatkowe = sorted(otwarte - {"gateway:443", "gateway:8404"})  # 8404 odpowiada 403 — osobna kontrola
-        return "gateway:443" in otwarte and not dodatkowe, dodatkowe, sorted(otwarte)
-    zgodne, dodatkowe, widoczne = z_sieci_klienta()
-    p.dodaj("z sieci klienta dostępna jest tylko brama (SEC-08, część sieciowa)", "SR-09, SR-12", zgodne,
-            f"otwarte porty 1–20000: {', '.join(widoczne)}" + ("" if zgodne else " — sondy monitoringu mierzą z tej "
-                                                               "sieci dostępność z perspektywy klienta"),
-            odstepstwo=set(dodatkowe) <= {"blackbox:9115", "rpo-probe:9101"} and "gateway:443" in widoczne)
+        return set(r.stdout.split())
+    # W sieciach ośrodków szukamy tylko sond i agenta metryk; port aplikacji potwierdza, że skan w ogóle działa.
+    aplikacje = {"net-edge-dmz": "app-primary", "net-edge-data": "app-primary",
+                 "net-dr-front": "app-standby", "net-dr-data": "app-standby"}
+    with ThreadPoolExecutor() as pula:
+        klient = pula.submit(otwarte_porty, "net-client")
+        skany = {s: pula.submit(otwarte_porty, s, {a, "alloy", "blackbox"}) for s, a in aplikacje.items()}
+    widoczne = klient.result()
+    zbedne = sorted(widoczne - {"gateway:443", "gateway:8404"})  # 8404 odpowiada 403 — osobna kontrola
+    zbedne += [f"{o} z {s}" for s, w in skany.items() for o in sorted(w.result() - {f"{aplikacje[s]}:8443"})]
+    slepe = [s for s, w in skany.items() if f"{aplikacje[s]}:8443" not in w.result()]
+    p.dodaj("z sieci klienta dostępna jest tylko brama, a sondy i Alloy tylko z sieci monitoringu "
+            "(SEC-08, część sieciowa)", "SR-09, SR-12", "gateway:443" in widoczne and not zbedne and not slepe,
+            f"otwarte porty 1–20000 z net-client: {', '.join(sorted(widoczne))}"
+            + (f"; zbędne: {', '.join(zbedne)}" if zbedne else "") + (f"; skan nie działa: {slepe}" if slepe else ""))
 
 
 def sekrety(p: Przeglad, cs: dict[str, dict]) -> None:

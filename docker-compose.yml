@@ -5,9 +5,9 @@
 #   - Bez inet-link (C02) i sieci net-inet (N02) — Won't: brama łączy się z Edge bezpośrednio
 #     przez net-edge-dmz (N03), tak jak z DR przez net-dr-front (N07).
 #   - Edge i Cloud/DR nie mają wspólnej sieci. Jedyną ścieżką danych między nimi jest vpn-link.
-#   - Usług Should (Loki, socket-proxy, Alertmanager, Mailpit, codzienny backup-verifier), sieci
-#     net-logs (N11) i osobnego generatora ruchu loadgen (C22) w tej wersji nie ma — stan elementów
-#     opisuje docs/15-przeglad-konfiguracji.md. backup-verifier działa na żądanie (make verify, restore).
+#   - Usług Should (Loki, socket-proxy, Alertmanager, Mailpit, codzienny backup-verifier) i sieci
+#     net-logs (N11) nie ma — stan elementów: docs/03-architektura.md, rozdział 12. Generator ruchu
+#     loadgen (C22) to skrypt na hoście (make load), a backup-verifier działa na żądanie (make verify, restore).
 #   - Replikacja Edge → DR (US-20) i kopie pgBackRest (US-22): archiwizacja WAL w db-primary,
 #     kopie pełne i różnicowe z retencją w backup-scheduler, archive-get jako zapasowe źródło WAL
 #     repliki — konfiguracja w db/config/, skrypty w db/scripts/.
@@ -388,7 +388,7 @@ services:
     deploy: *limits-ml
     command:
       - run
-      - --server.http.listen-addr=0.0.0.0:12345
+      - --server.http.listen-addr=10.207.10.102:12345  # tylko net-mgmt, bo agent stoi też w sieciach baz (D-11)
       - --storage.path=/var/lib/alloy/data
       - /etc/alloy/config.alloy
     volumes:
@@ -398,7 +398,8 @@ services:
     networks:
       net-edge-data: {}
       net-dr-data: {}
-      net-mgmt: {}
+      net-mgmt:
+        ipv4_address: 10.207.10.102
 
   pg-exporter-edge:                 # C18 — metryki db-primary (rola monitoring: US-29)
     <<: *site-edge
@@ -454,7 +455,9 @@ services:
     image: prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e
     profiles: [monitoring]
     deploy: *limits-xs
-    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    # Nasłuch tylko w net-mgmt: /probe odpytuje dowolny adres, więc dostępny z sieci klienta
+    # pozwalałby badać usługi wewnętrzne (D-11).
+    command: ["--config.file=/etc/blackbox/blackbox.yml", "--web.listen-address=10.207.10.101:9115"]
     volumes:
       - ./monitoring/blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
     secrets:
@@ -463,7 +466,8 @@ services:
       net-client: {}
       net-edge-dmz: {}
       net-dr-front: {}
-      net-mgmt: {}
+      net-mgmt:
+        ipv4_address: 10.207.10.101
 
   # ------------------------------------------------------------------ profil backup-ops: weryfikacja kopii
 
@@ -485,7 +489,7 @@ services:
       - { source: pgbr_reader_secret, target: s3_key_secret }
       - repo_cipher_pass
     networks:
-      net-dr-vault: {}              # F09: tylko S3 w strefie kopii, bez dostępu do baz
+      net-dr-vault: {}              # F10: tylko S3 w strefie kopii, bez dostępu do baz
 
   # ------------------------------------------------------------------ profil test: klienci syntetyczni
 
@@ -500,6 +504,7 @@ services:
       FENIKS_PROBE_URL: https://gateway/api/v1/heartbeat
       FENIKS_PROBE_INTERVAL: "1"
       FENIKS_PROBE_TIMEOUT: "2"
+      FENIKS_PROBE_METRICS_HOST: 10.207.10.103  # metryki tylko w net-mgmt, nie w sieci klienta (D-11)
     volumes:
       - ./probe:/srv/probe:ro
     secrets:
@@ -509,7 +514,8 @@ services:
       gateway: { condition: service_started }
     networks:
       net-client: {}                # F02: sonda → brama (jak klient)
-      net-mgmt: {}                  # metryki :9101 dla Prometheusa
+      net-mgmt:                     # metryki :9101 dla Prometheusa
+        ipv4_address: 10.207.10.103
 
   # ------------------------------------------------------------------ profil ai
 
