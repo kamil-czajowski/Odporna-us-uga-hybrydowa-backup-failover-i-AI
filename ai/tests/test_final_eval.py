@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -18,12 +19,15 @@ pytest.importorskip("joblib")
 pytestmark = pytest.mark.skipif(not (RUNS / S1_TEST / "dane.json").exists(), reason="brak danych z kampanii M4")
 
 
-def _as_new(tmp_path: Path, src: str, name: str, alerts: dict | None = None) -> Path:
-    """Kopia przebiegu pod nową nazwą — dla oceny to przebieg, którego model nie zna."""
+TRENING = datetime.fromisoformat(json.loads((MODEL / "model-card.json").read_text())["data_treningu"]).timestamp()
+
+
+def _as_new(tmp_path: Path, src: str, name: str, alerts: dict | None = None, start: float = TRENING + 3600) -> Path:
+    """Kopia przebiegu pod nową nazwą i z datą po treningu — dla oceny to przebieg, którego model nie zna."""
     d = tmp_path / "runs" / name
     shutil.copytree(RUNS / src, d)
     doc = json.loads((d / "dane.json").read_text())
-    doc["log"]["przebieg"] = name
+    doc["log"] |= {"przebieg": name, "start_unix": start}
     if alerts:
         doc["alerty"] = {a: [1 if od <= i * C.TICK_S <= do else None for i in range(len(doc["sonda"]))]
                          for a, (od, do) in alerts.items()}
@@ -59,6 +63,25 @@ def test_replay_of_another_model_version_skips_live_alerts(tmp_path):
     w = run_final_evaluation([root], MODEL, tmp_path / "out", odtworzenie=True)
     assert w["alerty_na_zywo"] is None and w["wyniki"]["M1"]["wykryte_awarie"] == 1
     assert "działała inna wersja modelu" in (tmp_path / "out" / "wyniki.md").read_text()
+
+
+def test_runs_before_training_are_marked_and_give_no_live_alerts(tmp_path):
+    from feniks_ai.final_eval import run_final_evaluation
+    root = _as_new(tmp_path, S1_TEST, "stary-S1", {"AL-11": (1000, 1300)}, start=TRENING - 3600)
+    _as_new(tmp_path, S1_TEST, "nowy-S1", {"AL-11": (1000, 1300)})
+    (root / "bez-eksportu").mkdir()
+    shutil.copy(root / "nowy-S1" / "wstrzykniecia.jsonl", root / "bez-eksportu")
+    doc = json.loads((root / "nowy-S1" / "dane.json").read_text())
+    n = len(next(iter(doc["sygnaly"].values())))
+    doc["ryzyko_na_zywo"] = [None] * (n - n // 2) + [0.3] * (n // 2)      # predyktor działał przez pół przebiegu
+    (root / "nowy-S1" / "dane.json").write_text(json.dumps(doc))
+    w = run_final_evaluation([root], MODEL, tmp_path / "out")
+    assert w["przebiegi"]["stary-S1"]["przed_treningiem"] and not w["przebiegi"]["nowy-S1"]["przed_treningiem"]
+    assert set(w["alerty_na_zywo"]) == {"nowy-S1"} and w["bez_danych"] == ["bez-eksportu"]
+    assert w["przebiegi"]["nowy-S1"]["predyktor_dzialal"] == pytest.approx(0.5, abs=0.02)
+    assert w["przebiegi"]["stary-S1"]["predyktor_dzialal"] is None
+    md = (tmp_path / "out" / "wyniki.md").read_text()
+    assert "Sprzed treningu tego modelu" in md and "nieocenione:** bez-eksportu" in md and "50% czasu" in md
 
 
 def test_tampered_model_is_refused(tmp_path):

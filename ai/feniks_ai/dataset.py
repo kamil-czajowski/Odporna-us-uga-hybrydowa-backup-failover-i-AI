@@ -35,6 +35,7 @@ class Run:
     metrics: dict[str, np.ndarray]      # sygnały modelu (signals.METRIC_IDS) na krokach 15 s
     log: dict = field(default_factory=dict)
     alerts: dict[str, np.ndarray] = field(default_factory=dict)   # alerty z Prometheusa co 5 s (1 = firing)
+    live_risk: np.ndarray | None = None  # ryzyko podane przez działający predyktor co 15 s (NaN = nie działał)
 
 
 def _ts(iso: str) -> float:
@@ -68,6 +69,7 @@ def export_run(run_dir: Path, prom: Prometheus, pad_after_s: float = 0.0) -> Pat
     probe = prom.range_on_grid(PROBE_QUERY, t0, t1, C.TICK_S)
     series = {m: prom.range_on_grid(METRICS[m][0], t0, t1, C.STEP_S) for m in METRIC_IDS}
 
+    live = prom.range_on_grid('max(feniks_failure_risk{site="edge"})', t0, t1, C.STEP_S)
     alerts = {a: prom.range_on_grid(f'max(ALERTS{{alert_id="{a}",alertstate="firing"}})', t0, t1, C.TICK_S)
               for a in ALERT_IDS}
 
@@ -77,7 +79,7 @@ def export_run(run_dir: Path, prom: Prometheus, pad_after_s: float = 0.0) -> Pat
     doc = {"schemat": SCHEMA, "log": info, "krok_s": C.STEP_S, "krok_sond_s": C.TICK_S,
            "zapytania": {m: METRICS[m][0] for m in METRIC_IDS},
            "sonda": enc(probe), "sygnaly": {m: enc(series[m]) for m in METRIC_IDS},
-           "alerty": {a: enc(v) for a, v in alerts.items()}}
+           "alerty": {a: enc(v) for a, v in alerts.items()}, "ryzyko_na_zywo": enc(live)}
     out = run_dir / DATA_FILE
     out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
     return out
@@ -97,7 +99,8 @@ def load_run(run_dir: Path) -> Run:
     return Run(run_id=doc["log"]["przebieg"], scenario=doc["log"]["scenariusz"],
                t_tick=np.arange(len(probe)) * float(doc["krok_sond_s"]), probe_ok=probe,
                t_step=np.arange(n) * float(doc["krok_s"]), metrics=metrics, log=doc["log"],
-               alerts={a: dec(v) for a, v in doc.get("alerty", {}).items()})
+               alerts={a: dec(v) for a, v in doc.get("alerty", {}).items()},
+               live_risk=dec(doc["ryzyko_na_zywo"]) if "ryzyko_na_zywo" in doc else None)
 
 
 def find_runs(root: Path) -> list[Path]:

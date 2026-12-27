@@ -44,3 +44,4 @@ def test_export_and_load_roundtrip(tmp_path):
     assert len(run.t_step) == 1200 // C.STEP_S + 1 and len(run.t_tick) == 1200 // C.TICK_S + 1
     assert set(run.metrics) == set(METRIC_IDS)
     assert np.isnan(run.metrics["p95"][3]) and run.metrics["p95"][4] == 4.0
+    assert np.isnan(run.live_risk[3]) and run.live_risk[4] == 4.0       # ryzyko z działającego predyktora
