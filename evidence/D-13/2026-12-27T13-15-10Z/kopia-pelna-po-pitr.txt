@@ -1,0 +1,14 @@
+2026-12-27T13:15:19Z [backup] start: kopia full
+2026-12-27 13:15:19.085 P00   INFO: backup command begin 2.60.2: --compress-type=zst --exec-id=109-ef91a7b9 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/18/docker --pg1-socket-path=/var/run/postgresql --process-max=2 --repo1-bundle --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-retention-full=3 --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks --start-fast --type=full
+2026-12-27 13:15:19.094 P00   INFO: execute backup start: backup begins after the requested immediate checkpoint completes
+2026-12-27 13:15:19.104 P00   INFO: backup start archive = 000000030000000000000016, lsn = 0/16000028
+2026-12-27 13:15:19.104 P00   INFO: check archive for segment 000000030000000000000016
+2026-12-27 13:15:20.369 P00   INFO: execute backup stop and wait for all WAL segments to archive
+2026-12-27 13:15:20.373 P00   INFO: backup stop archive = 000000030000000000000017, lsn = 0/17002208
+2026-12-27 13:15:20.377 P00   INFO: check archive for segment(s) 000000030000000000000016:000000030000000000000017
+2026-12-27 13:15:20.489 P00   INFO: new backup label = 20261227-131519F
+2026-12-27 13:15:20.518 P00   INFO: full backup size = 33.8MB, file total = 1310
+2026-12-27 13:15:20.518 P00   INFO: backup command end: completed successfully (1434ms)
+2026-12-27 13:15:20.518 P00   INFO: expire command begin 2.60.2: --exec-id=109-ef91a7b9 --lock-path=/tmp/pgbackrest --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/feniks --repo1-retention-full=3 --repo1-s3-bucket=feniks-pgbackrest --repo1-s3-endpoint=dr-s3.vpn --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/run/feniks/ca.crt --repo1-storage-port=18333 --repo1-storage-verify-tls --repo1-type=s3 --stanza=feniks
+2026-12-27 13:15:20.522 P00   INFO: expire command end: completed successfully (4ms)
+2026-12-27T13:15:20Z [backup] koniec: kopia full — OK (1 s)
