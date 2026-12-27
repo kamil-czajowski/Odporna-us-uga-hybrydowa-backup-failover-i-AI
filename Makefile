@@ -38,6 +38,9 @@ stack-env = @printf '\# Wygenerowane przez make %s — tryb stosu dla docker com
 DEMO_COMPOSE_FILE := docker-compose.yml:chaos/compose.s1.yml
 DEMO_PROFILES := core,monitoring,ai,test
 DEMO_ORDERS ?= 5000
+# make load: żądania na sekundę (najwyżej 15) i czas trwania w sekundach
+RPS ?= 5
+CZAS ?= 60
 # make demo-m5: standardowy stos (WAL na dysku, bez nakładki S1) z sondą zapisów kontrolnych rpo-probe
 DEMO_M5_PROFILES := core,monitoring,ai,test
 # Polecenia części AI w kontenerze ai-predictor (te same wersje bibliotek co w usłudze; sieć net-mgmt,
@@ -45,7 +48,7 @@ DEMO_M5_PROFILES := core,monitoring,ai,test
 AI_RUN = $(COMPOSE) run --rm --no-deps --user "$$(id -u):$$(id -g)" -e HOME=/tmp \
   -v ./ai:/srv -v ./evidence:/evidence ai-predictor
 
-.PHONY: help init up down stop start seed status backup failover restore verify test-dr test-sec audit test-int02 dr-report chaos test demo demo-m5 ai-collect ai-export ai-train ai-eval ai-plot
+.PHONY: help init up down stop start seed status backup failover restore verify test-dr test-sec audit test-int02 dr-report chaos load test demo demo-m5 ai-collect ai-export ai-train ai-eval ai-plot
 
 help: ## lista poleceń
 	@awk 'BEGIN { FS = ":.*## " } /^[a-z0-9-]+:.*## / { printf "  make %-10s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -118,6 +121,9 @@ verify: ## RB-05 — pgbackrest verify i test odtworzenia z walidacją danych (e
 chaos: ## scenariusz awarii: make chaos S=S1|S5|S6|S7 [ARGS="…"]
 	@[ -n "$(S)" ] || { echo "użycie: make chaos S=S1|S5|S6|S7 [ARGS=\"…\"]" >&2; exit 2; }
 	$(PYTHON) chaos/chaos.py $(S) $(ARGS)
+
+load: ## ruch syntetyczny przez bramę: make load [RPS=5] [CZAS=60]; CZAS=0 — do Ctrl+C
+	$(PYTHON) scripts/loadgen.py --rps $(RPS) --czas-s $(CZAS)
 
 test: ## testy pytest: repozytorium (tests/) i aplikacja (app/tests)
 	$(PYTHON) -m pytest tests -ra
