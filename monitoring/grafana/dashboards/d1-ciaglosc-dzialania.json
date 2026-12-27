@@ -1183,7 +1183,9 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "noValue": "brak alertów"
+        },
         "overrides": [
           {
             "matcher": {
