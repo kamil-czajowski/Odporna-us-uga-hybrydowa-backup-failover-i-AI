@@ -49,7 +49,7 @@ for w in watki:
     w.join()
 wiersze.sort()
 with open(sys.argv[1], "w", newline="") as f:
-    csv.writer(f).writerows([("t_od_awarii_s", "kod", "czas_odpowiedzi_s"), *wiersze])
+    csv.writer(f, lineterminator="\n").writerows([("t_od_awarii_s", "kod", "czas_odpowiedzi_s"), *wiersze])
 po = [w for w in wiersze if w[0] >= 0]
 print(f"{sys.argv[1]}: żądań po awarii {len(po)}, najdłuższe {max(w[2] for w in po):.2f} s, "
       f"dłużej niż 5 s: {sum(w[2] > 5 for w in po)}, kody: {sorted({str(w[1]) for w in po})}")
