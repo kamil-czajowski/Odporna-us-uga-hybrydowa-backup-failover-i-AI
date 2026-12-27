@@ -16,7 +16,9 @@
 #   - ustawienia inne niż docelowe (brak Object Lock, wersjonowanie inne niż Enabled, inny tryb lub
 #     okres retencji) — błąd, bez zmian w buckecie: zmianę zostawiamy człowiekowi z break-glass.
 #
-# Użycie: storage/create-bucket.sh
+# Użycie: storage/create-bucket.sh [--sprawdz]
+#   --sprawdz  tylko porównuje ustawienia i niczego nie zmienia (przegląd konfiguracji, make audit): brak bucketu
+#              albo domyślnej retencji to wtedy błąd, a nie powód do naprawy
 # Zmienne:
 #   FENIKS_SECRETS_DIR    katalog sekretów jak dla Compose (domyślnie secrets w repozytorium):
 #                         breakglass_key, breakglass_secret i pki/ca.crt ze scripts/init-secrets.sh;
@@ -34,6 +36,13 @@ LOCK_DAYS=7
 
 log() { printf 'create-bucket: %s\n' "$*"; }
 die() { printf 'create-bucket: BŁĄD: %s\n' "$*" >&2; exit 1; }
+
+TYLKO_SPRAWDZ=nie
+case ${1:-} in
+    '') ;;
+    --sprawdz) TYLKO_SPRAWDZ=tak ;;
+    *) die "nieznana opcja $1 (użycie: storage/create-bucket.sh [--sprawdz])" ;;
+esac
 
 BUCKET=$(sed -n 's/^repo1-s3-bucket=//p' "$REPO/db/config/pgbackrest-edge.conf")
 [ -n "$BUCKET" ] || die "brak repo1-s3-bucket w db/config/pgbackrest-edge.conf"
@@ -85,6 +94,7 @@ done
 if aws_ s3api head-bucket --bucket "$BUCKET" >/dev/null 2>"$TMP/err"; then
     log "bucket $BUCKET istnieje — sprawdzam ustawienia"
 elif grep -q '(404)' "$TMP/err"; then
+    [ "$TYLKO_SPRAWDZ" = nie ] || die "brak bucketu $BUCKET"
     aws_ s3api create-bucket --bucket "$BUCKET" --object-lock-enabled-for-bucket >/dev/null
     log "utworzono bucket $BUCKET z Object Lock"
 else
@@ -105,6 +115,7 @@ read -r enabled mode days years <<<"$conf"
 
 rule_set=no
 if [ "$mode" = None ] && [ "$days" = None ] && [ "$years" = None ]; then
+    [ "$TYLKO_SPRAWDZ" = nie ] || die "bucket $BUCKET ma Object Lock bez domyślnej retencji — nowe kopie nie są chronione"
     aws_ s3api put-object-lock-configuration --bucket "$BUCKET" --object-lock-configuration \
         "{\"ObjectLockEnabled\":\"Enabled\",\"Rule\":{\"DefaultRetention\":{\"Mode\":\"$LOCK_MODE\",\"Days\":$LOCK_DAYS}}}"
     rule_set=yes

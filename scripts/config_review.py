@@ -4,7 +4,7 @@
 Porównuje działające środowisko z tym, co obiecuje dokumentacja: obrazy, kontenery, sekrety, role bazy,
 magazyn kopii, TLS, monitoring i ślad audytu. Uzupełnia testy, które sprawdzają zachowanie (check-env,
 check-e2e, check-backup, check-sec) — tu chodzi o ustawienia i uprawnienia. Niczego nie zmienia:
-zapytania SQL kończą się ROLLBACK, a storage/create-bucket.sh na istniejącym buckecie tylko porównuje.
+zapytania SQL kończą się ROLLBACK, a storage/create-bucket.sh --sprawdz tylko porównuje ustawienia bucketu.
 
 Wymaga `make up` i `make seed`. Każda kontrola ma jeden z wyników:
   zgodne      — konfiguracja jest taka, jak w dokumentacji;
@@ -26,6 +26,7 @@ import stat
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -110,6 +111,14 @@ class Przeglad:
             zgodne, szczegoly = False, f"kontrola przerwana: {type(e).__name__}: {str(e)[:200]}"
         self.dodaj(opis, wymaganie, zgodne, szczegoly)
 
+    def obszar_kontroli(self, funkcja, *args) -> None:
+        """Cały obszar; przerwany w połowie (np. zatrzymana baza) to też niezgodność, a nie koniec przeglądu."""
+        try:
+            funkcja(self, *args)
+        except Exception as e:  # noqa: BLE001
+            self.dodaj("pozostałe kontrole tego obszaru", "—", False,
+                       f"przerwane: {type(e).__name__}: {str(e)[:200]}")
+
 
 # --------------------------------------------------------------------------- pomocnicze
 
@@ -159,15 +168,47 @@ def w_sieci(siec: str, polecenie: str, *montaze: str, timeout: float = 90) -> st
     return r.stdout + r.stderr
 
 
-def tajne_wartosci() -> dict[str, str]:
+def tajne_wartosci(katalog: Path = SECRETS) -> dict[str, str]:
+    """Wartości, których szukamy w logach, w docker inspect i w repozytorium → plik, z którego pochodzą.
+
+    Hasła i klucze, same skróty kluczy API (pole wiersza „klient skrót zakresy”) i treść kluczy prywatnych PEM.
+    Pomijamy certyfikaty (jawne) i s3_identities.json (powtarza klucze z pozostałych plików).
+    """
     out = {}
-    for f in sorted(SECRETS.iterdir()):
-        if not f.is_file() or f.name.startswith(".") or f.suffix == ".json":
+    for f in sorted(katalog.rglob("*")):
+        plik = f.relative_to(katalog)
+        if not f.is_file() or any(c.startswith(".") for c in plik.parts) or f.suffix in (".json", ".crt"):
             continue
         for wiersz in f.read_text().splitlines():
-            w = wiersz.strip()
-            if len(w) >= 16 and not w.startswith("#"):
-                out[w] = f.name
+            skroty = re.findall(r"\b[0-9a-f]{64}\b", wiersz) if f.name == "api_key_hashes" else [wiersz.strip()]
+            out |= {w: plik.as_posix() for w in skroty if len(w) >= 16 and not w.startswith(("#", "-----"))}
+    return out
+
+
+def plik_sekretu(montowanie: dict, cele: dict[str, str]) -> str | None:
+    """Plik z katalogu sekretów, który kontener widzi przez to montowanie — obojętnie, w jakim miejscu.
+
+    Rozstrzyga ścieżka źródłowa. Docker Desktop na WSL2 potrafi podać źródło bez nazwy pliku; wtedy dla
+    /run/secrets nazwę daje Compose (cele: ścieżka w kontenerze → plik).
+    """
+    if montowanie.get("Type") != "bind":
+        return None
+    zrodlo = montowanie["Source"].rstrip("/")
+    if m := re.search(rf"/{re.escape(SECRETS.name)}/(.+)$", zrodlo):
+        return m[1]
+    if zrodlo.endswith(f"/{SECRETS.name}") or f"{SECRETS}/".startswith(f"{zrodlo}/"):
+        return "(cały katalog sekretów)"
+    if (cel := montowanie["Destination"]).startswith("/run/secrets/"):
+        return cele.get(cel, f"(nieznany plik {cel})")
+    return None
+
+
+def cele_sekretow(cfg: dict, usluga: str) -> dict[str, str]:
+    """Z Compose: ścieżka w kontenerze → plik względem katalogu sekretów."""
+    out = {}
+    for s in cfg["services"].get(usluga, {}).get("secrets") or []:
+        cel, plik = s.get("target") or s["source"], cfg["secrets"][s["source"]]["file"]
+        out[cel if cel.startswith("/") else f"/run/secrets/{cel}"] = plik.rsplit(f"/{SECRETS.name}/", 1)[-1]
     return out
 
 
@@ -312,13 +353,8 @@ def kontenery_kontrole(p: Przeglad, cs: dict[str, dict]) -> None:
 def sekrety(p: Przeglad, cs: dict[str, dict]) -> None:
     p.sekcja("Sekrety i poświadczenia")
 
-    def nazwa(zrodlo: str) -> str:
-        for katalog in ("pki", "ca-private"):
-            if f"/{katalog}/" in zrodlo:
-                return f"{katalog}/{zrodlo.rsplit('/', 1)[1]}"
-        return zrodlo.rsplit("/", 1)[1]
-    mam = {n: {nazwa(m["Source"]) for m in c["Mounts"] if m["Destination"].startswith("/run/secrets/")}
-           for n, c in cs.items()}
+    cfg = json.loads(compose("--profile", "*", "config", "--format", "json").stdout)
+    mam = {n: {plik_sekretu(m, cele_sekretow(cfg, n)) for m in c["Mounts"]} - {None} for n, c in cs.items()}
     rozne = [f"{n}: nadmiar {sorted(m - SEKRETY.get(n, set()))}, brak {sorted(SEKRETY.get(n, set()) - m)}"
              for n, m in mam.items() if m != SEKRETY.get(n, set())]
     p.dodaj("każdy kontener dostaje tylko swoje sekrety (macierz z dokumentu 05)", "SR-03, SR-04", not rozne,
@@ -462,7 +498,7 @@ def magazyn(p: Przeglad) -> None:
     p.sekcja("Magazyn kopii")
 
     def bucket():
-        r = run([str(ROOT / "storage" / "create-bucket.sh")], check=False, timeout=180)
+        r = run([str(ROOT / "storage" / "create-bucket.sh"), "--sprawdz"], check=False, timeout=180)
         return r.returncode == 0, (r.stdout + r.stderr).strip().splitlines()[-1][:200]
     p.proba("bucket: wersjonowanie i Object Lock GOVERNANCE 7 dni", "SR-05, T-03", bucket)
 
@@ -584,6 +620,15 @@ def tls(p: Przeglad) -> None:
     p.proba("serwery przyjmują TLS 1.2 i nowszy, starszy odrzucają", "SR-01, T-04", wersje)
 
 
+def prometheus(sciezka: str) -> dict:
+    r = compose("exec", "-T", "prometheus", "wget", "-qO-", f"http://localhost:9090/api/v1/{sciezka}")
+    return json.loads(r.stdout)["data"]
+
+
+def zapytanie(promql: str) -> list[dict]:
+    return prometheus("query?query=" + urllib.parse.quote(promql))["result"]
+
+
 def brama_i_monitoring(p: Przeglad, cs: dict[str, dict]) -> None:
     p.sekcja("Brama i monitoring")
 
@@ -605,8 +650,7 @@ def brama_i_monitoring(p: Przeglad, cs: dict[str, dict]) -> None:
     p.proba("Grafana: bez dostępu anonimowego i bez hasła domyślnego", "SR-02, T-14", grafana)
 
     def reguly():
-        r = compose("exec", "-T", "prometheus", "wget", "-qO-", "http://localhost:9090/api/v1/rules")
-        rs = [x for g in json.loads(r.stdout)["data"]["groups"] for x in g["rules"]]
+        rs = [x for g in prometheus("rules")["groups"] for x in g["rules"]]
         ids = {x["labels"].get("alert_id") for x in rs}
         chore = [x["name"] for x in rs if x["health"] != "ok"]
         return ids >= ALERTY and not chore, f"{len(rs)} reguł: {', '.join(sorted(i for i in ids if i))}" if not chore \
@@ -614,19 +658,18 @@ def brama_i_monitoring(p: Przeglad, cs: dict[str, dict]) -> None:
     p.proba("reguły alertów Must wczytane i bez błędów", "FR-09, NFR-05", reguly)
 
     def cele():
-        r = compose("exec", "-T", "prometheus", "wget", "-qO-", "http://localhost:9090/api/v1/targets?state=active")
-        ts = json.loads(r.stdout)["data"]["activeTargets"]
-        nie = [t["labels"]["job"] for t in ts if t["health"] != "up"
-               and not (t["labels"]["job"] in ("ai-predictor", "rpo-probe") and t["labels"]["job"] not in cs)]
-        return not nie, f"{len(ts)} celów Prometheusa" + ("" if not nie else ", nie działają: " + ", ".join(nie))
+        # metryka `up` obejmuje też cele, które zbiera Alloy w ośrodkach — strona /targets Prometheusa ich nie widzi
+        ts = [(s["metric"], s["value"][1] == "1") for s in zapytanie("up")]
+        nie = sorted({f"{m['job']} ({m.get('site', 'mgmt')})" for m, dziala in ts
+                      if not dziala and not (m["job"] in ("ai-predictor", "rpo-probe") and m["job"] not in cs)})
+        return bool(ts) and not nie, f"{len(ts)} celów" + ("" if not nie else ", nie działają: " + ", ".join(nie))
     p.proba("Prometheus zbiera metryki ze wszystkich działających usług", "FR-08", cele)
-    def metryka(nazwa: str) -> bool:
-        r = compose("exec", "-T", "prometheus", "wget", "-qO-", f"http://localhost:9090/api/v1/query?query={nazwa}")
-        return bool(json.loads(r.stdout)["data"]["result"])
-    d1 = {"aktywny ośrodek": "haproxy_server_status", "opóźnienie replikacji": "pg_replication_lag_seconds",
+    # opóźnienie liczy replika: ten sam eksporter w Edge zawsze podaje 0, więc bez site="dr" kontrola nic nie mówi
+    d1 = {"aktywny ośrodek": "haproxy_server_status",
+          "opóźnienie replikacji": 'pg_replication_lag_seconds{site="dr"}',
           "wiek kopii": "feniks_backup_last_success_timestamp_seconds",
           "wynik testu odtworzenia": "feniks_restore_test_success", "ryzyko AI": "feniks_failure_risk"}
-    brak = [opis for opis, m in d1.items() if not metryka(m)]
+    brak = [opis for opis, m in d1.items() if not zapytanie(m)]
     na_zadanie = {"wynik testu odtworzenia"} | ({"ryzyko AI"} if "ai-predictor" not in cs else set())
     p.dodaj("dashboard D1 ma dane dla pięciu elementów z FR-08", "FR-08", not brak,
             ", ".join(d1) if not brak else f"bez danych: {', '.join(brak)} — uruchom make verify i profil ai",
@@ -641,6 +684,8 @@ def audyt(p: Przeglad) -> None:
     p.sekcja("Ślad audytu i dane")
     pola = {"czas", "procedura", "krok", "wynik", "operator"}
     dzienniki = sorted((ROOT / "evidence").glob("**/timeline.jsonl"))
+    z_repo = set(run(["git", "ls-files", "-z", "evidence"], check=False).stdout.split("\0"))
+    nowe = [d for d in dzienniki if d.relative_to(ROOT).as_posix() not in z_repo]
     zdarzenia, zle = 0, []
     for d in dzienniki:
         for ln in d.read_text().splitlines():
@@ -648,7 +693,8 @@ def audyt(p: Przeglad) -> None:
             if not pola <= set(json.loads(ln)):
                 zle.append(str(d.parent.relative_to(ROOT)))
     p.dodaj("procedury DR zapisują kto, kiedy, co i z jakim wynikiem", "SR-10, T-12", bool(dzienniki) and not zle,
-            f"{len(dzienniki)} dzienników, {zdarzenia} zdarzeń" if not zle else ", ".join(sorted(set(zle))))
+            f"{len(dzienniki)} dzienników, {zdarzenia} zdarzeń; {len(nowe)} z tego środowiska, reszta z repozytorium"
+            if not zle else ", ".join(sorted(set(zle))))
 
     def zlota():
         r = run([sys.executable, str(ROOT / "scripts" / "seed.py"), "--verify"], check=False, timeout=600)
@@ -662,6 +708,16 @@ def audyt(p: Przeglad) -> None:
             and column_name ~* '(mail|phone|tel|pesel|nip|adres|address|surname|nazwisko)'""", "orders")
         return w == "", "brak kolumn z danymi kontaktowymi; klienci to firmy z generatora" if not w else w
     p.proba("schemat nie przechowuje danych osobowych", "NFR-09", osobowe)
+
+
+def kompletnosc(p: Przeglad, cs: dict[str, dict]) -> None:
+    p.sekcja("Kompletność środowiska")
+    oczekiwane = set(compose("config", "--services").stdout.split())
+    zle = sorted(f"{n}: zatrzymana" for n in oczekiwane - set(cs))
+    zle += sorted(f"{n}: unhealthy" for n, c in cs.items()
+                  if (c["State"].get("Health") or {}).get("Status") == "unhealthy")
+    p.dodaj("działają wszystkie usługi włączonych profili", "FR-08, NFR-07", bool(oczekiwane) and not zle,
+            ", ".join(zle) or f"{len(oczekiwane)} usług, profile {os.environ['COMPOSE_PROFILES']}")
 
 
 def zapisz(p: Przeglad, out: Path) -> dict:
@@ -690,14 +746,15 @@ def main() -> int:
     os.environ.setdefault("COMPOSE_PROFILES", "core,monitoring")
     cs = kontenery()
     p = Przeglad()
-    obrazy(p, cs)
-    kontenery_kontrole(p, cs)
-    sekrety(p, cs)
-    baza(p)
-    magazyn(p)
-    tls(p)
-    brama_i_monitoring(p, cs)
-    audyt(p)
+    p.obszar_kontroli(obrazy, cs)
+    p.obszar_kontroli(kontenery_kontrole, cs)
+    p.obszar_kontroli(sekrety, cs)
+    p.obszar_kontroli(baza)
+    p.obszar_kontroli(magazyn)
+    p.obszar_kontroli(tls)
+    p.obszar_kontroli(brama_i_monitoring, cs)
+    p.obszar_kontroli(audyt)
+    p.obszar_kontroli(kompletnosc, cs)
     out = args.out or evidence_dir("US-33")
     out.mkdir(parents=True, exist_ok=True)
     licz = zapisz(p, out)
