@@ -5,9 +5,9 @@
 #   - Bez inet-link (C02) i sieci net-inet (N02) — Won't: brama łączy się z Edge bezpośrednio
 #     przez net-edge-dmz (N03), tak jak z DR przez net-dr-front (N07).
 #   - Edge i Cloud/DR nie mają wspólnej sieci. Jedyną ścieżką danych między nimi jest vpn-link.
-#   - Usługi Should (Loki, socket-proxy, Alertmanager, Mailpit, backup-verifier jako usługa) oraz
-#     sieć net-logs (N11) dochodzą razem ze swoimi zadaniami. Usługi bez obrazu (ai-predictor,
-#     loadgen, rpo-probe, backup-verifier na żądanie) dodają ich właściciele.
+#   - Usług Should (Loki, socket-proxy, Alertmanager, Mailpit, codzienny backup-verifier), sieci
+#     net-logs (N11) i osobnego generatora ruchu loadgen (C22) w tej wersji nie ma — stan elementów
+#     opisuje docs/15-przeglad-konfiguracji.md. backup-verifier działa na żądanie (make verify, restore).
 #   - Replikacja Edge → DR (US-20) i kopie pgBackRest (US-22): archiwizacja WAL w db-primary,
 #     kopie pełne i różnicowe z retencją w backup-scheduler, archive-get jako zapasowe źródło WAL
 #     repliki — konfiguracja w db/config/, skrypty w db/scripts/.
@@ -335,8 +335,8 @@ services:
       net-dr-vault: {}
 
   # ------------------------------------------------------------------ profil monitoring
-  # Usługi zadeklarowane z siecią, limitami i etykietami; konfiguracje (prometheus.yml, reguły,
-  # provisioning Grafany, config.alloy, moduły blackbox) — katalog monitoring/ (US-34, US-35, US-36).
+  # Konfiguracje (prometheus.yml, reguły, provisioning Grafany, config.alloy, moduły blackbox) —
+  # katalog monitoring/ (US-34, US-35, US-36).
 
   prometheus:                       # C12 — metryki, reguły alertów, odbiór remote-write (US-34)
     <<: *site-mgmt
@@ -460,7 +460,8 @@ services:
       net-dr-front: {}
       net-mgmt: {}
 
-  # ---------------------------------------------------------------- profil ai
+  # ------------------------------------------------------------------ profil backup-ops: weryfikacja kopii
+
   backup-verifier:                  # C10 — weryfikacja kopii i test odtworzenia na żądanie (US-24, US-23)
     <<: [*site-dr, *db-image]
     profiles: [backup-ops]          # `docker compose run` z make verify i make restore
@@ -504,6 +505,8 @@ services:
     networks:
       net-client: {}                # F02: sonda → brama (jak klient)
       net-mgmt: {}                  # metryki :9101 dla Prometheusa
+
+  # ------------------------------------------------------------------ profil ai
 
   ai-predictor:                     # C20 — ryzyko niedostępności Edge (US-42); tylko doradczo, AL-11
     <<: *site-mgmt
@@ -587,7 +590,7 @@ secrets:
   grafana_admin_password: { file: "${FENIKS_SECRETS_DIR:-./secrets}/grafana_admin_password" }
   repo_cipher_pass: { file: "${FENIKS_SECRETS_DIR:-./secrets}/repo_cipher_pass" }
   # Klucze API klientów (US-12, docs/05, rozdział 3): baza dostaje tylko skróty SHA-256;
-  # same klucze (api_key_loadgen, api_key_rpo_probe) dostaną usługi loadgen i rpo-probe
+  # klucz api_key_rpo_probe montuje rpo-probe, a api_key_loadgen zostaje na hoście (skrypty i testy)
   api_key_hashes: { file: "${FENIKS_SECRETS_DIR:-./secrets}/api_key_hashes" }
   api_key_rpo_probe: { file: "${FENIKS_SECRETS_DIR:-./secrets}/api_key_rpo_probe" }
   # Tożsamości S3 i klucze pgBackRest (docs/05, rozdział 2; US-21)
