@@ -1,0 +1,33 @@
+{
+  "test": "INT-02",
+  "wymaganie": "NFR-07: środowisko na czystej maszynie w ≤ 15 min, z pobraniem obrazów",
+  "koniec": "2026-12-27T17:33:56Z",
+  "commit": "1012ad803a68b64c8239dc911130f20c7cc9879c",
+  "srodowisko": "kontener docker:dind (pusty Docker)",
+  "maszyna": {
+    "system": "Linux 6.12.76-linuxkit aarch64",
+    "procesor": "nieznany",
+    "ram_gb": 8,
+    "docker": "29.10.2",
+    "compose": "5.8.1",
+    "docker_cpu": 10,
+    "docker_ram_gb": 8.3
+  },
+  "platforma_obrazow": "linux/amd64",
+  "obrazy_juz_pobrane": "0/11",
+  "czysta_maszyna": true,
+  "etapy_s": {
+    "klon": 0.5,
+    "init": 35.1,
+    "up": 70.5,
+    "uslugi": 0.1,
+    "seed": 12.2,
+    "INT-01": 55.6
+  },
+  "razem_s": 174.8,
+  "limit_s": 900,
+  "int_01": "WYNIK INT-01 i kontroli bramy: 9 PASS, 0 FAIL, 0 SKIP",
+  "etap_z_bledem": null,
+  "wynik": "zaliczony",
+  "uwaga": "obrazy linux/amd64 działały przez emulację — czas nie jest miarą NFR-07"
+}

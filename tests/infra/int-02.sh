@@ -96,7 +96,7 @@ if [ -n "$PLATFORMA" ]; then
     export DOCKER_DEFAULT_PLATFORM=$PLATFORMA
     case $(uname -m) in x86_64 | amd64) WLASNA=linux/amd64 ;; *) WLASNA=linux/arm64 ;; esac
     if [ "$PLATFORMA" != "$WLASNA" ]; then
-        # emulator trzyma przetłumaczony kod w pamięci kontenera: Grafana zajmuje 420–470 MiB zamiast ok. 270
+        # emulator trzyma przetłumaczony kod w pamięci kontenera: Grafana potrzebuje 770–930 MiB zamiast ok. 320
         EMULACJA=tak
         echo 'services: { grafana: { deploy: { resources: { limits: { memory: 1G } } } } }' > docker-compose.override.yml
     fi
