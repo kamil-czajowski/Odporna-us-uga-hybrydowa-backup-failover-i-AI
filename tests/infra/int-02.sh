@@ -9,6 +9,7 @@
 # Opcje: --zostaw         nie usuwaj środowiska po teście (np. żeby przejść dalej do pokazu)
 #        --zrodlo ADRES   skąd klonować (domyślnie: to repozytorium, bieżący commit)
 #        --dowody KATALOG gdzie zapisać wynik (domyślnie evidence/INT-02/<czas UTC>)
+#        --platforma linux/amd64  obrazy na inny procesor, przez emulację Dockera; czas nie jest wtedy miarą NFR-07
 #
 # Wynik: report.json (czasy etapów, maszyna, wersje, czy obrazy były już pobrane), przebieg.txt (pełne
 # wyjście poleceń), SHA256SUMS. Nazwy maszyny i użytkownika nie zapisujemy — repozytorium jest publiczne.
@@ -19,7 +20,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd -P)
 DIND=docker:29.10.2-dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c
 NAZWA=feniks-int02
 LIMIT_S=900
-KONTENER=nie; ZOSTAW=nie; ZRODLO=$ROOT; OUT=""
+KONTENER=nie; ZOSTAW=nie; ZRODLO=$ROOT; OUT=""; PLATFORMA=""
 
 die() { printf 'INT-02: %s\n' "$*" >&2; exit 2; }
 while [ $# -gt 0 ]; do
@@ -28,7 +29,8 @@ while [ $# -gt 0 ]; do
         --zostaw) ZOSTAW=tak ;;
         --zrodlo) ZRODLO=${2:?}; shift ;;
         --dowody) OUT=${2:?}; shift ;;
-        *) sed -n '5,12p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+        --platforma) PLATFORMA=${2:?}; shift ;;
+        *) sed -n '5,13p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
     esac
     shift
 done
@@ -40,6 +42,9 @@ COMMIT=$(git -C "$ROOT" rev-parse HEAD)
 if [ "$KONTENER" = tak ]; then
     docker container inspect "$NAZWA" >/dev/null 2>&1 && die "kontener $NAZWA już istnieje — usuń: docker rm -fv $NAZWA"
     mkdir -p "$OUT"
+    # Kontener jest uprzywilejowany, więc znika zawsze: po teście, po błędzie przygotowania i po Ctrl+C
+    posprzataj() { trap '' INT TERM HUP; [ "$ZOSTAW" = tak ] || docker rm -fv "$NAZWA" >/dev/null 2>&1; }
+    trap posprzataj EXIT; trap 'exit 130' INT TERM HUP
     docker run -d --privileged --name "$NAZWA" --label feniks.int02=true -e DOCKER_TLS_CERTDIR= \
         -v "$ROOT:/zrodlo:ro" "$DIND" >/dev/null || die "nie udało się uruchomić $DIND"
     for _ in $(seq 60); do docker exec "$NAZWA" docker info >/dev/null 2>&1 && break; sleep 1; done
@@ -49,14 +54,11 @@ if [ "$KONTENER" = tak ]; then
         || die "instalacja narzędzi w kontenerze nie powiodła się"
     docker exec "$NAZWA" git config --global --add safe.directory '*'
     docker exec "$NAZWA" bash /zrodlo/tests/infra/int-02.sh --zrodlo /zrodlo --dowody /dowody \
-        $([ "$ZOSTAW" = tak ] && echo --zostaw)
+        $([ "$ZOSTAW" = tak ] && echo --zostaw) ${PLATFORMA:+--platforma "$PLATFORMA"}
     rc=$?
     docker cp -q "$NAZWA:/dowody/." "$OUT/" 2>/dev/null || true
-    if [ "$ZOSTAW" = tak ]; then
-        echo "Środowisko działa w kontenerze $NAZWA (docker exec -it $NAZWA bash); usunięcie: docker rm -fv $NAZWA"
-    else
-        docker rm -fv "$NAZWA" >/dev/null
-    fi
+    [ "$ZOSTAW" = nie ] \
+        || echo "Środowisko działa w kontenerze $NAZWA (docker exec -it $NAZWA bash); usunięcie: docker rm -fv $NAZWA"
     echo "Dowody: $OUT"
     exit "$rc"
 fi
@@ -65,6 +67,10 @@ fi
 for t in git make python3 openssl curl jq; do command -v "$t" >/dev/null || die "brak $t (dokument 12, rozdział 2)"; done
 [ -z "$(docker ps -aq --filter label=com.docker.compose.project=feniks)" ] \
     || die "istnieje już środowisko feniks — usuń je (docker compose --profile '*' down -v) albo użyj --kontener"
+# make down zostawia wolumeny: test wystartowałby na starych danych, a na końcu by je usunął
+[ -z "$(docker volume ls -q --filter label=com.docker.compose.project=feniks)" ] \
+    || die "są wolumeny z danymi środowiska feniks, a ten test je na końcu usuwa — użyj --kontener albo, jeśli dane są" \
+           "niepotrzebne, usuń je sam: docker compose --profile '*' down -v"
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd -P); LOG=$OUT/przebieg.txt; : > "$LOG"
 PRACA=$(mktemp -d "${TMPDIR:-/tmp}/feniks-int02.XXXXXX")
 now() { python3 -c 'import time; print(f"{time.time():.1f}")'; }
@@ -82,7 +88,8 @@ T0=$(now)
 etap klon git clone -q "$ZRODLO" "$PRACA/feniks"
 cd "$PRACA/feniks" || die "klonowanie nie powiodło się: $ZRODLO"
 git -c advice.detachedHead=false checkout -q "$COMMIT" 2>/dev/null || COMMIT=$(git rev-parse HEAD)
-unset COMPOSE_FILE COMPOSE_PROFILES FENIKS_SECRETS_DIR COMPOSE_PROJECT_NAME
+unset COMPOSE_FILE COMPOSE_PROFILES FENIKS_SECRETS_DIR COMPOSE_PROJECT_NAME DOCKER_DEFAULT_PLATFORM
+[ -z "$PLATFORMA" ] || export DOCKER_DEFAULT_PLATFORM=$PLATFORMA
 # shellcheck disable=SC2207 # nazwy obrazów bez spacji; bez mapfile, bo macOS ma bash 3.2
 OBRAZY=($(docker compose --profile core --profile monitoring config --images 2>/dev/null | sort -u))
 byly=0; for o in "${OBRAZY[@]}"; do docker image inspect "$o" >/dev/null 2>&1 && byly=$((byly + 1)); done
@@ -108,7 +115,7 @@ else
 fi
 [ -f /.dockerenv ] && SRODOWISKO="kontener docker:dind (pusty Docker)" || SRODOWISKO="host"
 OUT=$OUT COMMIT=$COMMIT ETAPY="{$ETAPY}" RAZEM=$RAZEM BLAD=$BLAD INT01=$INT01 CPU=$CPU RAM=$RAM BYLY=$byly \
-WSZYSTKIE=${#OBRAZY[@]} LIMIT_S=$LIMIT_S SRODOWISKO=$SRODOWISKO UNAME="$(uname -srm)" \
+WSZYSTKIE=${#OBRAZY[@]} LIMIT_S=$LIMIT_S SRODOWISKO=$SRODOWISKO UNAME="$(uname -srm)" PLATFORMA=${PLATFORMA:-natywna} \
 DOCKER="$(docker version -f '{{.Server.Version}}')" COMPOSE="$(docker compose version --short)" \
 DCPU="$(docker info -f '{{.NCPU}}')" DMEM="$(docker info -f '{{.MemTotal}}')" python3 - <<'PY'
 import datetime, json, os, pathlib
@@ -123,6 +130,7 @@ rep = {
     "maszyna": {"system": e["UNAME"], "procesor": e["CPU"] or "nieznany", "ram_gb": int(e["RAM"]),
                 "docker": e["DOCKER"], "compose": e["COMPOSE"], "docker_cpu": int(e["DCPU"]),
                 "docker_ram_gb": round(int(e["DMEM"]) / 1e9, 1)},
+    "platforma_obrazow": e["PLATFORMA"],
     "obrazy_juz_pobrane": f"{e['BYLY']}/{e['WSZYSTKIE']}", "czysta_maszyna": czysta,
     "etapy_s": json.loads(e["ETAPY"]), "razem_s": razem, "limit_s": limit,
     "int_01": e["INT01"], "etap_z_bledem": e["BLAD"] or None,
@@ -133,11 +141,12 @@ if ok and not czysta:
 pathlib.Path(e["OUT"], "report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2) + "\n")
 print(f"INT-02: {rep['wynik']} — {razem:.0f} s z {limit} s, obrazy pobrane wcześniej: {rep['obrazy_juz_pobrane']}; {rep['int_01']}")
 PY
-(cd "$OUT" && { shasum -a 256 report.json przebieg.txt 2>/dev/null || sha256sum report.json przebieg.txt; } > SHA256SUMS)
 if [ "$ZOSTAW" = tak ]; then
     echo "Środowisko zostaje w $PRACA/feniks"
 else
-    docker compose --profile '*' down -v --remove-orphans >> "$LOG" 2>&1; rm -rf "$PRACA"
+    docker compose --profile '*' down -v --remove-orphans >> "$LOG" 2>&1; cd "$ROOT" && rm -rf "$PRACA"
 fi
+# sumy na końcu: do przebieg.txt trafia jeszcze usunięcie środowiska
+(cd "$OUT" && { shasum -a 256 report.json przebieg.txt 2>/dev/null || sha256sum report.json przebieg.txt; } > SHA256SUMS)
 echo "Dowody: $OUT"
 [ -z "$BLAD" ] && python3 -c "import sys; sys.exit(float('$RAZEM') > $LIMIT_S)"

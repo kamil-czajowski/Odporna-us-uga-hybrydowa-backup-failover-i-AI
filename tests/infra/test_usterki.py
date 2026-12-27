@@ -7,7 +7,12 @@ D-06 — `make up` bez pliku .env uruchamiał tylko profil core, bez monitoringu
 D-10 — kampania AI zostawiała kopię WAL poprzedniego klastra, więc drugi przebieg nie wstawał;
 D-11 — sonda blackbox odpowiadała w sieci klienta — test w test_compose.py (nasłuch tylko w net-mgmt);
 D-12 — model brał zamknięcie bezczynnego połączenia z puli aplikacji za zapowiedź awarii (fałszywy alarm);
-D-13 — `make restore` w środowisku `make demo` przepełniał mały wolumen WAL i zostawiał bazę bez startu.
+D-13 — `make restore` w środowisku `make demo` przepełniał mały wolumen WAL i zostawiał bazę bez startu;
+D-14 — luki w `make audit` (testy w test_config_review.py);
+D-15 — INT-02 bez kontenera usuwał na końcu dane zatrzymanego środowiska;
+D-16 — zatrzymana sonda blackbox nie zapalała żadnego alertu (testy promtool), a D1 trzymał ostatni znany stan;
+D-17 — wolne zapytanie zapisywało w logu bazy cały skrót klucza API;
+D-18 — przekroczony czas kroku przerywał procedurę bez raportu, a D1 pokazywał poprzedni, dobry wynik.
 """
 from __future__ import annotations
 
@@ -24,6 +29,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import opslib  # noqa: E402
+import verify_backup  # noqa: E402
 from restore import polecenia_podmiany  # noqa: E402
 
 HAPROXY = (ROOT / "gateway" / "haproxy.cfg").read_text(encoding="utf-8")
@@ -151,3 +158,53 @@ def test_d13_podmiana_nic_nie_usuwa_gdy_kopia_nie_jest_gotowa(tmp_path):
     wynik, stara, wal = podmiana(tmp_path, "in production")
     assert wynik.returncode == 3
     assert (stara / "stare-dane").exists() and (wal / "000000010000000000000015").exists()
+
+
+@pytest.mark.skipif(not all(map(shutil.which, ("git", "make", "openssl", "curl", "jq"))), reason="brak narzędzi")
+def test_d15_int02_nie_rusza_danych_zatrzymanego_srodowiska(tmp_path):
+    dziennik, bin_ = tmp_path / "wywolania", tmp_path / "bin"
+    bin_.mkdir()
+    # atrapa docker: kontenerów nie ma (make down), ale wolumeny z danymi zostały
+    (bin_ / "docker").write_text(f"""#!/bin/sh
+echo "$*" >> "{dziennik}"
+case "$*" in "volume ls"*) echo feniks_edge-pgdata ;; esac
+""")
+    (bin_ / "docker").chmod(0o755)
+    r = subprocess.run(["bash", str(ROOT / "tests/infra/int-02.sh"), "--dowody", str(tmp_path / "dowody")],
+                       env={**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}"}, capture_output=True, text=True,
+                       timeout=60, check=False)
+    assert r.returncode == 2 and "wolumeny z danymi" in r.stderr
+    assert "down" not in dziennik.read_text() and not (tmp_path / "dowody").exists()
+
+
+def test_d16_kafle_d1_pokazuja_stan_biezacy():
+    # Zapytanie zakresowe z lastNotNull trzyma ostatnią wartość, choć metryki już nie ma.
+    for panel in D1["panels"]:
+        if panel["type"] == "stat" and panel["options"].get("graphMode") == "none":
+            assert all(t.get("instant") and not t.get("range") for t in panel["targets"]), panel["title"]
+
+
+def test_d17_skrot_klucza_api_nie_miesci_sie_w_logu():
+    assert 0 <= int(ustawienie("log_parameter_max_length")) < 64      # skrót SHA-256 zapisany szesnastkowo ma 64 znaki
+
+
+def test_d18_przekroczony_czas_to_nieudany_krok_a_nie_wyjatek(tmp_path, monkeypatch):
+    with pytest.raises(opslib.OpsError, match="przekroczony czas 0.2 s"):
+        opslib.run(["sleep", "5"], timeout=0.2, cwd=tmp_path)
+    # RB-05: weryfikacja repozytorium wisi → raport „blad” i metryka 0, żeby D1 nie pokazywał starego wyniku
+    zapisane = []
+
+    class Atrapa:
+        def __init__(self, *_): pass
+        def logs(self): return ""
+        def stop(self): pass
+
+    def wisi(*_, **__):
+        raise opslib.OpsError("docker compose … → przekroczony czas 900 s")
+    monkeypatch.setattr(verify_backup, "Verifier", Atrapa)
+    monkeypatch.setattr(verify_backup, "archive_current_segment", lambda _: None)
+    monkeypatch.setattr(verify_backup, "compose", wisi)
+    monkeypatch.setattr(verify_backup, "zapisz_metryki", zapisane.append)
+    monkeypatch.setattr(sys, "argv", ["verify_backup.py", "--out", str(tmp_path / "rb05")])
+    assert verify_backup.main() == 1 and zapisane == [False]
+    assert "przekroczony czas" in json.loads((tmp_path / "rb05" / "report.json").read_text())["przyczyna"]

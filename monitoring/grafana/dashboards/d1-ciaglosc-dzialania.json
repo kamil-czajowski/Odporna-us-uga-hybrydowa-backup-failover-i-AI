@@ -61,7 +61,9 @@
           },
           "expr": "(max(haproxy_server_status{proxy=\"be_orders\",server=\"edge\",state=\"UP\"}) == 1) or on() (max(haproxy_server_status{proxy=\"be_orders\",server=\"dr\",state=\"UP\"}) == 1) * 2 or on() vector(0)",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -138,7 +140,9 @@
           },
           "expr": "probe_success{job=\"blackbox\",target=\"gateway\"}",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -215,7 +219,9 @@
           },
           "expr": "probe_success{job=\"blackbox\",target=\"edge\"}",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -292,7 +298,9 @@
           },
           "expr": "probe_success{job=\"blackbox\",target=\"dr-ready\"}",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -369,7 +377,9 @@
           },
           "expr": "avg_over_time(probe_success{job=\"blackbox\",target=\"gateway\"}[1h])",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -438,7 +448,9 @@
           },
           "expr": "feniks_failure_risk{site=\"edge\"}",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -504,7 +516,9 @@
           },
           "expr": "count(ALERTS{alertstate=\"firing\",alertname!=\"Watchdog\"}) or vector(0)",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -1184,7 +1198,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "noValue": "brak alertów"
+          "noValue": "Brak alertów, jeśli kafel „Alerty aktywne” pokazuje 0"
         },
         "overrides": [
           {
@@ -1500,7 +1514,9 @@
           },
           "expr": "time() - max(feniks_backup_last_success_timestamp_seconds)",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -1570,7 +1586,9 @@
           },
           "expr": "max(feniks_restore_test_success)",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -1648,7 +1666,9 @@
           },
           "expr": "time() - max(feniks_restore_test_timestamp_seconds)",
           "legendFormat": "",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {

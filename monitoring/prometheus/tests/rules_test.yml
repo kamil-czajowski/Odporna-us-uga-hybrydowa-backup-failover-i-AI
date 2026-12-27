@@ -25,7 +25,7 @@ tests:
                           target: edge, instance: "https://app-primary:8443/health/ready" }
             exp_annotations:
               summary: "Ośrodek Edge niedostępny"
-              description: "/health/ready w Edge nie odpowiada 200 od co najmniej 30 s."
+              description: "/health/ready w Edge nie odpowiada 200 albo nie działa sonda — od co najmniej 30 s."
               runbook: "docs/06-backup-i-dr.md — RB-01 (failover)"
       - eval_time: 95s
         alertname: ServiceDownViaGateway
@@ -47,8 +47,36 @@ tests:
                           target: gateway, instance: g }
             exp_annotations:
               summary: "Usługa zamówień niedostępna przez bramę"
-              description: "Sonda g nie przechodzi od co najmniej 15 s. Sprawdź aktywny ośrodek (D1)."
+              description: "Sonda przez bramę nie przechodzi albo sama nie działa od co najmniej 15 s. Sprawdź aktywny ośrodek (D1) i blackbox."
               runbook: "docs/06-backup-i-dr.md — RB-01"
+
+  # AL-01 i AL-02 bez sondy: blackbox zatrzymany w 30. s, szeregi znikają. Cisza też ma alarmować (D-16).
+  - interval: 5s
+    input_series:
+      - series: 'probe_success{job="blackbox",target="gateway",instance="g"}'
+        values: '1x6 stale'
+      - series: 'probe_success{job="blackbox",target="edge",instance="e"}'
+        values: '1x6 stale'
+    alert_rule_test:
+      - eval_time: 45s
+        alertname: ServiceDownViaGateway
+        exp_alerts: []
+      - eval_time: 55s
+        alertname: ServiceDownViaGateway
+        exp_alerts:
+          - exp_labels: { severity: critical, site: global, kind: reactive, alert_id: AL-01, job: blackbox, target: gateway }
+            exp_annotations:
+              summary: "Usługa zamówień niedostępna przez bramę"
+              description: "Sonda przez bramę nie przechodzi albo sama nie działa od co najmniej 15 s. Sprawdź aktywny ośrodek (D1) i blackbox."
+              runbook: "docs/06-backup-i-dr.md — RB-01"
+      - eval_time: 75s
+        alertname: EdgeSiteDown
+        exp_alerts:
+          - exp_labels: { severity: critical, site: edge, kind: reactive, alert_id: AL-02, job: blackbox, target: edge }
+            exp_annotations:
+              summary: "Ośrodek Edge niedostępny"
+              description: "/health/ready w Edge nie odpowiada 200 albo nie działa sonda — od co najmniej 30 s."
+              runbook: "docs/06-backup-i-dr.md — RB-01 (failover)"
 
   # AL-04: przerwa łącza — replika ma opóźnienie 0 s, ale slot zatrzymuje coraz więcej WAL.
   - interval: 15s

@@ -45,7 +45,11 @@ r = json.load(open(sys.argv[1]))
 k = r.get("kopia") or {}
 print("ostatni wynik: %s, kopia %s, odtworzenie %s s, koniec %s"
       % (r.get("wynik"), k.get("etykieta", "-"), r.get("odtworzenie_s", "-"), r.get("koniec", "-")))' "${last}report.json"
-    echo "dowód: $last"
+    if git ls-files --error-unmatch "${last}report.json" >/dev/null 2>&1; then
+        echo "dowód: $last — wynik z repozytorium, w tym środowisku testu jeszcze nie było (make verify)"
+    else
+        echo "dowód: $last"
+    fi
 else
     echo "brak wyniku — uruchom make verify"
 fi

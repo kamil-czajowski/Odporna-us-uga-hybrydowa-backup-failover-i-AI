@@ -10,23 +10,30 @@ groups:
   - name: feniks-dostepnosc
     rules:
       # AL-01 — usługa niedostępna dla klientów (cały łańcuch brama → aplikacja → zapisywalna baza).
+      # Brak wyniku sondy (zatrzymany blackbox albo Alloy) też alarmuje: cisza nie znaczy, że usługa działa.
       - alert: ServiceDownViaGateway
-        expr: probe_success{job="blackbox",target="gateway"} == 0
+        expr: |
+          probe_success{job="blackbox",target="gateway"} == 0
+          or
+          absent(probe_success{job="blackbox",target="gateway"})
         for: 15s
         labels: { severity: critical, site: global, kind: reactive, alert_id: AL-01 }
         annotations:
           summary: "Usługa zamówień niedostępna przez bramę"
-          description: "Sonda {{ $labels.instance }} nie przechodzi od co najmniej 15 s. Sprawdź aktywny ośrodek (D1)."
+          description: "Sonda przez bramę nie przechodzi albo sama nie działa od co najmniej 15 s. Sprawdź aktywny ośrodek (D1) i blackbox."
           runbook: "docs/06-backup-i-dr.md — RB-01"
 
       # AL-02 — ośrodek Edge niedostępny (sonda bezpośrednia /health/ready).
       - alert: EdgeSiteDown
-        expr: probe_success{job="blackbox",target="edge"} == 0
+        expr: |
+          probe_success{job="blackbox",target="edge"} == 0
+          or
+          absent(probe_success{job="blackbox",target="edge"})
         for: 30s
         labels: { severity: critical, site: edge, kind: reactive, alert_id: AL-02 }
         annotations:
           summary: "Ośrodek Edge niedostępny"
-          description: "/health/ready w Edge nie odpowiada 200 od co najmniej 30 s."
+          description: "/health/ready w Edge nie odpowiada 200 albo nie działa sonda — od co najmniej 30 s."
           runbook: "docs/06-backup-i-dr.md — RB-01 (failover)"
 
   - name: feniks-replikacja-i-kopie

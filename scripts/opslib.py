@@ -70,7 +70,10 @@ def secret(name: str) -> str:
 
 def run(cmd: list[str], *, input: str | None = None, timeout: float = 120, check: bool = True,
         cwd: Path = ROOT) -> subprocess.CompletedProcess:
-    r = subprocess.run(cmd, input=input, capture_output=True, text=True, timeout=timeout, cwd=cwd, check=False)
+    try:
+        r = subprocess.run(cmd, input=input, capture_output=True, text=True, timeout=timeout, cwd=cwd, check=False)
+    except subprocess.TimeoutExpired as e:   # jak każdy nieudany krok: raport, dziennik i metryka mają powstać
+        raise OpsError(f"{' '.join(cmd[:6])}… → przekroczony czas {timeout:g} s") from e
     if check and r.returncode != 0:
         raise OpsError(f"{' '.join(cmd[:6])}… → kod {r.returncode}: {(r.stderr or r.stdout).strip()[-400:]}")
     return r
