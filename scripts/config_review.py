@@ -260,10 +260,18 @@ def kontenery_kontrole(p: Przeglad, cs: dict[str, dict]) -> None:
         uidy = dict(zip(cs, pula.map(uid, cs.values()), strict=True))
     root = sorted(n for n, u in uidy.items() if u == "0")
     nieznane = sorted(n for n, u in uidy.items() if not u.isdigit())
+    znane, opis_s1 = set(ROOT_ZNANE), ""
+    if any(m["Destination"] == "/pgwal-kopia" for m in cs["db-primary"]["Mounts"]):
+        # Nakładka S1 (make demo): PID 1 bazy Edge to skrypt, który kopiuje WAL z tmpfs i uruchamia serwer.
+        serwer = set(compose("exec", "-T", "db-primary", "bash", "-c", "grep -lE '^Name:\\s+postgres$' "
+                             "/proc/[0-9]*/status | xargs awk '/^Uid:/ {print $2}'", check=False).stdout.split())
+        if serwer and "0" not in serwer:
+            znane.add("db-primary")
+            opis_s1 = f" (db-primary: skrypt nakładki S1, serwer bazy jako uid {', '.join(sorted(serwer))})"
     p.dodaj("procesy główne bez uprawnień roota", "SR-03 (Should, US-31)", not root and not nieznane,
             f"nie odczytano: {', '.join(nieznane)}" if nieznane
-            else f"root w {len(root)} z {len(cs)}: {', '.join(root)}",
-            odstepstwo=not nieznane and set(root) <= ROOT_ZNANE)
+            else f"root w {len(root)} z {len(cs)}: {', '.join(root)}{opis_s1}",
+            odstepstwo=not nieznane and set(root) <= znane)
     bez_hard = [n for n, c in cs.items() if not c["HostConfig"].get("CapDrop")
                 or not any("no-new-privileges" in o for o in c["HostConfig"].get("SecurityOpt") or [])]
     p.dodaj("cap_drop: ALL i no-new-privileges", "SR-12 (Should, US-31)", not bez_hard,
