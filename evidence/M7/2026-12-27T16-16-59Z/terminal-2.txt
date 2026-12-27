@@ -1,0 +1,150 @@
+16:24:45  $ make status
+16:24:45  scripts/status.sh
+16:24:45
+16:24:45  == Usługi
+16:24:45  SERVICE              STATUS
+16:24:45  ai-predictor         Up 22 minutes
+16:24:45  alloy                Up 22 minutes
+16:24:45  app-primary          Up 22 minutes (healthy)
+16:24:45  app-standby          Up 22 minutes (healthy)
+16:24:45  backup-scheduler     Up 22 minutes (healthy)
+16:24:45  blackbox             Up 22 minutes
+16:24:45  db-primary           Up 22 minutes (healthy)
+16:24:45  db-replica           Up 22 minutes (healthy)
+16:24:45  gateway              Up 22 minutes (healthy)
+16:24:45  grafana              Up 22 minutes
+16:24:45  node-exporter-dr     Up 22 minutes
+16:24:45  node-exporter-edge   Up 22 minutes
+16:24:45  object-storage       Up 23 minutes
+16:24:45  pg-exporter-dr       Up 22 minutes
+16:24:45  pg-exporter-edge     Up 22 minutes
+16:24:45  prometheus           Up 22 minutes
+16:24:45  rpo-probe            Up 22 minutes
+16:24:45  vpn-link             Up 22 minutes (healthy)
+16:24:45
+16:24:45  == Brama (backend be_orders)
+16:24:45  serwer stan    health-check adres              rola
+16:24:45  edge   UP      L7OK         10.207.3.3:8443    główny
+16:24:45  dr     DOWN    L7STS        10.207.7.3:8443    zapasowy
+16:24:45
+16:24:45  == Replikacja Edge → DR (db-primary, pg_stat_replication)
+16:24:45    replika   |   stan    | zaległość |   opóźnienie
+16:24:45  ------------+-----------+-----------+-----------------
+16:24:45   db-replica | streaming | 0 bytes   | 00:00:00.000828
+16:24:45
+16:24:45        db_replica       | od_ostatniej_transakcji
+16:24:45  -----------------------+-------------------------
+16:24:45   replika (hot standby) | 00:00:00.354839
+16:24:45
+16:24:45
+16:24:45  == Kopie (pgBackRest, repozytorium S3 w DR)
+16:24:45  stanza: feniks
+16:24:45      status: ok
+16:24:45      cipher: aes-256-cbc
+16:24:45
+16:24:45      db (current)
+16:24:45          wal archive min/max (18): 000000010000000000000001/00000001000000000000001C
+16:24:45
+16:24:45          full backup: 20261227-160154F
+16:24:45              timestamp start/stop: 2026-12-27 16:01:54+00 / 2026-12-27 16:01:56+00
+16:24:45              wal start/stop: 000000010000000000000005 / 000000010000000000000005
+16:24:45              database size: 30.6MB, database backup size: 30.6MB
+16:24:45              repo1: backup set size: 3.6MB, backup size: 3.6MB
+16:24:45
+16:24:45  == Dane startowe (złota suma kontrolna)
+16:24:46   seed | customers | products | orders | order_items |                             checksum                             |         generated_at
+16:24:46  ------+-----------+----------+--------+-------------+------------------------------------------------------------------+------------------------------
+16:24:46     42 |      2000 |      500 |   5000 |       14794 | f3af299965c5c3c1ceeee6023fb146d7490252cbafeda9a306646fd1908237f9 | 2026-12-27 16:01:59.22208+00
+16:24:46
+16:24:46
+16:24:46  == Test odtworzenia (RB-05, make verify)
+16:24:46  ostatni wynik: zaliczony, kopia 20261227-160154F, odtworzenie 1.3 s, koniec 2026-12-27T16:02:03.274Z
+16:24:46  dowód: evidence/RB-05/2026-12-27T16-01-59Z/
+16:24:46  #rc=0
+16:25:04  $ make chaos S=S5 ARGS="--po-awarii-s 5"
+16:25:04  python3 chaos/chaos.py S5 --po-awarii-s 5
+16:25:04  [2026-12-27T16:25:04.555Z] [S5] przebieg 2026-12-27T16-25-04Z-S5, ziarno 1441803920 — log: /praca/feniks/chaos/runs/2026-12-27T16-25-04Z-S5/wstrzykniecia.jsonl
+16:25:04  [2026-12-27T16:25:04.681Z] [S5] docker kill --signal KILL feniks-app-primary-1 feniks-db-primary-1
+16:25:09  [2026-12-27T16:25:09.992Z] [S5] koniec: awaria — stan awarii pozostaje do decyzji operatora (DR-01: przełączenie RB-01) (katalog: /praca/feniks/chaos/runs/2026-12-27T16-25-04Z-S5)
+16:25:09  [2026-12-27T16:25:09.992Z] [S5]   przywracanie: DR-01: make failover REASON="S5" — RB-01; po przełączeniu brama trzyma Edge w MAINT, więc stary db-primary nie dostaje ruchu, a do pracy może wrócić wyłącznie jako replika (RB-04)
+16:25:09  [2026-12-27T16:25:09.992Z] [S5]   przywracanie: laboratorium bez przełączenia: docker compose -f docker-compose.yml -f chaos/compose.s1.yml up -d app-primary db-primary (ten sam wolumen; PostgreSQL odtworzy się po awarii, replika połączy się ponownie)
+16:25:10  #rc=0
+16:25:45  $ make failover REASON="AL-02 EdgeSiteDown"
+16:25:45  python3 scripts/failover.py --reason "AL-02 EdgeSiteDown"
+16:25:45  [2026-12-27T16:25:45.619Z] [RB-01] decyzja: ok — powód: AL-02 EdgeSiteDown
+16:25:46  [2026-12-27T16:25:46.232Z] [RB-01] odgrodzenie: ok — edge MAINT w bramie, usługi Edge zatrzymane
+16:25:46  [2026-12-27T16:25:46.318Z] [RB-01] stan_repliki: ok
+16:25:46  [2026-12-27T16:25:46.590Z] [RB-01] promocja: ok — pg_promote(true, 60) jako dr_operator
+16:25:46  [2026-12-27T16:25:46.676Z] [RB-01] klucz_archiwizacji: ok — archive-push w DR kluczem pgbr-writer-dr
+16:25:49  [2026-12-27T16:25:49.903Z] [RB-01] dr_w_bramie: ok
+16:25:50  [2026-12-27T16:25:50.099Z] [RB-01] test_dymny: ok — POST /api/v1/orders przez bramę: 201, zamówienie 5001
+16:25:50  [2026-12-27T16:25:50.099Z] [RB-01] koniec: ok — usługa w DR; RTO techniczne (skrypt) 4.481 s
+16:25:50  Raport: evidence/RB-01/2026-12-27T16-25-45Z/report.json
+16:25:50  #rc=0
+16:26:02  $ docker compose start db-primary app-primary && scripts/gateway.sh state
+16:26:02  serwer stan    health-check adres              rola
+16:26:03  edge   MAINT (resolution)                                 główny
+16:26:03  dr     UP      L7OK         10.207.7.3:8443    zapasowy
+16:26:03  #rc=0
+16:26:15  $ make test-sec
+16:26:25
+16:26:25  == SEC-01. Uwierzytelnianie API i ścieżki wewnętrzne (SR-02, SR-03)
+16:26:25  PASS  SEC-01a POST /api/v1/orders bez klucza → 401
+16:26:25  PASS  SEC-01b losowy klucz → 401
+16:26:25  PASS  SEC-01c kontrola pozytywna: klucz loadgen → 200
+16:26:25  PASS  SEC-01d /metrics przez bramę → 404 (zablokowane)
+16:26:25  PASS  SEC-01d /docs przez bramę → 404 (zablokowane)
+16:26:25  PASS  SEC-01d /lab/status przez bramę → 404 (zablokowane)
+16:26:25  PASS  SEC-01d /redoc przez bramę → 404 (zablokowane)
+16:26:25  PASS  SEC-01e kontrola pozytywna: /health/ready przez bramę → 200
+16:26:25  PASS  SEC-01f bez lokalnego CA klient odrzuca certyfikat bramy (TLS weryfikowany)
+16:26:25  SKIP  SEC-01g klucz orders:read na POST → 403 — wymuszanie zakresów to US-60 (Should, ADR-012)
+16:26:25
+16:26:25  == SEC-02. Klucz zapisu nie zniszczy kopii (SR-04, SR-05)
+16:26:25  PASS  SEC-02a pgbr-writer-edge zapisuje obiekt (wersja 670ad6efabbff5713e02ca7ac36ef1a3)
+16:26:25  PASS  SEC-02b nadpisanie tworzy nową wersję — poprzednia dostępna (2 wersje)
+16:26:25  PASS  SEC-02c usunięcie wersji kluczem writer → odmowa
+16:26:25  PASS  SEC-02d usunięcie bez wersji → tylko znacznik usunięcia (2 wersje zostają)
+16:26:25  PASS  SEC-02e wersja manifestu kopii pgBackRest (feniks/backup/feniks/20261227-160154F/backup.manifest) — usunięcie kluczem writer → odmowa
+16:26:25  PASS  SEC-02f kontrola: klucz pgbr-reader nie usuwa nawet bez wersji
+16:26:25        odtwarzalność kopii po tych próbach: make verify (RB-05)
+16:26:25
+16:26:25  == SEC-03. Aplikacje nie sięgają kopii, tunelu ani bazy drugiego ośrodka (SR-04, SR-09)
+16:26:25  PASS  SEC-03 app-primary: magazyn kopii, tunel i db-replica nieosiągalne (10 prób)
+16:26:25  PASS  SEC-03 kontrola pozytywna: app-primary łączy się ze swoją bazą db-primary
+16:26:25  PASS  SEC-03 app-standby: magazyn kopii, tunel i db-primary nieosiągalne (10 prób)
+16:26:25  PASS  SEC-03 kontrola pozytywna: app-standby łączy się ze swoją bazą db-replica
+16:26:25
+16:26:25  == SEC-04. Ochrona replikacji (SR-01, SR-03)
+16:26:25  PASS  SEC-04a replikacja z nieuprawnionego kontenera w net-edge-data (poprawne hasło, TLS) → odrzucona przez pg_hba
+16:26:25  PASS  SEC-04b replikacja bez TLS przez tunel (sslmode=disable) → odrzucona (tylko hostssl)
+16:26:25  PASS  SEC-04c verify-full z nazwą spoza certyfikatu (adres 10.207.6.10 zamiast edge-db.vpn) → odrzucona
+16:26:25  PASS  SEC-04d kontrola pozytywna: replikacja z db-replica przez tunel, verify-full (edge-db.vpn)
+16:26:25
+16:26:25  == SEC-10. Poufność kopii (SR-06)
+16:26:25  PASS  SEC-10a manifest kopii pobrany kluczem pgbr-reader: koperta szyfru Salted__, bez jawnego tekstu
+16:26:25  PASS  SEC-10b segment WAL w archiwum zaszyfrowany (feniks/archive/feniks/18-1/0000000100000000/000000010000000000000001-a29b4c50ba0f0640f17ff5bff893188a0a58027d.zst)
+16:26:25  PASS  SEC-10c kontrola: pgbackrest z hasłem odszyfrowuje ten sam manifest
+16:26:25  PASS  SEC-10d z błędnym hasłem szyfrowania repozytorium nie da się odczytać (błąd kryptograficzny [095])
+16:26:25
+16:26:25  == SEC-12. Izolacja API wewnętrznych magazynu kopii (SR-05, SR-09; T-22, ADR-011)
+16:26:25  PASS  SEC-12a z net-vpn-cloud: object-storage:8888 nieosiągalny
+16:26:25  PASS  SEC-12a z net-vpn-cloud: object-storage:9333 nieosiągalny
+16:26:25  PASS  SEC-12a z net-vpn-cloud: object-storage:8080 nieosiągalny
+16:26:25  PASS  SEC-12a z net-vpn-cloud: object-storage:18888 nieosiągalny
+16:26:25  PASS  SEC-12a z net-vpn-cloud: object-storage:19333 nieosiągalny
+16:26:25  PASS  SEC-12b kontrola pozytywna z net-vpn-cloud: object-storage:8333 (S3) osiągalny
+16:26:25  PASS  SEC-12a z net-dr-vault: object-storage:8888 nieosiągalny
+16:26:25  PASS  SEC-12a z net-dr-vault: object-storage:9333 nieosiągalny
+16:26:25  PASS  SEC-12a z net-dr-vault: object-storage:8080 nieosiągalny
+16:26:25  PASS  SEC-12a z net-dr-vault: object-storage:18888 nieosiągalny
+16:26:25  PASS  SEC-12a z net-dr-vault: object-storage:19333 nieosiągalny
+16:26:25  PASS  SEC-12b kontrola pozytywna z net-dr-vault: object-storage:8333 (S3) osiągalny
+16:26:25  PASS  SEC-12c zwykłe HTTP na 8333 odrzucone przez warstwę TLS (400, bez obsługi S3) — S3 wyłącznie przez HTTPS
+16:26:25
+16:26:25  WYNIK testów SEC: 40 PASS, 0 FAIL, 1 SKIP
+16:26:25  tests/security/test_sec06_gitleaks.py .....                              [100%]
+16:26:25
+16:26:25  ============================== 5 passed in 0.10s ===============================
+16:26:25  Dowody: evidence/SEC/2026-12-27T16-26-15Z
+16:26:25  #rc=0
