@@ -154,9 +154,9 @@ def execute(ctx: RunContext, lab: Lab, plan: dict, args: argparse.Namespace) -> 
         if backups["archiwizacja_wlaczona"] and archive_timeout:
             cap = free0 / SEGMENT_BYTES * archive_timeout
             if cap < plan["degradacja_s"]:
-                notes.append(f"archive_timeout={archive_timeout:.0f} s przełącza segment WAL (16 MiB) co najmniej "
-                             f"tak często — czas do awarii nie przekroczy ok. {cap:.0f} s mimo planu "
-                             f"{plan['degradacja_s']:.0f} s")
+                notes.append(f"archive_timeout={archive_timeout:.0f} s zamyka segment WAL (16 MiB) co najmniej tak "
+                             f"często — baza stanie wcześniej niż po planowanych {plan['degradacja_s']:.0f} s; "
+                             f"samego wolnego miejsca starcza na ok. {cap:.0f} s")
     else:
         base = args.tempo_kibs * 1024.0
         peak = max(s["mnoznik"] for s in plan["ruch"])
