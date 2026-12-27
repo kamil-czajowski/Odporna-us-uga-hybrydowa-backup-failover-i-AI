@@ -457,7 +457,7 @@
               },
               {
                 "color": "red",
-                "value": 0.5
+                "value": 0.61
               }
             ]
           },
@@ -846,7 +846,8 @@
             ]
           },
           "color": {
-            "mode": "thresholds"
+            "mode": "fixed",
+            "fixedColor": "green"
           }
         },
         "overrides": []
