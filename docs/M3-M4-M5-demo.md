@@ -2,6 +2,7 @@
 
 > Jeden stos (`make demo`) i jedna kolejność pokazu: M3 (środowisko, przepływ end-to-end) → M5 część 1 (uszkodzenie
 > danych i PITR) → M4 (D1, alerty, AI w scenariuszu S1) → M5 część 2 (przełączenie na DR po awarii z S1).
+> Na audyt i obronę są nowsze, krótsze scenariusze: [M6-audyt.md](M6-audyt.md) i [M7-obrona.md](M7-obrona.md).
 > Osobne instrukcje: [M3-M4-demo.md](M3-M4-demo.md) (szczegóły M3 i M4), [M5-demo.md](M5-demo.md) (sam M5 na
 > standardowym stosie, `make demo-m5`), [M4-prezentacja.md](M4-prezentacja.md) (liczby i pytania M4).
 
@@ -48,7 +49,7 @@ Otwórz:
 
 - Grafana <http://127.0.0.1:3000>, login `admin`, hasło: `pbcopy < secrets/grafana_admin_password`;
   dashboard **FENIKS → D1 — Ciągłość działania**, zakres „Last 30 minutes”, odświeżanie 5 s;
-- dwa terminale z ustawionym `export` (jeden na polecenia, drugi na `scripts/gateway.sh state` i logi).
+- dwa terminale w katalogu repozytorium (jeden na polecenia, drugi na `scripts/gateway.sh state` i logi).
 
 Stan przed pokazem na D1: aktywny ośrodek **EDGE**, sondy zielone, ryzyko AI ok. 0,31 (poniżej θ = 0,61), w wierszu
 „Przełączenie i zapisy kontrolne” pasek **EDGE**, tabela alertów pusta.
@@ -120,7 +121,7 @@ scripts/gateway.sh ready edge && scripts/gateway.sh state
 docker compose exec -T -u postgres backup-scheduler pgbackrest --stanza=feniks info
 ```
 
-Opcjonalnie testy bezpieczeństwa M3/M5 na żywo (36 PASS, ok. 1 min; tworzą jeden obiekt testowy w S3):
+Opcjonalnie testy bezpieczeństwa M3/M5 na żywo (40 PASS, ok. 15 s; tworzą jeden obiekt testowy w S3):
 
 ```bash
 make test-sec
@@ -241,7 +242,7 @@ Pokazujemy z repozytorium (nie na żywo — każdy przebieg stawia świeże śro
 | RPO po S1 | — | 5 min 37 s, 340 utraconych zapisów kontrolnych (okres odcięcia łącza) |
 | SEC-09 | 13:50 | po `docker compose start app-primary` brama: `edge MAINT`, zapisy w DR |
 
-## 8. Po pokazie
+## 9. Po pokazie
 
-Powrót do Edge (RB-04) to Should (US-61) i nie jest zautomatyzowany. Stos do kolejnego pokazu: `make demo` (wszystko)
+Powrót do Edge (RB-04, DR-05) to zadanie Should (US-27) i nie ma go w skryptach. Stos do kolejnego pokazu: `make demo` (wszystko)
 albo `make demo-m5` (sam M5, standardowy stos z pełnymi danymi).
