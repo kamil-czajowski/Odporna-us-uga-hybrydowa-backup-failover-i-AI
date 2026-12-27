@@ -100,7 +100,7 @@ test-dr: ## DR-01/DR-02 z pomiarem RTO/RPO, świeże środowisko na przebieg: ma
 	@[ -n "$(T)" ] || { echo 'użycie: make test-dr T=DR-01|DR-02 [RUNS=3]' >&2; exit 2; }
 	$(PYTHON) scripts/dr_test.py $(T) --runs $(RUNS)
 
-test-sec: ## SEC-01, 02, 04, 10, 12 na żywo i SEC-06 (pytest); dowody w evidence/SEC/<czas>
+test-sec: ## SEC-01…04, 10, 12 na żywo i SEC-06 (pytest); dowody w evidence/SEC/<czas>
 	@d=evidence/SEC/$$(date -u +%Y-%m-%dT%H-%M-%SZ); mkdir -p $$d; rc=0; \
 	tests/security/check-sec.sh $$d > $$d/check-sec.txt 2>&1 || rc=$$?; cat $$d/check-sec.txt; \
 	$(PYTHON) -m pytest tests/security -ra > $$d/sec06-pytest.txt 2>&1 || rc=$$?; tail -3 $$d/sec06-pytest.txt; \

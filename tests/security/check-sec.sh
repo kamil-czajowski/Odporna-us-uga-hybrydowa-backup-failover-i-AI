@@ -2,6 +2,7 @@
 # Testy bezpieczeństwa Must na działającym środowisku (US-32; dokument 09, rozdział 6 — SEC):
 #   SEC-01 uwierzytelnianie API i blokada ścieżek wewnętrznych na bramie
 #   SEC-02 klucz zapisu pgbr-writer-edge nie zniszczy kopii (Object Lock, wersjonowanie)
+#   SEC-03 aplikacje nie sięgają magazynu kopii, tunelu ani bazy drugiego ośrodka
 #   SEC-04 ochrona replikacji (nieuprawniony kontener, bez TLS, zła nazwa w certyfikacie)
 #   SEC-10 poufność kopii (obiekty w S3 nieczytelne bez hasła szyfrowania)
 #   SEC-12 izolacja API wewnętrznych magazynu kopii (T-22) z sieci net-vpn-cloud i net-dr-vault
@@ -36,6 +37,18 @@ expect_ok()   { local d=$1; shift; if "$@" >/dev/null 2>&1; then ok "$d"; else b
 expect_fail() { local d=$1; shift; if "$@" >/dev/null 2>&1; then bad "$d" "operacja się udała"; else ok "$d"; fi; }
 cn()  { echo "$P-$1-1"; }
 ip()  { docker inspect -f "{{(index .NetworkSettings.Networks \"${P}_$2\").IPAddress}}" "$(cn "$1")"; }
+tcp_from_app() { # $1 usługa, dalej cele host:port — wypisuje te, z którymi aplikacja się połączyła
+    docker exec -i "$(cn "$1")" python - "${@:2}" <<'PY'
+import socket, sys
+for cel in sys.argv[1:]:
+    host, port = cel.rsplit(":", 1)
+    try:
+        socket.create_connection((host, int(port)), 2).close()
+    except OSError:
+        continue
+    print(cel)
+PY
+}
 tcp_from_net() { # $1 sieć, $2 host, $3 port — jednorazowy kontener z bash w danej sieci
     docker run --rm --network "${P}_$1" --entrypoint bash "$DB_IMAGE" -c "timeout 3 bash -c 'exec 3<>/dev/tcp/$2/$3'"
 }
@@ -116,6 +129,29 @@ fi
 note "odtwarzalność kopii po tych próbach: make verify (RB-05)"
 
 # ------------------------------------------------------------------------------------------------
+section "SEC-03. Aplikacje nie sięgają kopii, tunelu ani bazy drugiego ośrodka (SR-04, SR-09)"
+s3a=$(ip object-storage net-vpn-cloud); s3b=$(ip object-storage net-dr-vault)
+wan1=$(ip vpn-link net-vpn-edge); wan2=$(ip vpn-link net-vpn-cloud)
+while read -r app baza obca siec; do
+    db=$(ip "$obca" "$siec")
+    if [ -z "$s3a" ] || [ -z "$s3b" ] || [ -z "$wan1" ] || [ -z "$wan2" ] || [ -z "$db" ]; then
+        bad "SEC-03 $app" "brak adresu któregoś z celów"; continue
+    fi
+    # po adresie IP i po nazwie: sama nieznana nazwa nie dowodzi, że nie ma drogi w sieci
+    cele=("$s3a:8333" "$s3b:8333" "$s3a:18333" "$wan1:18333" "$wan2:15432" "$db:5432"
+          object-storage:8333 dr-s3.vpn:18333 edge-db.vpn:15432 "$obca:5432")
+    if w=$(tcp_from_app "$app" "${cele[@]}" 2>&1) && [ -z "$w" ]; then
+        ok "SEC-03 $app: magazyn kopii, tunel i $obca nieosiągalne (${#cele[@]} prób)"
+    else
+        bad "SEC-03 $app" "$w"
+    fi
+    [ "$(tcp_from_app "$app" "$baza:5432")" = "$baza:5432" ] \
+        && ok "SEC-03 kontrola pozytywna: $app łączy się ze swoją bazą $baza" || bad "SEC-03 kontrola pozytywna $app"
+done <<'CELE'
+app-primary db-primary db-replica net-dr-data
+app-standby db-replica db-primary net-edge-data
+CELE
+
 section "SEC-04. Ochrona replikacji (SR-01, SR-03)"
 ( umask 077; printf '*:*:*:replicator:%s\n' "$(cat "$SECRETS/replicator_password")" > "$tmp/pgpass" )
 repl_from_net() { # $1 sieć, $2 host, $3 port, $4 sslmode — połączenie replikacyjne z jednorazowego kontenera
